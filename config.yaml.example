@@ -1,0 +1,26 @@
+server:
+  address: 0.0.0.0
+  port: 8000
+  debug: True
+  autoreload: True
+
+db:
+  mysql:
+    host: 127.0.0.1:3306
+    port: 3306
+    database: proxy_public
+    user: root
+    password:  123
+  mongo:
+    host: 127.0.0.1
+    port: 27017
+    database: proxy_public
+    user: root
+    password:  123
+  redis:
+    host: 127.0.0.1
+    port: 6379
+    database: 1
+    user: root
+    password:  123
+

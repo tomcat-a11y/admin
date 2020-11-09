@@ -1,0 +1,21 @@
+mysql:
+    host: "0.0.0.0"
+    database: "sweep"
+    user: "root"
+    password: "123456"
+
+redis:
+    host: "127.0.0.1"
+    port: 6379
+
+redis_backup:
+    host: "127.0.0.1"
+    port: 6379
+
+tornado:
+    debug: True
+    autoreload: True
+
+secret: 
+    cookie: "a018c382fd8860db065aba72b4c2941a41b22ad8"
+    session: "59442ebf8ae1ed60be92c263856cc5c0ff0c158b"

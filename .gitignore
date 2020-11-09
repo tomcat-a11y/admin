@@ -1,0 +1,12 @@
+/.idea
+/zvenv
+/venv
+/log
+fas
+*/__pycache__
+*.pyc
+*.pyo
+*.log
+
+settings.yaml
+config.yaml
