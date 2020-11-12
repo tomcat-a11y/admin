@@ -1,4 +1,5 @@
 import constants
+import ipaddress
 from models.machine import add_machine, delete_machine
 from protocols import WebBaseHandler
 
@@ -6,11 +7,12 @@ from protocols import WebBaseHandler
 class MachineApiHandler(WebBaseHandler):
     def get(self):
         ip_address = self.request.remote_ip
+        big_int_ip_address = int(ipaddress.ip_address(ip_address))
         machine_system = self.get_argument("system", "windows")
         if machine_system.lower() == "windows":
-            res_id = add_machine(ip_address, is_linux=False)
+            res_id = add_machine(big_int_ip_address, is_linux=False)
         else:
-            res_id = add_machine(ip_address, is_linux=True)
+            res_id = add_machine(big_int_ip_address, is_linux=True)
         if res_id:
             self.write({'code': 0, 'msg': "success", 'data': {'id': res_id}})
         else:
@@ -19,7 +21,8 @@ class MachineApiHandler(WebBaseHandler):
 
     def delete(self):
         ip_address = self.request.remote_ip
-        if delete_machine(ip_address):
+        big_int_ip_address = int(ipaddress.ip_address(ip_address))
+        if delete_machine(big_int_ip_address):
             self.write({'code': 0, 'msg': "success", 'data': {}})
         else:
             err = constants.ERR_INTERNAL_ERROR

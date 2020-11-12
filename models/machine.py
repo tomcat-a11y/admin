@@ -6,7 +6,6 @@ import time
 import hashlib
 import traceback
 
-from dateutil.relativedelta import relativedelta
 
 import db
 from constants import BASE_DIR
@@ -16,7 +15,7 @@ from utils import loggers
 log = loggers.use("mysql", os.path.join(BASE_DIR, "log/machine_model.log"))
 
 
-def add_machine(ip_address: str, is_linux: bool=True) -> int or None:
+def add_machine(ip_address: int, is_linux: bool=True) -> int or None:
     t = int(time.time())
     try:
         res = db.mysql.get("SELECT * FROM t_ips WHERE ip_addr = %s", ip_address)
@@ -33,6 +32,7 @@ def add_machine(ip_address: str, is_linux: bool=True) -> int or None:
     except:
         log.error(traceback.format_exc())
         return None
+
 
 def delete_machine(ip_address) -> bool:
     t = int(time.time())
