@@ -37,5 +37,9 @@ KEY = ''
 ERR_PROTOCOL_ERROR = (-1001, "协议解析错误")
 ERR_INTERNAL_ERROR = (-1002, "内部错误")
 
+""" 接口相关 """
+ERR_ARGUMENT_MISSING = (1001, "缺少参数")
+ERR_ARGUMENT_TYPE = (1002, "参数类型错误")
+
 
 

@@ -48,3 +48,12 @@ def delete_machine(ip_address) -> bool:
         log.error(traceback.format_exc())
         return False
 
+
+def change_proxy_ip_health(pi_id: int, health: bool) -> bool:
+    t = time.time()
+    try:
+        db.mysql.execute("UPDATE t_proxy_ips SET modified_on = %s, health = %s WHERE id = %s", t, health, pi_id)
+        return True
+    except:
+        log.error(traceback.format_exc())
+        return False

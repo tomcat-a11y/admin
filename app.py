@@ -47,7 +47,6 @@ class Application(server.Application):
         # mongo 配置
         # self.mongo = pymongo.MongoClient(**self.config['mongo'])
 
-        # self.emailer = Emailer()
 
         print("startuping...")
 
