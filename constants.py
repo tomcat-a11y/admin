@@ -10,6 +10,11 @@ import os.path
 HOST = ""       # 服务器的域名
 PROXY_PORT = 2222   # 代理默认端口
 
+""" 请求清除缓存 """
+CLEAN_CACHE_URL = "http://test-proxy.proxy302.com/v1/destory_ip"
+CLEAN_CACHE_USERNAME = "ppproxy"
+CLEAN_CACHE_PASSWORD = "59pv9NyRHeJH"
+
 """ Tornado Server 定义 """
 # 接收到关闭信号后多少秒后才真正重启
 MAX_WAIT_SECONDS_BEFORE_SHUTDOWN = 1
@@ -22,10 +27,6 @@ STATIC_DIR = os.path.join(BASE_DIR, 'static')
 TEMPLATE_DIR = os.path.join(BASE_DIR, "template")
 
 SETTINGS_FILE = "settings.yaml"
-
-"""邮箱"""
-EMAIL_USER = 'john_doe_1996@foxmail.com'  # 发送方邮箱地址。
-EMAIL_PASSWORD = 'ndkhgrgoimyvbhei'  # 发送方QQ邮箱授权码，不是QQ邮箱密码。
 
 """微信支付"""
 MCH_ID = ''
