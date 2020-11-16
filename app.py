@@ -12,7 +12,6 @@ import redis
 import os.path
 
 import db
-from libs.emailer import Emailer
 from route import route_pattern
 
 try:
