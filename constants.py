@@ -11,9 +11,9 @@ HOST = ""       # 服务器的域名
 PROXY_PORT = 2222   # 代理默认端口
 
 """ 请求清除缓存 """
-CLEAN_CACHE_URL = "http://test-proxy.proxy302.com/v1/destory_ip"
-CLEAN_CACHE_USERNAME = "ppproxy"
-CLEAN_CACHE_PASSWORD = "59pv9NyRHeJH"
+DESTROY_IP_URL = "http://test-proxy.proxy302.com/v1/destory_ip"
+DESTROY_IP_USERNAME = "ppproxy"
+DESTROY_IP_PASSWORD = "59pv9NyRHeJH"
 
 """ Tornado Server 定义 """
 # 接收到关闭信号后多少秒后才真正重启

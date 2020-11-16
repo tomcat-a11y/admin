@@ -63,9 +63,8 @@ class HealthReportApiHandler(WebBaseHandler):
             self.write({'code': err[0], 'msg': err[1] + ":task_id", 'data': {}})
             return
         if change_proxy_ip_health(task_id, health):
-            requests.post(constants.CLEAN_CACHE_URL, json={"pi_id": task_id},
-                          auth={'username': constants.CLEAN_CACHE_USERNAME,
-                                'password': constants.CLEAN_CACHE_PASSWORD})
+            requests.post(constants.DESTROY_IP_URL, data={"pi_id": task_id},
+                          auth=(constants.DESTROY_IP_USERNAME, constants.DESTROY_IP_PASSWORD))
             self.write({'code': 0, 'msg': "success", 'data': {}})
         else:
             err = constants.ERR_INTERNAL_ERROR
