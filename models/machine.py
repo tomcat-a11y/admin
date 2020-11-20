@@ -57,3 +57,25 @@ def change_proxy_ip_health(pi_id: int, health: bool) -> bool:
     except:
         log.error(traceback.format_exc())
         return False
+
+
+def get_machine_by_ip_addr(ip_addr_code: int) -> dict:
+    """
+    通过IP地址获取对应的机器的信息
+    :param ip_addr:  已经转换为int类型ip地址
+    :return:
+    """
+    return db.mysql.get("SELECT t_proxy_machines.id as id, ip_addr, is_linux, t_proxy_machines.deleted_on as deleted_on "
+                        "FROM t_proxy_machines LEFT JOIN t_ips ON t_proxy_machines.ip_id = t_ips.id "
+                        "WHERE t_ips.ip_addr = %s AND t_proxy_machines.deleted_on = 0", ip_addr_code)
+
+
+def get_machine_using_port(machine_id: int) -> list:
+    """
+    获取每个机器当前被使用的端口
+    :param machine_id:  机器的ID
+    :return: 返回端口整形列表  eg: [4001, 4003, ...]
+    """
+    # 满足正在使用的端口的条件： 1 未过期（online = 1）；  2 当初请求开端口时返回成功（status = 1）
+    using_port_dicts = db.mysql.query("SELECT port FROM t_proxy_ips WHERE deleted_on = 0 AND online = 1 AND status = 1 AND pm_id = %s ", machine_id)
+    return [using_port_dict['port'] for using_port_dict in using_port_dicts]
