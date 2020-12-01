@@ -4,8 +4,7 @@ import constants
 import ipaddress
 import requests
 import traceback
-from models.machine import add_machine, delete_machine, change_proxy_ip_health, get_machine_by_ip_addr, \
-    get_machine_using_port
+from models.machine import *
 from protocols import WebBaseHandler
 from utils import loggers
 
@@ -20,10 +19,15 @@ class MachineApiHandler(WebBaseHandler):
         ip_address = self.request.remote_ip
         big_int_ip_address = int(ipaddress.ip_address(ip_address))
         machine_system = self.get_argument("system", "windows")
-        if machine_system.lower() == "windows":
-            res_id = add_machine(big_int_ip_address, is_linux=False)
-        else:
-            res_id = add_machine(big_int_ip_address, is_linux=True)
+        machine_supplier = self.get_argument("supplier", "911")
+        supplier = get_supplier_by_name(machine_supplier)
+        if not supplier:
+            err = constants.ERR_ARGUMENT_TYPE
+            self.write({'code': err[0], 'msg': err[1] + ":supplier", 'data': {}})
+            return
+        (forward_port_start, forward_port_end) = (4000, 4100) if machine_supplier == "911" else (0, 0)
+        res_id = add_machine(big_int_ip_address, is_linux=machine_system.lower() != "windows", supplier_id = supplier['id'],
+                             forward_port_start=forward_port_start, forward_port_end=forward_port_end)
         if res_id:
             self.write({'code': 0, 'msg': "success", 'data': {'id': res_id}})
         else:

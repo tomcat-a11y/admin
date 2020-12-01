@@ -15,13 +15,20 @@ from utils import loggers
 log = loggers.use("mysql", os.path.join(BASE_DIR, "log/machine_model.log"))
 
 
-def add_machine(ip_address: int, is_linux: bool=True) -> int or None:
+def get_supplier_by_name(name) -> dict:
+    return db.mysql.get("SELECT * FROM t_proxy_suppliers WHERE deleted_on = 0 AND name = %s", name)
+
+
+def add_machine(ip_address: int, supplier_id:int, is_linux: bool=True,
+                forward_port_start:int=0, forward_port_end:int=0) -> int or None:
     t = int(time.time())
     try:
         res = db.mysql.get("SELECT * FROM t_ips WHERE ip_addr = %s", ip_address)
         if res:
             db.mysql.execute("UPDATE t_ips SET deleted_on = %s, modified_on = %s WHERE ip_addr = %s", 0, t, ip_address)
-            db.mysql.execute("UPDATE t_proxy_machines SET deleted_on = %s, modified_on = %s WHERE ip_id = %s", 0, t, res['id'])
+            db.mysql.execute("UPDATE t_proxy_machines SET deleted_on = %s, modified_on = %s, ps_id = %s,  "
+                             "forward_port_start = %s, forward_port_end = %s "
+                             "WHERE ip_id = %s", 0, t, res['id'], supplier_id, forward_port_start, forward_port_end)
             machine_id = res['id']
         else:
             id = db.mysql.execute("INSERT INTO t_ips(created_on, modified_on, deleted_on, ip_addr)"
