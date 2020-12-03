@@ -33,8 +33,8 @@ def add_machine(ip_address: int, supplier_id:int, is_linux: bool=True,
         else:
             id = db.mysql.execute("INSERT INTO t_ips(created_on, modified_on, deleted_on, ip_addr)"
                                   "VALUES (%s, %s, %s, %s)", t, t, 0, ip_address)
-            machine_id = db.mysql.execute("INSERT INTO t_proxy_machines(ip_id, created_on, modified_on, deleted_on, is_linux)"
-                                          "VALUES (%s, %s, %s, %s, %s)", id, t, t, 0, is_linux)
+            machine_id = db.mysql.execute("INSERT INTO t_proxy_machines(ip_id, created_on, modified_on, deleted_on, is_linux, ps_id, forward_port_start, forward_port_end)"
+                                          "VALUES (%s, %s, %s, %s, %s, %s, %s, %s)", id, t, t, 0, is_linux, supplier_id, forward_port_start, forward_port_end)
         return machine_id
     except:
         log.error(traceback.format_exc())
