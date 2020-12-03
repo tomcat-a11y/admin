@@ -7,6 +7,8 @@
 
 
 import tornado.web
+
+import constants
 from libs import torndb
 import redis
 import os.path
@@ -46,6 +48,14 @@ class Application(server.Application):
         # mongo 配置
         # self.mongo = pymongo.MongoClient(**self.config['mongo'])
 
+        constants.HOST = self.config['server']['host']
+        constants.DESTROY_IP_URL = self.config['destroy']['url']
+        constants.DESTROY_IP_USERNAME = self.config['destroy']['username']
+        constants.DESTROY_IP_PASSWORD = self.config['destroy']['password']
+
+        constants.FEI_SHU['url'] = self.config['feishu']['url']
+        constants.FEI_SHU['api_id'] = self.config['feishu']['id']
+        constants.FEI_SHU['api_secret'] = self.config['feishu']['secret']
 
         print("startuping...")
 

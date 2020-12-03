@@ -44,7 +44,7 @@ class Application(tornado.web.Application):
             template_path=os.path.join(os.path.dirname(__file__), 'template'),
             debug=options.debug,
         )
-        constants.HOST = self.config['server']['host']
+
 
         if 'tornado' in self.config:
             settings.update(self.config['tornado'])

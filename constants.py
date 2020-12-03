@@ -8,16 +8,15 @@
 import os.path
 
 HOST = ""       # 服务器的域名
-PROXY_PORT = 2222   # 代理默认端口
 
 """ 请求清除缓存 """
-DESTROY_IP_URL = "http://test-proxy.proxy302.com/v1/destory_ip"
-DESTROY_IP_USERNAME = "ppproxy"
-DESTROY_IP_PASSWORD = "59pv9NyRHeJH"
+DESTROY_IP_URL = ""
+DESTROY_IP_USERNAME = ""
+DESTROY_IP_PASSWORD = ""
 
 """ 飞书推送消息 """
 FEI_SHU = {
-    'url': "https://open.feishu.cn/open-apis/bot/v2/hook/86bd6669-933f-49a9-a9b0-83271621cb0f",
+    'url': "",
     'api_id': "",
     'api_secret': "",
     'headers': {'Content-Type': "application/json"}
@@ -36,18 +35,10 @@ TEMPLATE_DIR = os.path.join(BASE_DIR, "template")
 
 SETTINGS_FILE = "settings.yaml"
 
-"""微信支付"""
-MCH_ID = ''
-WX_APP_ID = ""
-NONCE_STR = ''
-KEY = ''
-
-""" 目标机器的开发端口范围 """
-OPEN_PORT = (5001, 5100)    # 5001~5100
 
 """ 协议相关 """
 ERR_PROTOCOL_ERROR = (-1001, "协议解析错误")
-ERR_INTERNAL_ERROR = (-1002, "内部错误")
+ERR_INTERNAL_ERROR = (500, "内部错误")
 
 """ 接口相关 """
 ERR_ARGUMENT_MISSING = (1001, "缺少参数")
