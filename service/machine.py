@@ -91,7 +91,7 @@ class MachinePortApiHandler(WebBaseHandler):
         ip_address = self.request.remote_ip
         ip_address_code = int(ipaddress.ip_address(ip_address))
         machine = get_machine_by_ip_addr(ip_address_code)
-        open_ports = range(constants.OPEN_PORT[0], constants.OPEN_PORT[1] + 1)
+        open_ports = range(machine['forward_port_start'], machine['forward_port_end'] + 1)
         try:
             using_ports = [int(i) for i in self.get_argument("using_ports", "").split(",")]
             if len(using_ports) == 0:
