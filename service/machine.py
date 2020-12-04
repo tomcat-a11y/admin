@@ -74,6 +74,8 @@ class HealthReportApiHandler(WebBaseHandler):
             self.write({'code': err[0], 'msg': err[1] + ":task_id", 'data': {}})
             return
         if change_proxy_ip_health(task_id, health):
+            log.info(f"request {constants.DESTROY_IP_URL}   pi_id={task_id}  "
+                     f" auth({constants.DESTROY_IP_USERNAME}:{constants.DESTROY_IP_PASSWORD})")
             requests.post(constants.DESTROY_IP_URL, data={"pi_id": task_id},
                           auth=(constants.DESTROY_IP_USERNAME, constants.DESTROY_IP_PASSWORD))
             self.write({'code': 0, 'msg': "success", 'data': {}})
