@@ -4,6 +4,9 @@
 # Copyright 2020
 
 # @author: JerryMoo
+import base64
+import traceback
+
 import redis
 from typing import Optional, Awaitable
 
@@ -52,16 +55,20 @@ class WebBaseHandler(tornado.web.RequestHandler):
     def emailer(self):
         return self.application.emailer
 
-    def return_success(self):
-        self.write({"c": 0})
+    def return_success(self, data=None, msg=""):
+        if data is None:
+            data = {}
+        if msg == "":
+            msg = "success"
+        self.write({'code': 0, 'msg': msg, 'data': data})
 
-    def return_result(self, result={}):
-        self.write({"c": 0, "d": result})
-
-    def return_error(self, code, message=None):
-        if not message:
-            message = code[1]
-        self.write({"c": code[0], "err": message})
+    def return_error(self, err: tuple, msg_append: str = "", msg: str = None):
+        if msg:
+            message = msg
+        else:
+            message = err[1] if self.request.headers.get("Accept-Language", "").startswith("zh") else err[2]
+        message += msg_append
+        self.write({'code': err[0], 'msg': message, 'data': {}})
 
     def write_error(self, status_code: int, **kwargs):
         self.render("error/base.html", title="页面不存在", page="error/404.html", data={})
@@ -90,16 +97,38 @@ class WebBaseHandler(tornado.web.RequestHandler):
         检验登录
         :return: 用户UID， 返回None，说明验证失败
         """
-        login_token = self.get_cookie('login_token', None)
+        login_token = self.get_cookie('admin_login_token', None)
         if login_token is None or len(login_token) == 0:
-            self.render("error/base.html", page="error/unlogin.html", data={})  # token不存在跳转到未登录页面
+            self.render("user/base.html", page="user/login.html", title="登录", data={})  # token不存在跳转到未登录页面
             return None
         uid = self.redis.get(login_token)
         if uid:
             self.redis.setex(login_token, 86400, uid)  # 刷新token
             return uid
-        self.render("error/base.html", page="error/unlogin.html", data={})  # token无效跳转到未登录页面
+        self.render("user/base.html", page="user/login.html", title="登录", data={})  # token无效跳转到未登录页面
         return None
+
+    def check_api_token(self) -> bool:
+        """
+        检验api token
+        :return: 用户UID， 返回None，说明验证失败
+        """
+        auth_header = self.request.headers.get('Authorization', None)  # type:str
+        if auth_header:
+            try:
+                auth_model, auth_base64 = auth_header.split(" ")
+                if auth_model != "Basic":
+                    return False
+                token_name, token_pwd = base64.b64decode(auth_base64).decode("utf-8").split(":")
+                if token_name == "ppproxy" and token_pwd == "59pv9NyRHeJH":
+                    return True
+                else:
+                    return False
+            except Exception :
+                traceback.print_exc()
+                return False
+        else:
+            return False
 
     def check_header(self) -> int or None:
         """

@@ -1,0 +1,84 @@
+<main>
+    <div class="container-fluid">
+        <h1 class="mt-4">充值记录</h1>
+        <ol class="breadcrumb mb-4">
+            <li class="breadcrumb-item"><a href="/index">Proxy302</a></li>
+            <li class="breadcrumb-item active">充值记录</li>
+        </ol>
+        <div class="card mb-4">
+            <div class="card-header">
+                <i class="fas fa-table mr-1"></i>
+                充值记录
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-bordered" id="_dataTable" width="100%" cellspacing="0">
+                        <thead>
+                            <tr>
+                                <th>订单号</th>
+                                <th>用户邮箱</th>
+                                <th>时间</th>
+                                <th width="80">金额</th>
+                                <th width="80">货币类型</th>
+                                <th>支付平台单号</th>
+                                <th width="90">充值代理数</th>
+                                <th>类型</th>
+                                <th width="80">用户余额</th>
+                                <th width="70">内部充值</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<script>
+    let _cookies_str = document.cookie;   // 获取cookie
+    let login_token = _cookies_str.split("login_token=")[1].split(";")[0]    //在cookie中得到 login_token
+    let data_table =  $('#_dataTable').DataTable({
+        "columns": [
+            null, null, null, null, null, null, null, null, null, {"orderable":false}
+        ],
+        "order": [[ 0, 'desc' ]],
+        "language":{
+            "sProcessing": "处理中...",
+            "sLengthMenu": "显示 _MENU_ 项结果",
+            "sSearch": "搜索:",
+            "sInfo": "显示  第 _START_ 至 _END_ 项结果，共 _TOTAL_ 项",
+            "sInfoEmpty": "显示  第 0 至 0 项结果，共 0 项",
+            "sZeroRecords": "没有匹配结果",
+            "oPaginate": {
+                "sFirst": "首页",
+                "sPrevious": "上一页",
+                "sNext": "下一页",
+                "sLast": "末页"
+            },
+        }
+    });
+
+
+    loadChargeRecord();
+
+    function loadChargeRecord() {
+        axios.get("/api/record/charge/all", {headers: {token: login_token}}).then(res => {
+            if (res.data.code === 0) {
+                data_table.clear();
+                let rows_data = [];
+                res.data.data.ip_orders.forEach(item => {
+                    rows_data.push([item.orderid, item.email, formatDate(item.created_on * 1000),
+                        item.currency, item.currency_type, item.pay_order, item.type + item.amount,
+                        item.note, item.balance, item.is_inner ? "是" : ""]);
+                })
+                data_table.rows.add(rows_data).draw();
+            } else {
+                console.log(err.data.msg)
+            }
+        }).catch(err => {
+            console.log(err)
+        })
+    }
+
+</script>

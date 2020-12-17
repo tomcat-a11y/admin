@@ -18,11 +18,11 @@
 
 
 .add-proxy-btn {
-    width: 32px;
-    height: 32px;
+    width: 43px;
+    height: 43px;
     position:relative;
-    background-repeat:no-repeat;
-    background: url("/static/img/add_btn.png");
+    background: url("/static/img/add_btn.png") no-repeat;
+    background-size: 43px 43px;
     border-radius: 50%;
     border: 0;
     border-color: transparent;
@@ -50,4 +50,23 @@
     height: 30px;
     color: rgba(90, 98, 104, 0.6);
     margin-left: 10px;
+}
+
+
+.nav-logo{
+    width: 192px;
+    height: 43px;
+}
+
+
+.copy_btn{
+    width: 21px;
+    height: 24px;
+    border: 0;
+    border-color: transparent;
+    background: url("/static/img/copy_btn.png") no-repeat;
+    outline: none;
+}
+.copy_btn:focus{
+    outline: none;
 }

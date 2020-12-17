@@ -1,0 +1,108 @@
+import constants
+from models.ip_order import set_ip_order
+from protocols import WebBaseHandler
+from models.clients import *
+
+log = loggers.use("mysql", os.path.join(BASE_DIR, "log/ip_order.log"))
+
+
+class ClientsApiHandler(WebBaseHandler):
+    def get(self, _url:str):
+        aid = self.check_header()
+        if aid:
+            if _url.lower() == "all":
+                users_list = get_all_users()
+                self.return_success({'clients': users_list})
+            elif _url.lower() == "account":
+                self.return_success({'account': get_user_account(),
+                                     '24h_account': get_24h_register_account(),
+                                     '7d_account': get_7d_register_account(),
+                                     '30d_account': get_30d_register_account(),})
+
+
+    def post(self, _url:str):
+        aid = self.check_header()
+        if aid:
+            if _url.lower() == "charge":        # 充值
+                try:
+                    uid = int(self.get_argument("uid", None))
+                except ValueError:
+                    err = constants.ERR_ARGUMENT_TYPE
+                    self.return_error(err, ":uid")
+                    return
+                except TypeError:
+                    err = constants.ERR_ARGUMENT_MISSING
+                    self.return_error(err, ":uid")
+                    return
+                try:
+                    value = int(self.get_argument("value", None))
+                except ValueError:
+                    err = constants.ERR_ARGUMENT_TYPE
+                    self.return_error(err, ":value")
+                    return
+                except TypeError:
+                    err = constants.ERR_ARGUMENT_MISSING
+                    self.return_error(err, ":value")
+                    return
+                print(value)
+                order_id = set_ip_order(
+                    uid=uid, type="+" if value >= 0 else "-", currency_type="IP", currency=0, receive_currency=0,
+                    payway="charge_by_ip", pay_order="", amount=abs(value), status=1, checksum=True, valid=True, is_inner=True
+                )
+                if order_id == 0:
+                    err = constants.ERR_CHARGE_ERROR
+                    self.return_error(err)
+                else:
+                    self.return_success({'order_id': order_id})
+            elif _url.lower() == "set_super_sell":      # 改变超卖
+                uids =  self.get_arguments("uid")
+                try:
+                    super_sell = int(self.get_argument("super_sell", None))
+                except ValueError:
+                    err = constants.ERR_ARGUMENT_TYPE
+                    self.return_error(err, ":super_sell")
+                    return
+                except TypeError:
+                    err = constants.ERR_ARGUMENT_MISSING
+                    self.return_error(err, ":super_sell")
+                    return
+                if uids:
+                    try:
+                        effect = set_super_sell(uids, super_sell)
+                        if effect < 0:
+                            err = constants.ERR_INTERNAL_ERROR
+                            self.return_error(err)
+                        else:
+                            self.return_success({'effect': effect})
+                    except ValueError:
+                        err = constants.ERR_ARGUMENT_TYPE
+                        self.return_error(err, ": uid")
+                else:
+                    err = constants.ERR_ARGUMENT_MISSING
+                    self.return_error(err, ": uid")
+            else:
+                self.send_error(404)
+        else:
+            err = constants.ERR_TOKEN_ERROR
+            self.return_error(err)
+
+    def delete(self, _url:str):
+        aid = self.check_header()
+        if aid:
+            if _url == "delete_clients":
+                uids = self.get_arguments("uid")
+                try:
+                    effect = delete_users(uids)
+                    if effect < 0:
+                        err = constants.ERR_INTERNAL_ERROR
+                        self.return_error(err)
+                    else:
+                        self.return_success({'effect': effect})
+                except ValueError:
+                    err = constants.ERR_ARGUMENT_TYPE
+                    self.return_error(err, ": uid")
+            else:
+                self.send_error(404)
+        else:
+            err = constants.ERR_TOKEN_ERROR
+            self.return_error(err)

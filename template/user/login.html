@@ -1,0 +1,168 @@
+<main>
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-5">
+                <div class="card shadow-lg border-0 rounded-lg mt-5">
+                    <div class="card-header"><h3 class="text-center font-weight-light my-4">登 录</h3></div>
+                    <div class="card-body">
+                        <div class="login_tip" id="tip" hidden>
+                            <button type="button" style="outline: none;" class="close" onclick="hiddenTip()"><span aria-hidden="true" style="color: red;">×</span></button>
+                            <ul id="showTip">
+                                <!-- 登录错误意思框 -->
+                            </ul>
+                        </div>
+                        <form>
+                            <div class="form-group">
+                                <label class="small mb-1" for="inputEmailAddress">邮箱</label>
+                                <input class="form-control py-4" id="inputEmailAddress" type="email" placeholder="输入邮箱地址" onkeydown="loginEnter(event)" />
+                            </div>
+                            <div class="form-group">
+                                <label class="small mb-1" for="inputPassword">密码</label>
+                                <input class="form-control py-4" id="inputPassword" type="password" placeholder="输入密码" onkeydown="loginEnter(event)"/>
+                            </div>
+                            <div class="form-group d-flex align-items-center justify-content-between mt-4 mb-0">
+<!--                                <a class="small" href="/password">忘记密码?</a>--><a></a>
+                                <button id="loginButton" type="button" class="btn btn-primary" onclick="loginClick()">登录</button>
+                            </div>
+                        </form>
+                    </div>
+                    <div class="card-footer text-center">
+
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<script>
+
+    /*
+    关闭提示框
+    */
+    function hiddenTip() {
+        document.getElementById("tip").hidden = true;
+    }
+
+    /*
+    点击登录按钮
+    */
+    function loginClick() {
+        let login_btn = document.getElementById("loginButton");
+        login_btn.disabled = true;
+        let tip_html = ""
+        let email = document.getElementById("inputEmailAddress").value;
+        if (email.length === 0) {
+            tip_html += "<li>邮箱不能为空</li>"
+        }
+        let pwd = document.getElementById("inputPassword").value;
+        if (pwd.length === 0) {
+            tip_html += "<li>密码不能为空</li>"
+        }
+        if (tip_html.length === 0){
+            loginSubmit(email, pwd);
+        } else {
+            let show_tip = document.getElementById("showTip");
+            show_tip.innerHTML = tip_html;
+            document.getElementById("tip").hidden = false;
+        }
+        login_btn.disabled = false;
+    }
+
+    /*
+    输入框按回车
+    */
+    function loginEnter(e) {
+        let event = window.event || e ;
+        if (event.keyCode === 13) {
+            loginClick();
+        }
+    }
+
+    /*
+    提交登录
+    email: 邮箱
+    pwd: 密码（未加密）
+     */
+    function loginSubmit(email, pwd) {
+        let show_tip = document.getElementById("showTip");
+        // 请求 GET: /api/login 返回加密时需要用到的create_on和salt参数
+        axios.get("/api/login?email=" + email).then( res => {
+            if(res.data.code === 0) {
+                console.log(res.data)
+                let create_on = res.data.data.created_on.toString();
+                let salt = res.data.data.salt;
+                let ts = (new Date().getTime() / 1000).toString();
+                console.log(create_on)
+                console.log(salt)
+                let password = md5(md5(ts) + md5(md5(md5(pwd) + md5(salt)) + md5(create_on)));
+                console.log(password)
+                let post_data = new URLSearchParams();
+                post_data.append("email", email);
+                post_data.append("password", password);
+                post_data.append("ts", ts);
+                // 请求 POST: /api/login 提交参数登录
+                axios.post("/api/login", post_data).then( res => {
+                    if(res.data.code === 2000){
+                        var temp_form = document.createElement("form");
+                        temp_form.action = "/register";
+                        temp_form.target = "_self";
+                        temp_form.method = "post";
+                        temp_form.style.display = "none";
+                        let opt_email = document.createElement("textarea");
+                        opt_email.name = "email";
+                        opt_email.value = email;
+                        temp_form.appendChild(opt_email);
+                        let opt_temp = document.createElement("textarea");
+                        opt_temp.name = "temp";
+                        opt_temp.value = res.data.data.temp;
+                        temp_form.appendChild(opt_email);
+                        document.body.appendChild(temp_form);
+                        temp_form.submit();
+                    } else if(res.data.code === 0){
+                        document.getElementById("tip").hidden = true;
+                        // token等写到缓存
+                        document.cookie = "admin_login_token=" + res.data.data.token + "; path=/";
+                        document.cookie = "admin_user_name=" + res.data.data.user_name + "; path=/";
+                        document.cookie = "admin_email=" + res.data.data.email + "; path=/";
+                        window.location.href = "/clients-list";
+                    } else {
+                        show_tip.innerHTML = "<li>登录失败：" + res.data.msg + "</li>"
+                        document.getElementById("tip").hidden = false;
+                    }
+                }).catch( err => {
+                    console.log(err);
+                    show_tip.innerHTML = "<li>登录失败：网络连接失败</li>"
+                    document.getElementById("tip").hidden = false;
+                })
+            } else {
+                show_tip.innerHTML = "<li>登录失败：" + res.data .msg + "</li>"
+                document.getElementById("tip").hidden = false;
+            }
+        }).catch( err => {
+            console.log(err);
+            show_tip.innerHTML = "<li>登录失败：网络连接失败</li>"
+            document.getElementById("tip").hidden = false;
+        })
+    }
+</script>
+
+
+<style>
+    .login_tip {
+        background-color: rgba(255, 0, 0,0.3);
+        width: 96%;
+        margin: 2%;
+        border: 2px solid rgba(255, 0, 0,0.5);
+        border-radius: 10px;
+        padding-right: 3%;
+        color: rgba(255, 0, 0,0.8);
+    }
+
+    .login_tip ul {
+        padding: 8% 16% 4% 16%;
+        font-size: smaller;
+        font-weight: bold;
+    }
+
+</style>

@@ -4,6 +4,8 @@
 # Copyright 2020
 
 # @author: JerryMoo
+import string
+import random
 
 import yaml
 import os.path
@@ -76,5 +78,23 @@ def pagination(total_count, page, limit=40):
         "limit": limit
     }
     return result
+
+
+def randomString(length: int, number: bool = True, uppercase: bool = True, lowercase: bool = True) -> str:
+    if type(length) != int:
+        raise TypeError("length must be int")
+    scope = ""
+    if number:
+        scope += string.digits
+    if uppercase:
+        scope += string.ascii_uppercase
+    if lowercase:
+        scope += string.ascii_lowercase
+    if scope:
+        return ''.join(random.choice(scope) for _ in range(length))
+    else:
+        raise ValueError("number / uppercase / lowercase not all False")
+
+
 
 

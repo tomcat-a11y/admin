@@ -1,9 +1,11 @@
 from tornado.web import StaticFileHandler
 from constants import STATIC_DIR
+from service.clients import *
+from service.proxy import *
+from service.machine import *
+from service.user import *
+from service.content import *
 from protocols import WebBaseHandler
-
-from service.machine import MachineApiHandler, HealthReportApiHandler, MachinePortApiHandler
-
 
 
 route_pattern = [
@@ -12,7 +14,29 @@ route_pattern = [
     ("/admin/api/health_report", HealthReportApiHandler),
     ("/admin/api/check_port", MachinePortApiHandler),
 
+    # Proxy api
+    ("/admin/api/user_token", UserTokenApiHandler),
+
+    # user page
+    ("/login", LoginPageHandler),
+    ("/register", RegisterPageHandler),
+    #user api
+    ("/api/login", LoginApiHandler),
+    ("/api/user", UserApiHandler),
+    ("/register-verification/(.*)", RegisterVerificationPageHandler),
+
+    #content page
+    ("/clients-list", ClientsListPageHandler),
+    ("/charge-record", ChargeRecordPageHandler),
+    ("/proxies-usage", ProxiesUsagePageHandler),
+    #content api
+    ("/api/clients/(.*)", ClientsApiHandler),
+    ("/api/record/charge/(.*)", ChargeRecordApiHandler),
+    ("/api/usage/proxies/(.*)", ProxiesUsageApiHandler),
+
     # other
+    ("/index", ClientsListPageHandler),
+    ("/", ClientsListPageHandler),
     ("/static/(.*)$", StaticFileHandler, {'path': STATIC_DIR}),  # 静态资源
     (".*", WebBaseHandler)      # 找不到页面跳转404,这个必须放在最后
 ]

@@ -1,0 +1,45 @@
+<main>
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-5">
+                <div class="card shadow-lg border-0 rounded-lg mt-5">
+                    <div class="card-header">
+                        {%  if code == 0 %}
+                        <h3 class="text-center font-weight-light my-4" style="color: green;">验证成功</h3>
+                        {% else %}
+                        <h3 class="text-center font-weight-light my-4" style="color: red;">验证失败</h3>
+                        {% end %}
+                    </div>
+                    <div class="card-body">
+                        <div class="login_tip" id="tip" hidden>
+                            <button type="button" style="outline: none;" class="close" onclick="hiddenTip()"><span aria-hidden="true" style="color: red;">×</span></button>
+                            <ul id="showTip">
+                                <!-- 登录错误意思框 -->
+                            </ul>
+                        </div>
+                        <form>
+                            <div class="form-group" style="text-align: center; font-size: large; margin: 50px 0;">
+                                {{ msg }}
+                            </div>
+                            <div class="form-group d-flex align-items-center justify-content-between mt-4 mb-0">
+                                <a></a>
+                                <button id="loginButton" type="button" class="btn btn-primary" onclick="back2login()">跳转到登录页面</button>
+                            </div>
+                        </form>
+                    </div>
+                    <div class="card-footer text-center">
+                        <div class="small"><a href="/register">若尝试多次依然验证失败，请尝试重新注册。</a></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+
+<script>
+    function back2login(){
+        window.location.href = "/login";
+    }
+</script>
+

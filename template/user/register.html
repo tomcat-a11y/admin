@@ -1,0 +1,214 @@
+<main>
+    <div class="modal fade" id="staticBackdrop" data-backdrop="static" data-keyboard="false" tabindex="-1" role="dialog"
+         aria-labelledby="staticBackdropLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="staticBackdropLabel">提交成功</h5>
+                </div>
+                <div class="modal-body">
+                    验证邮件已经发送到您的邮箱中，请注意查收，邮件24小时内有效。若没有收到注册验证邮件，请查看邮件是不是被判定为垃圾邮件，如需再发送验证邮件可以重新提交注册申请。
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-primary" data-dismiss="modal" onclick="back2login()">返回登录页面</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-7">
+                <div class="card shadow-lg border-0 rounded-lg mt-5">
+                    <div class="card-header"><h3 class="text-center font-weight-light my-4">账号初始化</h3></div>
+                    <div class="card-body">
+                        <div class="login_tip" id="tip" hidden>
+                            <button type="button" style="outline: none;" class="close" onclick="hiddenTip()"><span aria-hidden="true" style="color: red;">×</span></button>
+                            <ul id="showTip">
+                                <!-- 登录错误意思框 -->
+                            </ul>
+                        </div>
+                        <form>
+                            <div class="form-group">
+                                <label class="small mb-1" for="inputEmailAddress">邮箱</label>
+                                <input disabled class="form-control py-4" id="inputEmailAddress" type="email" aria-describedby="emailHelp" value="{{ email }}" />
+                            </div>
+                            <div class="form-row">
+                                <div class="col-md-12">
+                                    <div class="form-group">
+                                        <label class="small mb-1" for="inputUserName">用户名</label>
+                                        <input class="form-control py-4" id="inputUserName" type="text" placeholder="请输入您的用户名" />
+                                    </div>
+                                </div>
+<!--                                <div class="col-md-3">-->
+<!--                                    <div class="form-group">-->
+<!--                                        <label class="small mb-1" for="inputInviteCode">验证码</label>-->
+<!--                                        <input class="form-control py-4" id="inputInviteCode" type="text" placeholder="输入验证码" onchange="inviteCodeChange()" />-->
+<!--                                    </div>-->
+<!--                                </div>-->
+                            </div>
+                            <div class="form-row">
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label class="small mb-1" for="inputPassword">密码</label>
+                                        <input class="form-control py-4" id="inputPassword" type="password" placeholder="请输入密码" />
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label class="small mb-1" for="inputConfirmPassword">确认密码</label>
+                                        <input class="form-control py-4" id="inputConfirmPassword" type="password" placeholder="请再输入一次密码" />
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="form-group mt-4 mb-0">
+                                <button type="button" id="registerButton" class="btn btn-primary btn-block" onclick="registerClick()">提交</button>
+                            </div>
+                        </form>
+                    </div>
+                    <div class="card-footer text-center">
+                        <div class="small"><a href="/login">回到登录页面</a></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<script>
+
+    alert("此管理员账号尚未初始化，请提交您的用户名和密码")
+
+    function back2login(){
+        window.location.href = "/login";
+    }
+
+
+    /*
+    关闭提示框
+    */
+    function hiddenTip() {
+        document.getElementById("tip").hidden = true;
+    }
+
+    /*
+    提交用户注册表单
+     */
+    function registerClick() {
+        let register_button = document.getElementById("registerButton");
+        let show_tip = document.getElementById("showTip");
+        register_button.disabled = true;
+        let user_name = document.getElementById("inputUserName").value;
+        if(user_name === "") {
+            // alertMsg(document.getElementById("errorAlert"), 3000, "提交失败， <strong>用户名</strong> 不能为空！");
+            show_tip.innerHTML = "<li>用户名不能为空</li>";
+            document.getElementById("tip").hidden = false;
+            register_button.disabled = false;
+            return;
+        }
+        if(user_name.length > 16 || user_name.length < 2){
+            // alertMsg(document.getElementById("errorAlert"), 3000, "提交失败， <strong>用户名</strong> 长度在2~16位之间！");
+            // register_button.disabled = false;
+            show_tip.innerHTML = "<li>用户名需是2~6位汉字或字母</li>";
+            document.getElementById("tip").hidden = false;
+            register_button.disabled = false;
+            return;
+        }
+        let email = document.getElementById("inputEmailAddress").value;
+        if(email === "") {
+            // alertMsg(document.getElementById("errorAlert"), 3000, "提交失败， <strong>邮箱</strong> 不能为空！");
+            // register_button.disabled = false;
+            show_tip.innerHTML = "<li>邮箱不能为空</li>";
+            document.getElementById("tip").hidden = false;
+            register_button.disabled = false;
+            return;
+        }
+        let password = document.getElementById("inputPassword").value;
+        if(password === "") {
+            // alertMsg(document.getElementById("errorAlert"), 3000, "提交失败， <strong>密码</strong> 不能为空！");
+            // register_button.disabled = false;
+            show_tip.innerHTML = "<li>密码不能为空</li>";
+            document.getElementById("tip").hidden = false;
+            register_button.disabled = false;
+            return;
+        }
+        if(password.length < 6 || password.length > 32) {
+            // alertMsg(document.getElementById("errorAlert"), 3000, "提交失败， <strong>密码</strong> 长度在6~32位之间！");
+            // register_button.disabled = false;
+            show_tip.innerHTML = "<li>密码需是6~32位字母或数字</li>";
+            document.getElementById("tip").hidden = false;
+            register_button.disabled = false;
+            return;
+        }
+        let confirm_password = document.getElementById("inputConfirmPassword").value;
+        if(confirm_password!== password) {
+            // alertMsg(document.getElementById("errorAlert"), 3000, "提交失败， <strong>确认密码</strong> 与密码不一致！");
+            // register_button.disabled = false;
+            show_tip.innerHTML = "<li>两次密码不一致</li>";
+            document.getElementById("tip").hidden = false;
+            register_button.disabled = false;
+            return;
+        }
+        // alertMsg(document.getElementById("infoAlert"), 1000, "正在提交，请稍后");
+        registerSubmit(user_name, email, password);
+        register_button.disabled = false;
+    }
+
+    /*
+    提交注册申请
+    name:  用户名
+    email: 邮箱
+    pwd: 密码（未加密）
+     */
+    function registerSubmit(name, email, pwd) {
+        // 密码加盐
+        let show_tip = document.getElementById("showTip");
+        let salt = md5(new Date().getTime().toString());  // 使用时间戳生成salt
+        let password = md5(md5(pwd) + md5(salt));
+        let post_data = new URLSearchParams();
+        post_data.append('user_name', name);
+        post_data.append('password', password);
+        post_data.append('email', email);
+        post_data.append('salt', salt);
+        axios.post("/api/user", post_data).then( res => {
+            console.log(res)
+            if(res.data.code === 0){
+                // alertMsg(document.getElementById("successAlert"), 3000, res.data.msg + "3秒后跳转到登录页面", () => {
+                //     window.location.href = "/login";
+                // })
+                $("#staticBackdrop").modal("show");
+            } else {
+                // alertMsg(document.getElementById("errorAlert"), 3000, "注册失败：" + res.data.msg)
+                show_tip.innerHTML = "<li>注册失败：" + res.data.msg + "</li>";
+                document.getElementById("tip").hidden = false;
+            }
+        }).catch( err => {
+            // alertMsg(document.getElementById("errorAlert"), 3000, "注册失败" + err.toString())
+            console.log(err)
+            show_tip.innerHTML = "<li>网络异常，请重试</li>";
+            document.getElementById("tip").hidden = false;
+        })
+    }
+
+</script>
+
+
+<style>
+    .login_tip {
+        background-color: rgba(255, 0, 0,0.3);
+        width: 96%;
+        margin: 2%;
+        border: 2px solid rgba(255, 0, 0,0.5);
+        border-radius: 10px;
+        padding-right: 3%;
+        color: rgba(255, 0, 0,0.8);
+    }
+
+    .login_tip ul {
+        padding: 8% 16% 4% 16%;
+        font-size: smaller;
+        font-weight: bold;
+    }
+
+</style>
+
+

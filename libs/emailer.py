@@ -1,15 +1,22 @@
 import smtplib
+import traceback
 from email.mime.text import MIMEText
-
-from constants import EMAIL_USER, EMAIL_PASSWORD
 
 
 class Emailer:
-    def __init__(self):
-        self.client = smtplib.SMTP_SSL("smtp.qq.com", smtplib.SMTP_SSL_PORT)
-        print("邮件服务器连接成功")
-        self.client.login(EMAIL_USER, EMAIL_PASSWORD)
-        print("邮箱登录成功")
+    def __init__(self, server: str, user: str, password: str, _from: str):
+        self._from, self.server, self.user, self.password = _from, server, user, password
+
+    def sendVerificationEmail(self, to: str, verification_url: str, to_user_name: str=None) -> bool:
+        """
+        发送注册验证邮件
+        :param to:                  接受者的邮箱地址
+        :param verification_url:    注册验证地址
+        :param to_user_name:        邮箱接受者的用户名
+        :return:    True: 成功  False：失败
+        """
+        content = self.makeVerificationRegisterHtml(to_user_name if to_user_name else to, verification_url)
+        return self.send(to, "Proxy302注册激活邮件", content)
 
     def send(self, to, title, content) -> bool:
         """
@@ -19,32 +26,35 @@ class Emailer:
         :param content: 邮件内容（HTML）
         :return:  是否发送成功
         """
+        self.client = smtplib.SMTP_SSL(self.server, smtplib.SMTP_SSL_PORT)
+        print("邮件服务器连接成功")
+        self.client.login(self.user, self.password)
+        print("邮箱登录成功")
         msg = MIMEText(content, 'html', 'utf-8')
         msg['Subject'] = title
-        msg['From'] = EMAIL_USER
+        msg['From'] = self._from
         msg['To'] = to
         try:
-            self.client.sendmail(EMAIL_USER, to, msg.as_string())
+            self.client.sendmail(self.user, to, msg.as_string())
             return True
         except smtplib.SMTPException as e:
+            traceback.print_exc()
             print("邮件发送失败")
             return False
 
     @staticmethod
-    def makeRegisterHtml(url) -> str:
+    def makeVerificationRegisterHtml(to_user_name:str, verification_url:str) -> str:
         """
         构建注册验证的html
-        :param url:   确认注册连接
-        :return:      返回拼接好的html
         """
-        msg = """
-<html>
-    <head></head>
-    <body>
-        欢迎注册，点击下面连接确认注册
-        <br>
-        <a href="{url}">{url}</a>
-    </body>
-</html>
-                """.format(url=url)
-        return msg
+        html_content = f"""
+        <div>
+            <p>尊敬的{to_user_name}:</p>
+            <p>您好！</p>
+            <p>感谢您注册Proxy302，请点击以下链接完成注册,(若点击跳转不成功可以复制到浏览器打开),24小时有效:</p>
+            <p><a href="{verification_url}">{verification_url}</a></p>
+            </br>
+            <p>（系统发送，请勿回复）</p>
+        </div>
+        """
+        return html_content

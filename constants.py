@@ -7,7 +7,12 @@
 
 import os.path
 
-HOST = ""       # 服务器的域名
+LOCAL_NETWORK = "http"
+LOCAL_HOST = ""    # 本网站的域名
+
+EXPORT_HOST = ""         # 服务器的域名
+EXPORT_PORT = {'http': 2222, 'socket': 3333}    # 代理端口（http:2222， socket：3333）
+REQUEST_MACHINE_URL = "http://{machine_ip}:8080/v1/proxy"
 
 """ 请求清除缓存 """
 DESTROY_IP_URL = ""
@@ -35,14 +40,42 @@ TEMPLATE_DIR = os.path.join(BASE_DIR, "template")
 
 SETTINGS_FILE = "settings.yaml"
 
+ADMIN_INIT_PWD = ""
 
 """ 协议相关 """
 ERR_PROTOCOL_ERROR = (-1001, "协议解析错误")
 ERR_INTERNAL_ERROR = (500, "内部错误")
 
 """ 接口相关 """
-ERR_ARGUMENT_MISSING = (1001, "缺少参数")
-ERR_ARGUMENT_TYPE = (1002, "参数类型错误")
+ERR_ARGUMENT_MISSING = (1001, "缺少参数", "Missing parameter")
+ERR_ARGUMENT_TYPE = (1002, "参数类型错误", "Parameter type error")
+
+""" 用户相关 """
+ERR_USER_NO_INIT = (2000, "用户未初始化", "User uninitialized")
+ERR_NO_USER = (2001, "用户不存在", "User does not exist")
+ERR_HAVE_USER = (2002, "用户已存在", "User already exists")
+ERR_PWD_ERROR = (2003, "密码错误", "Wrong password")
+ERR_REGISTER_ERROR = (2005, "注册失败", "Registration failed")
+ERR_TOKEN_ERROR = (2004, "身份认证失败", "Identity authentication failed")
+ERR_LOGOUT_ERROR = (2006, "退出登录失败", "Logout failed")
+
+""" 账单相关 """
+ERR_CHARGE_ERROR = (3001, "充值失败", "Recharge failed")
+ERR_BALANCE_NOT_ENOUGH = (3002, "余额不足", "Insufficient balance")
+ERR_PRICE_ERROR = (3003, "金额错误", "Wrong amount")
+ERR_NOT_PAYWAY = (3004, "没有此支付方式", "No such payment method")
+
+""" 代理相关 """
+ERR_AREA_ERROR = (4001, "选择地区有误", "Wrong selecting location")
+ERR_MACHINE_DEFICIENCY = (4002, "当前没有可用的机器，请稍后重试。", "There are currently no available machines, please try again later.")
+ERR_NEW_PROXY_FREQUENTLY = (4003, "生成代理过于频繁，请1秒后重试。", "The proxy is generated too frequently. Please try again in 1 second.")
+ERR_NEW_PROXY_FAILED = (4004, "没有对应地区/IP的代理", "There is no proxy corresponding to the region/IP.")
+ERR_NO_THIS_USER_TOKEN = (4005, "没有此代理记录，请核实代理账号用户和密码。", "No such record, please verify the proxy account user and password.")
+
+""" open api 相关 """
+ERR_API_TOKEN_ERROR = (5001, "API token有误，请核实后再提交。", "Wrong api-key")
+ERR_API_TOKEN_TO_MORE = (5002, "创建失败，API token达到最大允许创建数量。", "Creation failed, API token reached the maximum allowable number of creation.")
+ERR_NO_API_TOKEN= (5003, "不存在此API token", "Api-key does not exist")
 
 """ 代理机器相关 """
 ERR_MACHINE_NEVER_ENTER = (10001, "机器没有连上过服务器")

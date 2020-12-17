@@ -1,0 +1,111 @@
+<main>
+    <div class="container-fluid">
+        <h1 class="mt-4">代理用量</h1>
+        <ol class="breadcrumb mb-4">
+            <li class="breadcrumb-item"><a href="/index">Proxy302</a></li>
+            <li class="breadcrumb-item active">代理用量</li>
+        </ol>
+        <div class="card mb-4">
+            <div class="card-header">
+                <i class="fas fa-table mr-1"></i>
+                代理用量
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-bordered" id="_dataTable" width="100%" cellspacing="0">
+                        <thead>
+                            <tr>
+                                <th>用户邮箱</th>
+                                <th>IP</th>
+                                <th>代理地址:端口:用户名:密码</th>
+                                <th>国家 - 州/省 - 城市</th>
+                                <th width="80">网络类型</th>
+                                <th>创建时间</th>
+                                <th width="60">状态</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<script>
+    let _cookies_str = document.cookie;   // 获取cookie
+    let login_token = _cookies_str.split("login_token=")[1].split(";")[0]    //在cookie中得到 login_token
+    let data_table =  $('#_dataTable').DataTable({
+        "order": [[ 5, 'desc' ]],
+        "language":{
+            "sProcessing": "处理中...",
+            "sLengthMenu": "显示 _MENU_ 项结果",
+            "sSearch": "搜索:",
+            "sInfo": "显示  第 _START_ 至 _END_ 项结果，共 _TOTAL_ 项",
+            "sInfoEmpty": "显示  第 0 至 0 项结果，共 0 项",
+            "sZeroRecords": "没有匹配结果",
+            "oPaginate": {
+                "sFirst": "首页",
+                "sPrevious": "上一页",
+                "sNext": "下一页",
+                "sLast": "末页"
+            },
+        }
+    });
+
+
+    loadUsage();
+
+
+    function loadUsage() {
+        axios.get("/api/usage/proxies/all", {headers: {token: login_token}}).then(res => {
+            console.log(res);
+            if (res.data.code === 0) {
+                data_table.clear();
+                let rows_data = [];
+                res.data.data.usages.forEach(item => {
+                    let token_str = item.url + ":" + item.username + ":" + item.passwd
+                    let copy_btn = "<div class='col-1'><button type='button' class='copy_btn' onclick='copyToClip(\"" + token_str + "\")'></button></div>";
+                    let url_port_username_password = "<div class='row'><div class='col-11'><span>" + token_str + "</span></div>" + copy_btn + "</div>"
+                    // let create_date = new Date(item.created_on * 1000).toLocaleString().replace(/:\d{1,2}$/,' ');
+                    let create_date = formatDate(item.created_on * 1000)
+                    let area_str = "";
+                    if (item.country_name != null){
+                        area_str += item.country_name + "(" + item.country_code + ")";
+                        if (item.state_name != null){
+                            area_str += "-" + item.state_name + "(" + item.state_code + ")";
+                            if (item.city_name != null){
+                                area_str += "-" + item.city_name;
+                            }
+                        }
+                    }
+                    let state_str = "正常";
+                    let state_color = "green";
+                    if (item.expired === 1){
+                        state_str = "已过期";
+                        state_color = "red"
+                    } else if (item.status === 0) {
+                        state_str = "不支持该地区";
+                        state_color = "red";
+                    } else if (item.health === 0 || item.online === 0){
+                        state_str = "不健康";
+                        state_color = "orange";
+                    }
+                    rows_data.push([
+                        item.email,item.ip_addr, url_port_username_password, area_str, item.network.toUpperCase(),
+                        create_date, "<span style='color: " + state_color + "'>" + state_str + "</span>"
+                    ]);
+
+                })
+                data_table.rows.add(rows_data).draw();
+            } else {
+                console.log(err.data.msg)
+                // alertMsg(document.getElementById('errorAlert'), 3000, res.data.msg)
+            }
+        }).catch(err => {
+            // alertMsg(document.getElementById('errorAlert'), 3000, err)
+            console.log(err)
+        })
+    }
+
+</script>

@@ -1,0 +1,71 @@
+import os
+
+import time
+import traceback
+import db
+from constants import BASE_DIR
+from utils import loggers
+
+log = loggers.use("mysql", os.path.join(BASE_DIR, "log/clients.log"))
+
+
+def get_all_users() -> list:
+    return db.mysql.query("SELECT t_users.uid, name, email, t_users.created_on, balance, super_sell FROM t_users "
+                          "LEFT JOIN t_users_info ON t_users.uid = t_users_info.uid WHERE t_users.deleted_on = 0 "
+                          "ORDER BY t_users.created_on DESC ")
+
+def delete_users(uids) -> bool:
+    t, uids_type = int(time.time()), type(uids)
+    if uids_type == int or uids_type == str:
+        uids = [str(uids)]
+    elif uids_type == tuple or uids_type == list:
+        uids = [str(uid) for uid in uids]
+    else:
+        raise ValueError("uid type error")
+    try:
+        effect = db.mysql.execute_rowcount(f"UPDATE t_users SET deleted_on = %s WHERE deleted_on = 0 AND uid IN ({','.join(uids)})", t)
+        if effect > 0:
+            db.mysql.execute(f"UPDATE t_users_info SET deleted_on = %s AND deleted_on = 0 AND uid IN ({','.join(uids)})", t)
+            return True
+        return False
+    except:
+        log.error(traceback.format_exc())
+        return False
+
+
+def set_super_sell(uids, super_sell:int=1) -> int :
+    t, uids_type = int(time.time()), type(uids)
+    if uids_type == int or uids_type == str:
+        uids = [str(uids)]
+    elif uids_type == tuple or uids_type == list:
+        uids = [str(uid) for uid in uids]
+    else:
+        raise ValueError("uid type error")
+    try:
+        effect = db.mysql.execute_rowcount("UPDATE t_users SET super_sell = %s, modified_on = %s "
+                                           f"WHERE deleted_on = 0 AND uid IN ({','.join(uids)})", super_sell, t)
+        return effect
+    except:
+        return -1
+
+
+def get_user_account() -> int:
+    return db.mysql.get("SELECT COUNT(*) FROM t_users WHERE deleted_on = 0 ")['COUNT(*)']
+
+
+def get_24h_register_account() -> int:
+    now = int(time.time())
+    before_24h = now - 86400
+    return db.mysql.get("SELECT COUNT(*) FROM t_users WHERE deleted_on = 0 AND created_on >= %s ", before_24h)['COUNT(*)']
+
+
+def get_7d_register_account() -> int:
+    now = int(time.time())
+    before_7d = now - 86400 * 7
+    return db.mysql.get("SELECT COUNT(*) FROM t_users WHERE deleted_on = 0 AND created_on >= %s ", before_7d)['COUNT(*)']
+
+
+def get_30d_register_account() -> int:
+    now = int(time.time())
+    before_30d = now - 86400 * 30
+    return db.mysql.get("SELECT COUNT(*) FROM t_users WHERE deleted_on = 0 AND created_on >= %s ", before_30d)['COUNT(*)']

@@ -1,0 +1,355 @@
+<main>
+    <div class="container-fluid">
+        <h1 class="mt-4">用户列表</h1>
+        <ol class="breadcrumb mb-4">
+            <li class="breadcrumb-item"><a href="/index">Proxy302</a></li>
+            <li class="breadcrumb-item active">用户列表</li>
+        </ol>
+        <div class="row">
+            <div class="col-lg-5">
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <i class="fa fa-calculator"></i>
+                        用户数量汇总
+                    </div>
+                    <div class="card-body" style="height: 150px;">
+                        <div class="row">
+                            <div class="col-6" style="font-size: 30px;">
+                                用户总数: <span style="font-size: 50px;" id="showAllAccount"></span>
+                            </div>
+                            <div class="col-6">
+                                <div class="row">
+                                    <div class="col-8" style="text-align: right;">24小时用户注册数:</div> <div class="col-2"><span id="show24hAccount"></span></div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-8" style="text-align: right;">7天用户注册数:</div> <div class="col-2"><span id="show7dAccount"></span></div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-8" style="text-align: right;">30天用户注册数:</div> <div class="col-2"><span id="show30dAccount"></span></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+<!--                    <div class="card-footer small text-muted">Updated yesterday at 11:59 PM</div>-->
+                </div>
+            </div>
+            <div class="col-lg-7">
+                <div class="alert alert-danger alert-dismissible" role="alert" id="errTipBox" hidden>
+                    <button type="button" class="close" style="outline: none;"
+                            onclick="document.getElementById('errTipBox').hidden = true;"><span>&times;</span></button>
+                    <span id="errTip"></span>
+                </div>
+                <div class="alert alert-success alert-dismissible" role="alert" id="sucTipBox" hidden>
+                    <button type="button" class="close" style="outline: none;"
+                            onclick="document.getElementById('sucTipBox').hidden = true;"><span>&times;</span></button>
+                    <span id="sucTip"></span>
+                </div>
+            </div>
+<!--            <div class="col-lg-7">-->
+<!--                <div class="card mb-4">-->
+<!--                    <div class="card-header">-->
+<!--                        <i class="fa fa-user-plus"></i>-->
+<!--                        30天新增用户-->
+<!--                    </div>-->
+<!--                    <div class="card-body" style="height: 150px;">-->
+
+<!--                    </div>-->
+<!--&lt;!&ndash;                    <div class="card-footer small text-muted">Updated yesterday at 11:59 PM</div>&ndash;&gt;-->
+<!--                </div>-->
+<!--            </div>-->
+        </div>
+        <div class="card mb-4">
+            <div class="card-header">
+                <i class="fa fa-users"></i>
+                用户列表
+                <button style="float:right" onclick="loadClients()">刷新 <i class="fa">&#xf021</i></button>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-bordered" id="_dataTable" width="100%" cellspacing="0">
+                        <thead>
+                            <tr>
+                                <th width="8"></th>
+                                <th>用户名称</th>
+                                <th>用户邮箱</th>
+                                <th>注册时间</th>
+                                <th width="100">用户余额</th>
+                                <th width="50">多卖</th>
+                                <th width="310">操作</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                    <div>
+                        <button class="mt-2 mr-2" type="button" onclick="setSuperSell(0)">批量关闭多卖</button>
+                        <button class="mt-2 mr-2" type="button" onclick="setSuperSell(1)">批量开启多卖</button>
+                        <button class="mt-2 mr-2" type="button" onclick="deleteClients()">批量注销用户</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+
+<!-- Modal -->
+<div class="modal fade" id="chargeBackdrop" data-backdrop="static" data-keyboard="false" tabindex="-1" role="dialog"
+     aria-labelledby="staticBackdropLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="chargeBackdropLabel">改变 <span></span> 的余额</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <input type="text" id="chargeUid" hidden disabled>
+                <input type="number" id="originBalance" hidden disabled>
+                <div class="row">
+                    <div class="col-3">选择类型：</div>
+                    <div class="col-3"><input type="radio" name="chooseValue" id="chooseValueAdd" onchange="balanceOnChange()" checked> <label for="chooseValueAdd">充值</label></div>
+                    <div class="col-3"><input type="radio" name="chooseValue" id="chooseValueSub" onchange="balanceOnChange()"> <label for="chooseValueSub">减少</label></div>
+                </div>
+                <div class="row">
+                    <div class="col-3"><label for="changeValue">输入金额：</label></div>
+                    <div class="col-3"><input type="number" id="changeValue" min="1" onchange="balanceOnChange()"></div>
+                </div>
+                <div class="row">
+                    <div class="col-3">改变后余额：</div>
+                    <div class="col-3" id="resultBalance"></div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-dismiss="modal">关闭</button>
+                <button type="button" class="btn btn-primary" onclick="chargeSubmit()">提交</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<script>
+    let _cookies_str = document.cookie;   // 获取cookie
+    let login_token = _cookies_str.split("admin_login_token=")[1].split(";")[0]    //在cookie中得到 login_token
+    let data_table =  $('#_dataTable').DataTable({
+        "columns": [
+            {"orderable":false}, null, null, null, null, null, {"orderable":false}
+        ],
+        "order": [[ 3, 'desc' ]],
+        "language":{
+            "sProcessing": "处理中...",
+            "sLengthMenu": "显示 _MENU_ 项结果",
+            "sSearch": "搜索:",
+            "sInfo": "显示  第 _START_ 至 _END_ 项结果，共 _TOTAL_ 项",
+            "sInfoEmpty": "显示  第 0 至 0 项结果，共 0 项",
+            "sZeroRecords": "没有匹配结果",
+            "oPaginate": {
+                "sFirst": "首页",
+                "sPrevious": "上一页",
+                "sNext": "下一页",
+                "sLast": "末页"
+            },
+        }
+    });
+
+
+    loadClients();
+    loadAccount();
+
+
+    function showErrorTip(inner_html) {
+        document.getElementById("sucTipBox").hidden = true;
+        document.getElementById("errTip").innerHTML = inner_html;
+        document.getElementById("errTipBox").hidden = false;
+    }
+
+    function showSucceedTip(inner_html) {
+        document.getElementById("errTipBox").hidden = true;
+        document.getElementById("sucTip").innerHTML = inner_html;
+        document.getElementById("sucTipBox").hidden = false;
+    }
+
+
+    function loadClients() {
+        axios.get("/api/clients/all", {headers: {token: login_token}}).then(res => {
+            if (res.data.code === 0) {
+                data_table.clear();
+                let rows_data = [];
+                res.data.data.clients.forEach(item => {
+                    let choose_btn = "<input type='checkbox' name='ChooseClients' value='" + item.uid + "_" + item.email + "'/>"
+                    let control_data = "<div>" +
+                        "<button type='button' onclick='showChargeModal(" + item.uid + ", \"" + item.email + "\"," + item.balance + ")' class='ml-2 mr-2'>改变余额</button>" +
+                        "<button type='button' onclick='changeSuperSellSubmit([" + item.uid + "], " + (item.super_sell ? "0" : "1") + ", [\"" + item.email + "\"])' class='ml-2 mr-2'>" + (item.super_sell ? "关闭" : "开启") + "多卖</button>" +
+                        "<button type='button' onclick='deleteClientsSubmit([" + item.uid + "], [\"" + item.email + "\"])' class='ml-2 mr-2'>注销用户</button>" +
+                        "</div>"
+                    rows_data.push([choose_btn, item.name, item.email, formatDate(item.created_on * 1000),  item.balance,
+                                    item.super_sell ? "<span style='color: limegreen'>是</span>" : "<span style='color: orange'>否</span>", control_data]);
+                })
+                data_table.rows.add(rows_data).draw();
+            } else {
+                console.log(err.data.msg)
+                // alertMsg(document.getElementById('errorAlert'), 3000, res.data.msg)
+            }
+        }).catch(err => {
+            // alertMsg(document.getElementById('errorAlert'), 3000, err)
+            console.log(err)
+        })
+    }
+
+    function loadAccount() {
+        axios.get("/api/clients/account", {headers: {token: login_token}}).then(res => {
+            if (res.data.code === 0) {
+                document.getElementById("showAllAccount").innerText = res.data.data.account;
+                document.getElementById("show24hAccount").innerText = res.data.data['24h_account'];
+                document.getElementById("show7dAccount").innerText = res.data.data['7d_account'];
+                document.getElementById("show30dAccount").innerText = res.data.data['30d_account'];
+            } else {
+                console.log(err.data.msg)
+                // alertMsg(document.getElementById('errorAlert'), 3000, res.data.msg)
+            }
+        }).catch(err => {
+            // alertMsg(document.getElementById('errorAlert'), 3000, err)
+            console.log(err)
+        })
+    }
+
+    function showChargeModal(uid, email, balance) {
+        $('#chargeBackdropLabel>span').text(email);
+        document.getElementById("chargeUid").value = uid;
+        document.getElementById("originBalance").value = balance;
+        document.getElementById("changeValue").value = 0;
+        $('#chargeBackdrop').modal('show')
+    }
+
+    function balanceOnChange() {
+        let origin_val = document.getElementById("originBalance").value;
+        let charge_value = document.getElementById("changeValue").value;
+        if (document.getElementById("chooseValueSub").checked){
+            charge_value *= -1;
+        }
+       let result_value = Number(origin_val) + Number(charge_value)
+        document.getElementById("resultBalance").innerText = result_value > 0 ? result_value : 0;
+    }
+
+    function chargeSubmit() {
+        let uid = document.getElementById("chargeUid").value;
+        let charge_value = document.getElementById("changeValue").value;
+        if (charge_value < 1){
+            alert("输入金额有误")
+            return
+        }
+        if (document.getElementById("chooseValueSub").checked){
+            charge_value *= -1;
+        }
+        let post_data = new URLSearchParams();
+        post_data.append("uid", uid);
+        post_data.append("value", charge_value);
+        axios.post("/api/clients/charge", post_data, {
+            headers: {token: login_token},      // 把token 放在请求头中，验证账号登录（下同）
+        }).then(res => {
+            // console.log(res)
+             if (res.data.code === 0){
+                 showSucceedTip("充值成功")
+                 loadClients()
+            } else {
+                 showErrorTip(res.data.msg)
+            }
+        }).catch(err => {
+            console.log(err);
+            showErrorTip("网络连接失败")
+        })
+        $('#chargeBackdrop').modal('hide')
+    }
+
+    function setSuperSell(super_sell) {
+        let uids = [];
+        let emails = [];
+        document.getElementsByName("ChooseClients").forEach(item => {
+            if (item.checked){
+                let uid = item.value.split("_")[0];
+                uids.push(uid);
+                emails.push(item.value.replace(uid + "_", ""));
+            }
+        })
+        // console.log(uids)
+        changeSuperSellSubmit(uids, super_sell, emails);
+    }
+
+    function changeSuperSellSubmit(uids, super_sell, emails) {
+        if(uids.length === 0) {
+            alert("没有选择任何用户");
+            return;
+        }
+        let yes = confirm("确定要 " + (super_sell ? "开启" : "关闭") + " 邮箱为：" + emails + " 的多卖权限吗？")
+        if (yes) {
+            let post_data = new URLSearchParams();
+            uids.forEach(uid => {
+                post_data.append('uid', uid)
+            });
+            post_data.append('super_sell', super_sell);
+            axios.post("/api/clients/set_super_sell", post_data, {
+                headers: {token: login_token},      // 把token 放在请求头中，验证账号登录（下同）
+            }).then(res => {
+                // console.log(res)
+                if (res.data.code === 0) {
+                    showSucceedTip("修改成功，" + res.data.data.effect + "条数据受影响。")
+                    loadClients(); loadAccount();
+                } else {
+                    showErrorTip(res.data.msg)
+                }
+            }).catch(err => {
+                console.log(err);
+                showErrorTip("网络连接失败")
+            })
+        }
+    }
+
+    function deleteClients() {
+        let uids = [];
+        let emails = [];
+        document.getElementsByName("ChooseClients").forEach(item => {
+            if (item.checked){
+                let uid = item.value.split("_")[0];
+                uids.push(uid);
+                emails.push(item.value.replace(uid + "_", ""));
+            }
+        })
+        // console.log(uids)
+        deleteClientsSubmit(uids, emails);
+    }
+
+    function deleteClientsSubmit(uids, emails) {
+        if(uids.length === 0) {
+            alert("没有选择任何用户");
+            return;
+        }
+        let yes = confirm("确定要注销邮箱为：" + emails + " 的用户账号吗？")
+        if (yes) {
+            let params = "";
+            uids.forEach(uid => {
+                params += "uid=" + uid.toString() + "&"
+            });
+            axios.delete("/api/clients/delete_clients?" + params, {
+                headers: {token: login_token},      // 把token 放在请求头中，验证账号登录（下同）
+            }).then(res => {
+                // console.log(res)
+                if (res.data.code === 0) {
+                    showSucceedTip("注销成功，" + res.data.data.effect + "条数据受影响。")
+                    loadClients(); loadAccount();
+                } else {
+                    showErrorTip(res.data.msg)
+                }
+            }).catch(err => {
+                console.log(err);
+                showErrorTip("网络连接失败")
+            })
+        }
+    }
+
+</script>
+
+
+<style>
+
+</style>

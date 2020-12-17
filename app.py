@@ -14,6 +14,7 @@ import redis
 import os.path
 
 import db
+from libs.emailer import Emailer
 from route import route_pattern
 
 try:
@@ -48,6 +49,9 @@ class Application(server.Application):
         # mongo 配置
         # self.mongo = pymongo.MongoClient(**self.config['mongo'])
 
+        self.emailer = Emailer(server=self.config['email']['server'], user=self.config['email']['user'],
+                               password=self.config['email']['password'], _from=self.config['email']['from'])
+
         constants.HOST = self.config['server']['host']
         constants.DESTROY_IP_URL = self.config['destroy']['url']
         constants.DESTROY_IP_USERNAME = self.config['destroy']['username']
@@ -56,6 +60,12 @@ class Application(server.Application):
         constants.FEI_SHU['url'] = self.config['feishu']['url']
         constants.FEI_SHU['api_id'] = self.config['feishu']['id']
         constants.FEI_SHU['api_secret'] = self.config['feishu']['secret']
+
+        constants.LOCAL_NETWORK = self.config['server'].get('network', 'http')
+        constants.LOCAL_HOST = self.config['server']['host']
+        constants.EXPORT_HOST = self.config['server']['proxy']
+
+        constants.ADMIN_INIT_PWD = self.config['admin_init_password']
 
         print("startuping...")
 
