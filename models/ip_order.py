@@ -56,3 +56,12 @@ def get_all_ip_order() -> list:
                           # "AND t_ip_orders.payway != 'refund' AND (t_ip_orders.type = '+' OR is_inner = 1)")
 
 
+def get_amount_record() -> dict:
+    not_inner =  db.mysql.get("SELECT SUM(amount) FROM t_ip_orders WHERE deleted_on = 0 AND  status = 1 AND valid = 1 AND is_inner = 0")['SUM(amount)']
+    is_inner = db.mysql.get("SELECT SUM(amount) FROM t_ip_orders WHERE deleted_on = 0 AND  status = 1 AND valid = 1 AND is_inner = 1")['SUM(amount)']
+    return {'total': int(not_inner + is_inner), 'not_inner': int(not_inner), 'is_inner': int(is_inner)}
+
+
+def get_currency_record() -> dict:
+    total = db.mysql.get("SELECT SUM(receive_currency) FROM t_ip_orders WHERE deleted_on = 0 AND status = 1 AND valid = 1")['SUM(receive_currency)']
+    return {'total': int(total)}
