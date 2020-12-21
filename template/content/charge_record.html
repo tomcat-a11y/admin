@@ -40,6 +40,20 @@
             </div>
         </div>
 
+        <div class="row">
+            <div class="col-12">
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <i class="fas fa-chart-bar mr-1"></i>
+                        30天收入汇总
+                    </div>
+                    <div class="card-body">
+                        <canvas id="chart30d" width="100%" height="30"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+
         <div class="card mb-4">
             <div class="card-header">
                 <i class="fas fa-table mr-1"></i>
@@ -94,10 +108,14 @@
         }
     });
 
+    Chart.defaults.global.defaultFontFamily = '-apple-system,system-ui,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif';
+    Chart.defaults.global.defaultFontColor = '#292b2c';
+    var ctx30d = document.getElementById("chart30d");
 
     loadChargeRecord();
     loadCurrency();
     loadAmount();
+    load30dSummary();
 
     function loadChargeRecord() {
         axios.get("/api/record/charge/all", {headers: {token: login_token}}).then(res => {
@@ -119,7 +137,7 @@
     }
 
     function loadCurrency() {
-        axios.get("/api/record/charge/currency", {headers: {token: login_token}}).then(res => {
+        axios.get("/api/record/charge/api/record/charge/", {headers: {token: login_token}}).then(res => {
             if (res.data.code === 0) {
                 document.getElementById("currencyTotal").innerText = "$ " + res.data.data.total;
             } else {
@@ -141,6 +159,60 @@
             }
         }).catch(err => {
             console.log(err)
+        })
+    }
+
+    function draw30dChart(labels, values) {
+        var chart30d = new Chart(ctx30d, {
+            type: 'bar',
+            data: {
+                labels: labels,
+                datasets: [{
+                    backgroundColor: "rgba(2,117,216,1)",
+                    borderColor: "rgba(2,117,216,1)",
+                    data: values,
+                }],
+            },
+            options: {
+                scales: {
+                    xAxes: [{
+                        gridLines: {
+                            display: false   // 不显示背景竖线
+                        },
+                        // ticks: {
+                        //     maxTicksLimit: 6
+                        // }
+                    }],
+                    yAxes: [{
+                        ticks: {
+                            // stepSize: 1
+                        },
+                        gridLines: {
+                            display: true    // 显示背景横行
+                        }
+                    }],
+                },
+                legend: {
+                    display: false   // 不显示每个颜色代表什么
+                }
+            }
+        });
+    }
+
+    function load30dSummary() {
+        let time_zone_offset = new Date().getTimezoneOffset().toString();
+        axios.get("/api/record/charge/30d_currency_summary?time_zone_offset=" + time_zone_offset, {
+            headers: {token: login_token}
+        }).then(res => {
+            console.log(res);
+            if(res.data.code === 0) {
+                draw30dChart(res.data.data.labels, res.data.data.values);
+
+            } else {
+                console.log(res.data.msg);
+            }
+        }).catch( err => {
+            console.log(err);
         })
     }
 

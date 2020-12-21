@@ -43,13 +43,14 @@
                     <table class="table table-bordered" id="_dataTable" width="100%" cellspacing="0">
                         <thead>
                             <tr>
+                                <th width="40">ID</th>
                                 <th>用户邮箱</th>
                                 <th>IP</th>
                                 <th>代理地址:端口:用户名:密码</th>
                                 <th>国家 - 州/省 - 城市</th>
                                 <th width="80">网络类型</th>
                                 <th>创建时间</th>
-                                <th width="60">状态</th>
+                                <th width="140">状态</th>
                             </tr>
                         </thead>
                         <tbody></tbody>
@@ -127,9 +128,10 @@
                         state_str = "不健康";
                         state_color = "orange";
                     }
+                    let state_data = "expired=" + item.expired + ";status=" + item.status + ";health=" + item.health + ";online=" + item.online
                     rows_data.push([
-                        item.email,item.ip_addr, url_port_username_password, area_str, item.network.toUpperCase(),
-                        create_date, "<span style='color: " + state_color + "'>" + state_str + "</span>"
+                        item.id, item.email, item.ip_addr, url_port_username_password, area_str, item.network.toUpperCase(),
+                        create_date, "<span style='color: " + state_color + "'>" + state_str + "</span><span style='font-size: small'>" + state_data + "</span>"
                     ]);
 
                 })
@@ -152,7 +154,6 @@
             console.log(res);
             if(res.data.code === 0) {
                 draw24hChart(res.data.data.labels, res.data.data.values);
-
             } else {
             }
         }).catch( err => {
@@ -197,7 +198,7 @@
                     }],
                     yAxes: [{
                         ticks: {
-                            stepSize: 1  // y轴间距1， 这样不会出现浮点
+                            // stepSize: 1  // y轴间距1， 这样不会出现浮点
                         },
                         gridLines: {
                             display: true    // 显示背景横行
@@ -234,7 +235,7 @@
                     }],
                     yAxes: [{
                         ticks: {
-                            stepSize: 1
+                            // stepSize: 1
                         },
                         gridLines: {
                             display: true    // 显示背景横行

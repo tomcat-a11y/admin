@@ -1,8 +1,12 @@
 import os
 import traceback
+
+import pytz
 import time
 import datetime
 import re
+from dateutil.relativedelta import relativedelta
+
 import db
 from constants import BASE_DIR
 from utils import loggers
@@ -57,11 +61,23 @@ def get_all_ip_order() -> list:
 
 
 def get_amount_record() -> dict:
-    not_inner =  db.mysql.get("SELECT SUM(amount) FROM t_ip_orders WHERE deleted_on = 0 AND  status = 1 AND valid = 1 AND is_inner = 0")['SUM(amount)']
-    is_inner = db.mysql.get("SELECT SUM(amount) FROM t_ip_orders WHERE deleted_on = 0 AND  status = 1 AND valid = 1 AND is_inner = 1")['SUM(amount)']
+    not_inner =  db.mysql.get("SELECT SUM(amount) FROM t_ip_orders WHERE deleted_on = 0 AND  status = 1 AND valid = 1 AND is_inner = 0 AND payway != 'refund' AND payway != 'buy' ")['SUM(amount)']
+    is_inner = db.mysql.get("SELECT SUM(amount) FROM t_ip_orders WHERE deleted_on = 0 AND  status = 1 AND valid = 1 AND is_inner = 1 AND payway != 'refund' AND payway != 'buy' ")['SUM(amount)']
     return {'total': int(not_inner + is_inner), 'not_inner': int(not_inner), 'is_inner': int(is_inner)}
 
 
 def get_currency_record() -> dict:
     total = db.mysql.get("SELECT SUM(receive_currency) FROM t_ip_orders WHERE deleted_on = 0 AND status = 1 AND valid = 1")['SUM(receive_currency)']
     return {'total': int(total)}
+
+
+def get_30d_currency_record(time_zone_offset:int=0) -> dict:
+    day, today = 30,  (datetime.datetime.now(pytz.timezone('Etc/GMT+0')) - relativedelta(minutes=time_zone_offset)).date()   #date.today()
+    before_30day_dict = {datetime.date.isoformat(today + relativedelta(days=-i)): 0 for i in range(day + 1)}
+    group = db.mysql.query("SELECT FROM_UNIXTIME(created_on - %s,'%%Y-%%m-%%d') AS date, SUM(receive_currency) AS num FROM t_ip_orders "
+                           "WHERE deleted_on = 0 AND status = 1 AND valid = 1 AND FROM_UNIXTIME(created_on - %s,'%%Y-%%m-%%d') >= DATE(%s) "
+                           "GROUP BY FROM_UNIXTIME(created_on - %s,'%%Y-%%m-%%d');", time_zone_offset * 60, time_zone_offset * 60, datetime.date.isoformat(today + relativedelta(days=-day-1)), time_zone_offset * 60)
+    for g in group:
+        before_30day_dict[g['date']] = g['num']
+    return before_30day_dict
+

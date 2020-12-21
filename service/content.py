@@ -36,6 +36,9 @@ class ChargeRecordApiHandler(WebBaseHandler):
                 currency = get_currency_record()
                 print(currency)
                 self.return_success(currency)
+            elif _url.lower() == "30d_currency_summary":
+                summary = get_30d_currency_record()
+                self.return_success({'labels': list(summary.keys())[::-1], 'values': list([int(i) for i in summary.values()])[::-1]})
             elif _url.lower() == "amount":
                 amount = get_amount_record()
                 print(amount)
