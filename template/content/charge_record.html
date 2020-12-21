@@ -137,7 +137,7 @@
     }
 
     function loadCurrency() {
-        axios.get("/api/record/charge/api/record/charge/", {headers: {token: login_token}}).then(res => {
+        axios.get("/api/record/charge/currency", {headers: {token: login_token}}).then(res => {
             if (res.data.code === 0) {
                 document.getElementById("currencyTotal").innerText = "$ " + res.data.data.total;
             } else {
