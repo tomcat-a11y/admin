@@ -30,7 +30,8 @@ def get_all_machines() -> list:
 
 def get_all_user_tokens() -> list:
     return db.mysql.query("SELECT t_proxy_ips.id, email, t_user_tokens.created_on, username, passwd, url, t_proxy_ips.forward_port, "
-                          "network, INET_NTOA(ip_addr) as ip_addr, pm_id, expired, online, status, health, "
+                          "network, INET_NTOA(ip_addr) as ip_addr, pm_id, expired, online, status, health, pm_id, "
+                          "t_proxy_ips.created_on as proxy_created_on, t_proxy_ips.modified_on as proxy_modified_on, "
                           "t_geo_country.name as country_name, t_geo_country.code as country_code,"
                           "t_geo_state.name as state_name, t_geo_state.code as state_code,"
                           "t_geo_city.name as city_name  FROM t_user_tokens "

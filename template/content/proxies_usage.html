@@ -47,6 +47,7 @@
                                 <th>用户邮箱</th>
                                 <th>IP</th>
                                 <th>代理地址:端口:用户名:密码</th>
+                                <th>机器ID:端口</th>
                                 <th>国家 - 州/省 - 城市</th>
                                 <th width="80">网络类型</th>
                                 <th>创建时间</th>
@@ -65,7 +66,7 @@
     let _cookies_str = document.cookie;   // 获取cookie
     let login_token = _cookies_str.split("login_token=")[1].split(";")[0]    //在cookie中得到 login_token
     let data_table =  $('#_dataTable').DataTable({
-        "order": [[ 5, 'desc' ]],
+        "order": [[ 7, 'desc' ]],
         "language":{
             "sProcessing": "处理中...",
             "sLengthMenu": "显示 _MENU_ 项结果",
@@ -128,10 +129,13 @@
                         state_str = "不健康";
                         state_color = "orange";
                     }
+                    let health_elapsed_time = Number(item.proxy_modified_on) - Number(item.proxy_created_on)
                     let state_data = "expired=" + item.expired + ";status=" + item.status + ";health=" + item.health + ";online=" + item.online
                     rows_data.push([
-                        item.id, item.email, item.ip_addr, url_port_username_password, area_str, item.network.toUpperCase(),
-                        create_date, "<span style='color: " + state_color + "'>" + state_str + "</span><span style='font-size: small'>" + state_data + "</span>"
+                        item.id, item.email, item.ip_addr, url_port_username_password, item.pm_id + ":" + item.forward_port, area_str, item.network.toUpperCase(), create_date,
+                        "<span style='color: " + state_color + "'>" + state_str + "</span>" +
+                        "<span style='margin-left: 5px; font-size: small'>存活时间：" + health_elapsed_time + "秒</span>" +
+                        "<span style='font-size: small'>" + state_data + "</span>"
                     ]);
 
                 })
