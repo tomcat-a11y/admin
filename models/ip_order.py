@@ -57,7 +57,7 @@ def get_all_ip_order() -> list:
                           "FROM t_ip_orders LEFT JOIN t_users ON t_users.uid = t_ip_orders.uid "
                           "LEFT JOIN t_payways ON t_payways.payway = t_ip_orders.payway "
                           "WHERE t_ip_orders.deleted_on = 0 AND status > 0 AND valid = 1 "
-                          "AND (payway != 'buy' OR payway != 'refund') ORDER BY orderid DESC")
+                          "AND t_ip_orders.payway != 'buy' AND t_ip_orders.payway != 'refund' ORDER BY orderid DESC")
                           # "AND t_ip_orders.payway != 'refund' AND (t_ip_orders.type = '+' OR is_inner = 1)")
 
 

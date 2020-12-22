@@ -129,12 +129,20 @@
                         state_str = "不健康";
                         state_color = "orange";
                     }
-                    let health_elapsed_time = Number(item.proxy_modified_on) - Number(item.proxy_created_on)
+                    let stop_time = Number(item.proxy_modified_on);
+                    if(state_str === "正常"){
+                        stop_time = parseInt(new Date().getTime() / 1000);
+                    }
+                    let health_elapsed_time = stop_time - Number(item.proxy_created_on);
+                    let health_elapsed_hour = parseInt(health_elapsed_time / (60 * 60));
+                    let health_elapsed_minute = parseInt((health_elapsed_time - health_elapsed_hour * 60 *60) / 60);
+                    let health_elapsed_second = parseInt(health_elapsed_time - health_elapsed_hour * 60 * 60 - health_elapsed_minute * 60);
+                    let health_elapsed_str = health_elapsed_hour + "时" + health_elapsed_minute + "分" + health_elapsed_second + "秒";
                     let state_data = "expired=" + item.expired + ";status=" + item.status + ";health=" + item.health + ";online=" + item.online
                     rows_data.push([
                         item.id, item.email, item.ip_addr, url_port_username_password, item.pm_id + ":" + item.forward_port, area_str, item.network.toUpperCase(), create_date,
                         "<span style='color: " + state_color + "'>" + state_str + "</span>" +
-                        "<span style='margin-left: 5px; font-size: small'>存活时间：" + health_elapsed_time + "秒</span>" +
+                        "<span style='margin-left: 5px; font-size: small'>存活：" + health_elapsed_str + "</span>" +
                         "<span style='font-size: small'>" + state_data + "</span>"
                     ]);
 
