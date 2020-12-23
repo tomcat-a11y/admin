@@ -11,14 +11,16 @@ class ClientsApiHandler(WebBaseHandler):
         aid = self.check_header()
         if aid:
             if _url.lower() == "all":
-                users_list = get_all_users()
+                def currency_to_int(x):
+                    x['currency_sum'] = int(x['currency_sum'])
+                    return x
+                users_list = [currency_to_int(i) for i in get_all_users()]
                 self.return_success({'clients': users_list})
             elif _url.lower() == "account":
                 self.return_success({'account': get_user_account(),
                                      '24h_account': get_24h_register_account(),
                                      '7d_account': get_7d_register_account(),
                                      '30d_account': get_30d_register_account(),})
-
 
     def post(self, _url:str):
         aid = self.check_header()

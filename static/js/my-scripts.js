@@ -33,3 +33,54 @@ function formatDate(needTime) {
     let s = time.getSeconds();
     return y+'-'+add0(m)+'-'+add0(d)+' '+add0(h)+':'+add0(mm)+':'+add0(s);
 }
+
+/*
+取get参数，
+variable: 参数的key
+ */
+function getQueryVariable(variable){
+   var query = window.location.search.substring(1);
+   var vars = query.split("&");
+   for (var i=0;i<vars.length;i++) {
+           var pair = vars[i].split("=");
+           if(pair[0] == variable){return pair[1];}
+   }
+   return false;
+}
+
+/*
+货币缩写转符号
+currency_type： 货币类型的缩写
+ */
+function currencySymbol(currency_type) {
+    if(currency_type.length === 0)
+        return "";
+    else{
+        symbol = {
+            'cny': "￥",
+            'usd': "$",
+        }
+        currency_symbol = symbol[currency_type.toString().toLowerCase()]
+        if(typeof(currency_symbol) == "undefined"){
+            return "";
+        } else {
+            return currency_symbol;
+        }
+    }
+}
+
+
+
+function copyToClip(content, message) {
+    var aux = document.createElement("input");
+    aux.setAttribute("value", content);
+    document.body.appendChild(aux);
+    aux.select();
+    document.execCommand("copy");
+    document.body.removeChild(aux);
+    if (message == null) {
+        alert("复制成功");
+    } else {
+        alert(message);
+    }
+}

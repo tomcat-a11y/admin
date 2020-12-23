@@ -10,9 +10,13 @@ log = loggers.use("mysql", os.path.join(BASE_DIR, "log/clients.log"))
 
 
 def get_all_users() -> list:
-    return db.mysql.query("SELECT t_users.uid, name, email, t_users.created_on, balance, super_sell FROM t_users "
-                          "LEFT JOIN t_users_info ON t_users.uid = t_users_info.uid WHERE t_users.deleted_on = 0 "
-                          "ORDER BY t_users.created_on DESC ")
+    return db.mysql.query("SELECT t_users.uid, name, email, t_users.created_on, t_users_info.balance, super_sell, "
+                          "SUM(receive_currency) AS currency_sum FROM t_users "
+                          "LEFT JOIN t_users_info ON t_users.uid = t_users_info.uid "
+                          "LEFT JOIN t_ip_orders ON t_ip_orders.uid = t_users.uid "
+                          "WHERE t_users.deleted_on = 0 AND status = 1 AND valid = 1 AND is_inner = 0 "
+                          "GROUP BY t_users.uid, name, email, t_users.created_on, balance, super_sell "
+                          "ORDER BY MIN(t_users.created_on) DESC ")
 
 def delete_users(uids) -> bool:
     t, uids_type = int(time.time()), type(uids)

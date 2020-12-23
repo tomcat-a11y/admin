@@ -100,7 +100,7 @@ class MachinePortApiHandler(WebBaseHandler):
                 non_using_ports = [int(i) for i in self.get_argument('non_using_ports', "").split(",")]
                 using_ports = list(set(open_ports) - set(non_using_ports))
                 using_ports.sort()
-            print(using_ports)
+            log.info(f"upload using port :{using_ports}")
         except ValueError:
             err = constants.ERR_ARGUMENT_TYPE
             self.write({'code': err[0], 'msg': err[1], 'data': {}})
@@ -113,7 +113,7 @@ class MachinePortApiHandler(WebBaseHandler):
             else:
                 machine_using_ports = get_machine_using_port(machine['id'])
                 machine_using_ports.sort()
-                print(machine_using_ports)
+                log.info(f"machine using port :{machine_using_ports}")
                 not_online_but_using_ports = list(set(using_ports) - set(machine_using_ports))   # 已经过期但是没有释放的端口
                 not_online_but_using_ports.sort()
                 online_but_not_using_ports = list(set(machine_using_ports) - set(using_ports))   # 已经释放但是还没有过期的端口
