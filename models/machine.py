@@ -67,11 +67,17 @@ def change_proxy_ip_health(pi_id: int, health: bool) -> bool:
 
 
 def get_proxy_ip_with_id(pi_id: int) -> dict:
-    return db.mysql.get("SELECT t_proxy_ips.id, t_users.name, t_users.email, t_proxy_ips.created_on, "
+    return db.mysql.get("SELECT t_proxy_ips.id, t_proxy_ips.created_on, "
                         "online, status, health, ip_addr, pm_id FROM t_proxy_ips "
-                        "LEFT JOIN t_users ON t_users.uid = t_proxy_ips.uid "
                         "LEFT JOIN t_ips ON t_ips.id = t_proxy_ips.ip_id " 
-                        "WHERE deleted_on = 0 AND id = %s ORDER BY created_on DESC LIMIT 1", pi_id)
+                        "WHERE t_proxy_ips.deleted_on = 0 AND t_proxy_ips.id = %s "
+                        "ORDER BY t_proxy_ips.created_on DESC LIMIT 1", pi_id)
+
+
+def get_user_token_by_pi_id(pi_id: int) -> list:
+    return db.mysql.query("SELECT t_users.name, t_users.email, t_user_tokens.id FROM t_user_tokens "
+                          "LEFT JOIN t_users ON t_user_tokens.uid = t_users.uid "
+                          "WHERE t_user_tokens.deleted_on = 0 AND pi_id = %s", pi_id)
 
 
 def get_machine_by_ip_addr(ip_addr_code: int) -> dict:

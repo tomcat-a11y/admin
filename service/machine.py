@@ -73,17 +73,6 @@ class HealthReportApiHandler(WebBaseHandler):
             err = constants.ERR_ARGUMENT_MISSING
             self.write({'code': err[0], 'msg': err[1] + ":task_id", 'data': {}})
             return
-        if not health:
-            p_ip = get_proxy_ip_with_id(task_id)
-            if p_ip['health'] == 1 and p_ip['status'] == 1 and p_ip['online'] == 1:
-                t = int(time.time())
-                alive_time = t - p_ip['created_on']
-                if alive_time <= constants.PROXY_ALIVE:
-                    machine_ip = self.request.remote_ip
-                    proxy_ip = str(ipaddress.ip_address(p_ip.get('ip_addr', 0)))
-                    self.feishu.sendText(f"用户: {p_ip.get('name', '')}({p_ip.get('email', '')})"
-                                         f"{machine_ip}机器 代理IP:{proxy_ip} \n"
-                                         f"存活时间{alive_time} 低于{constants.PROXY_ALIVE}秒 \n")
         if change_proxy_ip_health(task_id, health):
             log.info(f"request {constants.DESTROY_IP_URL}   pi_id={task_id}  "
                      f" auth({constants.DESTROY_IP_USERNAME}:{constants.DESTROY_IP_PASSWORD})")
@@ -93,6 +82,20 @@ class HealthReportApiHandler(WebBaseHandler):
         else:
             err = constants.ERR_INTERNAL_ERROR
             self.write({'code': err[0], 'msg': err[1], 'data': {}})
+        ## 发送飞书
+        if not health:
+            p_ip = get_proxy_ip_with_id(task_id)
+            if p_ip['health'] == 1 and p_ip['status'] == 1 and p_ip['online'] == 1:
+                t = int(time.time())
+                alive_time = t - p_ip['created_on']
+                if alive_time <= constants.PROXY_ALIVE:
+                    user_tokens = get_user_token_by_pi_id(p_ip['id'])
+                    using_this_proxy_users = [i['email'] for i in user_tokens]
+                    machine_ip = self.request.remote_ip
+                    proxy_ip = str(ipaddress.ip_address(p_ip.get('ip_addr', 0)))
+                    self.feishu.sendText(f"{machine_ip}机器 代理IP:{proxy_ip} \n"
+                                         f"存活时间{alive_time} 低于{constants.PROXY_ALIVE}秒 \n"
+                                         f"用户: {', '.join(using_this_proxy_users)}")
 
 
 class MachinePortApiHandler(WebBaseHandler):
