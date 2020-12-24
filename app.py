@@ -15,6 +15,7 @@ import os.path
 
 import db
 from libs.emailer import Emailer
+from libs.feishu import FeiShu
 from route import route_pattern
 
 try:
@@ -60,6 +61,8 @@ class Application(server.Application):
         constants.FEI_SHU['url'] = self.config['feishu']['url']
         constants.FEI_SHU['api_id'] = self.config['feishu']['id']
         constants.FEI_SHU['api_secret'] = self.config['feishu']['secret']
+
+        self.feishu = FeiShu(url=constants.FEI_SHU['url'])
 
         constants.LOCAL_NETWORK = self.config['server'].get('network', 'http')
         constants.LOCAL_HOST = self.config['server']['host']

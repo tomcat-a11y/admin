@@ -24,8 +24,10 @@ FEI_SHU = {
     'url': "",
     'api_id': "",
     'api_secret': "",
-    'headers': {'Content-Type': "application/json"}
 }
+
+""" 报警 """
+PROXY_ALIVE = 180
 
 """ Tornado Server 定义 """
 # 接收到关闭信号后多少秒后才真正重启

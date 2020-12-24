@@ -73,6 +73,17 @@ class HealthReportApiHandler(WebBaseHandler):
             err = constants.ERR_ARGUMENT_MISSING
             self.write({'code': err[0], 'msg': err[1] + ":task_id", 'data': {}})
             return
+        if not health:
+            p_ip = get_proxy_ip_with_id(task_id)
+            if p_ip['health'] == 1 and p_ip['status'] == 1 and p_ip['online'] == 1:
+                t = int(time.time())
+                alive_time = t - p_ip['created_on']
+                if alive_time <= constants.PROXY_ALIVE:
+                    machine_ip = self.request.remote_ip
+                    proxy_ip = str(ipaddress.ip_address(p_ip.get('ip_addr', 0)))
+                    self.feishu.sendText(f"用户: {p_ip.get('name', '')}({p_ip.get('email', '')})"
+                                         f"{machine_ip}机器 代理IP:{proxy_ip} \n"
+                                         f"存活时间{alive_time} 低于{constants.PROXY_ALIVE}秒 \n")
         if change_proxy_ip_health(task_id, health):
             log.info(f"request {constants.DESTROY_IP_URL}   pi_id={task_id}  "
                      f" auth({constants.DESTROY_IP_USERNAME}:{constants.DESTROY_IP_PASSWORD})")
@@ -120,26 +131,13 @@ class MachinePortApiHandler(WebBaseHandler):
                 online_but_not_using_ports.sort()
                 try:
                     # 之后接入飞书警报
-                    contents = [[{'tag': "text", 'text': f"机器 编号:{machine['id']}   IP:{str(ip_address)}"}]]
+                    contents = f"端口检查发现异常\n机器 编号:{machine['id']}   IP:{str(ip_address)}"
                     if not_online_but_using_ports:
-                        contents.append([{'tag': "text", 'text': f"已经过期但是没有释放的端口{not_online_but_using_ports}"}])
-                    if online_but_not_using_ports:
-                        contents.append([{'tag': "text", 'text': f"\n已经释放但是还没有过期的端口{online_but_not_using_ports}"}])
-                    fei_shu = constants.FEI_SHU
-                    fei_shu_post_data = {
-                        'msg_type': "text",
-                        'content': {
-                            'post': {
-                                'zh_cn': {
-                                    'title': "端口检查发现异常",
-                                    'content': contents
-                                }
-                            }
-                        }
-                    }
-                    log.info(f"request  {fei_shu['url']}  data:{fei_shu_post_data}")
-                    res = requests.post(url=fei_shu['url'], headers=fei_shu['headers'], data=fei_shu_post_data)
-                    if res.status_code == 200 and res.json()['code'] == 0:
+                        contents += f"\n已经过期但是没有释放的端口{not_online_but_using_ports} "
+                        if online_but_not_using_ports:
+                            contents += f"\n已经释放但是还没有过期的端口{online_but_not_using_ports} "
+                    res = self.feishu.sendText(contents)
+                    if res:
                         data = {'online_but_not_using_ports': online_but_not_using_ports,
                                 'not_online_but_using_ports': not_online_but_using_ports,
                                 'res_txt': res.text}

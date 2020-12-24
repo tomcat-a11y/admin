@@ -66,6 +66,14 @@ def change_proxy_ip_health(pi_id: int, health: bool) -> bool:
         return False
 
 
+def get_proxy_ip_with_id(pi_id: int) -> dict:
+    return db.mysql.get("SELECT t_proxy_ips.id, t_users.name, t_users.email, t_proxy_ips.created_on, "
+                        "online, status, health, ip_addr, pm_id FROM t_proxy_ips "
+                        "LEFT JOIN t_users ON t_users.uid = t_proxy_ips.uid "
+                        "LEFT JOIN t_ips ON t_ips.id = t_proxy_ips.ip_id " 
+                        "WHERE deleted_on = 0 AND id = %s ORDER BY created_on DESC LIMIT 1", pi_id)
+
+
 def get_machine_by_ip_addr(ip_addr_code: int) -> dict:
     """
     通过IP地址获取对应的机器的信息
@@ -76,6 +84,19 @@ def get_machine_by_ip_addr(ip_addr_code: int) -> dict:
                         "t_proxy_machines.deleted_on as deleted_on "
                         "FROM t_proxy_machines LEFT JOIN t_ips ON t_proxy_machines.ip_id = t_ips.id "
                         "WHERE t_ips.ip_addr = %s AND t_proxy_machines.deleted_on = 0", ip_addr_code)
+
+
+def get_machine_by_id(pm_id: int) -> dict:
+    """
+    通过IP地址获取对应的机器的信息
+    :param ip_addr:  已经转换为int类型ip地址
+    :return:
+    """
+    return db.mysql.get("SELECT t_proxy_machines.id as id, ip_addr, is_linux, forward_port_start, forward_port_end, "
+                        "t_proxy_machines.deleted_on as deleted_on "
+                        "FROM t_proxy_machines LEFT JOIN t_ips ON t_proxy_machines.ip_id = t_ips.id "
+                        "WHERE t_proxy_machines.id = %s AND t_proxy_machines.deleted_on = 0", pm_id)
+
 
 
 def get_machine_using_port(machine_id: int) -> list:
