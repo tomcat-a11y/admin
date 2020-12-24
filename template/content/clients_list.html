@@ -73,7 +73,7 @@
                                 <th>用户名称</th>
                                 <th>用户邮箱</th>
                                 <th>注册时间</th>
-                                <th>充值总额</th>
+                                <th width="100">充值总额</th>
                                 <th width="100">用户余额</th>
                                 <th width="50">多卖</th>
                                 <th width="310">操作</th>
@@ -184,7 +184,7 @@
                         "<button type='button' onclick='changeSuperSellSubmit([" + item.uid + "], " + (item.super_sell ? "0" : "1") + ", [\"" + item.email + "\"])' class='ml-2 mr-2'>" + (item.super_sell ? "关闭" : "开启") + "多卖</button>" +
                         "<button type='button' onclick='deleteClientsSubmit([" + item.uid + "], [\"" + item.email + "\"])' class='ml-2 mr-2'>注销用户</button>" +
                         "</div>"
-                    rows_data.push([choose_btn, item.name, item.email, formatDate(item.created_on * 1000), item.currency_sum, item.balance,
+                    rows_data.push([choose_btn, item.name, item.email, formatDate(item.created_on * 1000), item.currency_sum + " $", item.balance,
                                     item.super_sell ? "<span style='color: limegreen'>是</span>" : "<span style='color: orange'>否</span>", control_data]);
                 })
                 data_table.rows.add(rows_data).draw();
