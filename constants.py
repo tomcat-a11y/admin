@@ -19,13 +19,6 @@ DESTROY_IP_URL = ""
 DESTROY_IP_USERNAME = ""
 DESTROY_IP_PASSWORD = ""
 
-""" 飞书推送消息 """
-FEI_SHU = {
-    'url': "",
-    'api_id': "",
-    'api_secret': "",
-}
-
 """ 报警 """
 PROXY_ALIVE = 180
 

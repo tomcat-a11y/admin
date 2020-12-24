@@ -53,16 +53,12 @@ class Application(server.Application):
         self.emailer = Emailer(server=self.config['email']['server'], user=self.config['email']['user'],
                                password=self.config['email']['password'], _from=self.config['email']['from'])
 
+        self.feishu = FeiShu(id=self.config['feishu']['id'], secret=self.config['feishu']['secret'])
+
         constants.HOST = self.config['server']['host']
         constants.DESTROY_IP_URL = self.config['destroy']['url']
         constants.DESTROY_IP_USERNAME = self.config['destroy']['username']
         constants.DESTROY_IP_PASSWORD = self.config['destroy']['password']
-
-        constants.FEI_SHU['url'] = self.config['feishu']['url']
-        constants.FEI_SHU['api_id'] = self.config['feishu']['id']
-        constants.FEI_SHU['api_secret'] = self.config['feishu']['secret']
-
-        self.feishu = FeiShu(url=constants.FEI_SHU['url'])
 
         constants.LOCAL_NETWORK = self.config['server'].get('network', 'http')
         constants.LOCAL_HOST = self.config['server']['host']

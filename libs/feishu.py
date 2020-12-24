@@ -2,18 +2,20 @@ import requests
 
 
 class FeiShu:
+    url = "https://open.feishu.cn/open-apis/bot/v2/hook/"
     headers = {'Content-Type': "application/json"}
-    def __init__(self, url, token=""):
-        self.url, token = url, token
+    def __init__(self, id, secret=""):
+        self.id, self.secret = id, secret
 
     def sendText(self, text:str) -> bool:
+        url = self.url + self.id
         post_data = {
             'msg_type': "text",
             'content': {
                 'text': text
             }
         }
-        print(f"request：{self.url}  data:{post_data}")
+        print(f"request：{url}  data:{post_data}")
         try:
             res = requests.post(url=self.url, json=post_data, headers= self.headers, timeout=5)
             print(res.text)
