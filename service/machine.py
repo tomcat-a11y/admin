@@ -8,7 +8,7 @@ from models.machine import *
 from protocols import WebBaseHandler
 from utils import loggers
 
-log = loggers.use("service_machine.log", os.path.join(constants.BASE_DIR, "log/service_machine.log"))
+log = loggers.use("service_machine.log", os.path.join(constants.BASE_DIR, "service_machine.log"))
 
 
 class MachineApiHandler(WebBaseHandler):

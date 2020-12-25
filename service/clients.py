@@ -11,8 +11,9 @@ class ClientsApiHandler(WebBaseHandler):
         aid = self.check_header()
         if aid:
             if _url.lower() == "all":
+                user_currency_sum = { currency_sum['uid']: currency_sum['currency_sum'] for currency_sum in  get_user_currency_sum()}
                 def currency_to_int(x):
-                    x['currency_sum'] = int(x['currency_sum'])
+                    x['currency_sum'] = int(user_currency_sum.get(x['uid'], 0))
                     return x
                 users_list = [currency_to_int(i) for i in get_all_users()]
                 self.return_success({'clients': users_list})

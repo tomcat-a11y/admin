@@ -18,7 +18,7 @@ class FeiShu:
         }
         logging.info(f"request: {url}  data:{post_data}")
         try:
-            res = requests.post(url=self.url, json=post_data, headers= self.headers, timeout=5)
+            res = requests.post(url=url, json=post_data, headers= self.headers, timeout=5)
             logging.info(res.text)
             if res.status_code == 200:
                 logging.info("send succeed")
