@@ -183,18 +183,28 @@ class UserApiHandler(WebBaseHandler):
             err = constants.ERR_HAVE_USER
             self.return_error(err)
             return
-        # 组成账号邮箱发送逻辑
-        user_data = {'name': user_name, 'pwd': password, 'salt': salt, 'email': email}
-        verification_code = str(uuid.uuid4()).replace("-", "")
-        self.redis.hmset(verification_code, user_data)
-        self.redis.expire(verification_code, 86400 * 1)    # 一天有效
-        # self.write({'code': 0, 'msg': "注册成功，注册认证邮件已发到您的邮箱", 'data': {}})
-        verification_url = f"{constants.LOCAL_NETWORK}://{constants.LOCAL_HOST}/register-verification/{verification_code}"
-        if self.emailer.sendVerificationEmail(to_user_name=user_name, to=email, verification_url=verification_url):
-            self.return_success()
+        u = get_admin_by_email(email)
+        if u:
+            if change_admin_name(u['aid'], user_name) and change_admin_password(u['aid'], password, salt):
+                self.return_success()
+            else:
+                err = constants.ERR_INTERNAL_ERROR
+                self.return_error(err)
         else:
-            err = constants.ERR_REGISTER_ERROR
+            err = constants.ERR_NO_USER
             self.return_error(err)
+        # # 组成账号邮箱发送逻辑
+        # user_data = {'name': user_name, 'pwd': password, 'salt': salt, 'email': email}
+        # verification_code = str(uuid.uuid4()).replace("-", "")
+        # self.redis.hmset(verification_code, user_data)
+        # self.redis.expire(verification_code, 86400 * 1)    # 一天有效
+        # self.write({'code': 0, 'msg': "注册成功，注册认证邮件已发到您的邮箱", 'data': {}})
+        # verification_url = f"{constants.LOCAL_NETWORK}://{constants.LOCAL_HOST}/register-verification/{verification_code}"
+        # if self.emailer.sendVerificationEmail(to_user_name=user_name, to=email, verification_url=verification_url):
+        #     self.return_success()
+        # else:
+        #     err = constants.ERR_REGISTER_ERROR
+        #     self.return_error(err)
 
     def put(self):
         """
