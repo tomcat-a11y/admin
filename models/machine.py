@@ -128,8 +128,17 @@ def get_machine_using_port(machine_id: int) -> list:
     return [using_port_dict['port'] for using_port_dict in using_port_dicts]
 
 
-def set_secondary_911_proxy(ip_addr: int, username: str, password:str, pm_id: int, port: int,
-                            country_id:int=0, state_id:int=0, city_id:int=0) -> bool:
+def get_secondary_911_proxy(username: str, password:str) -> dict:
+    return db.mysql.get("SELECT * FROM t_proxy_ips WHERE username = %s AND password = %s AND deleted_on = 0 "
+                        "ORDER BY created_on DESC LIMIT 1 ", username, password)
+
+
+def set_secondary_911_proxy(id: int, health:int=1) -> int:
+    return db.mysql.execute_rowcount("UPDATE t_proxy_ips SET health = %s, modified = %s WHERE deleted_on = 0 AND id = %s", health, id)
+
+
+def add_secondary_911_proxy(ip_addr: int, username: str, password:str, pm_id: int, port: int, health:int=1,
+                            country_id:int=0, state_id:int=0, city_id:int=0) -> int:
     t = int(time.time())
     ip_id_obj = db.mysql.get("SELECT * FROM t_ips WHERE ip_addr = %s ", ip_addr)
     try:
@@ -139,12 +148,25 @@ def set_secondary_911_proxy(ip_addr: int, username: str, password:str, pm_id: in
         else:
             ip_id = db.mysql.execute("INSERT INTO t_ips(created_on, modified_on, deleted_on, ip_addr)"
                                      "VALUES (%s, %s, %s, %s)", t, t, 0, ip_addr)
-        db.mysql.execute("INSERT INTO t_proxy_ips (created_on, modified_on, deleted_on, username, password, pm_id, "
-                         "port, forward_port, online, health, status, ip_id,  country_id, state_id, city_id) "
-                         "VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)", t, t, 0,
-                         username, password, pm_id, port, port, 1, 1, 1, ip_id, country_id, state_id, city_id)
-        return True
+        p_id = db.mysql.execute("INSERT INTO t_proxy_ips (created_on, modified_on, deleted_on, username, password, pm_id, "
+                                "port, forward_port, online, health, status, ip_id,  country_id, state_id, city_id) "
+                                "VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)", t, t, 0,
+                                username, password, pm_id, port, port, 1, health, 1, ip_id, country_id, state_id, city_id)
+        return p_id
     except:
         log.error(traceback.format_exc())
-        return False
+        return 0
 
+
+def get_country_by_code(country_code: str) -> dict:
+    return db.mysql.get("SELECT id, name, code FROM t_geo_country WHERE deleted_on = 0 AND code = %s", country_code)
+
+
+def get_state_by_name(country_id: int, state_name: str) -> dict:
+    return db.mysql.get("SELECT id, country_id, name, code FROM t_geo_state "
+                        "WHERE deleted_on = 0 AND country_id = %s AND name = %s", country_id, state_name)
+
+
+def get_city_by_name(state_id: int, city_name: str) -> dict:
+    return db.mysql.get("SELECT id, state_id, name FROM t_geo_city "
+                        "WHERE state_id = %s AND name = %s AND deleted_on = 0 LIMIT 1", state_id, city_name)

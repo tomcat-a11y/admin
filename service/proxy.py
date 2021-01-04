@@ -39,7 +39,7 @@ class UserTokenApiHandler(WebBaseHandler):
                     'city': user_token_data['city_name'],
                     'host': url,
                     'port': constants.EXPORT_PORT[user_token_data['network']],
-                    'network': user_token_data['network'],
+                    'network': "socks5" if user_token_data['network'].lower() == "socket" else user_token_data['network'],
                     'created_on': user_token_data['created_on'],
                     'status': user_token_data['status'],
                     'online': user_token_data['online'],

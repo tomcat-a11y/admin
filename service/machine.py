@@ -209,6 +209,17 @@ class Secondary911ProxiesApiHandler(WebBaseHandler):
             err = constants.ERR_ARGUMENT_TYPE
             self.return_error(err, ": ip")
             return
+        health = self.get_argument("health", None)
+        if health is None:
+            err = constants.ERR_ARGUMENT_MISSING
+            self.write({'code': err[0], 'msg': err[1] + ":health", 'data': {}})
+            return
+        elif health == "0":
+            health = False
+        elif health.lower() == "false":
+            health = False
+        else:
+            health = True
         machine = get_machine_by_ip_addr(machine_ip)
         if machine:
             pm_id = machine['id']
@@ -216,12 +227,48 @@ class Secondary911ProxiesApiHandler(WebBaseHandler):
             err = constants.ERR_MACHINE_NEVER_ENTER
             self.return_error(err)
             return
-        if set_secondary_911_proxy(ip_addr=int(ip_addr), username=username, password=password, pm_id=pm_id,
-                                   port=constants.SEC_911_PROXY_PORT):
-            self.return_success()
+        sec911_proxy_obj = get_secondary_911_proxy(username, password)
+        if sec911_proxy_obj:
+            effect = set_secondary_911_proxy(sec911_proxy_obj['id'], health)
+            if effect:
+                self.return_success({'task_id': sec911_proxy_obj['id']})
+            else:
+                err = constants.ERR_INTERNAL_ERROR
+                self.return_error(err)
         else:
-            err = constants.ERR_INTERNAL_ERROR
-            self.return_error(err)
+            area_id = self._searchIPArea(str(ip_addr))
+            p_id = add_secondary_911_proxy(ip_addr=int(ip_addr), username=username, password=password, pm_id=pm_id,
+                                           health=health, port=constants.SEC_911_PROXY_PORT,
+                                           country_id=area_id[0], state_id=area_id[1], city_id=area_id[2])
+            if p_id:
+                self.return_success({'task_id': p_id})
+            else:
+                err = constants.ERR_INTERNAL_ERROR
+                self.return_error(err)
 
-
-
+    def _searchIPArea(self, _ip):
+        try:
+            url = constants.IP_INFO_URL.format(_ip)
+            log.info(f"request  {url} ")
+            ip_area_id = []
+            res = requests.get(url=url, params={'token': constants.IP_INFO_TOKEN}, timeout=3)
+            if res.status_code == 200:
+                log.info(f'result   {str(res.text)}')
+                res_data = res.json()
+                if "country" in res_data:
+                    country = get_country_by_code(res_data['country'])
+                    if country:
+                        ip_area_id.append(country['id'])
+                        state = get_state_by_name(country['id'], res_data['region'])
+                        print(state)
+                        if state:
+                            ip_area_id.append(state['id'])
+                            ip_area_id.append(res_data['city'] if "city" in res_data else "")
+                            city = get_city_by_name(state['id'], res_data['city'])
+                            ip_area_id.append(city['id'])
+                        else:
+                            ip_area_id.extend([0, 0])
+            return ip_area_id
+        except:
+            log.error(traceback.format_exc())
+            return None

@@ -24,6 +24,10 @@ DESTROY_IP_PASSWORD = ""
 """ 报警 """
 PROXY_ALIVE = 180
 
+""" IP INFO """
+IP_INFO_URL = "https://ipinfo.io/{_ip}/json"
+IP_INFO_TOKEN = ""
+
 """ Tornado Server 定义 """
 # 接收到关闭信号后多少秒后才真正重启
 MAX_WAIT_SECONDS_BEFORE_SHUTDOWN = 1

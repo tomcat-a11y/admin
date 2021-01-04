@@ -63,7 +63,7 @@ class Application(server.Application):
         constants.LOCAL_NETWORK = self.config['server'].get('network', 'http')
         constants.LOCAL_HOST = self.config['server']['host']
         constants.EXPORT_HOST = self.config['server']['proxy']
-
+        constants.IP_INFO_TOKEN = self.config['ipinfo']['token']
         constants.ADMIN_INIT_PWD = self.config['admin_init_password']
 
         print("startuping...")
