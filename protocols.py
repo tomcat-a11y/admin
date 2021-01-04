@@ -55,6 +55,10 @@ class WebBaseHandler(tornado.web.RequestHandler):
     def emailer(self):
         return self.application.emailer
 
+    @property
+    def feishu(self):
+        return self.application.feishu
+
     def return_success(self, data=None, msg=""):
         if data is None:
             data = {}

@@ -5,6 +5,7 @@ import ipaddress
 import requests
 import traceback
 from models.machine import *
+from models.ip_order import *
 from protocols import WebBaseHandler
 from utils import loggers
 
@@ -76,27 +77,49 @@ class HealthReportApiHandler(WebBaseHandler):
         if change_proxy_ip_health(task_id, health):
             log.info(f"request {constants.DESTROY_IP_URL}   pi_id={task_id}  "
                      f" auth({constants.DESTROY_IP_USERNAME}:{constants.DESTROY_IP_PASSWORD})")
-            requests.post(constants.DESTROY_IP_URL, data={"pi_id": task_id}, timeout = 2,
-                          auth=(constants.DESTROY_IP_USERNAME, constants.DESTROY_IP_PASSWORD))
+            try:
+                requests.post(constants.DESTROY_IP_URL, data={"pi_id": task_id}, timeout = 2,
+                              auth=(constants.DESTROY_IP_USERNAME, constants.DESTROY_IP_PASSWORD))
+            except Exception as e:
+                log.error(e)
             self.write({'code': 0, 'msg': "success", 'data': {}})
         else:
             err = constants.ERR_INTERNAL_ERROR
             self.write({'code': err[0], 'msg': err[1], 'data': {}})
-        ## 发送飞书
-        if not health:
-            p_ip = get_proxy_ip_with_id(task_id)
-            if p_ip:
-                if p_ip['health'] == 1 and p_ip['status'] == 1 and p_ip['online'] == 1:
-                    t = int(time.time())
-                    alive_time = t - p_ip['created_on']
-                    if alive_time <= constants.PROXY_ALIVE:
-                        user_tokens = get_user_token_by_pi_id(p_ip['id'])
-                        using_this_proxy_users = [i['email'] for i in user_tokens]
-                        machine_ip = self.request.remote_ip
-                        proxy_ip = str(ipaddress.ip_address(p_ip.get('ip_addr', 0)))
-                        self.feishu.sendText(f"{machine_ip}机器 代理IP:{proxy_ip} \n"
-                                             f"存活时间{alive_time} 低于{constants.PROXY_ALIVE}秒 \n"
-                                             f"用户: {', '.join(using_this_proxy_users)}")
+        p_ip = get_proxy_ip_with_id(task_id)
+        if p_ip:
+            if health:
+                self._healthyDo(p_ip)
+            else:  # 不健康
+                self._unhealthyDo(p_ip)
+
+    def _healthyDo(self, p_ip):
+        if p_ip['status'] == 1 and p_ip['online'] == 1:
+            user_tokens = get_user_token_by_pi_id(p_ip['id'])
+            if user_tokens:
+                pass
+
+    def _unhealthyDo(self, p_ip):
+        if p_ip['status'] == 1 and p_ip['online'] == 1:
+            t = int(time.time())
+            alive_time = t - p_ip['created_on']
+            if alive_time <= constants.PROXY_ALIVE:
+                user_tokens = get_user_token_by_pi_id(p_ip['id'])
+                if user_tokens:
+                    payway = get_payway("refund")
+                    change_user_token_refund([u_token['id'] for u_token in user_tokens], refund=1)
+                    using_this_proxy_users  = []
+                    for u_token in user_tokens:
+                        using_this_proxy_users.append(u_token['email'])
+                        set_ip_order(uid=u_token['uid'], type=payway['type'], currency_type="", currency=0,
+                                     receive_currency=0, is_inner=False, payway=payway['payway'], pay_order="",
+                                     amount=payway['pay_value'], status=1, checksum=True, valid=True)
+                    machine_ip = self.request.remote_ip
+                    proxy_ip = str(ipaddress.ip_address(p_ip.get('ip_addr', 0)))
+                    ## 发送飞书
+                    self.feishu.sendText(f"{machine_ip}机器 代理IP:{proxy_ip} \n"
+                                     f"存活时间{alive_time}秒 低于{constants.PROXY_ALIVE}秒 \n"
+                                     f"用户: {', '.join(using_this_proxy_users)}")
 
 
 class MachinePortApiHandler(WebBaseHandler):

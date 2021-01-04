@@ -14,6 +14,14 @@ from utils import loggers
 log = loggers.use("mysql", os.path.join(BASE_DIR, "log/ip_order.log"))
 
 
+def get_payway_by_id(payway_id: int) -> dict:
+    return db.mysql.get("SELECT * FROM t_payways WHERE id = %s AND deleted_on = 0", payway_id)
+
+
+def get_payway(payway: str) -> dict:
+    return db.mysql.get("SELECT * FROM t_payways WHERE payway = %s AND deleted_on = 0", payway)
+
+
 def set_ip_order(uid: int, type: str, currency_type: str, currency: int, receive_currency: int, payway: str,
                  pay_order: str, amount: int, status: int, checksum: bool, valid: bool, is_inner: bool) -> int:
     if type not in ['+', '-']:

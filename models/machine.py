@@ -75,9 +75,21 @@ def get_proxy_ip_with_id(pi_id: int) -> dict:
 
 
 def get_user_token_by_pi_id(pi_id: int) -> list:
-    return db.mysql.query("SELECT t_users.name, t_users.email, t_user_tokens.id FROM t_user_tokens "
+    return db.mysql.query("SELECT t_users.uid, t_users.name, t_users.email, t_user_tokens.id FROM t_user_tokens "
                           "LEFT JOIN t_users ON t_user_tokens.uid = t_users.uid "
-                          "WHERE t_user_tokens.deleted_on = 0 AND pi_id = %s", pi_id)
+                          "WHERE t_user_tokens.deleted_on = 0 AND expired = 0 AND pi_id = %s", pi_id)
+
+
+def change_user_token_refund(id_list=None, refund:int=0) -> int:
+    if type(id_list) not in (int, tuple, list):
+        raise TypeError("id_list must type of tuple/list")
+    if type(id_list) == int:
+        id_list = [id_list]
+    t = int(time.time())
+    sql = f"UPDATE t_user_tokens SET refund = %s, modified_on = %s WHERE "\
+                                     f"id IN ({','.join([str(i) for i in id_list])})"
+    print(sql)
+    return db.mysql.execute_rowcount(sql, refund, t)
 
 
 def get_machine_by_ip_addr(ip_addr_code: int) -> dict:
