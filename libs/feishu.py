@@ -8,17 +8,11 @@ class FeiShu:
     def __init__(self, id, secret=""):
         self.id, self.secret = id, secret
 
-    def sendText(self, text:str) -> bool:
+    def request(self, post_data:dict) -> bool:
         url = self.url + self.id
-        post_data = {
-            'msg_type': "text",
-            'content': {
-                'text': text
-            }
-        }
-        logging.info(f"request: {url}  data:{post_data}")
+        logging.info(f"request:{url}  data:{post_data}")
         try:
-            res = requests.post(url=url, json=post_data, headers= self.headers, timeout=5)
+            res = requests.post(url=url, json=post_data, headers=self.headers, timeout=5)
             logging.info(res.text)
             if res.status_code == 200:
                 logging.info("send succeed")
@@ -29,3 +23,26 @@ class FeiShu:
         except Exception as e:
             logging.info(f"send failed: {e}")
             return False
+
+    def sendText(self, text:str) -> bool:
+        post_data = {
+            'msg_type': "text",
+            'content': {
+                'text': text
+            }
+        }
+        return self.request(post_data)
+
+    def sendPost(self, title: str, content: list) -> bool:
+        post_data = {
+            'msg_type': "post",
+            'content': {
+                'post': {
+                    'zh_cn': {
+                        'title': title,
+                        'content': content
+                    }
+                }
+            }
+        }
+        return self.request(post_data)

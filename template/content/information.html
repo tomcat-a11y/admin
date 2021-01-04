@@ -1,0 +1,263 @@
+<main>
+    <div class="container-fluid">
+        <h1 class="mt-4">资料</h1>
+        <ol class="breadcrumb mb-4">
+            <li class="breadcrumb-item"><a href="/index">Proxy302</a></li>
+            <li class="breadcrumb-item active">用户中心</li>
+            <li class="breadcrumb-item active">资料</li>
+        </ol>
+        <div class="card mb-4">
+            <div class="card-body">
+                <div>
+                    <div>
+                        <div class="alert alert-danger alert-dismissible" role="alert" id="errTipBox" hidden>
+                            <button type="button" class="close" style="outline: none;" onclick="document.getElementById('errTipBox').hidden = true;"><span>&times;</span></button>
+                            <span id="errTip">111</span>
+                        </div>
+                        <div class="alert alert-success alert-dismissible" role="alert" id="sucTipBox" hidden>
+                            <button type="button" class="close" style="outline: none;" onclick="document.getElementById('sucTipBox').hidden = true;"><span>&times;</span></button>
+                            <span id="sucTip"></span>
+                        </div>
+                        <br/><br/>
+                        <h2 style="padding-left: 300px;">用户资料</h2>
+                        <ul class="user_information">
+                            <li class="first">
+                                <h3>用户名</h3>
+                                <p style="display: flex;"><input type="text" value="" id="name" onfocus="showChangeUserNameButton()" name="name"/></p>
+                                <p><button id="btnChangeUserName" hidden type="button" onclick="changeUserNameSubmit()">修改用户名</button></p>
+                            </li>
+                            <li>
+                                <h3>邮箱</h3>
+                                <p><input disabled type="text" value="" id="email" name="email"/></p>
+<!--                                <p><button type="button">修改邮箱</button></p>-->
+                            </li>
+                            <li id="opwd">
+                                <h3>输入原始密码</h3>
+                                <p><input id="inputOpwd" type="password" name="passwd"/></p>
+                            </li>
+                            <li id="pwd">
+                                <h3>输入新密码</h3>
+                                <p><input id="inputPwd" type="password" name="passwd"/></p>
+                            </li>
+                            <li id="cpwd">
+                                <h3>确认新密码</h3>
+                                <p><input id="inputCpwd" type="password" name="passwd_conf"/></p>
+                            </li>
+                            <li class="last">
+<!--                                <button id="buttonChangePassword" type="button" onclick="showChangePasswordFrom()">修改密码</button>-->
+                                <button id="buttonSubmitPassword" onclick="changePasswordClick()" type="button">修改密码</button>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<script>
+
+    let _cookies_str = document.cookie;   // 获取cookie
+    console.log(_cookies_str)
+    let login_token = _cookies_str.split("admin_login_token=")[1].split(";")[0]    //在cookie中得到 login_token
+    let u_name = _cookies_str.split("admin_user_name=")[1].split(";")[0];
+    let email = _cookies_str.split("admin_email=")[1].split(";")[0];
+
+    informationInit();
+
+    function showErrorTip(inner_html) {
+        document.getElementById("sucTipBox").hidden = true;
+        document.getElementById("errTip").innerHTML = inner_html;
+        document.getElementById("errTipBox").hidden = false;
+    }
+
+     function showSucceedTip(inner_html) {
+        document.getElementById("errTipBox").hidden = true;
+        document.getElementById("sucTip").innerHTML = inner_html;
+        document.getElementById("sucTipBox").hidden = false;
+     }
+
+
+
+    function informationInit() {
+        document.getElementById("name").value = u_name;
+        document.getElementById("email").value = email;
+    }
+
+    function showChangeUserNameButton(){
+        document.getElementById("btnChangeUserName").hidden = false;
+    }
+
+    // function showChangePasswordFrom() {
+    //     document.getElementById("opwd").hidden = false;
+    //     document.getElementById("pwd").hidden = false;
+    //     document.getElementById("cpwd").hidden = false;
+    //     document.getElementById("buttonSubmitPassword").hidden = false;
+    //     document.getElementById("buttonChangePassword").hidden = true;
+    // }
+
+    function changePasswordClick() {
+        let opwd = document.getElementById("inputOpwd").value;
+        let pwd = document.getElementById("inputPwd").value;
+        let cpwd = document.getElementById("inputCpwd").value;
+        if(opwd === "") {
+            // alertMsg(document.getElementById("errorAlert"), 3000, "提交失败， <strong>原始密码</strong> 不能为空！");
+            showErrorTip("原始密码不能为空");
+            register_button.disabled = false;
+            return;
+        }
+        if(pwd === "") {
+            // alertMsg(document.getElementById("errorAlert"), 3000, "提交失败， <strong>密码</strong> 不能为空！");
+            showErrorTip("密码不能为空");
+            register_button.disabled = false;
+            return;
+        }
+        if(pwd.length < 6 || pwd.length > 32) {
+            // alertMsg(document.getElementById("errorAlert"), 3000, "提交失败， <strong>密码</strong> 长度在6~32位之间！");
+            showErrorTip("密码需要是6~32位英文字母或者数字");
+            register_button.disabled = false;
+            return;
+        }
+        if(cpwd !== pwd) {
+            // alertMsg(document.getElementById("errorAlert"), 3000, "提交失败， <strong>确认密码</strong> 与密码不一致！");
+            showErrorTip("两次输入的密码不一致");
+            register_button.disabled = false;
+            return;
+        }
+        if(cpwd === opwd) {
+            // alertMsg(document.getElementById("errorAlert"), 3000, "提交失败， <strong>原始密码</strong> 与密码不能一致！");
+            showErrorTip("新密码和原始密码不能一样");
+            register_button.disabled = false;
+            return;
+        }
+        changePasswordSubmit(opwd, pwd);
+    }
+
+    function changeUserNameSubmit() {
+        let new_username = document.getElementById("name").value;
+        console.log(new_username)
+        let change_username_btn = document.getElementById("btnChangeUserName");
+        change_username_btn.hidden = true;
+        if(new_username === ""){
+            showErrorTip("用户名不能为空")
+        }else if(new_username.length < 2 || new_username.length > 16) {
+            showErrorTip("用户名需要是2~16位字母或汉字")
+        } else {
+            let post_data = new URLSearchParams();
+            post_data.append("user_name", new_username);
+            axios.put("/api/user", post_data, {
+                headers: {token: login_token},      // 把token 放在请求头中，验证账号登录（下同）
+            }).then( _res => {
+                if(_res.data.code === 0){
+                    // alertMsg(document.getElementById("successAlert"), 3000, _res.data.msg, logout)
+                    showSucceedTip("修改成功，即将为你跳转到登录页面，请重新登录。")
+                    setTimeout(logout, 3000);
+                } else {
+                    // alertMsg(document.getElementById("errorAlert"), 3000, "修改失败：" + _res.data.msg)
+                    showErrorTip("修改失败：" + _res.data.msg);
+                }
+            }).catch( _err => {
+                // alertMsg(document.getElementById("errorAlert"), 3000, _err)
+                console.log("修改失败：网络连接失败")
+            })
+        }
+    }
+    
+    function changePasswordSubmit(opwd, pwd) {
+        axios.get("/api/login", {headers: {token: login_token}}).then( res => {
+            if(res.data.code === 0) {
+                let create_on = res.data.data.created_on.toString();
+                let original_salt = res.data.data.salt;
+                let ts = (new Date().getTime() / 1000).toString();
+                console.log( md5(md5(md5(opwd) + md5(original_salt)) + md5(create_on)))
+                let original_password = md5(md5(ts) + md5(md5(md5(opwd) + md5(original_salt)) + md5(create_on)));
+                let salt = md5(new Date().getTime().toString());  // 使用时间戳生成salt
+                let password = md5(md5(pwd) + md5(salt));
+                let post_data = new URLSearchParams();
+                post_data.append("original_password", original_password);
+                post_data.append("password", password);
+                post_data.append("salt", salt);
+                post_data.append("ts", ts);
+                // 请求 POST: /api/login 提交参数登录
+                axios.put("/api/user", post_data, {
+                    headers: {token: login_token},      // 把token 放在请求头中，验证账号登录（下同）
+                }).then( _res => {
+                    if(_res.data.code === 0){
+                        // alertMsg(document.getElementById("successAlert"), 3000, _res.data.msg, logout)
+                        showSucceedTip("修改成功，即将为你跳转到登录页面，请重新登录。")
+                        setTimeout(logout, 3000);
+                    } else {
+                        // alertMsg(document.getElementById("errorAlert"), 3000, "修改失败：" + _res.data.msg)
+                        showErrorTip("修改失败：" + _res.data.msg);
+                    }
+                }).catch( _err => {
+                    // alertMsg(document.getElementById("errorAlert"), 3000, _err)
+                    console.log(err)
+                    showErrorTip("修改失败：网络连接失败");
+                })
+            } else {
+                // alertMsg(document.getElementById("errorAlert"), 3000, "修改失败：" + res.data.msg)
+                showErrorTip("修改失败：" + res.data.msg);
+            }
+        }).catch( err => {
+            // alertMsg(document.getElementById("errorAlert"), 3000, err)
+            console.log(err)
+            showErrorTip("修改失败：网络连接失败");
+        })
+    }
+
+</script>
+
+<style type="text/css">
+
+    .user_information, .user_information li {
+        list-style-type: none;
+        margin: 0;
+        padding: 0;
+    }
+
+    .user_information li.first {
+        border-top: 1px solid #DFDFDF;
+    }
+
+    .user_information li.last {
+        border: none;
+        text-align: center;
+    }
+
+    .user_information p {
+        float: left;
+        margin: 0;
+        width: 310px;
+    }
+
+    .user_information h3 {
+        float: left;
+        font-size: 14px;
+        font-weight: bold;
+        margin: 5px 0 0 0;
+        width: 200px;
+        margin-left: 20px;
+    }
+
+    .user_information li {
+        border-bottom: 1px solid #DFDFDF;
+        padding: 15px 0;
+        width: 900px;
+        overflow: hidden;
+    }
+
+    .user_information input[type="text"], ul input[type="password"] {
+        width: 300px;
+        padding: 5px;
+        position: relative;
+        border: solid 1px #666;
+        -moz-border-radius: 5px;
+        -webkit-border-radius: 5px;
+    }
+
+    .user_information input.required {
+        border: solid 1px #f00;
+    }
+
+</style>

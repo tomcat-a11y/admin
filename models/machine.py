@@ -23,7 +23,7 @@ def add_machine(ip_address: int, supplier_id:int, is_linux: bool=True,
                 forward_port_start:int=0, forward_port_end:int=0) -> int or None:
     t = int(time.time())
     try:
-        res = db.mysql.get("SELECT * FROM t_ips WHERE ip_addr = %s", ip_address)
+        res = db.mysql.get("SELECT * FROM t_ips WHERE ip_addr = %s ORDER BY created_on DESC LIMIT 1", ip_address)
         if res:
             db.mysql.execute("UPDATE t_ips SET deleted_on = %s, modified_on = %s WHERE ip_addr = %s", 0, t, ip_address)
             db.mysql.execute("UPDATE t_proxy_machines SET deleted_on = %s, modified_on = %s, ps_id = %s,  "
@@ -89,7 +89,7 @@ def get_machine_by_ip_addr(ip_addr_code: int) -> dict:
     return db.mysql.get("SELECT t_proxy_machines.id as id, ip_addr, is_linux, forward_port_start, forward_port_end, "
                         "t_proxy_machines.deleted_on as deleted_on "
                         "FROM t_proxy_machines LEFT JOIN t_ips ON t_proxy_machines.ip_id = t_ips.id "
-                        "WHERE t_ips.ip_addr = %s AND t_proxy_machines.deleted_on = 0", ip_addr_code)
+                        "WHERE t_ips.ip_addr = %s AND t_proxy_machines.deleted_on = 0 ORDER BY t_proxy_machines.created_on DESC LIMIT 1", ip_addr_code)
 
 
 def get_machine_by_id(pm_id: int) -> dict:
@@ -114,3 +114,25 @@ def get_machine_using_port(machine_id: int) -> list:
     # 满足正在使用的端口的条件： 1 未过期（online = 1）；  2 当初请求开端口时返回成功（status = 1）
     using_port_dicts = db.mysql.query("SELECT port FROM t_proxy_ips WHERE deleted_on = 0 AND online = 1 AND status = 1 AND pm_id = %s ", machine_id)
     return [using_port_dict['port'] for using_port_dict in using_port_dicts]
+
+
+def set_secondary_911_proxy(ip_addr: int, username: str, password:str, pm_id: int, port: int,
+                            country_id:int=0, state_id:int=0, city_id:int=0) -> bool:
+    t = int(time.time())
+    ip_id_obj = db.mysql.get("SELECT * FROM t_ips WHERE ip_addr = %s ", ip_addr)
+    try:
+        if ip_id_obj:
+            db.mysql.execute("UPDATE t_ips SET deleted_on = %s, modified_on = %s WHERE id = %s", t, t, ip_id_obj['id'])
+            ip_id = ip_id_obj['id']
+        else:
+            ip_id = db.mysql.execute("INSERT INTO t_ips(created_on, modified_on, deleted_on, ip_addr)"
+                                     "VALUES (%s, %s, %s, %s)", t, t, 0, ip_addr)
+        db.mysql.execute("INSERT INTO t_proxy_ips (created_on, modified_on, deleted_on, username, password, pm_id, "
+                         "port, forward_port, online, health, status, ip_id,  country_id, state_id, city_id) "
+                         "VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)", t, t, 0,
+                         username, password, pm_id, port, port, 1, 1, 1, ip_id, country_id, state_id, city_id)
+        return True
+    except:
+        log.error(traceback.format_exc())
+        return False
+

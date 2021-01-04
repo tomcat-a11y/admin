@@ -8,6 +8,7 @@ class ClientsListPageHandler(WebBaseHandler):
     def get(self):
         aid = self.check_login()
         if aid:
+
             self.render("content/base.html", page="content/clients_list.html", title="用户列表", data={})
 
 
@@ -23,6 +24,13 @@ class ProxiesUsagePageHandler(WebBaseHandler):
         aid = self.check_login()
         if aid:
             self.render("content/base.html", page="content/proxies_usage.html", title="代理用量", data={})
+
+
+class InformationPageHandler(WebBaseHandler):
+    def get(self):
+        aid = self.check_login()
+        if aid:
+            self.render("content/base.html", page="content/information.html", title="个人信息", data={})
 
 
 class ChargeRecordApiHandler(WebBaseHandler):

@@ -14,6 +14,8 @@ EXPORT_HOST = ""         # 服务器的域名
 EXPORT_PORT = {'http': 2222, 'socket': 3333}    # 代理端口（http:2222， socket：3333）
 REQUEST_MACHINE_URL = "http://{machine_ip}:8080/v1/proxy"
 
+SEC_911_PROXY_PORT = 4444
+
 """ 请求清除缓存 """
 DESTROY_IP_URL = ""
 DESTROY_IP_USERNAME = ""
@@ -38,8 +40,8 @@ SETTINGS_FILE = "settings.yaml"
 ADMIN_INIT_PWD = ""
 
 """ 协议相关 """
-ERR_PROTOCOL_ERROR = (-1001, "协议解析错误")
-ERR_INTERNAL_ERROR = (500, "内部错误")
+ERR_PROTOCOL_ERROR = (-1001, "协议解析错误", "Protocol parsing error")
+ERR_INTERNAL_ERROR = (500, "内部错误", "Internal error")
 
 """ 接口相关 """
 ERR_ARGUMENT_MISSING = (1001, "缺少参数", "Missing parameter")
@@ -73,9 +75,9 @@ ERR_API_TOKEN_TO_MORE = (5002, "创建失败，API token达到最大允许创建
 ERR_NO_API_TOKEN= (5003, "不存在此API token", "Api-key does not exist")
 
 """ 代理机器相关 """
-ERR_MACHINE_NEVER_ENTER = (10001, "机器没有连上过服务器")
-ERR_MACHINE_EXIT = (10002, "机器没有在线")
-ERR_REQUEST_ERROR = (10003, "请求目标机器失败 ")
+ERR_MACHINE_NEVER_ENTER = (10001, "机器没有连上过服务器", "machine never login")
+ERR_MACHINE_EXIT = (10002, "机器没有在线", "none machine online")
+ERR_REQUEST_ERROR = (10003, "请求目标机器失败 ", "request machine error")
 
 
 

@@ -69,6 +69,10 @@
                                 <div class="sb-nav-link-icon"> &nbsp;<i class="fa fa-flask"> &nbsp;</i></div>
                                 代理用量
                             </a>
+                            <a class="nav-link" href="/admin-information">
+                                <div class="sb-nav-link-icon"> &nbsp;<i class="fa fa-address-card"> &nbsp;</i></div>
+                                个人信息
+                            </a>
 <!--                            <div class="sb-sidenav-menu-heading">Interface</div>-->
 <!--                            <a id="collapse" class="nav-link collapsed" href="" data-toggle="collapse" data-target="#collapseLayouts" aria-expanded="false" aria-controls="collapseLayouts">-->
 <!--                                <div class="sb-nav-link-icon"> &nbsp;<i class="fa fa-user-circle"> &nbsp;</i></div>-->
@@ -135,7 +139,7 @@
 
 
             function logout() {
-                let login_token = cookies_str.split("login_token=")[1].split(";")[0];
+                let login_token = cookies_str.split("admin_login_token=")[1].split(";")[0];
                 axios.delete("/api/login", {
                     headers: {token: login_token},      // 把token 放在请求头中，验证账号登录（下同）
                 }).then( res => {

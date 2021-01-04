@@ -63,3 +63,16 @@ def delete_admin(aid:int) -> bool:
         log.error(traceback.format_exc())
         return False
 
+
+def get_admin_role_by_aid(aid: int) -> dict:
+    return db.mysql.get("SELECT aid, t_admins_role.id,  FROM t_admins "
+                        "LEFT JOIN t_admins_role ON t_admins_role.id = t_admins.role "
+                        "WHERE t_admins.deleted_on = 0 AND t_admins_role.deleted_on = 0 AND t_admins.aid = %s", aid)
+
+def get_role_by_id(role_id: int) -> dict:
+    return db.mysql.get("SELECT * FROM t_admins_role WHERE id = %s AND deleted_on = 0 ", role_id)
+
+
+def get_all_role() -> list:
+    return db.mysql.query("SELECT * FROM t_admins_role WHERE deleted_on = 0")
+

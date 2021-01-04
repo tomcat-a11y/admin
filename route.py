@@ -13,7 +13,7 @@ route_pattern = [
     ("/admin/api/machine", MachineApiHandler),
     ("/admin/api/health_report", HealthReportApiHandler),
     ("/admin/api/check_port", MachinePortApiHandler),
-
+    ("/admin/api/secondary_911_proxies", Secondary911ProxiesApiHandler),
     # Proxy api
     ("/admin/api/user_token", UserTokenApiHandler),
 
@@ -29,6 +29,7 @@ route_pattern = [
     ("/clients-list", ClientsListPageHandler),
     ("/charge-record", ChargeRecordPageHandler),
     ("/proxies-usage", ProxiesUsagePageHandler),
+    ("/admin-information", InformationPageHandler),
     #content api
     ("/api/clients/(.*)", ClientsApiHandler),
     ("/api/record/charge/(.*)", ChargeRecordApiHandler),

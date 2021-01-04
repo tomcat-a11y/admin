@@ -25,7 +25,7 @@ class MachineApiHandler(WebBaseHandler):
             err = constants.ERR_ARGUMENT_TYPE
             self.write({'code': err[0], 'msg': err[1] + ":supplier", 'data': {}})
             return
-        (forward_port_start, forward_port_end) = (4001, 4100) if machine_supplier == "911" else (0, 0)
+        (forward_port_start, forward_port_end) = (5001, 5100) if machine_supplier == "911" else (0, 0)
         res_id = add_machine(big_int_ip_address, is_linux=machine_system.lower() != "windows", supplier_id=supplier['id'],
                              forward_port_start=forward_port_start, forward_port_end=forward_port_end)
         if res_id:
@@ -76,7 +76,7 @@ class HealthReportApiHandler(WebBaseHandler):
         if change_proxy_ip_health(task_id, health):
             log.info(f"request {constants.DESTROY_IP_URL}   pi_id={task_id}  "
                      f" auth({constants.DESTROY_IP_USERNAME}:{constants.DESTROY_IP_PASSWORD})")
-            requests.post(constants.DESTROY_IP_URL, data={"pi_id": task_id},
+            requests.post(constants.DESTROY_IP_URL, data={"pi_id": task_id}, timeout = 2,
                           auth=(constants.DESTROY_IP_USERNAME, constants.DESTROY_IP_PASSWORD))
             self.write({'code': 0, 'msg': "success", 'data': {}})
         else:
@@ -85,17 +85,18 @@ class HealthReportApiHandler(WebBaseHandler):
         ## 发送飞书
         if not health:
             p_ip = get_proxy_ip_with_id(task_id)
-            if p_ip['health'] == 1 and p_ip['status'] == 1 and p_ip['online'] == 1:
-                t = int(time.time())
-                alive_time = t - p_ip['created_on']
-                if alive_time <= constants.PROXY_ALIVE:
-                    user_tokens = get_user_token_by_pi_id(p_ip['id'])
-                    using_this_proxy_users = [i['email'] for i in user_tokens]
-                    machine_ip = self.request.remote_ip
-                    proxy_ip = str(ipaddress.ip_address(p_ip.get('ip_addr', 0)))
-                    self.feishu.sendText(f"{machine_ip}机器 代理IP:{proxy_ip} \n"
-                                         f"存活时间{alive_time} 低于{constants.PROXY_ALIVE}秒 \n"
-                                         f"用户: {', '.join(using_this_proxy_users)}")
+            if p_ip:
+                if p_ip['health'] == 1 and p_ip['status'] == 1 and p_ip['online'] == 1:
+                    t = int(time.time())
+                    alive_time = t - p_ip['created_on']
+                    if alive_time <= constants.PROXY_ALIVE:
+                        user_tokens = get_user_token_by_pi_id(p_ip['id'])
+                        using_this_proxy_users = [i['email'] for i in user_tokens]
+                        machine_ip = self.request.remote_ip
+                        proxy_ip = str(ipaddress.ip_address(p_ip.get('ip_addr', 0)))
+                        self.feishu.sendText(f"{machine_ip}机器 代理IP:{proxy_ip} \n"
+                                             f"存活时间{alive_time} 低于{constants.PROXY_ALIVE}秒 \n"
+                                             f"用户: {', '.join(using_this_proxy_users)}")
 
 
 class MachinePortApiHandler(WebBaseHandler):
@@ -148,16 +149,56 @@ class MachinePortApiHandler(WebBaseHandler):
                     else:
                         log.error("res: " + res.text)
                         err = constants.ERR_REQUEST_ERROR
-                        self.write({'code': err[0], 'msg': err[1] + res.text, 'data': {}})
+                        self.return_error(err)
                         return
                 except:
                     log.error(traceback.format_exc())
                     err = constants.ERR_REQUEST_ERROR
-                    self.write({'code': err[0], 'msg': err[1], 'data': {}})
+                    self.return_error(err)
                     return
                 self.write({'code': 0, 'msg': "success", 'data': {}})
                 return
         else:
             err = constants.ERR_MACHINE_NEVER_ENTER
-            self.write({'code': err[0], 'msg': err[1], 'data': {}})
+            self.return_error(err)
             return
+
+
+class Secondary911ProxiesApiHandler(WebBaseHandler):
+    def post(self):
+        machine_ip = int(ipaddress.ip_address(self.request.remote_ip))
+        username, password = self.get_argument("username", ""), self.get_argument("password", "")
+        if username == "":
+            err = constants.ERR_ARGUMENT_MISSING
+            self.return_error(err, ": username")
+            return
+        if password == "":
+            err = constants.ERR_ARGUMENT_MISSING
+            self.return_error(err, ": password")
+            return
+        try:
+            ip_addr = self.get_argument("ip", "")
+            if len(ip_addr.split(".")) > 0 or len(ip_addr.split(":")) > 0:
+                ip_addr = ipaddress.ip_address(ip_addr)
+            else:
+                ip_addr = ipaddress.ip_address(int(ip_addr))
+        except:
+            err = constants.ERR_ARGUMENT_TYPE
+            self.return_error(err, ": ip")
+            return
+        machine = get_machine_by_ip_addr(machine_ip)
+        if machine:
+            pm_id = machine['id']
+        else:
+            err = constants.ERR_MACHINE_NEVER_ENTER
+            self.return_error(err)
+            return
+        if set_secondary_911_proxy(ip_addr=int(ip_addr), username=username, password=password, pm_id=pm_id,
+                                   port=constants.SEC_911_PROXY_PORT):
+            self.return_success()
+        else:
+            err = constants.ERR_INTERNAL_ERROR
+            self.return_error(err)
+
+
+
