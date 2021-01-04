@@ -7,7 +7,7 @@ import db
 
 def get_user_token_by_username_and_password(username:str, password:str) -> dict:
     return db.mysql.get("SELECT t_user_tokens.created_on, pi_id, ip_addr, pm_id,  "
-                        "username, passwd, network, online, status, health, "
+                        "t_user_tokens.username, t_user_tokens.passwd, network, online, status, health, "
                         "t_geo_country.name as country_name, t_geo_country.code as country_code,"
                         "t_geo_state.name as state_name, t_geo_state.code as state_code,"
                         "t_geo_city.name as city_name  FROM t_user_tokens "
@@ -16,7 +16,7 @@ def get_user_token_by_username_and_password(username:str, password:str) -> dict:
                         "LEFT JOIN t_geo_country ON t_proxy_ips.country_id = t_geo_country.id "
                         "LEFT JOIN t_geo_state ON t_proxy_ips.state_id = t_geo_state.id "
                         "LEFT JOIN t_geo_city ON t_proxy_ips.city_id = t_geo_city.id "
-                        "WHERE username = %s AND passwd = %s AND t_proxy_ips.deleted_on = 0 "
+                        "WHERE t_user_tokens.username = %s AND passwd = %s AND t_proxy_ips.deleted_on = 0 "
                         "AND t_user_tokens.deleted_on = 0", username, password)
 
 
@@ -29,7 +29,8 @@ def get_all_machines() -> list:
 
 
 def get_all_user_tokens() -> list:
-    return db.mysql.query("SELECT t_proxy_ips.id, email, t_user_tokens.created_on, t_user_tokens.modified_on, username, passwd, url, t_proxy_ips.forward_port, "
+    return db.mysql.query("SELECT t_proxy_ips.id, email, t_user_tokens.created_on, t_user_tokens.modified_on, "
+                          "t_user_tokens.username, t_user_tokens.passwd, url, t_proxy_ips.forward_port, "
                           "network, INET_NTOA(ip_addr) as ip_addr, pm_id, expired, online, status, health, pm_id, "
                           "t_proxy_ips.created_on as proxy_created_on, t_proxy_ips.modified_on as proxy_modified_on, "
                           "t_geo_country.name as country_name, t_geo_country.code as country_code,"
