@@ -43,7 +43,8 @@ class UserTokenApiHandler(WebBaseHandler):
                     'created_on': user_token_data['created_on'],
                     'status': user_token_data['status'],
                     'online': user_token_data['online'],
-                    'health': user_token_data['health']
+                    'health': user_token_data['health'],
+                    'refund': user_token_data['refund']
                 }
                 self.write({'code': 0, 'msg': "success", 'data': res_data})
             else:

@@ -139,6 +139,9 @@
                     let health_elapsed_minute = parseInt((health_elapsed_time - health_elapsed_hour * 60 *60) / 60);
                     let health_elapsed_second = parseInt(health_elapsed_time - health_elapsed_hour * 60 * 60 - health_elapsed_minute * 60);
                     let health_elapsed_str = health_elapsed_hour + "时" + health_elapsed_minute + "分" + health_elapsed_second + "秒";
+                    if (item.refund){
+                        health_elapsed_str += " <span style='color: gray; font-size: small;'>(已退款)</span>"
+                    }
                     let state_data = "expired=" + item.expired + ";status=" + item.status + ";health=" + item.health + ";online=" + item.online
                     rows_data.push([
                         item.id, item.email, item.ip_addr, url_port_username_password, item.pm_id + ":" + item.forward_port, area_str, item.network.toUpperCase(), create_date,
