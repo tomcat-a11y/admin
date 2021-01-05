@@ -3,6 +3,7 @@ import os
 import constants
 import ipaddress
 import requests
+import json
 import traceback
 from models.machine import *
 from models.ip_order import *
@@ -128,7 +129,10 @@ class MachinePortApiHandler(WebBaseHandler):
         机器发送端口，检查端口使用情况是否一致
         :return:
         """
-        ip_address = self.request.remote_ip
+        ip_address = self.request.headers.get("X-Forwarded-For", self.request.remote_ip)
+        ip_address = ip_address.split(',')[-1].strip()
+        # ip_address = self.request.headers.get("X-Real-Ip", ip_address)
+        log.info(f"register  remote_ip:{self.request.remote_ip}  X-Forwarded-For:{self.request.headers.get('X-Forwarded-For')}  X-Real-Ip:{self.request.headers.get('X-Real-Ip')}")
         ip_address_code = int(ipaddress.ip_address(ip_address))
         machine = get_machine_by_ip_addr(ip_address_code)
         open_ports = range(machine['forward_port_start'], machine['forward_port_end'] + 1)
@@ -189,8 +193,15 @@ class MachinePortApiHandler(WebBaseHandler):
 
 class Secondary911ProxiesApiHandler(WebBaseHandler):
     def post(self):
-        machine_ip = int(ipaddress.ip_address(self.request.remote_ip))
-        username, password = self.get_argument("username", ""), self.get_argument("password", "")
+        machine_ip = self.request.headers.get("X-Forwarded-For", self.request.remote_ip)
+        machine_ip = machine_ip.split(',')[0].strip()
+        # machine_ip = self.request.headers.get("X-Real-Ip", machine_ip)
+        log.info(f"register  remote_ip:{self.request.remote_ip}  X-Forwarded-For:{self.request.headers.get('X-Forwarded-For')}  X-Real-Ip:{self.request.headers.get('X-Real-Ip')}")
+        machine_ip = int(ipaddress.ip_address(ipaddress.ip_address(machine_ip)))
+        data = json.loads(self.request.body)
+        log.info(f"get data : {data}")
+        username, password = data.get("username", ""), data.get("password", "")
+
         if username == "":
             err = constants.ERR_ARGUMENT_MISSING
             self.return_error(err, ": username")
@@ -224,9 +235,10 @@ class Secondary911ProxiesApiHandler(WebBaseHandler):
         if machine:
             pm_id = machine['id']
         else:
-            err = constants.ERR_MACHINE_NEVER_ENTER
-            self.return_error(err)
-            return
+            pm_id = 0
+            # err = constants.ERR_MACHINE_NEVER_ENTER
+            # self.return_error(err)
+            # return
         sec911_proxy_obj = get_secondary_911_proxy(username, password)
         if sec911_proxy_obj:
             effect = set_secondary_911_proxy(sec911_proxy_obj['id'], health)
