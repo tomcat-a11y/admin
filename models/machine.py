@@ -134,7 +134,8 @@ def get_secondary_911_proxy(username: str, password:str) -> dict:
 
 
 def set_secondary_911_proxy(id: int, health:int=1) -> int:
-    return db.mysql.execute_rowcount("UPDATE t_proxy_ips SET health = %s, modified = %s WHERE deleted_on = 0 AND id = %s", health, id)
+    t = int(time.time())
+    return db.mysql.execute_rowcount("UPDATE t_proxy_ips SET health = %s, modified_on = %s WHERE deleted_on = 0 AND id = %s", health, t, id)
 
 
 def add_secondary_911_proxy(ip_addr: int, username: str, password:str, pm_id: int, port: int, health:int=1,
@@ -157,16 +158,3 @@ def add_secondary_911_proxy(ip_addr: int, username: str, password:str, pm_id: in
         log.error(traceback.format_exc())
         return 0
 
-
-def get_country_by_code(country_code: str) -> dict:
-    return db.mysql.get("SELECT id, name, code FROM t_geo_country WHERE deleted_on = 0 AND code = %s", country_code)
-
-
-def get_state_by_name(country_id: int, state_name: str) -> dict:
-    return db.mysql.get("SELECT id, country_id, name, code FROM t_geo_state "
-                        "WHERE deleted_on = 0 AND country_id = %s AND name = %s", country_id, state_name)
-
-
-def get_city_by_name(state_id: int, city_name: str) -> dict:
-    return db.mysql.get("SELECT id, state_id, name FROM t_geo_city "
-                        "WHERE state_id = %s AND name = %s AND deleted_on = 0 LIMIT 1", state_id, city_name)

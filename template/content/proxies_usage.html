@@ -102,7 +102,8 @@
                 data_table.clear();
                 let rows_data = [];
                 res.data.data.usages.forEach(item => {
-                    let port = item.network.toUpperCase() === "HTTP" ? "2222" : "3333";
+                    item.network = item.network.toUpperCase() === "HTTP" ? "HTTP" : "SOCKS5";
+                    let port = item.network === "HTTP" ? "2222" : "3333";
                     let token_str = item.url + ":" + port + ":" + item.username + ":" + item.passwd;
                     let copy_btn = "<div class='col-1'><button type='button' class='copy_btn' onclick='copyToClip(\"" + token_str + "\")'></button></div>";
                     let url_port_username_password = "<div class='row'><div class='col-11'><span>" + token_str + "</span></div>" + copy_btn + "</div>"

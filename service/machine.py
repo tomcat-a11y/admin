@@ -130,7 +130,7 @@ class MachinePortApiHandler(WebBaseHandler):
         :return:
         """
         ip_address = self.request.headers.get("X-Forwarded-For", self.request.remote_ip)
-        ip_address = ip_address.split(',')[-1].strip()
+        ip_address = ip_address.split(',')[0].strip()
         # ip_address = self.request.headers.get("X-Real-Ip", ip_address)
         log.info(f"register  remote_ip:{self.request.remote_ip}  X-Forwarded-For:{self.request.headers.get('X-Forwarded-For')}  X-Real-Ip:{self.request.headers.get('X-Real-Ip')}")
         ip_address_code = int(ipaddress.ip_address(ip_address))
@@ -211,7 +211,7 @@ class Secondary911ProxiesApiHandler(WebBaseHandler):
             self.return_error(err, ": password")
             return
         try:
-            ip_addr = self.get_argument("ip", "")
+            ip_addr = data.get("ip", "")
             if len(ip_addr.split(".")) > 0 or len(ip_addr.split(":")) > 0:
                 ip_addr = ipaddress.ip_address(ip_addr)
             else:
@@ -220,7 +220,7 @@ class Secondary911ProxiesApiHandler(WebBaseHandler):
             err = constants.ERR_ARGUMENT_TYPE
             self.return_error(err, ": ip")
             return
-        health = self.get_argument("health", None)
+        health = data.get("health", None)
         if health is None:
             err = constants.ERR_ARGUMENT_MISSING
             self.write({'code': err[0], 'msg': err[1] + ":health", 'data': {}})
@@ -236,9 +236,6 @@ class Secondary911ProxiesApiHandler(WebBaseHandler):
             pm_id = machine['id']
         else:
             pm_id = 0
-            # err = constants.ERR_MACHINE_NEVER_ENTER
-            # self.return_error(err)
-            # return
         sec911_proxy_obj = get_secondary_911_proxy(username, password)
         if sec911_proxy_obj:
             effect = set_secondary_911_proxy(sec911_proxy_obj['id'], health)
@@ -248,39 +245,10 @@ class Secondary911ProxiesApiHandler(WebBaseHandler):
                 err = constants.ERR_INTERNAL_ERROR
                 self.return_error(err)
         else:
-            area_id = self._searchIPArea(str(ip_addr))
             p_id = add_secondary_911_proxy(ip_addr=int(ip_addr), username=username, password=password, pm_id=pm_id,
-                                           health=health, port=constants.SEC_911_PROXY_PORT,
-                                           country_id=area_id[0], state_id=area_id[1], city_id=area_id[2])
+                                           health=health, port=constants.SEC_911_PROXY_PORT)
             if p_id:
                 self.return_success({'task_id': p_id})
             else:
                 err = constants.ERR_INTERNAL_ERROR
                 self.return_error(err)
-
-    def _searchIPArea(self, _ip):
-        try:
-            url = constants.IP_INFO_URL.format(_ip)
-            log.info(f"request  {url} ")
-            ip_area_id = []
-            res = requests.get(url=url, params={'token': constants.IP_INFO_TOKEN}, timeout=3)
-            if res.status_code == 200:
-                log.info(f'result   {str(res.text)}')
-                res_data = res.json()
-                if "country" in res_data:
-                    country = get_country_by_code(res_data['country'])
-                    if country:
-                        ip_area_id.append(country['id'])
-                        state = get_state_by_name(country['id'], res_data['region'])
-                        print(state)
-                        if state:
-                            ip_area_id.append(state['id'])
-                            ip_area_id.append(res_data['city'] if "city" in res_data else "")
-                            city = get_city_by_name(state['id'], res_data['city'])
-                            ip_area_id.append(city['id'])
-                        else:
-                            ip_area_id.extend([0, 0])
-            return ip_area_id
-        except:
-            log.error(traceback.format_exc())
-            return None
