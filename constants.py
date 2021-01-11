@@ -14,7 +14,7 @@ EXPORT_HOST = ""         # 服务器的域名
 EXPORT_PORT = {'http': 2222, 'socket': 3333}    # 代理端口（http:2222， socket：3333）
 REQUEST_MACHINE_URL = "http://{machine_ip}:8080/v1/proxy"
 
-SEC_911_PROXY_PORT = 4444
+SEC_911_PROXY_PORT = 3333
 
 """ 请求清除缓存 """
 DESTROY_IP_URL = ""

@@ -35,13 +35,11 @@
             </div>
             <div class="col-lg-7">
                 <div class="alert alert-danger alert-dismissible" role="alert" id="errTipBox" hidden>
-                    <button type="button" class="close" style="outline: none;"
-                            onclick="document.getElementById('errTipBox').hidden = true;"><span>&times;</span></button>
+                    <button type="button" class="close" style="outline: none;" onclick="document.getElementById('errTipBox').hidden = true;"><span>&times;</span></button>
                     <span id="errTip"></span>
                 </div>
                 <div class="alert alert-success alert-dismissible" role="alert" id="sucTipBox" hidden>
-                    <button type="button" class="close" style="outline: none;"
-                            onclick="document.getElementById('sucTipBox').hidden = true;"><span>&times;</span></button>
+                    <button type="button" class="close" style="outline: none;" onclick="document.getElementById('sucTipBox').hidden = true;"><span>&times;</span></button>
                     <span id="sucTip"></span>
                 </div>
             </div>
@@ -76,7 +74,7 @@
                                 <th width="120">注册IP</th>
                                 <th width="100">充值总额</th>
                                 <th width="100">用户余额</th>
-                                <th width="50">多卖</th>
+                                <th width="70">状态</th>
                                 <th width="310">操作</th>
                             </tr>
                         </thead>
@@ -85,6 +83,8 @@
                     <div>
                         <button class="mt-2 mr-2" type="button" onclick="setSuperSell(0)">批量关闭多卖</button>
                         <button class="mt-2 mr-2" type="button" onclick="setSuperSell(1)">批量开启多卖</button>
+                        <button class="mt-2 mr-2" type="button" onclick="setFree911Sell(0)">批量关闭免费911</button>
+                        <button class="mt-2 mr-2" type="button" onclick="setFree911Sell(1)">批量开启免费911</button>
                         <button class="mt-2 mr-2" type="button" onclick="deleteClients()">批量注销用户</button>
                     </div>
                 </div>
@@ -161,6 +161,7 @@
 
 
     function showErrorTip(inner_html) {
+
         document.getElementById("sucTipBox").hidden = true;
         document.getElementById("errTip").innerHTML = inner_html;
         document.getElementById("errTipBox").hidden = false;
@@ -180,13 +181,17 @@
                 let rows_data = [];
                 res.data.data.clients.forEach(item => {
                     let choose_btn = "<input type='checkbox' name='ChooseClients' value='" + item.uid + "_" + item.email + "'/>"
+                    let client_status = "<div>多卖: " + (item.super_sell ? "<span style='color: limegreen'>开</span>" : "<span style='color: orange'>关</span>") + "</div>" +
+                            // "<div>接口:" + (item.use_api ? "<span style='color: limegreen'>开</span>" : "<span style='color: orange'>关</span>") + "</div>" +
+                            "<div>免费911: " + (item.free_911 ? "<span style='color: limegreen'>开</span>" : "<span style='color: orange'>关</span>") + "</div>"
                     let control_data = "<div>" +
-                        "<button type='button' onclick='showChargeModal(" + item.uid + ", \"" + item.email + "\"," + item.balance + ")' class='ml-2 mr-2'>改变余额</button>" +
-                        "<button type='button' onclick='changeSuperSellSubmit([" + item.uid + "], " + (item.super_sell ? "0" : "1") + ", [\"" + item.email + "\"])' class='ml-2 mr-2'>" + (item.super_sell ? "关闭" : "开启") + "多卖</button>" +
-                        "<button type='button' onclick='deleteClientsSubmit([" + item.uid + "], [\"" + item.email + "\"])' class='ml-2 mr-2'>注销用户</button>" +
+                        "<button type='button' onclick='showChargeModal(" + item.uid + ", \"" + item.email + "\"," + item.balance + ")' class='control-btn'>改变余额</button>" +
+                        "<button type='button' onclick='changeSuperSellSubmit([" + item.uid + "], " + (item.super_sell ? "0" : "1") + ", [\"" + item.email + "\"])' class='control-btn'>" + (item.super_sell ? "关闭" : "开启") + "多卖</button>" +
+                        "<button type='button' onclick='changeFree911Submit([" + item.uid + "], " + (item.free_911 ? "0" : "1") + ", [\"" + item.email + "\"])' class='control-btn'>" + (item.free_911 ? "关闭" : "开启") + "免费911</button>" +
+                        "<button type='button' onclick='deleteClientsSubmit([" + item.uid + "], [\"" + item.email + "\"])' class='control-btn'>注销用户</button>" +
                         "</div>"
                     rows_data.push([choose_btn, item.name, item.email, formatDate(item.created_on * 1000), item.ip_address, item.currency_sum + " $", item.balance,
-                                    item.super_sell ? "<span style='color: limegreen'>是</span>" : "<span style='color: orange'>否</span>", control_data]);
+                                    client_status, control_data]);
                 })
                 data_table.rows.add(rows_data).draw();
             } else {
@@ -277,6 +282,20 @@
         // console.log(uids)
         changeSuperSellSubmit(uids, super_sell, emails);
     }
+    
+    function setFree911Sell(free_911) {
+        let uids = [];
+        let emails = [];
+        document.getElementsByName("ChooseClients").forEach(item => {
+            if (item.checked){
+                let uid = item.value.split("_")[0];
+                uids.push(uid);
+                emails.push(item.value.replace(uid + "_", ""));
+            }
+        })
+        // console.log(uids)
+        changeFree911Submit(uids, free_911, emails);
+    }
 
     function changeSuperSellSubmit(uids, super_sell, emails) {
         if(uids.length === 0) {
@@ -294,6 +313,35 @@
                 headers: {token: login_token},      // 把token 放在请求头中，验证账号登录（下同）
             }).then(res => {
                 // console.log(res)
+                if (res.data.code === 0) {
+                    showSucceedTip("修改成功，" + res.data.data.effect + "条数据受影响。")
+                    loadClients(); loadAccount();
+                } else {
+                    showErrorTip(res.data.msg)
+                }
+            }).catch(err => {
+                console.log(err);
+                showErrorTip("网络连接失败")
+            })
+        }
+    }
+    
+    function changeFree911Submit(uids, free_911, emails) {
+        if(uids.length === 0) {
+            alert("没有选择任何用户");
+            return;
+        }
+        let yes = confirm("确定要 " + (free_911 ? "开启" : "关闭") + " 邮箱为：" + emails + " 卖免费911的权限吗？")
+        if (yes) {
+            let post_data = new URLSearchParams();
+            uids.forEach(uid => {
+                post_data.append('uid', uid)
+            });
+            post_data.append('free_911', free_911);
+            axios.post("/api/clients/set_free_911", post_data, {
+                headers: {token: login_token},      // 把token 放在请求头中，验证账号登录（下同）
+            }).then(res => {
+                console.log(res)
                 if (res.data.code === 0) {
                     showSucceedTip("修改成功，" + res.data.data.effect + "条数据受影响。")
                     loadClients(); loadAccount();
@@ -353,5 +401,10 @@
 
 
 <style>
+
+    .control-btn{
+        width: 110px;
+        margin: 3px 5px;
+    }
 
 </style>

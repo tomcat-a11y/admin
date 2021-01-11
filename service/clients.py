@@ -58,7 +58,7 @@ class ClientsApiHandler(WebBaseHandler):
                 else:
                     self.return_success({'order_id': order_id})
             elif _url.lower() == "set_super_sell":      # 改变超卖
-                uids =  self.get_arguments("uid")
+                uids = self.get_arguments("uid")
                 try:
                     super_sell = int(self.get_argument("super_sell", None))
                 except ValueError:
@@ -72,6 +72,32 @@ class ClientsApiHandler(WebBaseHandler):
                 if uids:
                     try:
                         effect = set_super_sell(uids, super_sell)
+                        if effect < 0:
+                            err = constants.ERR_INTERNAL_ERROR
+                            self.return_error(err)
+                        else:
+                            self.return_success({'effect': effect})
+                    except ValueError:
+                        err = constants.ERR_ARGUMENT_TYPE
+                        self.return_error(err, ": uid")
+                else:
+                    err = constants.ERR_ARGUMENT_MISSING
+                    self.return_error(err, ": uid")
+            elif _url.lower() == "set_free_911":      # 改变免费911
+                uids = self.get_arguments("uid")
+                try:
+                    free_911 = int(self.get_argument("free_911", None))
+                except ValueError:
+                    err = constants.ERR_ARGUMENT_TYPE
+                    self.return_error(err, ":free_911")
+                    return
+                except TypeError:
+                    err = constants.ERR_ARGUMENT_MISSING
+                    self.return_error(err, ":free_911")
+                    return
+                if uids:
+                    try:
+                        effect = set_free_911(uids, free_911)
                         if effect < 0:
                             err = constants.ERR_INTERNAL_ERROR
                             self.return_error(err)

@@ -10,7 +10,7 @@ log = loggers.use("mysql", os.path.join(BASE_DIR, "log/clients.log"))
 
 
 def get_all_users() -> list:
-    return db.mysql.query("SELECT t_users.uid, name, email, t_users.created_on, t_users_info.balance, super_sell, "
+    return db.mysql.query("SELECT t_users.uid, name, email, t_users.created_on, t_users_info.balance, super_sell, use_api, free_911, "
                           "INET_NTOA(ip_addr) as ip_address FROM t_users "
                           "LEFT JOIN t_users_info ON t_users.uid = t_users_info.uid "
                           "LEFT JOIN t_ips ON t_ips.id = t_users.register_ip_id "
@@ -52,6 +52,22 @@ def set_super_sell(uids, super_sell:int=1) -> int :
     try:
         effect = db.mysql.execute_rowcount("UPDATE t_users SET super_sell = %s, modified_on = %s "
                                            f"WHERE deleted_on = 0 AND uid IN ({','.join(uids)})", super_sell, t)
+        return effect
+    except:
+        return -1
+
+
+def set_free_911(uids, free_911:int=1) -> int :
+    t, uids_type = int(time.time()), type(uids)
+    if uids_type == int or uids_type == str:
+        uids = [str(uids)]
+    elif uids_type == tuple or uids_type == list:
+        uids = [str(uid) for uid in uids]
+    else:
+        raise ValueError("uid type error")
+    try:
+        effect = db.mysql.execute_rowcount("UPDATE t_users SET free_911 = %s, modified_on = %s "
+                                           f"WHERE deleted_on = 0 AND uid IN ({','.join(uids)})", free_911, t)
         return effect
     except:
         return -1
