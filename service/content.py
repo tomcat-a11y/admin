@@ -1,4 +1,5 @@
 import constants
+import ipaddress
 from protocols import WebBaseHandler
 from models.ip_order import *
 from models.proxy import *
@@ -24,6 +25,13 @@ class ProxiesUsagePageHandler(WebBaseHandler):
         aid = self.check_login()
         if aid:
             self.render("content/base.html", page="content/proxies_usage.html", title="代理用量", data={})
+
+
+class MachinesListPageHandler(WebBaseHandler):
+    def get(self):
+        aid = self.check_login()
+        if aid:
+            self.render("content/base.html", page="content/machines_list.html", title="机器列表", data={})
 
 
 class InformationPageHandler(WebBaseHandler):
@@ -64,7 +72,13 @@ class ProxiesUsageApiHandler(WebBaseHandler):
         if aid:
             if _url.lower() == "all":
                 usages = get_all_user_tokens()
-                self.return_success({'usages': usages, 'total': len(usages)})
+                machines = {machine['id']: {
+                    'ip': str(ipaddress.ip_address(machine['ip_addr'])),
+                    'supplier': machine['suppliers'],
+                    'port_start': machine['forward_port_start'],
+                    'port_end': machine['forward_port_end'],
+                } for machine in get_all_machines()}
+                self.return_success({'usages': usages, 'total': len(usages), 'machines': machines})
             elif _url.lower() == "hour":
                 try:
                     time_zone_offset = int(self.get_argument("time_zone_offset", '0'))
@@ -80,6 +94,28 @@ class ProxiesUsageApiHandler(WebBaseHandler):
                     time_zone_offset = 0
                 summary = get_30day_summary(time_zone_offset)
                 self.return_success({'labels': list(summary.keys())[::-1], 'values': list(summary.values())[::-1]})
+            else:
+                self.send_error(404)
+        else:
+            err = constants.ERR_TOKEN_ERROR
+            self.return_error(err)
+
+
+class MachinesListApiHandler(WebBaseHandler):
+    def get(self, _url:str):
+        aid = self.check_header()
+        if aid:
+            if _url.lower() == "all":
+                machines = [{
+                    'id': machine['id'],
+                    'ip': str(ipaddress.ip_address(machine['ip_addr'])),
+                    'supplier': machine['suppliers'],
+                    'created_on': machine['created_on'],
+                    'port_start': machine['forward_port_start'],
+                    'port_end': machine['forward_port_end'],
+                } for machine in get_all_machines()]
+                machines_condition = get_911_machines_using_port()
+                self.return_success({'machines': machines, 'total': len(machines), '911': machines_condition})
             else:
                 self.send_error(404)
         else:

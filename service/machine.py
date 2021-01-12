@@ -119,8 +119,8 @@ class HealthReportApiHandler(WebBaseHandler):
                     proxy_ip = str(ipaddress.ip_address(p_ip.get('ip_addr', 0)))
                     ## 发送飞书
                     self.feishu.sendText(f"{machine_ip}机器 代理IP:{proxy_ip} \n"
-                                     f"存活时间{alive_time}秒 低于{constants.PROXY_ALIVE}秒 \n"
-                                     f"用户: {', '.join(using_this_proxy_users)}")
+                                         f"存活时间{alive_time}秒 低于{constants.PROXY_ALIVE}秒 \n"
+                                         f"用户: {', '.join(using_this_proxy_users)}")
 
 
 class MachinePortApiHandler(WebBaseHandler):
@@ -201,7 +201,6 @@ class Secondary911ProxiesApiHandler(WebBaseHandler):
         data = json.loads(self.request.body)
         log.info(f"get data : {data}")
         username, password = data.get("username", ""), data.get("password", "")
-
         if username == "":
             err = constants.ERR_ARGUMENT_MISSING
             self.return_error(err, ": username")
@@ -225,9 +224,7 @@ class Secondary911ProxiesApiHandler(WebBaseHandler):
             err = constants.ERR_ARGUMENT_MISSING
             self.write({'code': err[0], 'msg': err[1] + ":health", 'data': {}})
             return
-        elif health == "0":
-            health = False
-        elif health.lower() == "false":
+        elif health == 0:
             health = False
         else:
             health = True

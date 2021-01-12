@@ -21,7 +21,7 @@ def get_user_token_by_username_and_password(username:str, password:str) -> dict:
 
 
 def get_all_machines() -> list:
-    return db.mysql.query("SELECT t_proxy_machines.id, t_ips.ip_addr, is_linux, forward_port_start, forward_port_end, "
+    return db.mysql.query("SELECT t_proxy_machines.id, t_ips.ip_addr, t_proxy_machines.created_on, forward_port_start, forward_port_end, "
                           "t_proxy_suppliers.name as suppliers, only_http, self_check  FROM t_proxy_machines "
                           "LEFT JOIN t_proxy_suppliers ON t_proxy_machines.ps_id = t_proxy_suppliers.id "
                           "LEFT JOIN t_ips ON t_proxy_machines.ip_id = t_ips.id "
@@ -44,6 +44,28 @@ def get_all_user_tokens() -> list:
                           "LEFT JOIN t_users ON t_users.uid = t_user_tokens.uid "
                           "WHERE t_proxy_ips.deleted_on = 0 ORDER BY t_user_tokens.created_on DESC")
 
+
+def get_911_machines_using_port() -> dict:
+    machines_condition_in_redis = db.redis.hgetall("machines_of_911")
+    if machines_condition_in_redis:
+        machines_condition = {int(key.decode('utf-8').replace("911_machine_", "")): {
+            'free_port_num': int(machines_condition_in_redis[key]),
+            'free_port_list': [int(i) for i in db.redis.lrange(key, 0, -1)],
+        } for key in machines_condition_in_redis.keys() if int(machines_condition_in_redis[key]) > 0}
+    else:
+        machines = db.mysql.query("SELECT t_proxy_machines.id as id, forward_port_start, forward_port_end, FROM t_proxy_machines "
+                                  "LEFT JOIN t_proxy_suppliers ON t_proxy_machines.ps_id = t_proxy_suppliers.id "
+                                  "WHERE t_proxy_machines.deleted_on = 0 AND t_proxy_suppliers.name = '911'")
+        machines_condition = {}
+        for machine in machines:
+            using_ports = [i['forward_port'] for i in db.mysql.get("SELECT pm_id, forward_port FROM t_proxy_ips "
+                                                                   "WHERE deleted_on = 0 AND online = 1 "
+                                                                   "AND status = 1 AND pm_id = %s", machine['id'])]
+            machines_condition[machine['id']] = {
+                'free_port_num': machines['forward_port_end'] - machines['forward_port_start'] + 1 - len(using_ports),
+                'free_port_list': using_ports
+            }
+    return machines_condition
 
 
 def get_24h_summary(time_zone_offset:int=0) -> dict:

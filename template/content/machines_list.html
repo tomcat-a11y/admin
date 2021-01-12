@@ -1,0 +1,139 @@
+<main>
+    <div class="container-fluid">
+        <h1 class="mt-4">机器列表</h1>
+        <ol class="breadcrumb mb-4">
+            <li class="breadcrumb-item"><a href="/index">Proxy302</a></li>
+            <li class="breadcrumb-item active">机器列表</li>
+        </ol>
+
+        <div class="card mb-4">
+            <div class="card-header">
+                <i class="fa fa-server"></i>
+                机器列表
+                <button style="float:right" onclick="loadMachines()">刷新 <i class="fa">&#xf021</i></button>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-bordered" id="_dataTable" width="100%" cellspacing="0">
+                        <thead>
+                            <tr>
+                                <th width="30">ID</th>
+                                <th>IP</th>
+                                <th>供应商</th>
+                                <th>添加时间</th>
+                                <th width="120">端口范围</th>
+                                <th width="70">剩余端口</th>
+                                <th width="70">状态</th>
+                                <th width="310">操作</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<script>
+    let _cookies_str = document.cookie;   // 获取cookie
+    let login_token = _cookies_str.split("admin_login_token=")[1].split(";")[0]    //在cookie中得到 login_token
+    let data_table =  $('#_dataTable').DataTable({
+        "columns": [
+            null, {"orderable":false}, {"orderable":false}, null, {"orderable":false}, {"orderable":false}, null, {"orderable":false}
+        ],
+        "order": [[ 0, 'asc' ]],
+        "language":{
+            "sProcessing": "处理中...",
+            "sLengthMenu": "显示 _MENU_ 项结果",
+            "sSearch": "搜索:",
+            "sInfo": "显示  第 _START_ 至 _END_ 项结果，共 _TOTAL_ 项",
+            "sInfoEmpty": "显示  第 0 至 0 项结果，共 0 项",
+            "sZeroRecords": "没有匹配结果",
+            "oPaginate": {
+                "sFirst": "首页",
+                "sPrevious": "上一页",
+                "sNext": "下一页",
+                "sLast": "末页"
+            },
+        }
+    });
+
+    loadMachines();
+
+    function showErrorTip(inner_html) {
+        document.getElementById("sucTipBox").hidden = true;
+        document.getElementById("errTip").innerHTML = inner_html;
+        document.getElementById("errTipBox").hidden = false;
+    }
+
+    function showSucceedTip(inner_html) {
+        document.getElementById("errTipBox").hidden = true;
+        document.getElementById("sucTip").innerHTML = inner_html;
+        document.getElementById("sucTipBox").hidden = false;
+    }
+
+    function loadMachines() {
+        axios.get("/api/machines/all", {headers: {token: login_token}}).then(res => {
+            console.log(res)
+            console.log(res)
+            if (res.data.code === 0) {
+                data_table.clear();
+                let machines_911_data = res.data.data['911'];
+                let rows_data = [];
+                res.data.data.machines.forEach(item => {
+                    let free_port_num = "";
+                    let status = "<span style='color: green;'>正常</span>"
+                    let control_data = "<div>"
+                    if (typeof machines_911_data[item.id] !== 'undefined'){
+                        free_port_num = "<span>" + machines_911_data[item.id]['free_port_num'] + "</span> " +
+                                "<span style='color: gray; font-size: smaller;'> / " + (Number(item.port_end) - Number(item.port_start) + 1) + "</span>"
+                        if (free_port_num <= 0){
+                            status = "<span style='color: orange;'>无可用端口</span>"
+                        }
+                        control_data += "<button class='control-btn' onclick='showPortCondition([" + String(machines_911_data[item.id]['free_port_list']) + "]," + item.port_start + "," + item.port_end + ")'>端口详情</button>"
+                    } else {
+                        control_data += "<button class='control-btn' disabled>端口详情</button>"
+                    }
+                    control_data += "</div>"
+                    rows_data.push([item.id, item.ip, item.supplier, formatDate(item.created_on),
+                        item.port_start + " ~ " + item.port_end , free_port_num, status , control_data ]);
+                })
+                data_table.rows.add(rows_data).draw();
+            } else {
+                console.log(err.data.msg)
+                // alertMsg(document.getElementById('errorAlert'), 3000, res.data.msg)
+            }
+        }).catch(err => {
+            // alertMsg(document.getElementById('errorAlert'), 3000, err)
+            console.log(err)
+        })
+    }
+
+    function showPortCondition(free_ports, port_start, port_end) {
+        let using_ports = [];
+        for (let i = port_start; i <= port_end; i++){
+            if (!free_ports.includes(i)){
+                using_ports.push(i)
+            }
+        }
+        alert("\n已用端口(" + using_ports.length + "):\n" + using_ports +
+              "\n剩余端口(" + free_ports.length + "):\n" + free_ports)
+    }
+
+
+</script>
+
+
+<style>
+
+    .client-status {
+        font-size: 15px;
+    }
+
+    .control-btn{
+        width: 110px;
+        margin: 3px 5px;
+    }
+
+</style>

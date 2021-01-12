@@ -181,9 +181,9 @@
                 let rows_data = [];
                 res.data.data.clients.forEach(item => {
                     let choose_btn = "<input type='checkbox' name='ChooseClients' value='" + item.uid + "_" + item.email + "'/>"
-                    let client_status = "<div>多卖: " + (item.super_sell ? "<span style='color: limegreen'>开</span>" : "<span style='color: orange'>关</span>") + "</div>" +
-                            // "<div>接口:" + (item.use_api ? "<span style='color: limegreen'>开</span>" : "<span style='color: orange'>关</span>") + "</div>" +
-                            "<div>免费911: " + (item.free_911 ? "<span style='color: limegreen'>开</span>" : "<span style='color: orange'>关</span>") + "</div>"
+                    let client_status = "<div class='client-status'>多卖: " + (item.super_sell ? "<span style='color: limegreen'>开</span>" : "<span style='color: orange'>关</span>") + "</div>" +
+                            "<div class='client-status'>接口:" + (item.use_api ? "<span style='color: limegreen'>开</span>" : "<span style='color: orange'>关</span>") + "</div>" +
+                            "<div class='client-status'>免费911: " + (item.free_911 ? "<span style='color: limegreen'>开</span>" : "<span style='color: orange'>关</span>") + "</div>"
                     let control_data = "<div>" +
                         "<button type='button' onclick='showChargeModal(" + item.uid + ", \"" + item.email + "\"," + item.balance + ")' class='control-btn'>改变余额</button>" +
                         "<button type='button' onclick='changeSuperSellSubmit([" + item.uid + "], " + (item.super_sell ? "0" : "1") + ", [\"" + item.email + "\"])' class='control-btn'>" + (item.super_sell ? "关闭" : "开启") + "多卖</button>" +
@@ -401,6 +401,10 @@
 
 
 <style>
+
+    .client-status {
+        font-size: 15px;
+    }
 
     .control-btn{
         width: 110px;

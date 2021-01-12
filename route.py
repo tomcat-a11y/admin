@@ -29,11 +29,13 @@ route_pattern = [
     ("/clients-list", ClientsListPageHandler),
     ("/charge-record", ChargeRecordPageHandler),
     ("/proxies-usage", ProxiesUsagePageHandler),
+    ("/machines-list", MachinesListPageHandler),
     ("/admin-information", InformationPageHandler),
     #content api
     ("/api/clients/(.*)", ClientsApiHandler),
     ("/api/record/charge/(.*)", ChargeRecordApiHandler),
     ("/api/usage/proxies/(.*)", ProxiesUsageApiHandler),
+    ("/api/machines/(.*)", MachinesListApiHandler),
 
     # other
     ("/index", ClientsListPageHandler),
