@@ -93,7 +93,6 @@
                         }
                         control_data += "<button class='control-btn' onclick='showPortCondition([" + String(machines_911_data[item.id]['free_port_list']) + "]," + item.port_start + "," + item.port_end + ")'>端口详情</button>"
                     } else {
-                        control_data += "<button class='control-btn' disabled>端口详情</button>"
                     }
                     control_data += "</div>"
                     rows_data.push([item.id, item.ip, item.supplier, formatDate(item.created_on),
@@ -118,7 +117,7 @@
             }
         }
         alert("\n已用端口(" + using_ports.length + "):\n" + using_ports +
-              "\n剩余端口(" + free_ports.length + "):\n" + free_ports)
+              "\n\n剩余端口(" + free_ports.length + "):\n" + free_ports)
     }
 
 

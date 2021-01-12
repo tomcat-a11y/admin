@@ -50,7 +50,7 @@ def get_911_machines_using_port() -> dict:
     if machines_condition_in_redis:
         machines_condition = {int(key.decode('utf-8').replace("911_machine_", "")): {
             'free_port_num': int(machines_condition_in_redis[key]),
-            'free_port_list': [int(i) for i in db.redis.lrange(key, 0, -1)],
+            'free_port_list': sorted([int(i) for i in db.redis.lrange(key, 0, -1)]),
         } for key in machines_condition_in_redis.keys() if int(machines_condition_in_redis[key]) > 0}
     else:
         machines = db.mysql.query("SELECT t_proxy_machines.id as id, forward_port_start, forward_port_end, FROM t_proxy_machines "
@@ -61,6 +61,7 @@ def get_911_machines_using_port() -> dict:
             using_ports = [i['forward_port'] for i in db.mysql.get("SELECT pm_id, forward_port FROM t_proxy_ips "
                                                                    "WHERE deleted_on = 0 AND online = 1 "
                                                                    "AND status = 1 AND pm_id = %s", machine['id'])]
+            using_ports.sort()
             machines_condition[machine['id']] = {
                 'free_port_num': machines['forward_port_end'] - machines['forward_port_start'] + 1 - len(using_ports),
                 'free_port_list': using_ports
