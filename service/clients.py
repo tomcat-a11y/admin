@@ -109,6 +109,25 @@ class ClientsApiHandler(WebBaseHandler):
                 else:
                     err = constants.ERR_ARGUMENT_MISSING
                     self.return_error(err, ": uid")
+            elif _url.lower() == "set_use_api":
+                try:
+                    uid = int(self.get_argument("uid", None))
+                except ValueError:
+                    err = constants.ERR_ARGUMENT_TYPE
+                    self.return_error(err, ":uid")
+                    return
+                except TypeError:
+                    err = constants.ERR_ARGUMENT_MISSING
+                    self.return_error(err, ":uid")
+                    return
+                apply_use_api, use_api = self.get_argument("apply_use_api", '0'), self.get_argument("use_api", '0')
+                apply_use_api = 1 if apply_use_api == '1' or apply_use_api.lower() == "true" else 0
+                use_api = 1 if use_api == '1' or use_api.lower() == "true" else 0
+                if change_user_use_api(uid, apply_use_api, use_api):
+                    self.return_success()
+                else:
+                    err = constants.ERR_INTERNAL_ERROR
+                    self.return_error(err)
             else:
                 self.send_error(404)
         else:

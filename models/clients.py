@@ -10,7 +10,8 @@ log = loggers.use("mysql", os.path.join(BASE_DIR, "log/clients.log"))
 
 
 def get_all_users() -> list:
-    return db.mysql.query("SELECT t_users.uid, name, email, t_users.created_on, t_users_info.balance, super_sell, use_api, free_911, "
+    return db.mysql.query("SELECT t_users.uid, name, email, t_users.created_on, t_users_info.balance, super_sell, "
+                          "apply_use_api, use_api, free_911, "
                           "INET_NTOA(ip_addr) as ip_address FROM t_users "
                           "LEFT JOIN t_users_info ON t_users.uid = t_users_info.uid "
                           "LEFT JOIN t_ips ON t_ips.id = t_users.register_ip_id "
@@ -75,6 +76,17 @@ def set_free_911(uids, free_911:int=1) -> int :
 
 def get_user_account() -> int:
     return db.mysql.get("SELECT COUNT(*) FROM t_users WHERE deleted_on = 0 ")['COUNT(*)']
+
+
+def change_user_use_api(uid:int, apply:int=0, use:int=0) -> bool:
+    t = int(time.time())
+    try:
+        effect = db.mysql.execute_rowcount("UPDATE t_users SET apply_use_api = %s, use_api = %s, modified_on = %s "
+                                           "WHERE deleted_on = 0 and uid = %s ", apply, use, t, uid)
+        return effect > 0
+    except:
+        log.error(traceback.format_exc())
+        return False
 
 
 def get_24h_register_account() -> int:
