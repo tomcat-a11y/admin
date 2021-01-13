@@ -25,6 +25,18 @@ def get_user_token_by_username_and_password(username:str, password:str) -> dict:
                         "AND t_user_tokens.deleted_on = 0", username, password)
 
 
+def get_proxies_by_pm_id(pm_id:int) -> list:
+    return db.mysql.query("SELECT t_proxy_ips.id, INET_NTOA(ip_addr) as ip_addr, username, password, t_proxy_ips.created_on, port, "
+                          "t_geo_country.name as country_name, t_geo_country.code as country_code,"
+                          "t_geo_state.name as state_name, t_geo_state.code as state_code, "
+                          "t_geo_city.name as city_name  FROM t_proxy_ips "
+                          "LEFT JOIN t_ips ON t_proxy_ips.ip_id = t_ips.id "
+                          "LEFT JOIN t_geo_country ON t_proxy_ips.country_id = t_geo_country.id "
+                          "LEFT JOIN t_geo_state ON t_proxy_ips.state_id = t_geo_state.id "
+                          "LEFT JOIN t_geo_city ON t_proxy_ips.city_id = t_geo_city.id "
+                          "WHERE t_proxy_ips.deleted_on = 0 AND online = 1 AND status = 1 AND health = 1 AND pm_id = %s", pm_id)
+
+
 def get_all_machines() -> list:
     return db.mysql.query("SELECT t_proxy_machines.id, t_ips.ip_addr, t_proxy_machines.created_on, forward_port_start, forward_port_end, "
                           "t_proxy_suppliers.name as suppliers, only_http, self_check  FROM t_proxy_machines "

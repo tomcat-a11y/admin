@@ -1,5 +1,7 @@
 import constants
 import ipaddress
+
+from models.machine import get_machine_by_id
 from protocols import WebBaseHandler
 from models.ip_order import *
 from models.proxy import *
@@ -74,7 +76,7 @@ class ProxiesUsageApiHandler(WebBaseHandler):
                 usages = get_all_user_tokens()
                 machines = {machine['id']: {
                     'ip': str(ipaddress.ip_address(machine['ip_addr'])),
-                    'supplier': machine['suppliers'],
+                    'supplier': machine['suppliers'] if machine['suppliers'] != "aliyun" else "CN_Proxy",
                     'port_start': machine['forward_port_start'],
                     'port_end': machine['forward_port_end'],
                 } for machine in get_all_machines()}
@@ -109,13 +111,31 @@ class MachinesListApiHandler(WebBaseHandler):
                 machines = [{
                     'id': machine['id'],
                     'ip': str(ipaddress.ip_address(machine['ip_addr'])),
-                    'supplier': machine['suppliers'],
+                    'supplier': machine['suppliers'] if machine['suppliers'] != "aliyun" else "CN_Proxy",
                     'created_on': machine['created_on'],
                     'port_start': machine['forward_port_start'],
                     'port_end': machine['forward_port_end'],
                 } for machine in get_all_machines()]
                 machines_condition = get_911_machines_using_port()
                 self.return_success({'machines': machines, 'total': len(machines), '911': machines_condition})
+            elif _url.lower() == "proxies":
+                try:
+                    pm_id = int(self.get_argument("id", None))
+                except ValueError:
+                    err = constants.ERR_ARGUMENT_TYPE
+                    self.return_error(err, ":id")
+                    return
+                except TypeError:
+                    err = constants.ERR_ARGUMENT_MISSING
+                    self.return_error(err, ":id")
+                    return
+                machine = get_machine_by_id(pm_id)
+                if not machine:
+                    err = constants.ERR_MACHINE_EXIT
+                    self.return_error(err)
+                    return
+                proxies = get_proxies_by_pm_id(pm_id)
+                self.return_success({'proxies': proxies, 'total': len(proxies)})
             else:
                 self.send_error(404)
         else:

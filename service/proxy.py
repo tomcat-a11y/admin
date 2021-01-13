@@ -18,10 +18,10 @@ class UserTokenApiHandler(WebBaseHandler):
             username, password = self.get_argument("username", ""), self.get_argument("password", "")
             if username == "":
                 err = constants.ERR_ARGUMENT_MISSING
-                self.write({'code': err[0], 'msg': err[1] + ": username", 'data': {}})
+                self.return_error(err, ": username")
             if password == "":
                 err = constants.ERR_ARGUMENT_MISSING
-                self.write({'code': err[0], 'msg': err[1] + ": password", 'data': {}})
+                self.return_error(err, ": password")
             user_token_data = get_user_token_by_username_and_password(username, password)
             if user_token_data:
                 machines = {machine['id']: machine for machine in get_all_machines()}
@@ -46,11 +46,10 @@ class UserTokenApiHandler(WebBaseHandler):
                     'health': user_token_data['health'],
                     'refund': user_token_data['refund']
                 }
-                self.write({'code': 0, 'msg': "success", 'data': res_data})
+                self.return_success(res_data)
             else:
                 err = constants.ERR_NO_THIS_USER_TOKEN
-                self.write({'code': err[0], 'msg': err[1], 'data': {}})
+                self.return_error(err)
         else:
             err = constants.ERR_NO_API_TOKEN
-            self.write({'code': err[0], 'msg': err[1], 'data': {}})
-
+            self.return_error(err)

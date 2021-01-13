@@ -10,7 +10,7 @@
             <div class="card-header">
                 <i class="fa fa-server"></i>
                 机器列表
-                <button style="float:right" onclick="loadMachines()">刷新 <i class="fa">&#xf021</i></button>
+                <button style="float:right; border-radius: 5px;" onclick="loadMachines()">刷新 <i class="fa">&#xf021</i></button>
             </div>
             <div class="card-body">
                 <div class="table-responsive">
@@ -34,6 +34,39 @@
         </div>
     </div>
 </main>
+
+<!-- show proxies Modal -->
+<div class="modal fade" id="showProxiesModel" data-backdrop="static" data-keyboard="false" tabindex="-1" role="dialog" aria-labelledby="staticBackdropLabel" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-scrollable">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="showProxiesModelTitle">。。。</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <table class="table table-bordered" id="showProxiesDataTable" width="100%" cellspacing="0">
+                    <thead>
+                    <tr>
+                        <th width="30">ID</th>
+                        <th>IP</th>
+                        <th>用户名 : 密码</th>
+                        <th>入库时间</th>
+                        <th width="40">端口</th>
+                        <th>国家 - 州/省 - 城市</th>
+                    </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+
+            </div>
+<!--            <div class="modal-footer">-->
+<!--                <button type="button" class="btn btn-secondary" data-dismiss="modal">关闭</button>-->
+<!--            </div>-->
+        </div>
+    </div>
+</div>
 
 <script>
     let _cookies_str = document.cookie;   // 获取cookie
@@ -59,6 +92,29 @@
         }
     });
 
+
+    let show_proxies_data_table =  $('#showProxiesDataTable').DataTable({
+        "columns": [
+            null, {"orderable":false}, {"orderable":false}, null, null, null
+        ],
+        "order": [[ 0, 'asc' ]],
+        "language":{
+            "sProcessing": "处理中...",
+            "sLengthMenu": "显示 _MENU_ 项结果",
+            "sSearch": "搜索:",
+            "sInfo": "显示  第 _START_ 至 _END_ 项结果，共 _TOTAL_ 项",
+            "sInfoEmpty": "显示  第 0 至 0 项结果，共 0 项",
+            "sZeroRecords": "没有匹配结果",
+            "oPaginate": {
+                "sFirst": "首页",
+                "sPrevious": "上一页",
+                "sNext": "下一页",
+                "sLast": "末页"
+            },
+        }
+    });
+
+
     loadMachines();
 
     function showErrorTip(inner_html) {
@@ -76,7 +132,6 @@
     function loadMachines() {
         axios.get("/api/machines/all", {headers: {token: login_token}}).then(res => {
             console.log(res)
-            console.log(res)
             if (res.data.code === 0) {
                 data_table.clear();
                 let machines_911_data = res.data.data['911'];
@@ -89,18 +144,19 @@
                         free_port_num = "<span>" + machines_911_data[item.id]['free_port_num'] + "</span> " +
                                 "<span style='color: gray; font-size: smaller;'> / " + (Number(item.port_end) - Number(item.port_start) + 1) + "</span>"
                         if (free_port_num <= 0){
-                            status = "<span style='color: orange;'>无可用端口</span>"
+                            status = "<span style='color: orange;'>端口已用完</span>"
                         }
                         control_data += "<button class='control-btn' onclick='showPortCondition([" + String(machines_911_data[item.id]['free_port_list']) + "]," + item.port_start + "," + item.port_end + ")'>端口详情</button>"
                     } else {
+                        control_data += "<button class='control-btn' onclick='showMachineProxies(" + item.id + ", \"" + item.supplier + "\")'>查看代理</button>"
                     }
                     control_data += "</div>"
-                    rows_data.push([item.id, item.ip, item.supplier, formatDate(item.created_on),
+                    rows_data.push([item.id, item.ip, item.supplier, formatDate(item.created_on * 1000),
                         item.port_start + " ~ " + item.port_end , free_port_num, status , control_data ]);
                 })
                 data_table.rows.add(rows_data).draw();
             } else {
-                console.log(err.data.msg)
+                console.log(res.data.msg)
                 // alertMsg(document.getElementById('errorAlert'), 3000, res.data.msg)
             }
         }).catch(err => {
@@ -120,6 +176,40 @@
               "\n\n剩余端口(" + free_ports.length + "):\n" + free_ports)
     }
 
+    function showMachineProxies(machine_id, machine_supplier) {
+        axios.get("/api/machines/proxies?id=" + machine_id, {headers: {token: login_token}}).then(res => {
+            if (res.data.code === 0){
+                show_proxies_data_table.clear();
+                let rows_data = [];
+                res.data.data.proxies.forEach(item => {
+                    let username_password = ""
+                    if (item.username !== ""){
+                        username_password = item.username + " : " + item.password
+                    }
+                    let area_str = "";
+                    if (item.country_name != null){
+                        area_str += item.country_name + "(" + item.country_code + ")";
+                        if (item.state_name != null){
+                            area_str += "-" + item.state_name + "(" + item.state_code + ")";
+                            if (item.city_name != null){
+                                area_str += "-" + item.city_name;
+                            }
+                        }
+                    }
+                    rows_data.push([item.id, item.ip, username_password, formatDate(item.created_on * 1000), item.port, area_str]);
+                })
+                data_table.rows.add(rows_data).draw();
+                document.getElementById("showProxiesModelTitle").innerText = machine_supplier + "(" + machine_id + ")";
+                $("#showProxiesModel").modal('show');
+            }else{
+                console.log(res);
+            }
+        }).catch(err => {
+            // alertMsg(document.getElementById('errorAlert'), 3000, err)
+            console.log(err);
+        })
+    }
+
 
 </script>
 
@@ -133,6 +223,9 @@
     .control-btn{
         width: 110px;
         margin: 3px 5px;
+        /*background-color: white;*/
+        /*border: 2px solid skyblue;*/
+        border-radius: 5px;
     }
 
 </style>
