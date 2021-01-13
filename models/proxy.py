@@ -26,7 +26,7 @@ def get_user_token_by_username_and_password(username:str, password:str) -> dict:
 
 
 def get_proxies_by_pm_id(pm_id:int) -> list:
-    return db.mysql.query("SELECT t_proxy_ips.id, INET_NTOA(ip_addr) as ip_addr, username, password, t_proxy_ips.created_on, port, "
+    return db.mysql.query("SELECT t_proxy_ips.id, INET_NTOA(ip_addr) as ip_addr, username, password, t_proxy_ips.created_on, port, forward_port, "
                           "t_geo_country.name as country_name, t_geo_country.code as country_code,"
                           "t_geo_state.name as state_name, t_geo_state.code as state_code, "
                           "t_geo_city.name as city_name  FROM t_proxy_ips "
