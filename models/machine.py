@@ -129,7 +129,7 @@ def get_machine_using_port(machine_id: int) -> list:
 
 
 def get_secondary_911_proxy(username: str, password:str) -> dict:
-    return db.mysql.get("SELECT * FROM t_proxy_ips WHERE username = %s AND password = %s AND deleted_on = 0 "
+    return db.mysql.get("SELECT * FROM t_proxy_ips WHERE username = %s AND password = %s AND deleted_on = 0 AND online = 1 AND status = 1 "
                         "ORDER BY created_on DESC LIMIT 1 ", username, password)
 
 

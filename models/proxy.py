@@ -87,6 +87,17 @@ def get_911_machines_using_port() -> dict:
     return machines_condition
 
 
+def get_machine_using_forward_port(machine_id: int) -> list:
+    """
+    获取每个机器当前被使用的端口
+    :param machine_id:  机器的ID
+    :return: 返回端口整形列表  eg: [4001, 4003, ...]
+    """
+    # 满足正在使用的端口的条件： 1 未过期（online = 1）；  2 当初请求开端口时返回成功（status = 1）
+    using_port_dicts = db.mysql.query("SELECT forward_port FROM t_proxy_ips WHERE deleted_on = 0 AND online = 1 AND status = 1 AND pm_id = %s ", machine_id)
+    return [using_port_dict['forward_port'] for using_port_dict in using_port_dicts]
+
+
 def get_24h_summary(time_zone_offset:int=0) -> dict:
     hour, now = 24, datetime.now(pytz.timezone('Etc/GMT+0')) - relativedelta(minutes=time_zone_offset)
     before_24h_dict = {(now + relativedelta(hours=-i)).strftime('%Y-%m-%d %H'): 0 for i in range(hour + 1)}
