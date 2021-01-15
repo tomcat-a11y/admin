@@ -116,6 +116,9 @@ def get_machine_by_id(pm_id: int) -> dict:
                         "WHERE t_proxy_machines.id = %s AND t_proxy_machines.deleted_on = 0", pm_id)
 
 
+def get_911_account(pm_id: int) -> dict:
+    return db.mysql.get("SELECT * FROM t_911_accounts WHERE delete_on = 0 AND pm_id = %s ", pm_id)
+
 
 def get_machine_using_port(machine_id: int) -> list:
     """

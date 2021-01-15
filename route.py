@@ -9,11 +9,12 @@ from protocols import WebBaseHandler
 
 
 route_pattern = [
-    #Machine api
+    # Machine api
     ("/admin/api/machine", MachineApiHandler),
     ("/admin/api/health_report", HealthReportApiHandler),
     ("/admin/api/check_port", MachinePortApiHandler),
     ("/admin/api/secondary_911_proxies", Secondary911ProxiesApiHandler),
+    ("/admin/api/account", AccountOf911ApiHandler),
     # Proxy api
     ("/admin/api/user_token", UserTokenApiHandler),
 

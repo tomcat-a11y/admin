@@ -82,6 +82,6 @@ ERR_NO_API_TOKEN= (5003, "不存在此API token", "Api-key does not exist")
 ERR_MACHINE_NEVER_ENTER = (10001, "机器没有连上过服务器", "machine never login")
 ERR_MACHINE_EXIT = (10002, "机器没有在线", "none machine online")
 ERR_REQUEST_ERROR = (10003, "请求目标机器失败 ", "request machine error")
-
+ERR_MACHINE_NOT_ALLOW_TO_CONNECT = (1004, "机器不允许连入服务器", "machine not allow connect to server")
 
 

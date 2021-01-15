@@ -191,6 +191,24 @@ class MachinePortApiHandler(WebBaseHandler):
             return
 
 
+class AccountOf911ApiHandler(WebBaseHandler):
+    def get(self):
+        ip_address = self.request.headers.get("X-Forwarded-For", self.request.remote_ip)
+        ip_address = ip_address.split(',')[0].strip()
+        ip_addr_code = int(ipaddress.ip_address(ip_address))
+        machine_obj = get_machine_by_ip_addr(ip_addr_code)
+        if machine_obj:
+            account_obj = get_911_account(machine_obj['id'])
+            if account_obj:
+                self.return_success({'username': account_obj['username'], 'password': account_obj['password']})
+            else:
+                err = constants.ERR_MACHINE_NOT_ALLOW_TO_CONNECT
+                self.return_error(err)
+        else:
+            err = constants.ERR_MACHINE_EXIT
+            self.return_error(err)
+
+
 class Secondary911ProxiesApiHandler(WebBaseHandler):
     def post(self):
         machine_ip = self.request.headers.get("X-Forwarded-For", self.request.remote_ip)
