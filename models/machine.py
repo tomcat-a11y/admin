@@ -5,7 +5,7 @@ import os
 import time
 import hashlib
 import traceback
-
+import ipaddress
 
 import db
 from constants import BASE_DIR
@@ -23,13 +23,27 @@ def add_machine(ip_address: int, supplier_id:int, is_linux: bool=True,
                 forward_port_start:int=0, forward_port_end:int=0) -> int or None:
     t = int(time.time())
     try:
-        res = db.mysql.get("SELECT * FROM t_ips WHERE ip_addr = %s ORDER BY created_on DESC LIMIT 1", ip_address)
+        res = db.mysql.get("SELECT t_proxy_machines.id FROM t_proxy_machines LEFT JOIN t_ips ON t_proxy_machines.ip_id = t_ips.id "
+                           "WHERE ip_addr = %s ORDER BY t_proxy_machines.created_on DESC LIMIT 1", ip_address)
         if res:
             db.mysql.execute("UPDATE t_ips SET deleted_on = %s, modified_on = %s WHERE ip_addr = %s", 0, t, ip_address)
             db.mysql.execute("UPDATE t_proxy_machines SET deleted_on = %s, modified_on = %s, ps_id = %s,  "
                              "forward_port_start = %s, forward_port_end = %s "
-                             "WHERE ip_id = %s", 0, t, res['id'], supplier_id, forward_port_start, forward_port_end)
+                             "WHERE id = %s", 0, t, supplier_id, forward_port_start, forward_port_end, res['id'])
             machine_id = res['id']
+            if supplier_id == get_supplier_by_name("911")['id']:
+                if not get_911_account(machine_id):    # 当前机器没有 分配911账号
+                    ##  分配一个911账号
+                    account = get_911_account(0)
+                    if account:
+                       effect = db.mysql.execute_rowcount("UPDATE t_911_accounts SET modified_on = %s, pm_id = %s "
+                                                          "WHERE id = %s", t, machine_id, account['id'])
+                       if effect:
+                           log.info(f"机器绑定账号成功: {str(ipaddress.ip_address(ip_address))} -> {account['username']}")
+                       else:
+                            log.error("机器绑定账号失败")
+                    else:
+                        log.error('没有闲置的911账号了')
         else:
             id = db.mysql.execute("INSERT INTO t_ips(created_on, modified_on, deleted_on, ip_addr)"
                                   "VALUES (%s, %s, %s, %s)", t, t, 0, ip_address)
@@ -41,19 +55,18 @@ def add_machine(ip_address: int, supplier_id:int, is_linux: bool=True,
         return None
 
 
-def delete_machine(ip_address) -> bool:
+def delete_machine(ip_address) -> int:
     t = int(time.time())
     try:
-        res = db.mysql.get("SELECT * FROM t_ips WHERE ip_addr = %s AND deleted_on = 0", ip_address)
+        res = db.mysql.get("SELECT t_proxy_machines.id FROM t_proxy_machines LEFT JOIN t_ips ON t_proxy_machines.ip_id = t_ips.id "
+                           "WHERE ip_addr = %s ORDER BY t_proxy_machines.deleted_on DESC LIMIT 1", ip_address)
         if res:
-            db.mysql.execute("UPDATE t_ips SET deleted_on = %s WHERE ip_addr = %s", t, ip_address)
-            db.mysql.execute("UPDATE t_proxy_machines SET deleted_on = %s WHERE ip_id = %s", t, res['id'])
-            return True
-        else:
-            return True
+            # db.mysql.execute("UPDATE t_ips SET deleted_on = %s WHERE ip_addr = %s", t, ip_address)
+            return db.mysql.execute_rowcount("UPDATE t_proxy_machines SET deleted_on = %s WHERE id = %s", t, res['id'])
+        return 0
     except:
         log.error(traceback.format_exc())
-        return False
+        return -1
 
 
 def change_proxy_ip_health(pi_id: int, health: bool) -> bool:
@@ -117,7 +130,7 @@ def get_machine_by_id(pm_id: int) -> dict:
 
 
 def get_911_account(pm_id: int) -> dict:
-    return db.mysql.get("SELECT * FROM t_911_accounts WHERE delete_on = 0 AND pm_id = %s ", pm_id)
+    return db.mysql.get("SELECT * FROM t_911_accounts WHERE deleted_on = 0 AND pm_id = %s LIMIT 1", pm_id)
 
 
 def get_machine_using_port(machine_id: int) -> list:

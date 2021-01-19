@@ -155,7 +155,10 @@
                     if (typeof machines_911_data[item.id] !== 'undefined'){
                         free_port_num = "<span>" + machines_911_data[item.id]['free_port_num'] + "</span> " +
                                 "<span style='color: gray; font-size: smaller;'> / " + (Number(item.port_end) - Number(item.port_start) + 1) + "</span>"
-                        if (free_port_num <= 0){
+                        if (item['fault'] === 1){
+                            status = "<span style='color: red;'>故障</span>"
+                            control_data += "<button class='control-btn' onclick='clearFault(" + item.id + ")'>清除故障</button>"
+                        }else if (free_port_num <= 0){
                             status = "<span style='color: orange;'>端口已用完</span>"
                         }
                         control_data += "<button class='control-btn' onclick='showPortCondition([" + String(machines_911_data[item.id]['free_port_list']) + "]," + item.port_start + "," + item.port_end + ")'>端口详情</button>"
@@ -239,6 +242,26 @@
             console.log(err);
             showErrorTip("网络连接错误")
         })
+    }
+
+    function clearFault(pm_id) {
+        let post_data = new URLSearchParams();
+        post_data.append("pm_id", pm_id)
+        axios.put("/api/machines/clear_fault", post_data, {headers: {token: login_token}}).then(res => {
+            console.log(res)
+            if (res.data.code === 0) {
+                showSucceedTip("清除故障成功")
+                loadMachines();
+            } else {
+                console.log(res);
+                showErrorTip("清除故障失败")
+            }
+        }).catch(err => {
+            // alertMsg(document.getElementById('errorAlert'), 3000, err)
+            console.log(err);
+            showErrorTip("网络连接错误")
+        })
+
     }
 
 

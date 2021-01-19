@@ -1,0 +1,180 @@
+<main>
+    <div class="container-fluid">
+        <h1 class="mt-4">规则配置</h1>
+        <ol class="breadcrumb mb-4">
+            <li class="breadcrumb-item"><a href="/index">Proxy302</a></li>
+            <li class="breadcrumb-item active">规则配置</li>
+        </ol>
+        <div>
+            <div class="alert alert-danger alert-dismissible" role="alert" id="errTipBox" hidden>
+                <button type="button" class="close" style="outline: none;" onclick="document.getElementById('errTipBox').hidden = true;"><span>&times;</span></button>
+                <span id="errTip">...</span>
+            </div>
+            <div class="alert alert-success alert-dismissible" role="alert" id="sucTipBox" hidden>
+                <button type="button" class="close" style="outline: none;" onclick="document.getElementById('sucTipBox').hidden = true;"><span>&times;</span></button>
+                <span id="sucTip"></span>
+            </div>
+        </div>
+        <div class="card mb-4">
+            <div class="card-header">
+                <i class="fa fa-wrench"></i>
+                多卖配置
+                <button style="float:right; border-radius: 5px;" onclick="loadSuperSellSettings()">刷新 <i class="fa">&#xf021</i></button>
+            </div>
+            <div class="card-body">
+                <div class="row super_sell_item">
+                    <div class="col-1">用户:</div>
+                    <div class="col-2">
+                        <span>状态: <span id="superSellUserStatus"></span></span>
+                        <button type="button" id="superSellUserOnOff"></button>
+                    </div>
+                    <div class="col-3">
+                        <label for="superSellUserProb">多卖的概论:</label>
+                        <input id="superSellUserProb" style="width: 100px;" type="number" max="1" min="0" step="0.1" onchange="changeSuperSellSetting('user', 'probability', 'superSellUserProb')">
+                    </div>
+                    <div class="col-3">
+                        <label for="superSellUserHowMany">申请多少个代理后多卖:</label>
+                        <input id="superSellUserHowMany" style="width: 100px;" type="number" min="0">
+                    </div>
+                    <div class="col-3">
+                        <label for="superSellUserHowLong">注册后多少小时多卖:</label>
+                        <input id="superSellUserHowLong" style="width: 100px;" type="number" min="0">
+                    </div>
+                </div>
+                <div class="row super_sell_item">
+                    <div class="col-1">911:</div>
+                    <div class="col-2">
+                        <span>状态: <span id="superSell911Status"></span></span>
+                        <button type="button" id="superSell911OnOff"></button>
+                    </div>
+                    <div class="col-3">
+                        <label for="superSell911Prob">多卖的概论:</label>
+                        <input id="superSell911Prob" style="width: 100px;" type="number" max="1" min="0" step="0.1">
+                    </div>
+                    <div class="col-3">
+                        <label for="superSell911HowMany">一个代理最多卖多少人:</label>
+                        <input id="superSell911HowMany" style="width: 100px;" type="number" min="0">
+                    </div>
+                    <div class="col-3">
+                        <label for="superSell911HowLong">多卖申请后多少小时内的代理:</label>
+                        <input id="superSell911HowLong" style="width: 100px;" type="number" min="0">
+                    </div>
+                </div>
+                <div class="row super_sell_item">
+                    <div class="col-1">中国代理:</div>
+                    <div class="col-2">
+                        <span>状态: <span id="superSellCNStatus"></span></span>
+                        <button id="superSellCNOnOff" type="button"></button>
+                    </div>
+                    <div class="col-3">
+                        <label for="superSellCNHowMany">一个代理最多卖多少人:</label>
+                        <input id="superSellCNHowMany" style="width: 100px;" type="number" min="0">
+                    </div>
+<!--                    <div class="col-3">-->
+<!--                        <label for="superSellCNHowLong">多少小时后卖给同一个人:</label>-->
+<!--                        <input id="superSellCNHowLong" style="width: 100px;" type="number" min="0">-->
+<!--                    </div>-->
+                </div>
+                <div class="row super_sell_item">
+                    <div class="col-1">免费911:</div>
+                    <div class="col-2">
+                        <span>状态: <span id="superSellFree911Status"></span></span>
+                        <button id="superSellFree911OnOff" type="button">开启</button>
+                    </div>
+                    <div class="col-3">
+                        <label for="superSellFree911HowMany">一个代理最多卖多少人:</label>
+                        <input id="superSellFree911HowMany" style="width: 100px;" type="number" min="0">
+                    </div>
+<!--                    <div class="col-3">-->
+<!--                        <label for="superSellFree911HowLong">注册后多少小时多卖:</label>-->
+<!--                        <input id="superSellFree911HowLong" style="width: 100px;" type="number" min="0">-->
+<!--                    </div>-->
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<script>
+
+    let _cookies_str = document.cookie;   // 获取cookie
+    console.log(_cookies_str)
+    let login_token = _cookies_str.split("admin_login_token=")[1].split(";")[0]    //在cookie中得到 login_token
+
+    loadSuperSellSettings();
+
+    function showErrorTip(inner_html) {
+        document.getElementById("sucTipBox").hidden = true;
+        document.getElementById("errTip").innerHTML = inner_html;
+        document.getElementById("errTipBox").hidden = false;
+    }
+
+    function showSucceedTip(inner_html) {
+        document.getElementById("errTipBox").hidden = true;
+        document.getElementById("sucTip").innerHTML = inner_html;
+        document.getElementById("sucTipBox").hidden = false;
+    }
+
+
+    function loadSuperSellSettings() {
+        axios.get("/api/setting/sell/super_sell", {
+            headers: {token: login_token}
+        }).then(res => {
+            // console.log(res)
+            if (res.data.code === 0) {
+                let setting = res.data.data;
+                document.getElementById("superSellUserStatus").innerText = setting.user.on_off ? "开" : "关";
+                document.getElementById("superSellUserOnOff").innerText = setting.user.on_off ? "关闭" : "开启";
+                document.getElementById("superSellUserProb").value = setting.user.probability;
+                document.getElementById("superSellUserHowMany").value = setting.user.how_many;
+                document.getElementById("superSellUserHowLong").value = setting.user.how_long;
+                document.getElementById("superSell911Status").innerText = setting['911'].on_off ? "开" : "关";
+                document.getElementById("superSell911OnOff").innerText = setting['911'].on_off ? "关闭" : "开启";
+                document.getElementById("superSell911Prob").value = setting['911'].probability;
+                document.getElementById("superSell911HowMany").value = setting['911'].how_many;
+                document.getElementById("superSell911HowLong").value = setting['911'].how_long;
+                document.getElementById("superSellCNStatus").innerText = setting.cn.on_off ? "开" : "关";
+                document.getElementById("superSellCNOnOff").innerText = setting.cn.on_off ? "关闭" : "开启";
+                document.getElementById("superSellCNHowMany").value = setting.cn.how_many;
+                // document.getElementById("superSellCNHowLong").value = setting.cn.how_long;
+                document.getElementById("superSellFree911Status").innerText = setting.free_911.on_off ? "开" : "关";
+                document.getElementById("superSellFree911OnOff").innerText = setting.free_911.on_off ? "关闭" : "开启";
+                document.getElementById("superSellFree911HowMany").value = setting.free_911.how_many;
+                // document.getElementById("superSellFree911HowLong").value = setting.free_911.how_long;
+            } else {
+                console.log(res.data.msg)
+            }
+        }).catch(err => {
+            console.log(err)
+        })
+    }
+
+    function changeSuperSellSetting(_type, key, dom_id) {
+        let post_data = new URLSearchParams();
+        post_data.append("type", _type);
+        post_data.append("key", key);
+        post_data.append("value", document.getElementById(dom_id).value);
+        console.log(post_data)
+        axios.put("/api/setting/sell/super_sell", post_data, {
+            headers: {token: login_token}
+        }).then(res => {
+            console.log(res)
+            if (res.data.code === 0) {
+
+            } else {
+                console.log(res.data.msg)
+            }
+        }).catch(err => {
+            console.log(err)
+        })
+    }
+
+
+
+</script>
+
+<style>
+    .super_sell_item {
+        margin: 10px;
+    }
+</style>

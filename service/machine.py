@@ -18,7 +18,8 @@ class MachineApiHandler(WebBaseHandler):
         """
         代理机器登入
         """
-        ip_address = self.request.remote_ip
+        ip_address = self.request.headers.get("X-Forwarded-For", self.request.remote_ip)
+        ip_address = ip_address.split(',')[0].strip()
         big_int_ip_address = int(ipaddress.ip_address(ip_address))
         machine_system = self.get_argument("system", "windows")
         machine_supplier = self.get_argument("supplier", "911")
@@ -40,13 +41,18 @@ class MachineApiHandler(WebBaseHandler):
         """
         代理机器登出
         """
-        ip_address = self.request.remote_ip
+        ip_address = self.request.headers.get("X-Forwarded-For", self.request.remote_ip)
+        ip_address = ip_address.split(',')[0].strip()
         big_int_ip_address = int(ipaddress.ip_address(ip_address))
-        if delete_machine(big_int_ip_address):
-            self.write({'code': 0, 'msg': "success", 'data': {}})
+        res = delete_machine(big_int_ip_address)
+        if res > 0:
+            self.return_success({})
+        elif res == 0:
+            err = constants.ERR_MACHINE_NEVER_ENTER
+            self.return_error(err)
         else:
             err = constants.ERR_INTERNAL_ERROR
-            self.write({'code': err[0], 'msg': err[1], 'data': {}})
+            self.return_error(err)
 
 
 class HealthReportApiHandler(WebBaseHandler):

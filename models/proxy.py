@@ -1,9 +1,9 @@
 import os
-
+import time
 import pytz
 from datetime import datetime, date
 from dateutil.relativedelta import relativedelta
-
+import traceback
 import constants
 import db
 from utils import loggers
@@ -39,7 +39,7 @@ def get_proxies_by_pm_id(pm_id:int) -> list:
 
 def get_all_machines() -> list:
     return db.mysql.query("SELECT t_proxy_machines.id, t_ips.ip_addr, t_proxy_machines.created_on, forward_port_start, forward_port_end, "
-                          "t_proxy_suppliers.name as suppliers, only_http, self_check  FROM t_proxy_machines "
+                          "t_proxy_suppliers.name as suppliers, only_http, self_check, fault FROM t_proxy_machines "
                           "LEFT JOIN t_proxy_suppliers ON t_proxy_machines.ps_id = t_proxy_suppliers.id "
                           "LEFT JOIN t_ips ON t_proxy_machines.ip_id = t_ips.id "
                           "WHERE t_proxy_machines.deleted_on = 0")
@@ -87,6 +87,23 @@ def get_911_machines_using_port() -> dict:
     return machines_condition
 
 
+def set_machine_fault(machine_id, fault) -> bool:
+    """
+    设置机器是否故障
+    :param machine_id:
+    :param fault:
+    :return:
+    """
+    t = int(time.time())
+    try:
+        effect = db.mysql.execute_rowcount("UPDATE t_proxy_machines SET modified_on = %s, fault = %s "
+                                           "WHERE deleted_on = 0 AND id = %s", t, fault, machine_id)
+        return effect > 0
+    except:
+        log.error(traceback.format_exc())
+        return False
+
+
 def get_machine_using_forward_port(machine_id: int) -> list:
     """
     获取每个机器当前被使用的端口
@@ -118,3 +135,19 @@ def get_30day_summary(time_zone_offset:int=0) -> dict:
     for g in group:
         before_30day_dict[g['date']] = g['num']
     return before_30day_dict
+
+
+def get_all_sell_settings() -> list:
+    return db.mysql.query("SELECT * FROM t_sell_settings WHERE deleted_on = 0")
+
+
+def set_one_sell_setting_value(_type:str, key:str, value) -> bool:
+    t = int(time.time())
+    try:
+        print(t, _type)
+        effect = db.mysql.execute_rowcount(f"UPDATE t_sell_settings SET modified_on = %s "
+                                           "WHERE deleted_on = 0 AND 'type' = %s", t, _type)
+        return effect > 0
+    except:
+        log.error(traceback.format_exc())
+        return False

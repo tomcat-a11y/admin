@@ -36,6 +36,12 @@ class MachinesListPageHandler(WebBaseHandler):
             self.render("content/base.html", page="content/machines_list.html", title="机器列表", data={})
 
 
+class SellSettingsPageHandler(WebBaseHandler):
+    def get(self):
+        aid = self.check_login()
+        if aid:
+            self.render("content/base.html", page="content/sell_settings.html", title="规则配置", data={})
+
 class InformationPageHandler(WebBaseHandler):
     def get(self):
         aid = self.check_login()
@@ -107,7 +113,7 @@ class MachinesListApiHandler(WebBaseHandler):
     def get(self, _url:str):
         aid = self.check_header()
         if aid:
-            if _url.lower() == "all":
+            if _url.lower() == "all":   # 显示所有machines
                 machines = [{
                     'id': machine['id'],
                     'ip': str(ipaddress.ip_address(machine['ip_addr'])),
@@ -115,10 +121,11 @@ class MachinesListApiHandler(WebBaseHandler):
                     'created_on': machine['created_on'],
                     'port_start': machine['forward_port_start'],
                     'port_end': machine['forward_port_end'],
+                    'fault': machine['fault']
                 } for machine in get_all_machines()]
                 machines_condition = get_911_machines_using_port()
                 self.return_success({'machines': machines, 'total': len(machines), '911': machines_condition})
-            elif _url.lower() == "proxies":
+            elif _url.lower() == "proxies": # 显示machine对应的代理： 主要是 国内代理和其他供应商的代理
                 try:
                     pm_id = int(self.get_argument("id", None))
                 except ValueError:
@@ -136,12 +143,37 @@ class MachinesListApiHandler(WebBaseHandler):
                     return
                 proxies = get_proxies_by_pm_id(pm_id)
                 self.return_success({'proxies': proxies, 'total': len(proxies)})
-            elif _url.lower() == "refresh_cache":
+            elif _url.lower() == "refresh_cache":   # 刷新 911 代理的可用端口的redis缓存数据
                 try:
                     self.machines_use_condition()
                     self.return_success({})
                 except Exception as e:
                     log.error(str(e))
+                    err = constants.ERR_INTERNAL_ERROR
+                    self.return_error(err)
+            else:
+                self.send_error(404)
+        else:
+            err = constants.ERR_TOKEN_ERROR
+            self.return_error(err)
+
+    def put(self, _url):
+        aid = self.check_header()
+        if aid:
+            if _url == "clear_fault":
+                try:
+                    pm_id = int(self.get_argument("pm_id", None))
+                except ValueError:
+                    err = constants.ERR_ARGUMENT_TYPE
+                    self.return_error(err, ":pm_id")
+                    return
+                except TypeError:
+                    err = constants.ERR_ARGUMENT_MISSING
+                    self.return_error(err, ":pm_id")
+                    return
+                if set_machine_fault(machine_id=pm_id, fault=0):
+                    self.return_success({})
+                else:
                     err = constants.ERR_INTERNAL_ERROR
                     self.return_error(err)
             else:
@@ -167,3 +199,46 @@ class MachinesListApiHandler(WebBaseHandler):
         db.redis.hmset("machines_of_911", {f"911_machine_{key}": len(machines_free_port[key])
                                            for key in machines_free_port.keys()})
 
+
+class SellSettingsApiHandler(WebBaseHandler):
+
+    def get(self, _url:str):
+        aid = self.check_header()
+        if aid:
+            if _url.lower() == "super_sell":
+                super_sell_settings = { setting['type']: setting
+                                        for setting in get_all_sell_settings()
+                                        if setting['type'] in ('user', '911', 'cn', 'free_911')}
+                self.return_success(super_sell_settings)
+            else:
+                self.send_error(404)
+        else:
+            err = constants.ERR_TOKEN_ERROR
+            self.return_error(err)
+
+    def put(self, _url:str):
+        aid = self.check_header()
+        if aid:
+            if _url.lower() == "super_sell":
+                _type, key, value = self.get_argument("type", ""), self.get_argument("key", ""), self.get_argument("value", "")
+                miss_args = []
+                if _type == "":
+                    miss_args.append("type")
+                if key == "":
+                    miss_args.append("key")
+                if value == "":
+                    miss_args.append("value")
+                if miss_args:
+                    err = constants.ERR_ARGUMENT_MISSING
+                    self.return_error(err, ":" + ", ".join(miss_args))
+                    return
+                if set_one_sell_setting_value(_type, key, int(float(value))):
+                    self.return_success({})
+                else:
+                    err = constants.ERR_INTERNAL_ERROR
+                    self.return_error(err)
+            else:
+                self.send_error(404)
+        else:
+            err = constants.ERR_TOKEN_ERROR
+            self.return_error(err)
