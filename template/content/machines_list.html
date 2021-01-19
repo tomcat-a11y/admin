@@ -32,11 +32,11 @@
                                 <th width="30">ID</th>
                                 <th>IP</th>
                                 <th>供应商</th>
-                                <th>添加时间</th>
+                                <th width="180">添加时间</th>
                                 <th width="120">端口范围</th>
                                 <th width="70">剩余端口</th>
                                 <th width="70">状态</th>
-                                <th width="310">操作</th>
+                                <th width="400">操作</th>
                             </tr>
                         </thead>
                         <tbody></tbody>
@@ -61,6 +61,7 @@
                 <table class="table table-bordered" id="showProxiesDataTable" width="100%" cellspacing="0">
                     <thead>
                     <tr>
+                        <th width="8"></th>
                         <th width="30">ID</th>
                         <th>IP</th>
                         <th>用户名 : 密码</th>
@@ -73,9 +74,12 @@
                 </table>
 
             </div>
-<!--            <div class="modal-footer">-->
+            <div class="modal-footer" id="showProxiesModelFooter" hidden>
+                <div id="pmIdDiv" hidden></div>
+                <button type="button" class="btn btn-secondary" onclick="freeMachinePorts()">手动释放选中的代理</button>
+                <button type="button" class="btn btn-secondary" onclick="freeAllMachinePorts()">释放本机器的全部代理</button>
 <!--                <button type="button" class="btn btn-secondary" data-dismiss="modal">关闭</button>-->
-<!--            </div>-->
+            </div>
         </div>
     </div>
 </div>
@@ -107,9 +111,9 @@
 
     let show_proxies_data_table =  $('#showProxiesDataTable').DataTable({
         "columns": [
-            null, {"orderable":false}, {"orderable":false}, null, null, null
+            {"orderable":false}, null, {"orderable":false}, {"orderable":false}, null, null, null
         ],
-        "order": [[ 0, 'asc' ]],
+        "order": [[ 1, 'asc' ]],
         "language":{
             "sProcessing": "处理中...",
             "sLengthMenu": "显示 _MENU_ 项结果",
@@ -165,9 +169,7 @@
                     } else {
 
                     }
-                    if (item.supplier !== "911" && item.supplier.toLowerCase() !== "cn_proxy"){
-                        control_data += "<button class='control-btn' onclick='showMachineProxies(" + item.id + ", \"" + item.supplier + "\")'>查看代理</button>"
-                    }
+                    control_data += "<button class='control-btn' onclick='showMachineProxies(" + item.id + ", \"" + item.supplier + "\")'>查看代理</button>"
                     control_data += "</div>"
                     rows_data.push([item.id, item.ip, item.supplier, formatDate(item.created_on * 1000),
                         item.port_start + " ~ " + item.port_end , free_port_num, status , control_data ]);
@@ -200,6 +202,7 @@
                 show_proxies_data_table.clear();
                 let rows_data = [];
                 res.data.data.proxies.forEach(item => {
+                    let choose_btn = "<input type='checkbox' name='ChooseProxies' value='" + item.id.toString() + "'/>"
                     let username_password = ""
                     if (item.username !== ""){
                         username_password = item.username + " : " + item.password
@@ -214,10 +217,12 @@
                             }
                         }
                     }
-                    rows_data.push([item.id, item.ip_addr, username_password, formatDate(item.created_on * 1000), item.forward_port, area_str]);
+                    rows_data.push([choose_btn, item.id, item.ip_addr, username_password, formatDate(item.created_on * 1000), item.forward_port, area_str]);
                 })
                 show_proxies_data_table.rows.add(rows_data).draw();
                 document.getElementById("showProxiesModelTitle").innerText = machine_supplier + "(" + machine_id + ")";
+                document.getElementById("showProxiesModelFooter").hidden = machine_supplier !== "911";
+                document.getElementById("pmIdDiv").innerText = machine_id;
                 $("#showProxiesModel").modal('show');
             }else{
                 console.log(res);
@@ -262,6 +267,62 @@
             showErrorTip("网络连接错误")
         })
 
+    }
+
+    function freeAllMachinePorts() {
+        const pm_id = document.getElementById("pmIdDiv").innerText.toString()
+        let yes = confirm("确定要释放 机器ID:" + pm_id + " 的所有的代理吗")
+        if (yes) {
+            axios.delete("/api/machines/free_all_port?pm_id=" + pm_id, {headers: {token: login_token}}).then(res => {
+                console.log(res)
+                if (res.data.code === 0) {
+                    showSucceedTip("已释放 代理ID为:" + res.data.data.pi_ids + " 的代理，共 " + res.data.data.total + " 个")
+                    loadMachines();
+                } else {
+                    console.log(res);
+                    showErrorTip("代理释放失败")
+                    $("#showProxiesModel").modal('hide');
+                }
+            }).catch(err => {
+                // alertMsg(document.getElementById('errorAlert'), 3000, err)
+                console.log(err);
+                showErrorTip("网络连接错误")
+                $("#showProxiesModel").modal('hide');
+            })
+        }
+    }
+
+    function freeMachinePorts() {
+        let choose_pi_id = [];
+        document.getElementsByName("ChooseProxies").forEach(item => {
+            if (item.checked){
+                console.log(item)
+                choose_pi_id.push(item.value)
+            }
+        })
+        let yes = confirm("确定要释放 代理ID:" + choose_pi_id + " 的所有的代理吗")
+        if (yes) {
+            let params = "";
+            choose_pi_id.forEach(uid => {
+                params += "pi_id=" + uid.toString() + "&"
+            });
+            axios.delete("/api/machines/free_port?" + params, {headers: {token: login_token}}).then(res => {
+                console.log(res)
+                if (res.data.code === 0) {
+                    showSucceedTip("已释放 代理ID为:" + res.data.data.pi_ids + " 的代理，共 " + res.data.data.total + " 个")
+                    loadMachines();
+                } else {
+                    console.log(res);
+                    showErrorTip("代理释放失败")
+                    $("#showProxiesModel").modal('hide');
+                }
+            }).catch(err => {
+                // alertMsg(document.getElementById('errorAlert'), 3000, err)
+                console.log(err);
+                showErrorTip("网络连接错误")
+                $("#showProxiesModel").modal('hide');
+            })
+        }
     }
 
 

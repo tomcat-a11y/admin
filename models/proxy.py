@@ -26,7 +26,7 @@ def get_user_token_by_username_and_password(username:str, password:str) -> dict:
 
 
 def get_proxies_by_pm_id(pm_id:int) -> list:
-    return db.mysql.query("SELECT t_proxy_ips.id, INET_NTOA(ip_addr) as ip_addr, username, password, t_proxy_ips.created_on, port, forward_port, "
+    return db.mysql.query("SELECT t_proxy_ips.id, INET_NTOA(ip_addr) as ip_addr, username, password, pm_id, t_proxy_ips.created_on, port, forward_port, "
                           "t_geo_country.name as country_name, t_geo_country.code as country_code,"
                           "t_geo_state.name as state_name, t_geo_state.code as state_code, "
                           "t_geo_city.name as city_name  FROM t_proxy_ips "
@@ -34,7 +34,22 @@ def get_proxies_by_pm_id(pm_id:int) -> list:
                           "LEFT JOIN t_geo_country ON t_proxy_ips.country_id = t_geo_country.id "
                           "LEFT JOIN t_geo_state ON t_proxy_ips.state_id = t_geo_state.id "
                           "LEFT JOIN t_geo_city ON t_proxy_ips.city_id = t_geo_city.id "
-                          "WHERE t_proxy_ips.deleted_on = 0 AND online = 1 AND status = 1 AND health = 1 AND pm_id = %s", pm_id)
+                          "WHERE t_proxy_ips.deleted_on = 0 AND online = 1 AND status = 1 AND pm_id = %s", pm_id)
+
+
+def get_proxies_by_ids(ids:list) -> list:
+    return db.mysql.query(f"SELECT * FROM t_proxy_ips WHERE deleted_on = 0 AND id IN ({','.join([str(id) for id in ids])})")
+
+
+def change_proxy_status(id: int, online: int, status: int, health: int) -> bool:
+    t = int(time.time())
+    try:
+        effect = db.mysql.execute_rowcount("UPDATE t_proxy_ips SET modified_on = %s, online = %s, status = %s, health = %s "
+                                           "WHERE deleted_on = 0 AND id = %s", t, online, status, health, id)
+        return effect > 0
+    except:
+        log.error(traceback.format_exc())
+        return False
 
 
 def get_all_machines() -> list:
@@ -145,7 +160,7 @@ def set_one_sell_setting_value(_type:str, key:str, value) -> bool:
     t = int(time.time())
     try:
         print(t, _type)
-        effect = db.mysql.execute_rowcount(f"UPDATE t_sell_settings SET modified_on = %s "
+        effect = db.mysql.execute_rowcount("UPDATE t_sell_settings SET modified_on = %s "
                                            "WHERE deleted_on = 0 AND 'type' = %s", t, _type)
         return effect > 0
     except:

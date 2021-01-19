@@ -1,3 +1,5 @@
+import requests
+
 import constants
 import ipaddress
 
@@ -182,6 +184,46 @@ class MachinesListApiHandler(WebBaseHandler):
             err = constants.ERR_TOKEN_ERROR
             self.return_error(err)
 
+    def delete(self, _url):
+        aid = self.check_header()
+        if aid:
+            machines_suppliers = {machine['id']: machine['suppliers'] for machine in get_all_machines()}
+            if _url == "free_port":
+                try:
+                    pi_ids = [int(pi_id) for pi_id in self.get_arguments("pi_id")]
+                except:
+                    err = constants.ERR_ARGUMENT_TYPE
+                    self.return_error(err, ":pi_id")
+                    return
+                if len(pi_ids) == 0:
+                    err = constants.ERR_ARGUMENT_MISSING
+                    self.return_error(err, ":pi_id")
+                proxies = get_proxies_by_ids(pi_ids)
+                res = self.free_911_proxy(proxies)
+                self.return_success({'pi_ids': res, 'total': len(res)})
+            elif _url == "free_all_port":
+                try:
+                    pm_id = int(self.get_argument("pm_id", None))
+                except ValueError:
+                    err = constants.ERR_ARGUMENT_TYPE
+                    self.return_error(err, ":pm_id")
+                    return
+                except TypeError:
+                    err = constants.ERR_ARGUMENT_MISSING
+                    self.return_error(err, ":pm_id")
+                    return
+                if machines_suppliers.get(pm_id, "") != "911":
+                    err = constants.ERR_ARGUMENT_TYPE
+                    self.return_error(err, ": 所选机器的供应商不是911 ")
+                    return
+                res = self.free_911_proxy(get_proxies_by_pm_id(pm_id))
+                self.return_success({'pi_ids': res, 'total': len(res)})
+            else:
+                self.send_error(404)
+        else:
+            err = constants.ERR_TOKEN_ERROR
+            self.return_error(err)
+
     @staticmethod
     def machines_use_condition():
         def get_machine_free_proxy(machine):
@@ -198,6 +240,41 @@ class MachinesListApiHandler(WebBaseHandler):
         db.redis.delete("machines_of_911")
         db.redis.hmset("machines_of_911", {f"911_machine_{key}": len(machines_free_port[key])
                                            for key in machines_free_port.keys()})
+
+    @classmethod
+    def free_911_proxy(cls, proxies):
+        print(proxies)
+        res_lit = []
+        for proxy in proxies:
+            if  change_proxy_status(proxy['id'], online=0, status=1, health=0):
+                res_lit.append(proxy['id'])
+                machine_ip_addr = get_machine_by_id(proxy["pm_id"])
+                cls.request2Destroy(machine_ip_addr, proxy['id'])
+        cls.machines_use_condition()
+        return res_lit
+
+    @staticmethod
+    def request2Destroy(machine_ip_addr_code, pi_id) -> bool:
+        try:
+            machine_ip_addr = str(ipaddress.ip_address(machine_ip_addr_code))
+            url = constants.REQUEST_MACHINE_URL.format(machine_ip_addr=machine_ip_addr)
+            params = {'task_id': pi_id}
+            HEADERS = {'Content-Type': "application/x-www-form-urlencoded"}
+            log.info(f"request:  {url}   params: {params}")
+            res = requests.delete(url=url, params=params, headers=HEADERS, timeout = 2)
+            if res.status_code == 200:
+                res_data = res.json()
+                log.info(res_data)
+                res2 = requests.post(url=constants.DESTROY_IP_URL, data={'pi_id': pi_id}, timeout = 2,
+                                     auth=(constants.DESTROY_IP_USERNAME, constants.DESTROY_IP_PASSWORD))
+                if res2.status_code == 200:
+                    log.info(res2.json())
+                return True
+            else:
+                return False
+        except Exception as e:
+            log.error(e)
+            return False
 
 
 class SellSettingsApiHandler(WebBaseHandler):
