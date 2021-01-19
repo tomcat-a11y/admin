@@ -60,14 +60,12 @@ class ChargeRecordApiHandler(WebBaseHandler):
                 self.return_success({'ip_orders': ip_orders, 'total': len(ip_orders)})
             elif _url.lower() == "currency":
                 currency = get_currency_record()
-                print(currency)
                 self.return_success(currency)
             elif _url.lower() == "30d_currency_summary":
                 summary = get_30d_currency_record()
                 self.return_success({'labels': list(summary.keys())[::-1], 'values': list([int(i) for i in summary.values()])[::-1]})
             elif _url.lower() == "amount":
                 amount = get_amount_record()
-                print(amount)
                 self.return_success(amount)
             else:
                 self.send_error(404)
@@ -243,12 +241,11 @@ class MachinesListApiHandler(WebBaseHandler):
 
     @classmethod
     def free_911_proxy(cls, proxies):
-        print(proxies)
         res_lit = []
         for proxy in proxies:
             if  change_proxy_status(proxy['id'], online=0, status=1, health=0):
                 res_lit.append(proxy['id'])
-                machine_ip_addr = get_machine_by_id(proxy["pm_id"])
+                machine_ip_addr = get_machine_by_id(proxy["pm_id"])['ip_addr']
                 cls.request2Destroy(machine_ip_addr, proxy['id'])
         cls.machines_use_condition()
         return res_lit
