@@ -23,6 +23,12 @@ def get_user_currency_sum() -> list:
                           "WHERE deleted_on = 0 AND status = 1 AND valid = 1 AND is_inner = 0 GROUP BY uid")
 
 
+def get_user_last_type_time(type:str) -> list:
+    return db.mysql.query("SELECT uid ,MAX(t_user_logs.created_on) as last_time FROM t_user_logs "
+                          "LEFT JOIN t_log_types ON t_log_types.id = t_user_logs.log_type_id "
+                          "WHERE t_user_logs.deleted_on = 0 AND type = %s GROUP BY uid", type)
+
+
 def delete_users(uids) -> bool:
     t, uids_type = int(time.time()), type(uids)
     if uids_type == int or uids_type == str:

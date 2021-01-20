@@ -12,10 +12,12 @@ class ClientsApiHandler(WebBaseHandler):
         if aid:
             if _url.lower() == "all":
                 user_currency_sum = { currency_sum['uid']: currency_sum['currency_sum'] for currency_sum in  get_user_currency_sum()}
-                def currency_to_int(x):
+                user_last_login_time = { i['uid']: i['last_time'] for i in get_user_last_type_time("login")}
+                def dule_clinet_data(x):
                     x['currency_sum'] = int(user_currency_sum.get(x['uid'], 0))
+                    x['last_login_time'] = user_last_login_time.get(x['uid'], 0)
                     return x
-                users_list = [currency_to_int(i) for i in get_all_users()]
+                users_list = [dule_clinet_data(i) for i in get_all_users()]
                 self.return_success({'clients': users_list})
             elif _url.lower() == "account":
                 self.return_success({'account': get_user_account(),
