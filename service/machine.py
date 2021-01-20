@@ -7,6 +7,7 @@ import json
 import traceback
 from models.machine import *
 from models.ip_order import *
+from models.proxy import *
 from protocols import WebBaseHandler
 from utils import loggers
 
@@ -32,6 +33,7 @@ class MachineApiHandler(WebBaseHandler):
         res_id = add_machine(big_int_ip_address, is_linux=machine_system.lower() != "windows", supplier_id=supplier['id'],
                              forward_port_start=forward_port_start, forward_port_end=forward_port_end)
         if res_id:
+            self.machines_use_condition()
             self.write({'code': 0, 'msg': "success", 'data': {'id': res_id}})
         else:
             err = constants.ERR_INTERNAL_ERROR
@@ -46,6 +48,7 @@ class MachineApiHandler(WebBaseHandler):
         big_int_ip_address = int(ipaddress.ip_address(ip_address))
         res = delete_machine(big_int_ip_address)
         if res > 0:
+            self.machines_use_condition()
             self.return_success({})
         elif res == 0:
             err = constants.ERR_MACHINE_NEVER_ENTER
@@ -53,6 +56,23 @@ class MachineApiHandler(WebBaseHandler):
         else:
             err = constants.ERR_INTERNAL_ERROR
             self.return_error(err)
+
+    @staticmethod
+    def machines_use_condition():
+        def get_machine_free_proxy(machine):
+            machine_port_range = range(machine['forward_port_start'], machine['forward_port_end'] + 1)
+            machine_using_port = get_machine_using_forward_port(machine['id'])
+            machine_free_port = list(set(machine_port_range).difference(set(machine_using_port)))
+            machine_free_port.sort()
+            db.redis.delete(f"911_machine_{machine['id']}")
+            db.redis.rpush(f"911_machine_{machine['id']}", *machine_free_port)
+            return machine_free_port
+        machines = get_all_machines()
+        machines_free_port = {machine['id']: get_machine_free_proxy(machine)
+                              for machine in machines if machine['suppliers'] == "911"}
+        db.redis.delete("machines_of_911")
+        db.redis.hmset("machines_of_911", {f"911_machine_{key}": len(machines_free_port[key])
+                                           for key in machines_free_port.keys()})
 
 
 class HealthReportApiHandler(WebBaseHandler):
