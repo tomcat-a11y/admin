@@ -159,9 +159,10 @@ def get_all_sell_settings() -> list:
 def set_one_sell_setting_value(_type:str, key:str, value) -> bool:
     t = int(time.time())
     try:
-        print(t, _type)
-        effect = db.mysql.execute_rowcount("UPDATE t_sell_settings SET modified_on = %s "
-                                           "WHERE deleted_on = 0 AND 'type' = %s", t, _type)
+        print(t, key, value, _type)
+        effect = db.mysql.execute_rowcount(f"UPDATE t_sell_settings SET modified_on = %s,  {key} = %s "
+                                           "WHERE deleted_on = 0 AND `type` = %s", t, value, _type)
+        print(effect)
         return effect > 0
     except:
         log.error(traceback.format_exc())

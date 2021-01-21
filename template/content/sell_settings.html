@@ -23,72 +23,58 @@
             </div>
             <div class="card-body">
                 <div class="row super_sell_item">
-                    <div class="col-1">用户:</div>
-                    <div class="col-2">
-                        <span>状态: <span id="superSellUserStatus"></span></span>
-                        <button type="button" id="superSellUserOnOff"></button>
+                    <div class="col-1">用户: </div>
+                    <div class="col-1">
+                        <div>状态: <span class="num_text" id="superSellUserStatus" ondblclick="editNumber('superSellUserStatus')"></span></div>
                     </div>
                     <div class="col-3">
-                        <label for="superSellUserProb">多卖的概论:</label>
-                        <input id="superSellUserProb" style="width: 100px;" type="number" max="1" min="0" step="0.1" onchange="changeSuperSellSetting('user', 'probability', 'superSellUserProb')">
+                        <div>多卖的概论: <span class="num_text" id="superSellUserProb" ondblclick="editNumber('superSellUserProb')"></span></div>
                     </div>
                     <div class="col-3">
-                        <label for="superSellUserHowMany">申请多少个代理后多卖:</label>
-                        <input id="superSellUserHowMany" style="width: 100px;" type="number" min="0">
+                        <div>用户申请 <span class="num_text" id="superSellUserHowMany" ondblclick="editNumber('superSellUserHowMany')"></span>  个代理后多卖</div>
                     </div>
                     <div class="col-3">
-                        <label for="superSellUserHowLong">注册后多少小时多卖:</label>
-                        <input id="superSellUserHowLong" style="width: 100px;" type="number" min="0">
+                        <div>用户注册后 <span class="num_text" id="superSellUserHowLong" ondblclick="editNumber('superSellUserHowLong')"></span> 小时多卖</div>
                     </div>
                 </div>
                 <div class="row super_sell_item">
                     <div class="col-1">911:</div>
-                    <div class="col-2">
-                        <span>状态: <span id="superSell911Status"></span></span>
-                        <button type="button" id="superSell911OnOff"></button>
+                    <div class="col-1">
+                        <div>状态: <span class="num_text" id="superSell911Status" ondblclick="editNumber('superSell911Status')"></span></div>
                     </div>
                     <div class="col-3">
-                        <label for="superSell911Prob">多卖的概论:</label>
-                        <input id="superSell911Prob" style="width: 100px;" type="number" max="1" min="0" step="0.1">
+                        <div>多卖的概论:<span class="num_text" id="superSell911Prob" ondblclick="editNumber('superSell911Prob')"></span></div>
                     </div>
                     <div class="col-3">
-                        <label for="superSell911HowMany">一个代理最多卖多少人:</label>
-                        <input id="superSell911HowMany" style="width: 100px;" type="number" min="0">
+                        <div>一个代理最多卖给 <span class="num_text" id="superSell911HowMany" ondblclick="editNumber('superSell911HowMany')"></span> 个用户</div>
                     </div>
                     <div class="col-3">
-                        <label for="superSell911HowLong">多卖申请后多少小时内的代理:</label>
-                        <input id="superSell911HowLong" style="width: 100px;" type="number" min="0">
+                        <div>911代理生成后超过 <span class="num_text" id="superSell911HowLong" ondblclick="editNumber('superSell911HowLong')"></span> 小时不进行多买</div>
                     </div>
                 </div>
                 <div class="row super_sell_item">
                     <div class="col-1">中国代理:</div>
-                    <div class="col-2">
-                        <span>状态: <span id="superSellCNStatus"></span></span>
-                        <button id="superSellCNOnOff" type="button"></button>
+                    <div class="col-1">
+                        <div>状态: <span class="num_text" id="superSellCNStatus" ondblclick="editNumber('superSellCNStatus')"></span></div>
                     </div>
-                    <div class="col-3">
-                        <label for="superSellCNHowMany">一个代理最多卖多少人:</label>
-                        <input id="superSellCNHowMany" style="width: 100px;" type="number" min="0">
+                    <div class="col-4">
+                        <div>一个中国代理最多卖给 <span class="num_text" id="superSellCNHowMany" ondblclick="editNumber('superSellCNHowMany')"></span> 个用户</div>
                     </div>
-<!--                    <div class="col-3">-->
-<!--                        <label for="superSellCNHowLong">多少小时后卖给同一个人:</label>-->
-<!--                        <input id="superSellCNHowLong" style="width: 100px;" type="number" min="0">-->
-<!--                    </div>-->
+                    <div class="col-6">
+                        <div>同一个中国代理 <span class="num_text" id="superSellCNHowLong" ondblclick="editNumber('superSellCNHowLong')"></span> 小时后才会卖给同一个用户<span style="font-size: small;color: gray">(不足24小时按24小时算)</span></div>
+                    </div>
                 </div>
                 <div class="row super_sell_item">
                     <div class="col-1">免费911:</div>
-                    <div class="col-2">
-                        <span>状态: <span id="superSellFree911Status"></span></span>
-                        <button id="superSellFree911OnOff" type="button">开启</button>
+                    <div class="col-1">
+                        <span>状态: <span class="num_text" id="superSellFree911Status" ondblclick="editNumber('superSellFree911Status')"></span></span>
                     </div>
-                    <div class="col-3">
-                        <label for="superSellFree911HowMany">一个代理最多卖多少人:</label>
-                        <input id="superSellFree911HowMany" style="width: 100px;" type="number" min="0">
+                    <div class="col-4">
+                        <div>卖免费911代理的概率: <span class="num_text" id="superSellFree911Prob" ondblclick="editNumber('superSellFree911Prob')"></span> </div>
                     </div>
-<!--                    <div class="col-3">-->
-<!--                        <label for="superSellFree911HowLong">注册后多少小时多卖:</label>-->
-<!--                        <input id="superSellFree911HowLong" style="width: 100px;" type="number" min="0">-->
-<!--                    </div>-->
+                    <div class="col-6">
+                        <div>同一个免费911代理最多卖给 <span class="num_text" id="superSellFree911HowMany" ondblclick="editNumber('superSellFree911HowMany')"></span> 个用户</div>
+                    </div>
                 </div>
             </div>
         </div>
@@ -120,27 +106,23 @@
         axios.get("/api/setting/sell/super_sell", {
             headers: {token: login_token}
         }).then(res => {
-            // console.log(res)
+            console.log(res)
             if (res.data.code === 0) {
                 let setting = res.data.data;
                 document.getElementById("superSellUserStatus").innerText = setting.user.on_off ? "开" : "关";
-                document.getElementById("superSellUserOnOff").innerText = setting.user.on_off ? "关闭" : "开启";
-                document.getElementById("superSellUserProb").value = setting.user.probability;
-                document.getElementById("superSellUserHowMany").value = setting.user.how_many;
-                document.getElementById("superSellUserHowLong").value = setting.user.how_long;
+                document.getElementById("superSellUserProb").innerText = setting.user.probability;
+                document.getElementById("superSellUserHowMany").innerText = setting.user.how_many;
+                document.getElementById("superSellUserHowLong").innerText = setting.user.how_long;
                 document.getElementById("superSell911Status").innerText = setting['911'].on_off ? "开" : "关";
-                document.getElementById("superSell911OnOff").innerText = setting['911'].on_off ? "关闭" : "开启";
-                document.getElementById("superSell911Prob").value = setting['911'].probability;
-                document.getElementById("superSell911HowMany").value = setting['911'].how_many;
-                document.getElementById("superSell911HowLong").value = setting['911'].how_long;
+                document.getElementById("superSell911Prob").innerText = setting['911'].probability;
+                document.getElementById("superSell911HowMany").innerText = setting['911'].how_many;
+                document.getElementById("superSell911HowLong").innerText = setting['911'].how_long;
                 document.getElementById("superSellCNStatus").innerText = setting.cn.on_off ? "开" : "关";
-                document.getElementById("superSellCNOnOff").innerText = setting.cn.on_off ? "关闭" : "开启";
-                document.getElementById("superSellCNHowMany").value = setting.cn.how_many;
-                // document.getElementById("superSellCNHowLong").value = setting.cn.how_long;
+                document.getElementById("superSellCNHowMany").innerText = setting.cn.how_many;
+                document.getElementById("superSellCNHowLong").innerText = setting.cn.how_long;
                 document.getElementById("superSellFree911Status").innerText = setting.free_911.on_off ? "开" : "关";
-                document.getElementById("superSellFree911OnOff").innerText = setting.free_911.on_off ? "关闭" : "开启";
-                document.getElementById("superSellFree911HowMany").value = setting.free_911.how_many;
-                // document.getElementById("superSellFree911HowLong").value = setting.free_911.how_long;
+                document.getElementById("superSellFree911Prob").innerText = setting.free_911.probability;
+                document.getElementById("superSellFree911HowMany").innerText = setting.free_911.how_many;
             } else {
                 console.log(res.data.msg)
             }
@@ -149,23 +131,114 @@
         })
     }
 
-    function changeSuperSellSetting(_type, key, dom_id) {
+
+    function editNumber(dom_id) {
+        let tab_dom = document.getElementById(dom_id);
+        tab_dom.ondblclick = ()=>{};
+        let o_txt = tab_dom.innerText;
+        let n_html;
+        if (dom_id.slice(dom_id.length - 6, dom_id.length) === "Status"){
+            n_html = "<select class='edit-value' onblur='editNumberDone(" + dom_id +", \"" + o_txt + "\")'> " +
+                            "<option" + (o_txt === "开" ? " selected" : "") + ">开</option>" +
+                            "<option" + (o_txt === "关" ? " selected" : "") + ">关</option>" +
+                     "</select>"
+        } else if (dom_id.slice(dom_id.length - 4, dom_id.length) === "Prob"){
+            n_html = "<input class='edit-value'  type='number' max='1' min='0' step='0.1' style='width: 60px;' value='" + o_txt + "' onblur='editNumberDone(" + dom_id +", \"" + o_txt + "\")'>";
+        } else {
+            n_html = "<input class='edit-value' type='number' min='0' style='width: 60px;' value='" + o_txt + "' onblur='editNumberDone(" + dom_id +", \"" + o_txt + "\")' >";
+        }
+        tab_dom.innerHTML = n_html;
+        tab_dom.getElementsByClassName("edit-value")[0].focus();
+        tab_dom.getElementsByClassName("edit-value")[0].onkeypress = function(e) {
+            let event = window.event || e ;
+            if (event.keyCode === 13) {
+                this.blur();
+            }
+        };
+    }
+
+    function editNumberDone(e, o_txt) {
+        let edit_value;
+        if(typeof e.getElementsByTagName("input")[0] === "undefined"){
+            edit_value = e.getElementsByTagName("select")[0].value;
+        }else {
+            edit_value = e.getElementsByTagName("input")[0].value;
+        }
+        if (o_txt != edit_value){
+            let value;
+            switch (edit_value) {
+                case "开":
+                    value = 1; break;
+                case "关":
+                    value = 0; break;
+                default:
+                    value = Number(edit_value); break;
+            }
+            let yes = confirm("确定要更改?  ( " + o_txt + " -> " + edit_value + " )")
+            if (yes) {
+                switch (e.id) {
+                    case "superSellUserStatus":
+                        changeSuperSellSetting("user", "on_off", value); break
+                    case "superSellUserProb":
+                        changeSuperSellSetting("user", "probability", value); break
+                    case "superSellUserHowMany":
+                        changeSuperSellSetting("user", "how_many", value); break
+                    case "superSellUserHowLong":
+                        changeSuperSellSetting("user", "how_long", value); break
+                    case "superSell911Status":
+                        changeSuperSellSetting("911", "on_off", value); break
+                    case "superSell911Prob":
+                        changeSuperSellSetting("911", "probability", value); break
+                    case "superSell911HowMany":
+                        changeSuperSellSetting("911", "how_many", value); break
+                    case "superSell911HowLong":
+                        changeSuperSellSetting("911", "how_long", value); break
+                    case "superSellCNStatus":
+                        changeSuperSellSetting("cn", "status", value); break
+                    case "superSellCNHowMany":
+                        changeSuperSellSetting("cn", "how_many", value); break
+                    case "superSellCNHowLong":
+                        changeSuperSellSetting("cn", "how_long", value); break
+                    case "superSellFree911Status":
+                        changeSuperSellSetting("free_911", "status", value); break
+                    case "superSellFree911Prob":
+                        changeSuperSellSetting("free_911", "probability", value); break
+                    case "superSellFree911HowMany":
+                        changeSuperSellSetting("free_911", "how_many", value); break
+                }
+                e.innerText = edit_value;
+            }else {
+                e.innerText = o_txt;
+            }
+        } else {
+            e.innerText = o_txt;
+        }
+        e.ondblclick = () => { editNumber(e.id) };
+    }
+
+    function changeSuperSellSetting(_type, key, value) {
         let post_data = new URLSearchParams();
         post_data.append("type", _type);
         post_data.append("key", key);
-        post_data.append("value", document.getElementById(dom_id).value);
-        console.log(post_data)
+        post_data.append("value", value);
+        // console.log(post_data)
         axios.put("/api/setting/sell/super_sell", post_data, {
             headers: {token: login_token}
         }).then(res => {
             console.log(res)
             if (res.data.code === 0) {
 
+                loadSuperSellSettings();
+                showSucceedTip("更改成功")
             } else {
-                console.log(res.data.msg)
+                loadSuperSellSettings();
+                console.log(res.data.msg);
+                showErrorTip("更改失败: 网络连接失败");
             }
         }).catch(err => {
-            console.log(err)
+            loadSuperSellSettings();
+            showErrorTip("更改失败: 网络连接失败");
+            console.log(err);
         })
     }
 
@@ -177,4 +250,10 @@
     .super_sell_item {
         margin: 10px;
     }
+
+    .num_text {
+        color: orange;
+        font-weight: bold;
+    }
+
 </style>

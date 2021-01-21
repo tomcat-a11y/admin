@@ -306,7 +306,7 @@ class SellSettingsApiHandler(WebBaseHandler):
                     err = constants.ERR_ARGUMENT_MISSING
                     self.return_error(err, ":" + ", ".join(miss_args))
                     return
-                if set_one_sell_setting_value(_type, key, int(float(value))):
+                if set_one_sell_setting_value(_type, key, float(value)):
                     self.return_success({})
                 else:
                     err = constants.ERR_INTERNAL_ERROR

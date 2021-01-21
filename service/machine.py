@@ -34,10 +34,10 @@ class MachineApiHandler(WebBaseHandler):
                              forward_port_start=forward_port_start, forward_port_end=forward_port_end)
         if res_id:
             self.machines_use_condition()
-            self.write({'code': 0, 'msg': "success", 'data': {'id': res_id}})
+            self.return_success({'id': res_id})
         else:
             err = constants.ERR_INTERNAL_ERROR
-            self.write({'code': err[0], 'msg': err[1], 'data': {}})
+            self.return_error(err)
 
     def delete(self):
         """
@@ -83,7 +83,7 @@ class HealthReportApiHandler(WebBaseHandler):
         health = self.get_argument("health", None)
         if health is None:
             err = constants.ERR_ARGUMENT_MISSING
-            self.write({'code': err[0], 'msg': err[1] + ":health", 'data': {}})
+            self.return_error(err, ":health")
             return
         elif health == "0":
             health = False
@@ -171,12 +171,12 @@ class MachinePortApiHandler(WebBaseHandler):
             log.info(f"upload using port :{using_ports}")
         except ValueError:
             err = constants.ERR_ARGUMENT_TYPE
-            self.write({'code': err[0], 'msg': err[1], 'data': {}})
+            self.return_error(err)
             return
         if machine:
             if machine['deleted_on'] != 0:
                 err = constants.ERR_MACHINE_EXIT
-                self.write({'code': err[0], 'msg': err[1], 'data': {}})
+                self.return_error(err)
                 return
             else:
                 machine_using_ports = get_machine_using_port(machine['id'])
@@ -198,7 +198,7 @@ class MachinePortApiHandler(WebBaseHandler):
                         data = {'online_but_not_using_ports': online_but_not_using_ports,
                                 'not_online_but_using_ports': not_online_but_using_ports,
                                 'res_txt': res.text}
-                        self.write({'code': 0, 'msg': "success", 'date': data})
+                        self.return_success(data)
                     else:
                         log.error("res: " + res.text)
                         err = constants.ERR_REQUEST_ERROR
@@ -209,7 +209,7 @@ class MachinePortApiHandler(WebBaseHandler):
                     err = constants.ERR_REQUEST_ERROR
                     self.return_error(err)
                     return
-                self.write({'code': 0, 'msg': "success", 'data': {}})
+                self.return_success({})
                 return
         else:
             err = constants.ERR_MACHINE_NEVER_ENTER
@@ -266,7 +266,7 @@ class Secondary911ProxiesApiHandler(WebBaseHandler):
         health = data.get("health", None)
         if health is None:
             err = constants.ERR_ARGUMENT_MISSING
-            self.write({'code': err[0], 'msg': err[1] + ":health", 'data': {}})
+            self.return_error(err, ":health")
             return
         elif health == 0:
             health = False

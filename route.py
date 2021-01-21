@@ -32,7 +32,7 @@ route_pattern = [
     ("/proxies-usage", ProxiesUsagePageHandler),
     ("/machines-list", MachinesListPageHandler),
     ("/admin-information", InformationPageHandler),
-    ("/sell-setting", SellSettingsPageHandler),
+    ("/sell-settings", SellSettingsPageHandler),
     #content api
     ("/api/clients/(.*)", ClientsApiHandler),
     ("/api/record/charge/(.*)", ChargeRecordApiHandler),
