@@ -18,7 +18,7 @@
         <div class="card mb-4">
             <div class="card-header">
                 <i class="fa fa-wrench"></i>
-                多卖配置
+                多卖配置 (双击数字修改)
                 <button style="float:right; border-radius: 5px;" onclick="loadSuperSellSettings()">刷新 <i class="fa">&#xf021</i></button>
             </div>
             <div class="card-body">
@@ -28,7 +28,7 @@
                         <div>状态: <span class="num_text" id="superSellUserStatus" ondblclick="editNumber('superSellUserStatus')"></span></div>
                     </div>
                     <div class="col-3">
-                        <div>多卖的概论: <span class="num_text" id="superSellUserProb" ondblclick="editNumber('superSellUserProb')"></span></div>
+                        <div>多卖的概率: <span class="num_text" id="superSellUserProb" ondblclick="editNumber('superSellUserProb')"></span></div>
                     </div>
                     <div class="col-3">
                         <div>用户申请 <span class="num_text" id="superSellUserHowMany" ondblclick="editNumber('superSellUserHowMany')"></span>  个代理后多卖</div>
@@ -43,13 +43,13 @@
                         <div>状态: <span class="num_text" id="superSell911Status" ondblclick="editNumber('superSell911Status')"></span></div>
                     </div>
                     <div class="col-3">
-                        <div>多卖的概论:<span class="num_text" id="superSell911Prob" ondblclick="editNumber('superSell911Prob')"></span></div>
+                        <div>多卖的概率:<span class="num_text" id="superSell911Prob" ondblclick="editNumber('superSell911Prob')"></span></div>
                     </div>
                     <div class="col-3">
                         <div>一个代理最多卖给 <span class="num_text" id="superSell911HowMany" ondblclick="editNumber('superSell911HowMany')"></span> 个用户</div>
                     </div>
                     <div class="col-3">
-                        <div>911代理生成后超过 <span class="num_text" id="superSell911HowLong" ondblclick="editNumber('superSell911HowLong')"></span> 小时不进行多买</div>
+                        <div>911代理生成后超过 <span class="num_text" id="superSell911HowLong" ondblclick="editNumber('superSell911HowLong')"></span> 小时不进行多卖</div>
                     </div>
                 </div>
                 <div class="row super_sell_item">
@@ -61,7 +61,7 @@
                         <div>一个中国代理最多卖给 <span class="num_text" id="superSellCNHowMany" ondblclick="editNumber('superSellCNHowMany')"></span> 个用户</div>
                     </div>
                     <div class="col-6">
-                        <div>同一个中国代理 <span class="num_text" id="superSellCNHowLong" ondblclick="editNumber('superSellCNHowLong')"></span> 小时后才会卖给同一个用户<span style="font-size: small;color: gray">(不足24小时按24小时算)</span></div>
+                        <div>同一个中国代理 <span class="num_text" id="superSellCNHowLong" ondblclick="editNumber('superSellCNHowLong')"></span> 小时后才会卖给同一个用户</div>
                     </div>
                 </div>
                 <div class="row super_sell_item">

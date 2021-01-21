@@ -74,6 +74,7 @@
                                 <th>最后登录时间</th>
                                 <th>注册时间</th>
                                 <th width="120">注册IP</th>
+                                <th width="50">渠道</th>
                                 <th width="100">充值总额</th>
                                 <th width="100">用户余额</th>
                                 <th width="70">状态</th>
@@ -138,7 +139,7 @@
     let login_token = _cookies_str.split("admin_login_token=")[1].split(";")[0]    //在cookie中得到 login_token
     let data_table =  $('#_dataTable').DataTable({
         "columns": [
-            {"orderable":false}, null, null, null, null, null, null, null, null, {"orderable":false}
+            {"orderable":false}, null, null, null, null, null, null, null, null, null, {"orderable":false}
         ],
         "order": [[ 4, 'desc' ]],
         "language":{
@@ -194,8 +195,9 @@
                         (item.use_api ? ("<button type='button' class='control-btn' onclick='changeUseApi(" + item.uid + ", 0, \"" + item.email + "\")'>关闭接口</button>") : "") +
                         (item.apply_use_api ? ("<button type='button' class='control-btn' style='color: red;' onclick='changeUseApi(" + item.uid + ", 1, \"" + item.email + "\")'>允许使用接口</button>") : "") +
                         "</div>"
-                    rows_data.push([choose_btn, item.name, item.email, item.last_login_time ? formatDate(item.last_login_time * 1000) : "", formatDate(item.created_on * 1000), item.ip_address, "$ " + item.currency_sum, item.balance,
-                                    client_status, control_data]);
+                    rows_data.push([choose_btn, item.name, item.email, item.last_login_time ? formatDate(item.last_login_time * 1000) : "",
+                                    formatDate(item.created_on * 1000), item.ip_address, item.subid,
+                                    "$ " + item.currency_sum, item.balance, client_status, control_data]);
                 })
                 data_table.rows.add(rows_data).draw();
             } else {

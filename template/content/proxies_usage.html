@@ -67,6 +67,9 @@
     let _cookies_str = document.cookie;   // 获取cookie
     let login_token = _cookies_str.split("login_token=")[1].split(";")[0]    //在cookie中得到 login_token
     let data_table =  $('#_dataTable').DataTable({
+        "columns": [
+            null, {"orderable":false}, {"orderable":false}, {"orderable":false}, null, null, null, null, null, {"orderable":false}
+        ],
         "order": [[ 7, 'desc' ]],
         "language":{
             "sProcessing": "处理中...",
