@@ -38,6 +38,8 @@ def get_proxies_by_pm_id(pm_id:int) -> list:
 
 
 def get_proxies_by_ids(ids:list) -> list:
+    if len(ids) == 0:
+        return []
     return db.mysql.query(f"SELECT * FROM t_proxy_ips WHERE deleted_on = 0 AND id IN ({','.join([str(id) for id in ids])})")
 
 

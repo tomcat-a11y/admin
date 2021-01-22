@@ -65,7 +65,7 @@ class MachineApiHandler(WebBaseHandler):
             machine_free_port = list(set(machine_port_range).difference(set(machine_using_port)))
             machine_free_port.sort()
             db.redis.delete(f"911_machine_{machine['id']}")
-            db.redis.rpush(f"911_machine_{machine['id']}", *machine_free_port)
+            db.redis.lpush(f"911_machine_{machine['id']}", *machine_free_port)
             return machine_free_port
         machines = get_all_machines()
         machines_free_port = {machine['id']: get_machine_free_proxy(machine)
@@ -124,7 +124,14 @@ class HealthReportApiHandler(WebBaseHandler):
         if p_ip['status'] == 1 and p_ip['online'] == 1:
             user_tokens = get_user_token_by_pi_id(p_ip['id'])
             if user_tokens:
-                pass
+                payway = get_payway("repay")
+                change_user_token_refund([u_token['id'] for u_token in user_tokens if u_token['refund']], refund=0)
+                for u_token in user_tokens:
+                    if u_token['refund']:
+                        set_ip_order(uid=u_token['uid'], type=payway['type'], currency_type="", currency=0,
+                                     receive_currency=0, is_inner=False, payway=payway['payway'], pay_order="",
+                                     amount=payway['pay_value'], status=1, checksum=True, valid=True)
+
 
     def _unhealthyDo(self, p_ip):
         if p_ip['status'] == 1 and p_ip['online'] == 1:

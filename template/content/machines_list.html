@@ -166,10 +166,10 @@
                             status = "<span style='color: orange;'>端口已用完</span>"
                         }
                         control_data += "<button class='control-btn' onclick='showPortCondition([" + String(machines_911_data[item.id]['free_port_list']) + "]," + item.port_start + "," + item.port_end + ")'>端口详情</button>"
-                    } else {
-
                     }
-                    control_data += "<button class='control-btn' onclick='showMachineProxies(" + item.id + ", \"" + item.supplier + "\")'>查看代理</button>"
+                    if (item.supplier !== "CN_Proxy"){
+                         control_data += "<button class='control-btn' onclick='showMachineProxies(" + item.id + ", \"" + item.supplier + "\")'>查看代理</button>"
+                    }
                     control_data += "</div>"
                     rows_data.push([item.id, item.ip, item.supplier, formatDate(item.created_on * 1000),
                         item.port_start + " ~ " + item.port_end , free_port_num, status , control_data ]);
@@ -300,6 +300,10 @@
                 choose_pi_id.push(item.value)
             }
         })
+        if (choose_pi_id.length === 0){
+            alert("没有选择代理")
+            return
+        }
         let yes = confirm("确定要释放 代理ID:" + choose_pi_id + " 的所有的代理吗")
         if (yes) {
             let params = "";
