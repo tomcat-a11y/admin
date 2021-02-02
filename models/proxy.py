@@ -6,6 +6,7 @@ from dateutil.relativedelta import relativedelta
 import traceback
 import constants
 import db
+from copy import deepcopy
 from utils import loggers
 
 log = loggers.use("service_proxy.log", os.path.join(constants.BASE_DIR, "log/service_proxy.log"))
@@ -79,13 +80,17 @@ def get_all_user_tokens() -> list:
                           "WHERE t_proxy_ips.deleted_on = 0 ORDER BY t_user_tokens.created_on DESC")
 
 
-def get_911_machines_using_port() -> dict:
+def get_911_machines_condition() -> dict:
+    accounts = {account['pm_id']: {
+        'username': account['username'], 'balance': account['balance'], 't': account['modified_on']
+    } for account in db.mysql.query("SELECT * FROM t_911_accounts WHERE deleted_on = 0")}
     machines_condition_in_redis = db.redis.hgetall("machines_of_911")
     if machines_condition_in_redis:
         machines_condition = {int(key.decode('utf-8').replace("911_machine_", "")): {
             'free_port_num': int(machines_condition_in_redis[key]),
             'free_port_list': sorted([int(i) for i in db.redis.lrange(key, 0, -1)]),
-        } for key in machines_condition_in_redis.keys() if int(machines_condition_in_redis[key]) > 0}
+            'account': accounts[int(key.decode('utf-8').replace("911_machine_", ""))] if int(key.decode('utf-8').replace("911_machine_", "")) in accounts else None
+        } for key in machines_condition_in_redis.keys() if int(machines_condition_in_redis[key]) >= 0}
     else:
         machines = db.mysql.query("SELECT t_proxy_machines.id as id, forward_port_start, forward_port_end FROM t_proxy_machines "
                                   "LEFT JOIN t_proxy_suppliers ON t_proxy_machines.ps_id = t_proxy_suppliers.id "
@@ -99,7 +104,8 @@ def get_911_machines_using_port() -> dict:
             free_ports.sort()
             machines_condition[machine['id']] = {
                 'free_port_num': machine['forward_port_end'] - machine['forward_port_start'] + 1 - len(using_ports),
-                'free_port_list': free_ports
+                'free_port_list': free_ports,
+                'account': {'username': machine['username'], 'balance': machine['balance'], 't': machine['balance_t']}
             }
     return machines_condition
 
@@ -169,3 +175,43 @@ def set_one_sell_setting_value(_type:str, key:str, value) -> bool:
     except:
         log.error(traceback.format_exc())
         return False
+
+
+def get_24h_911_proxy_error_summary(time_zone_offset:int=0) -> dict:
+    hour, now = 24, datetime.now(pytz.timezone('Etc/GMT+0')) - relativedelta(minutes=time_zone_offset)
+    before_24h_dict = {(now + relativedelta(hours=-i)).strftime('%Y-%m-%d %H'): 0 for i in range(hour + 1)}
+    before_24h_refund_dict = deepcopy(before_24h_dict)
+    group = db.mysql.query("""
+     SELECT FROM_UNIXTIME(created_on - %s,'%%Y-%%m-%%d %%H') AS date_h, refund, COUNT(1) AS num FROM t_user_tokens 
+     WHERE deleted_on = 0 AND FROM_UNIXTIME(created_on - %s,'%%Y-%%m-%%d %%H') >= CAST(%s as datetime) 
+     GROUP BY FROM_UNIXTIME(created_on - %s,'%%Y-%%m-%%d %%H'), refuns;
+    """, time_zone_offset * 60, time_zone_offset * 60, (now + relativedelta(hours=-hour-1)).strftime('%Y-%m-%d %H:%M:%S'), time_zone_offset * 60)
+    for g in group:
+        if g['refund']:
+            before_24h_refund_dict[g['date_h']] = g['num']
+        else:
+            before_24h_dict[g['date_h']] = g['num']
+    return before_24h_dict, before_24h_refund_dict
+
+
+def get_911_proxy_error_by_country():
+    group = db.mysql.query("""
+    SELECT t_geo_country.code as country, refund, count(1) AS num FROM t_user_tokens 
+    LEFT JOIN t_proxy_ips ON t_user_tokens.pi_id = t_proxy_ips.id
+    LEFT JOIN t_geo_country ON t_proxy_ips.country_id = t_geo_country.id
+    WHERE t_user_tokens.deleted_on = 0 AND port != 0 AND t_geo_country.code is not null 
+    GROUP BY country_id, refund ORDER BY t_proxy_ips.country_id
+    """)
+    country_dict, refund_country_dict  = {}, {}
+    for g in group:
+        if g['country'] not in country_dict:
+            country_dict[g['country']] = 0
+        if g['country'] not in refund_country_dict:
+            refund_country_dict[g['country']] = 0
+        if g['refund']:
+            refund_country_dict[g['country']] = g['num']
+        else:
+            country_dict[g['country']] = g['num']
+    return country_dict, refund_country_dict
+
+

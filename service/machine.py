@@ -34,7 +34,8 @@ class MachineApiHandler(WebBaseHandler):
                              forward_port_start=forward_port_start, forward_port_end=forward_port_end)
         if res_id:
             self.machines_use_condition()
-            self.return_success({'id': res_id})
+            account_obj = get_911_account(res_id)
+            self.return_success({'id': res_id, 'username': account_obj['username'], 'password': account_obj['password']})
         else:
             err = constants.ERR_INTERNAL_ERROR
             self.return_error(err)
@@ -65,7 +66,7 @@ class MachineApiHandler(WebBaseHandler):
             machine_free_port = list(set(machine_port_range).difference(set(machine_using_port)))
             machine_free_port.sort()
             db.redis.delete(f"911_machine_{machine['id']}")
-            db.redis.lpush(f"911_machine_{machine['id']}", *machine_free_port)
+            db.redis.rpush(f"911_machine_{machine['id']}", *machine_free_port)
             return machine_free_port
         machines = get_all_machines()
         machines_free_port = {machine['id']: get_machine_free_proxy(machine)

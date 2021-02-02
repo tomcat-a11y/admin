@@ -88,7 +88,7 @@ def get_proxy_ip_with_id(pi_id: int) -> dict:
 
 
 def get_user_token_by_pi_id(pi_id: int) -> list:
-    return db.mysql.query("SELECT t_users.uid, t_users.name, t_users.email, t_user_tokens.id, reund FROM t_user_tokens "
+    return db.mysql.query("SELECT t_users.uid, t_users.name, t_users.email, t_user_tokens.id, refund FROM t_user_tokens "
                           "LEFT JOIN t_users ON t_user_tokens.uid = t_users.uid "
                           "WHERE t_user_tokens.deleted_on = 0 AND expired = 0 AND pi_id = %s", pi_id)
 

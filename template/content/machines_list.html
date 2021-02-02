@@ -154,6 +154,7 @@
                 let rows_data = [];
                 res.data.data.machines.forEach(item => {
                     let free_port_num = "";
+                    let supplier = item.supplier;
                     let status = "<span style='color: green;'>正常</span>"
                     let control_data = "<div>"
                     if (typeof machines_911_data[item.id] !== 'undefined'){
@@ -162,25 +163,33 @@
                         if (item['fault'] === 1){
                             status = "<span style='color: red;'>故障</span>"
                             control_data += "<button class='control-btn' onclick='clearFault(" + item.id + ")'>清除故障</button>"
-                        }else if (free_port_num <= 0){
+                        } else if (item['fault'] === 0) {
+                            control_data += "<button class='control-btn' onclick='makeMachineFault(" + item.id + ")'>标记为故障</button>"
+                        } else if (machines_911_data[item.id]['free_port_num'] <= 0){
                             status = "<span style='color: orange;'>端口已用完</span>"
                         }
                         control_data += "<button class='control-btn' onclick='showPortCondition([" + String(machines_911_data[item.id]['free_port_list']) + "]," + item.port_start + "," + item.port_end + ")'>端口详情</button>"
+                        if (typeof machines_911_data[item.id]['account'] !== 'undefined' && machines_911_data[item.id]['account'] != null){
+                            supplier += "<span style='font-size: 14px; margin-left: 10px;'>(账号: " + machines_911_data[item.id]['account']['username'] +
+                                "  余额: " + (machines_911_data[item.id]['account']['balance'] > 0 ? machines_911_data[item.id]['account']['balance'] : "无数据") +
+                                ")</span></br><span style='font-size: 5px; color: gray;'>[余额更新于:" + formatDate(machines_911_data[item.id]['account']['t'] * 1000) + "]</span>";
+                            if (machines_911_data[item.id]['account']['balance'] != -1 && machines_911_data[item.id]['account']['balance'] < 50){
+                                status = "<span style='color: red;'>余额不足</span>"
+                            }
+                        }
                     }
                     if (item.supplier !== "CN_Proxy"){
                          control_data += "<button class='control-btn' onclick='showMachineProxies(" + item.id + ", \"" + item.supplier + "\")'>查看代理</button>"
                     }
                     control_data += "</div>"
-                    rows_data.push([item.id, item.ip, item.supplier, formatDate(item.created_on * 1000),
+                    rows_data.push([item.id, item.ip, supplier, formatDate(item.created_on * 1000),
                         item.port_start + " ~ " + item.port_end , free_port_num, status , control_data ]);
                 })
                 data_table.rows.add(rows_data).draw();
             } else {
                 console.log(res.data.msg)
-                // alertMsg(document.getElementById('errorAlert'), 3000, res.data.msg)
             }
         }).catch(err => {
-            // alertMsg(document.getElementById('errorAlert'), 3000, err)
             console.log(err)
         })
     }
@@ -290,6 +299,25 @@
                 $("#showProxiesModel").modal('hide');
             })
         }
+    }
+
+    function makeMachineFault(pm_id) {
+        let post_data = new URLSearchParams();
+        post_data.append("pm_id", pm_id)
+        axios.post("/api/machines/make_machine_fault", post_data, {headers: {token: login_token}}).then(res => {
+            console.log(res)
+            if (res.data.code === 0) {
+                showSucceedTip("清除故障成功")
+                loadMachines();
+            } else {
+                console.log(res);
+                showErrorTip("清除故障失败")
+            }
+        }).catch(err => {
+            // alertMsg(document.getElementById('errorAlert'), 3000, err)
+            console.log(err);
+            showErrorTip("网络连接错误")
+        })
     }
 
     function freeMachinePorts() {

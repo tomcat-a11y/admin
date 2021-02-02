@@ -53,3 +53,22 @@ class UserTokenApiHandler(WebBaseHandler):
         else:
             err = constants.ERR_NO_API_TOKEN
             self.return_error(err)
+
+
+class Refund911ProxySummary(WebBaseHandler):
+    def get(self, _url):
+        aid = self.check_header()
+        if aid:
+            if _url.lower() == "hour":
+                try:
+                    time_zone_offset = int(self.get_argument("time_zone_offset", '0'))
+                except:
+                    time_zone_offset = 0
+                return get_24h_911_proxy_error_summary(time_zone_offset)
+            elif _url.lower() == "country":
+                return get_911_proxy_error_by_country()
+            else:
+                self.send_error(404)
+        else:
+            err = constants.ERR_TOKEN_ERROR
+            self.return_error(err)

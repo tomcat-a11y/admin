@@ -1,0 +1,155 @@
+<main>
+    <div class="container-fluid">
+        <h1 class="mt-4">用量数据</h1>
+        <ol class="breadcrumb mb-4">
+            <li class="breadcrumb-item"><a href="/index">Proxy302</a></li>
+            <li class="breadcrumb-item active">用量数据</li>
+        </ol>
+
+        <div class="row">
+            <div class="col-12">
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <i class="fas fa-chart-bar mr-1"></i>
+                        24小时代理使用量
+                    </div>
+                    <div class="card-body">
+                        <canvas id="chart24h" width="100%" height="30"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-12">
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <i class="fas fa-chart-bar mr-1"></i>
+                        30天代理使用量
+                    </div>
+                    <div class="card-body">
+                        <canvas id="chart30d" width="100%" height="30"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</main>
+
+<script>
+    let _cookies_str = document.cookie;   // 获取cookie
+    let login_token = _cookies_str.split("login_token=")[1].split(";")[0]    //在cookie中得到 login_token
+
+
+    Chart.defaults.global.defaultFontFamily = '-apple-system,system-ui,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif';
+    Chart.defaults.global.defaultFontColor = '#292b2c';
+    var ctx24h = document.getElementById("chart24h");
+    var ctx30d = document.getElementById("chart30d");
+
+    load24hSummary();
+    load30dSummary();
+
+    function load24hSummary() {
+        let time_zone_offset = new Date().getTimezoneOffset().toString();
+        axios.get("/api/usage/proxies/hour?time_zone_offset=" + time_zone_offset, {
+            headers: {token: login_token}}
+        ).then(res => {
+            console.log(res);
+            if(res.data.code === 0) {
+                draw24hChart(res.data.data.labels, res.data.data.values);
+            } else {
+            }
+        }).catch( err => {
+            console.log(err);
+        })
+    }
+
+    function load30dSummary() {
+        let time_zone_offset = new Date().getTimezoneOffset().toString();
+        axios.get("/api/usage/proxies/day?time_zone_offset=" + time_zone_offset, {
+            headers: {token: login_token}
+        }).then(res => {
+            console.log(res);
+            if(res.data.code === 0) {
+                draw30dChart(res.data.data.labels, res.data.data.values);
+
+            } else {
+                console.log(res.data.msg);
+            }
+        }).catch( err => {
+            console.log(err);
+        })
+    }
+
+    function draw24hChart(labels, values) {
+        var chart24h = new Chart(ctx24h, {
+            type: 'bar',
+            data: {
+                labels: labels,
+                datasets: [{
+                    backgroundColor: "rgba(2,117,216,1)",
+                    borderColor: "rgba(2,117,216,1)",
+                    data: values,
+                }],
+            },
+            options: {
+                scales: {
+                    xAxes: [{
+                        gridLines: {
+                            display: false   // 不显示背景竖线
+                        },
+                    }],
+                    yAxes: [{
+                        ticks: {
+                            // stepSize: 1  // y轴间距1， 这样不会出现浮点
+                        },
+                        gridLines: {
+                            display: true    // 显示背景横行
+                        }
+                    }],
+                },
+                legend: {
+                    display: false   // 不显示每个颜色代表什么
+                }
+            }
+        });
+    }
+
+    function draw30dChart(labels, values) {
+        var chart30d = new Chart(ctx30d, {
+            type: 'bar',
+            data: {
+                labels: labels,
+                datasets: [{
+                    backgroundColor: "rgba(2,117,216,1)",
+                    borderColor: "rgba(2,117,216,1)",
+                    data: values,
+                }],
+            },
+            options: {
+                scales: {
+                    xAxes: [{
+                        gridLines: {
+                            display: false   // 不显示背景竖线
+                        },
+                        // ticks: {
+                        //     maxTicksLimit: 6
+                        // }
+                    }],
+                    yAxes: [{
+                        ticks: {
+                            // stepSize: 1
+                        },
+                        gridLines: {
+                            display: true    // 显示背景横行
+                        }
+                    }],
+                },
+                legend: {
+                    display: false   // 不显示每个颜色代表什么
+                }
+            }
+        });
+    }
+
+</script>

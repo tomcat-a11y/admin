@@ -116,14 +116,14 @@ class MachinesListApiHandler(WebBaseHandler):
             if _url.lower() == "all":   # 显示所有machines
                 machines = [{
                     'id': machine['id'],
-                    'ip': str(ipaddress.ip_address(machine['ip_addr'])),
+                    'ip': str(ipaddress.ip_address(machine['ip_addr'])) if machine['ip_addr'] else "",
                     'supplier': machine['suppliers'] if machine['suppliers'] != "aliyun" else "CN_Proxy",
                     'created_on': machine['created_on'],
                     'port_start': machine['forward_port_start'],
                     'port_end': machine['forward_port_end'],
                     'fault': machine['fault']
                 } for machine in get_all_machines()]
-                machines_condition = get_911_machines_using_port()
+                machines_condition = get_911_machines_condition()
                 self.return_success({'machines': machines, 'total': len(machines), '911': machines_condition})
             elif _url.lower() == "proxies": # 显示machine对应的代理： 主要是 国内代理和其他供应商的代理
                 try:
@@ -151,6 +151,29 @@ class MachinesListApiHandler(WebBaseHandler):
                     log.error(str(e))
                     err = constants.ERR_INTERNAL_ERROR
                     self.return_error(err)
+            else:
+                self.send_error(404)
+        else:
+            err = constants.ERR_TOKEN_ERROR
+            self.return_error(err)
+
+    def post(self, _url):
+        aid = self.check_header()
+        if aid:
+            if _url == "make_machine_fault":
+                try:
+                    pm_id = int(self.get_argument("pm_id", None))
+                except ValueError:
+                    err = constants.ERR_ARGUMENT_TYPE
+                    self.return_error(err, ":pm_id")
+                    return
+                except TypeError:
+                    err = constants.ERR_ARGUMENT_MISSING
+                    self.return_error(err, ":pm_id")
+                    return
+                if set_machine_fault(machine_id=pm_id, fault=1):
+
+                    self.return_success({})
             else:
                 self.send_error(404)
         else:

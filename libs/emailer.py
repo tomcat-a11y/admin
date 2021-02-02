@@ -7,7 +7,7 @@ class Emailer:
     def __init__(self, server: str, user: str, password: str, _from: str):
         self._from, self.server, self.user, self.password = _from, server, user, password
 
-    def sendVerificationEmail(self, to: str, verification_url: str, to_user_name: str=None) -> bool:
+    def sendVerificationEmail(self, to: str, verification_url: str, to_user_name: str=None, zh=False) -> bool:
         """
         发送注册验证邮件
         :param to:                  接受者的邮箱地址
@@ -15,8 +15,12 @@ class Emailer:
         :param to_user_name:        邮箱接受者的用户名
         :return:    True: 成功  False：失败
         """
-        content = self.makeVerificationRegisterHtml(to_user_name if to_user_name else to, verification_url)
-        return self.send(to, "Proxy302注册激活邮件", content)
+        if zh:
+            content = self.makeVerificationRegisterHtml(to_user_name if to_user_name else to, verification_url)
+            return self.send(to, "Proxy302注册激活邮件", content)
+        else:
+            content = self.makeEnglishVerificationRegisterHtml(to_user_name if to_user_name else to, verification_url)
+            return self.send(to, "Proxy302 registration activation email", content)
 
     def send(self, to, title, content) -> bool:
         """
@@ -55,6 +59,23 @@ class Emailer:
             <p><a href="{verification_url}">{verification_url}</a></p>
             </br>
             <p>（系统发送，请勿回复）</p>
+        </div>
+        """
+        return html_content
+
+    @staticmethod
+    def makeEnglishVerificationRegisterHtml(to_user_name:str, verification_url:str) -> str:
+        """
+        构建注册验证的html
+        """
+        html_content = f"""
+        <div>
+            <p>Dear {to_user_name}:</p>
+            <p>Hello！</p>
+            <p>Thank you for registering Proxy302, please click on the following link to complete the registration, (if you click on the link is not successful, you can copy to the browser to open), valid for 24 hours:</p>
+            <p><a href="{verification_url}">{verification_url}</a></p>
+            </br>
+            <p>(Sent by the system, please do not reply)</p>
         </div>
         """
         return html_content
