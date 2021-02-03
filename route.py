@@ -30,6 +30,7 @@ route_pattern = [
     ("/clients-list", ClientsListPageHandler),
     ("/charge-record", ChargeRecordPageHandler),
     ("/proxies-usage", ProxiesUsagePageHandler),
+    ("/usage-data", UsageDataPageHandler),
     ("/machines-list", MachinesListPageHandler),
     ("/admin-information", InformationPageHandler),
     ("/sell-settings", SellSettingsPageHandler),

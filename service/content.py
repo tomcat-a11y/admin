@@ -13,7 +13,6 @@ class ClientsListPageHandler(WebBaseHandler):
     def get(self):
         aid = self.check_login()
         if aid:
-
             self.render("content/base.html", page="content/clients_list.html", title="用户列表", data={})
 
 
@@ -31,6 +30,13 @@ class ProxiesUsagePageHandler(WebBaseHandler):
             self.render("content/base.html", page="content/proxies_usage.html", title="代理用量", data={})
 
 
+class UsageDataPageHandler(WebBaseHandler):
+    def get(self):
+        aid = self.check_login()
+        if aid:
+            self.render("content/base.html", page="content/usage_data.html", title="用量数据", data={})
+
+
 class MachinesListPageHandler(WebBaseHandler):
     def get(self):
         aid = self.check_login()
@@ -43,6 +49,7 @@ class SellSettingsPageHandler(WebBaseHandler):
         aid = self.check_login()
         if aid:
             self.render("content/base.html", page="content/sell_settings.html", title="规则配置", data={})
+
 
 class InformationPageHandler(WebBaseHandler):
     def get(self):

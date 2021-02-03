@@ -64,9 +64,21 @@ class Refund911ProxySummary(WebBaseHandler):
                     time_zone_offset = int(self.get_argument("time_zone_offset", '0'))
                 except:
                     time_zone_offset = 0
-                return get_24h_911_proxy_error_summary(time_zone_offset)
+                normal_data, refund_data = get_24h_911_proxy_error_summary(time_zone_offset)
+                self.return_success({'normal': normal_data, 'refund': refund_data})
+                return
+            # elif _url.lower() == "day":
+            #     try:
+            #         time_zone_offset = int(self.get_argument("time_zone_offset", '0'))
+            #     except:
+            #         time_zone_offset = 0
+            #     normal_data, refund_data = get_24h_911_proxy_error_summary(time_zone_offset)
+            #     self.return_success({'normal': normal_data, 'refund': refund_data})
+            #     return
             elif _url.lower() == "country":
-                return get_911_proxy_error_by_country()
+                normal_data, refund_data = get_911_proxy_error_by_country()
+                self.return_success({'normal': normal_data, 'refund': refund_data})
+                return
             else:
                 self.send_error(404)
         else:

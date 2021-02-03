@@ -33,6 +33,33 @@
             </div>
         </div>
 
+        <div class="row">
+            <div class="col-12">
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <i class="fas fa-chart-bar mr-1"></i>
+                        代理国家退款比例
+                    </div>
+                    <div class="card-body">
+                        <canvas id="chartCountryRefund" width="100%" height="30"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-12">
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <i class="fas fa-chart-bar mr-1"></i>
+                        24小时退款比例
+                    </div>
+                    <div class="card-body">
+                        <canvas id="chart24hRefund" width="100%" height="30"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
     </div>
 </main>
 
@@ -45,9 +72,13 @@
     Chart.defaults.global.defaultFontColor = '#292b2c';
     var ctx24h = document.getElementById("chart24h");
     var ctx30d = document.getElementById("chart30d");
+    var ctxCountryRefund = document.getElementById("chartCountryRefund");
+    var ctx24hRefund= document.getElementById("chart24hRefund");
 
     load24hSummary();
     load30dSummary();
+    loadCountryRefund();
+    load24hRefund();
 
     function load24hSummary() {
         let time_zone_offset = new Date().getTimezoneOffset().toString();
@@ -80,6 +111,52 @@
             console.log(err);
         })
     }
+
+    function loadCountryRefund() {
+        axios.get("/api/911/summary/country", {
+            headers: {token: login_token}
+        }).then(res => {
+            console.log(res);
+            if(res.data.code === 0) {
+                const normal = res.data.data.normal, refund = res.data.data.refund;
+                let labels = [], normal_values = [], refund_values = [];
+                Object.keys(normal).forEach(res => {
+                    labels.push(res);
+                    normal_values.push(res in normal ? normal[res] : 0)
+                    refund_values.push(res in refund ? refund[res] : 0)
+                })
+                drawCountryRefund(labels, normal_values, refund_values)
+            } else {
+                console.log(res.data.msg);
+            }
+        }).catch( err => {
+            console.log(err);
+        })
+    }
+
+    function load24hRefund() {
+        let time_zone_offset = new Date().getTimezoneOffset().toString();
+        axios.get("/api/911/summary/hour?time_zone_offset=" + time_zone_offset, {
+            headers: {token: login_token}
+        }).then(res => {
+            console.log(res);
+            if(res.data.code === 0) {
+                const normal = res.data.data.normal, refund = res.data.data.refund;
+                let labels = [], normal_values = [], refund_values = [];
+                Object.keys(normal).forEach(res => {
+                    labels.push(res.split(" ")[1] + ":00");
+                    normal_values.push(res in normal ? normal[res] : 0)
+                    refund_values.push(res in refund ? refund[res] : 0)
+                })
+                draw24hRefund(labels, normal_values, refund_values)
+            } else {
+                console.log(res.data.msg);
+            }
+        }).catch( err => {
+            console.log(err);
+        })
+    }
+
 
     function draw24hChart(labels, values) {
         var chart24h = new Chart(ctx24h, {
@@ -124,6 +201,88 @@
                     backgroundColor: "rgba(2,117,216,1)",
                     borderColor: "rgba(2,117,216,1)",
                     data: values,
+                }],
+            },
+            options: {
+                scales: {
+                    xAxes: [{
+                        gridLines: {
+                            display: false   // 不显示背景竖线
+                        },
+                        // ticks: {
+                        //     maxTicksLimit: 6
+                        // }
+                    }],
+                    yAxes: [{
+                        ticks: {
+                            // stepSize: 1
+                        },
+                        gridLines: {
+                            display: true    // 显示背景横行
+                        }
+                    }],
+                },
+                legend: {
+                    display: false   // 不显示每个颜色代表什么
+                }
+            }
+        });
+    }
+
+    function drawCountryRefund(labels, normal_values, refund_values) {
+        var chartCountryRefund = new Chart(ctxCountryRefund, {
+            type: 'bar',
+            data: {
+                labels: labels,
+                datasets: [{
+                    backgroundColor: "rgba(2,117,216,1)",
+                    borderColor: "rgba(2,117,216,1)",
+                    data: normal_values,
+                }, {
+                    backgroundColor: "rgb(216,102,2)",
+                    borderColor: "rgb(216,102,2)",
+                    data: refund_values,
+                }],
+            },
+            options: {
+                scales: {
+                    xAxes: [{
+                        gridLines: {
+                            display: false   // 不显示背景竖线
+                        },
+                        // ticks: {
+                        //     maxTicksLimit: 6
+                        // }
+                    }],
+                    yAxes: [{
+                        ticks: {
+                            // stepSize: 1
+                        },
+                        gridLines: {
+                            display: true    // 显示背景横行
+                        }
+                    }],
+                },
+                legend: {
+                    display: false   // 不显示每个颜色代表什么
+                }
+            }
+        });
+    }
+
+    function draw24hRefund(labels, normal_values, refund_values) {
+        var chart24hRefund = new Chart(ctx24hRefund, {
+            type: 'bar',
+            data: {
+                labels: labels,
+                datasets: [{
+                    backgroundColor: "rgba(2,117,216,1)",
+                    borderColor: "rgba(2,117,216,1)",
+                    data: normal_values,
+                }, {
+                    backgroundColor: "rgb(216,102,2)",
+                    borderColor: "rgb(216,102,2)",
+                    data: refund_values,
                 }],
             },
             options: {
