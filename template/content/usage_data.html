@@ -7,55 +7,78 @@
         </ol>
 
         <div class="row">
-            <div class="col-12">
+            <div class="col-6">
                 <div class="card mb-4">
                     <div class="card-header">
                         <i class="fas fa-chart-bar mr-1"></i>
                         24小时代理使用量
                     </div>
                     <div class="card-body">
-                        <canvas id="chart24h" width="100%" height="30"></canvas>
+                        <canvas id="chart24h" width="100%" height="35"></canvas>
                     </div>
                 </div>
             </div>
-        </div>
-        <div class="row">
-            <div class="col-12">
+
+            <div class="col-6">
                 <div class="card mb-4">
                     <div class="card-header">
                         <i class="fas fa-chart-bar mr-1"></i>
                         30天代理使用量
                     </div>
                     <div class="card-body">
-                        <canvas id="chart30d" width="100%" height="30"></canvas>
+                        <canvas id="chart30d" width="100%" height="35"></canvas>
                     </div>
                 </div>
             </div>
         </div>
 
         <div class="row">
-            <div class="col-12">
+            <div class="col-6">
                 <div class="card mb-4">
                     <div class="card-header">
                         <i class="fas fa-chart-bar mr-1"></i>
                         代理国家退款比例
                     </div>
                     <div class="card-body">
-                        <canvas id="chartCountryRefund" width="100%" height="30"></canvas>
+                        <canvas id="chartCountryRefundPercent" width="100%" height="35"></canvas>
                     </div>
                 </div>
             </div>
-        </div>
 
-        <div class="row">
-            <div class="col-12">
+            <div class="col-6">
                 <div class="card mb-4">
                     <div class="card-header">
                         <i class="fas fa-chart-bar mr-1"></i>
                         24小时退款比例
                     </div>
                     <div class="card-body">
-                        <canvas id="chart24hRefund" width="100%" height="30"></canvas>
+                        <canvas id="chart24hRefundPercent" width="100%" height="35"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-6">
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <i class="fas fa-chart-bar mr-1"></i>
+                        代理国家退款量
+                    </div>
+                    <div class="card-body">
+                        <canvas id="chartCountryRefund" width="100%" height="35"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-6">
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <i class="fas fa-chart-bar mr-1"></i>
+                        24小时退款量
+                    </div>
+                    <div class="card-body">
+                        <canvas id="chart24hRefund" width="100%" height="35"></canvas>
                     </div>
                 </div>
             </div>
@@ -74,11 +97,15 @@
     var ctx30d = document.getElementById("chart30d");
     var ctxCountryRefund = document.getElementById("chartCountryRefund");
     var ctx24hRefund= document.getElementById("chart24hRefund");
+    var ctxCountryRefundPercent = document.getElementById("chartCountryRefundPercent");
+    var ctx24hRefundPercent = document.getElementById("chart24hRefundPercent");
 
     load24hSummary();
     load30dSummary();
     loadCountryRefund();
     load24hRefund();
+    loadCountryRefundPercent();
+    load24hRefundPercent();
 
     function load24hSummary() {
         let time_zone_offset = new Date().getTimezoneOffset().toString();
@@ -148,7 +175,39 @@
                     normal_values.push(res in normal ? normal[res] : 0)
                     refund_values.push(res in refund ? refund[res] : 0)
                 })
-                draw24hRefund(labels, normal_values, refund_values)
+                draw24hRefund(labels.reverse(), normal_values.reverse(), refund_values.reverse())
+            } else {
+                console.log(res.data.msg);
+            }
+        }).catch( err => {
+            console.log(err);
+        })
+    }
+
+    function loadCountryRefundPercent() {
+        axios.get("/api/911/summary/country_percent", {
+            headers: {token: login_token}
+        }).then(res => {
+            console.log(res);
+            if(res.data.code === 0) {
+                drawCountryRefundPercent(res.data.data.labels, res.data.data.values)
+            } else {
+                console.log(res.data.msg);
+            }
+        }).catch( err => {
+            console.log(err);
+        })
+    }
+
+    function load24hRefundPercent() {
+        let time_zone_offset = new Date().getTimezoneOffset().toString();
+        axios.get("/api/911/summary/hour_percent?time_zone_offset=" + time_zone_offset, {
+            headers: {token: login_token}
+        }).then(res => {
+            console.log(res);
+            if(res.data.code === 0) {
+                let labels = res.data.data.labels.map(x=>{ return x.split(" ")[1] + ":00" })
+                draw24hRefundPercent(labels.reverse(), res.data.data.values.reverse())
             } else {
                 console.log(res.data.msg);
             }
@@ -283,6 +342,80 @@
                     backgroundColor: "rgb(216,102,2)",
                     borderColor: "rgb(216,102,2)",
                     data: refund_values,
+                }],
+            },
+            options: {
+                scales: {
+                    xAxes: [{
+                        gridLines: {
+                            display: false   // 不显示背景竖线
+                        },
+                        // ticks: {
+                        //     maxTicksLimit: 6
+                        // }
+                    }],
+                    yAxes: [{
+                        ticks: {
+                            // stepSize: 1
+                        },
+                        gridLines: {
+                            display: true    // 显示背景横行
+                        }
+                    }],
+                },
+                legend: {
+                    display: false   // 不显示每个颜色代表什么
+                }
+            }
+        });
+    }
+
+    function drawCountryRefundPercent(labels, values) {
+        var chartCountryRefundPercent = new Chart(ctxCountryRefundPercent, {
+            type: 'bar',
+            data: {
+                labels: labels,
+                datasets: [{
+                    backgroundColor: "rgba(2,117,216,1)",
+                    borderColor: "rgba(2,117,216,1)",
+                    data: values,
+                }],
+            },
+            options: {
+                scales: {
+                    xAxes: [{
+                        gridLines: {
+                            display: false   // 不显示背景竖线
+                        },
+                        // ticks: {
+                        //     maxTicksLimit: 6
+                        // }
+                    }],
+                    yAxes: [{
+                        ticks: {
+                            // stepSize: 1
+                        },
+                        gridLines: {
+                            display: true    // 显示背景横行
+                        }
+                    }],
+                },
+                legend: {
+                    display: false   // 不显示每个颜色代表什么
+                }
+            }
+        });
+    }
+
+        function draw24hRefundPercent(labels, values) {
+        var chart24hRefundPercent = new Chart(ctx24hRefundPercent, {
+            type: 'bar',
+            data: {
+                labels: labels,
+                datasets: [{
+                    backgroundColor: "rgba(2,117,216,1)",
+                    borderColor: "rgba(2,117,216,1)",
+                    data: values,
                 }],
             },
             options: {

@@ -195,13 +195,15 @@ def get_24h_911_proxy_error_summary(time_zone_offset:int=0):
 
 
 def get_911_proxy_error_by_country():
+    t = int(time.time()) - 1000 * 60 * 60 * 24 * 30 * 3
     group = db.mysql.query("""
     SELECT t_geo_country.code as country, refund, count(1) AS num FROM t_user_tokens 
     LEFT JOIN t_proxy_ips ON t_user_tokens.pi_id = t_proxy_ips.id
     LEFT JOIN t_geo_country ON t_proxy_ips.country_id = t_geo_country.id
     WHERE t_user_tokens.deleted_on = 0 AND port != 0 AND t_geo_country.code is not null 
+    AND t_user_tokens.created_on >= %s
     GROUP BY country_id, refund ORDER BY t_proxy_ips.country_id
-    """)
+    """, t)
     country_dict, refund_country_dict  = {}, {}
     for g in group:
         if g['country'] not in country_dict:
