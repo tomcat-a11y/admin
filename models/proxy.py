@@ -63,6 +63,16 @@ def get_all_machines() -> list:
                           "WHERE t_proxy_machines.deleted_on = 0")
 
 
+def get_machines_by_supplier(supplier:str) -> list:
+    return db.mysql.query("""
+    SELECT t_proxy_machines.id, t_ips.ip_addr, is_linux, forward_port_start, forward_port_end, 
+    t_proxy_suppliers.name as suppliers, only_http, self_check, fault  FROM t_proxy_machines 
+    LEFT JOIN t_proxy_suppliers ON t_proxy_machines.ps_id = t_proxy_suppliers.id 
+    LEFT JOIN t_ips ON t_proxy_machines.ip_id = t_ips.id 
+    WHERE t_proxy_machines.deleted_on = 0 AND t_proxy_suppliers.deleted_on = 0 AND t_proxy_suppliers.name = %s
+    """, supplier)
+
+
 def get_all_user_tokens() -> list:
     return db.mysql.query("SELECT t_proxy_ips.id, email, t_user_tokens.created_on, t_user_tokens.modified_on, "
                           "t_user_tokens.username, t_user_tokens.passwd, url, t_proxy_ips.forward_port, "
@@ -92,7 +102,7 @@ def get_911_machines_condition() -> dict:
             'account': accounts[int(key.decode('utf-8').replace("911_machine_", ""))] if int(key.decode('utf-8').replace("911_machine_", "")) in accounts else None
         } for key in machines_condition_in_redis.keys() if int(machines_condition_in_redis[key]) >= 0}
     else:
-        machines = db.mysql.query("SELECT t_proxy_machines.id as id, forward_port_start, forward_port_end FROM t_proxy_machines "
+        machines = db.mysql.query("SELECT t_proxy_machines.id as id, forward_port_start,  forward_port_end FROM t_proxy_machines "
                                   "LEFT JOIN t_proxy_suppliers ON t_proxy_machines.ps_id = t_proxy_suppliers.id "
                                   "WHERE t_proxy_machines.deleted_on = 0 AND t_proxy_suppliers.name = '911'")
         machines_condition = {}
@@ -195,7 +205,7 @@ def get_24h_911_proxy_error_summary(time_zone_offset:int=0):
 
 
 def get_911_proxy_error_by_country():
-    t = int(time.time()) - 1000 * 60 * 60 * 24 * 30 * 3
+    t = int(time.time()) - 60 * 60 * 24 * 7
     group = db.mysql.query("""
     SELECT t_geo_country.code as country, refund, count(1) AS num FROM t_user_tokens 
     LEFT JOIN t_proxy_ips ON t_user_tokens.pi_id = t_proxy_ips.id

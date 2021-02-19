@@ -237,7 +237,8 @@
                     }],
                     yAxes: [{
                         ticks: {
-                            // stepSize: 1  // y轴间距1， 这样不会出现浮点
+                            // stepSize: 1,
+                            beginAtZero: true,
                         },
                         gridLines: {
                             display: true    // 显示背景横行
@@ -274,7 +275,8 @@
                     }],
                     yAxes: [{
                         ticks: {
-                            // stepSize: 1
+                            // stepSize: 1,
+                            beginAtZero: true,
                         },
                         gridLines: {
                             display: true    // 显示背景横行
@@ -315,7 +317,8 @@
                     }],
                     yAxes: [{
                         ticks: {
-                            // stepSize: 1
+                            // stepSize: 1，
+                            beginAtZero: true,
                         },
                         gridLines: {
                             display: true    // 显示背景横行
@@ -356,7 +359,8 @@
                     }],
                     yAxes: [{
                         ticks: {
-                            // stepSize: 1
+                            // stepSize: 1,
+                            beginAtZero: true,
                         },
                         gridLines: {
                             display: true    // 显示背景横行
@@ -393,7 +397,11 @@
                     }],
                     yAxes: [{
                         ticks: {
-                            // stepSize: 1
+                            // stepSize: 1,
+                            beginAtZero: true,
+                            callback: function (label, index, labels) {
+                                return label + '%'
+                            }
                         },
                         gridLines: {
                             display: true    // 显示背景横行
@@ -430,7 +438,11 @@
                     }],
                     yAxes: [{
                         ticks: {
-                            // stepSize: 1
+                            // stepSize: 1,
+                            beginAtZero: true,
+                            callback: function (label, index, labels) {
+                                return label + '%'
+                            }
                         },
                         gridLines: {
                             display: true    // 显示背景横行

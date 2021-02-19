@@ -257,14 +257,16 @@ class MachinesListApiHandler(WebBaseHandler):
         def get_machine_free_proxy(machine):
             machine_port_range = range(machine['forward_port_start'], machine['forward_port_end'] + 1)
             machine_using_port = get_machine_using_forward_port(machine['id'])
-            machine_free_port = list(set(machine_port_range).difference(set(machine_using_port)))
+            machine_free_port = list(set(machine_port_range) - (set(machine_using_port)))
             machine_free_port.sort()
             db.redis.delete(f"911_machine_{machine['id']}")
-            db.redis.rpush(f"911_machine_{machine['id']}", *machine_free_port)
-            return machine_free_port
-        machines = get_all_machines()
-        machines_free_port = {machine['id']: get_machine_free_proxy(machine)
-                              for machine in machines if machine['suppliers'] == "911"}
+            if machine_free_port:
+                db.redis.rpush(f"911_machine_{machine['id']}", *machine_free_port)
+                return machine_free_port
+            else:
+                return []
+        machines = get_machines_by_supplier("911")
+        machines_free_port = {machine['id']: get_machine_free_proxy(machine) for machine in machines}
         db.redis.delete("machines_of_911")
         db.redis.hmset("machines_of_911", {f"911_machine_{key}": len(machines_free_port[key])
                                            for key in machines_free_port.keys()})
