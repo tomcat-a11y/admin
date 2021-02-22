@@ -31,7 +31,10 @@
                             <tr>
                                 <th width="30">ID</th>
                                 <th>IP</th>
-                                <th>供应商</th>
+                                <th>
+                                    <label class="mr-2" for="selectSuppliers">供应商</label>
+                                    <select id="selectSuppliers" style="width: 150px;" onchange="loadMachines()"></select>
+                                </th>
                                 <th width="180">添加时间</th>
                                 <th width="120">端口范围</th>
                                 <th width="70">剩余端口</th>
@@ -131,7 +134,8 @@
     });
 
 
-    loadMachines();
+    loadSuppliers();
+    // loadMachines();
 
     function showErrorTip(inner_html) {
         document.getElementById("sucTipBox").hidden = true;
@@ -145,8 +149,32 @@
         document.getElementById("sucTipBox").hidden = false;
     }
 
+    function loadSuppliers() {
+        axios.get("/api/machines/suppliers", {headers: {token: login_token}}).then(res => {
+            console.log(res)
+            if(res.data.code === 0){
+                let suppliers_select = $("#selectSuppliers");
+                suppliers_select.children().remove()
+                res.data.data.suppliers.forEach(item => {
+                    if (item.name === "911") {
+                        suppliers_select.append("<option selected value='" + item.id + "'>911</option>")
+                    }else if (item.name === "aliyun"){
+                        suppliers_select.append("<option value='" + item.id + "'>CN_Proxy</option>")
+                    } else {
+                        suppliers_select.append("<option value='" + item.id + "'>" + item.name + "</option>")
+                    }
+                })
+            } else {
+                console.log(res.data.msg)
+            }
+        }).catch(err => {
+            console.log(err)
+        })
+    }
+
     function loadMachines() {
-        axios.get("/api/machines/all", {headers: {token: login_token}}).then(res => {
+        const ps_id = document.getElementById("selectSuppliers").value
+        axios.get("/api/machines/ps?ps_id=" + ps_id, {headers: {token: login_token}}).then(res => {
             console.log(res)
             if (res.data.code === 0) {
                 data_table.clear();

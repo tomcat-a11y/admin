@@ -120,7 +120,31 @@ class MachinesListApiHandler(WebBaseHandler):
     def get(self, _url:str):
         aid = self.check_header()
         if aid:
-            if _url.lower() == "all":   # 显示所有machines
+            if _url.lower() == "suppliers":   # 获取所有的供应商
+                suppliers = get_all_suppliers()
+                self.return_success({'suppliers': suppliers, 'total': len(suppliers)})
+            elif _url.lower() == "ps":
+                try:
+                    ps_id = int(self.get_argument("ps_id", None))
+                except ValueError:
+                    err = constants.ERR_ARGUMENT_TYPE
+                    self.return_error(err, ":ps_id")
+                    return
+                except TypeError:
+                    err = constants.ERR_ARGUMENT_MISSING
+                    self.return_error(err, ":ps_id")
+                    return
+                machines = [{
+                    'id': machine['id'],
+                    'ip': str(ipaddress.ip_address(machine['ip_addr'])) if machine['ip_addr'] else "",
+                    'supplier': machine['suppliers'] if machine['suppliers'] != "aliyun" else "CN_Proxy",
+                    'created_on': machine['created_on'],
+                    'port_start': machine['forward_port_start'],
+                    'port_end': machine['forward_port_end'],
+                    'fault': machine['fault']
+                } for machine in get_machines_by_ps_id(ps_id)]
+                self.return_success({'machines': machines, 'total': len(machines), '911': get_911_machines_condition()})
+            elif _url.lower() == "all":   # 显示所有machines
                 machines = [{
                     'id': machine['id'],
                     'ip': str(ipaddress.ip_address(machine['ip_addr'])) if machine['ip_addr'] else "",
