@@ -33,7 +33,7 @@
                                 <th>IP</th>
                                 <th>
                                     <label class="mr-2" for="selectSuppliers">供应商</label>
-                                    <select id="selectSuppliers" style="width: 150px;" onchange="loadMachines()"></select>
+                                    <select id="selectSuppliers" style="width: 150px;" onchange="selectSuppliersChange()"></select>
                                 </th>
                                 <th width="180">添加时间</th>
                                 <th width="120">端口范围</th>
@@ -158,6 +158,7 @@
                 res.data.data.suppliers.forEach(item => {
                     if (item.name === "911") {
                         suppliers_select.append("<option selected value='" + item.id + "'>911</option>")
+                        loadMachines(item.id);
                     }else if (item.name === "aliyun"){
                         suppliers_select.append("<option value='" + item.id + "'>CN_Proxy</option>")
                     } else {
@@ -171,9 +172,13 @@
             console.log(err)
         })
     }
+    
+    function selectSuppliersChange(){
+        const ps_id = document.getElementById("selectSuppliers").value;
+        loadMachines(ps_id)
+    }
 
-    function loadMachines() {
-        const ps_id = document.getElementById("selectSuppliers").value
+    function loadMachines(ps_id) {
         axios.get("/api/machines/ps?ps_id=" + ps_id, {headers: {token: login_token}}).then(res => {
             console.log(res)
             if (res.data.code === 0) {
