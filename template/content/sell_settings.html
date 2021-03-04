@@ -18,8 +18,29 @@
         <div class="card mb-4">
             <div class="card-header">
                 <i class="fa fa-wrench"></i>
+                代理状态配置 (双击数字修改)
+                <button style="float:right; border-radius: 5px;" onclick="loadSellSettings()">刷新 <i class="fa">&#xf021</i></button>
+            </div>
+            <div class="card-body">
+                <div class="row super_sell_item">
+                    <div>动态代理有效最长 <span  class="num_text" id="dynamicProxyHowLong" ondblclick="editNumber('dynamicProxyHowLong')"></span> 小时</div>
+                </div>
+                <div class="row super_sell_item">
+                    <div>911代理不健康状态持续 <span  class="num_text" id="unhealthyTooLongHowLong" ondblclick="editNumber('unhealthyTooLongHowLong')"></span> 小时自动释放机器端口</div>
+                </div>
+                <div class="row super_sell_item">
+                    <div>911机器端口不足时，覆盖 <span  class="num_text" id="coverHowLong" ondblclick="editNumber('coverHowLong')"></span> 小时之前的代理</div>
+                </div>
+                <div class="row super_sell_item">
+                    <div>静态代理有效最长 <span  class="num_text" id="staticProxyHowLong" ondblclick="editNumber('staticProxyHowLong')"></span> 小时</div>
+                </div>
+            </div>
+        </div>
+        <div class="card mb-4">
+            <div class="card-header">
+                <i class="fa fa-wrench"></i>
                 多卖配置 (双击数字修改)
-                <button style="float:right; border-radius: 5px;" onclick="loadSuperSellSettings()">刷新 <i class="fa">&#xf021</i></button>
+                <button style="float:right; border-radius: 5px;" onclick="loadSellSettings()">刷新 <i class="fa">&#xf021</i></button>
             </div>
             <div class="card-body">
                 <div class="row super_sell_item">
@@ -76,6 +97,15 @@
                         <div>同一个免费911代理最多卖给 <span class="num_text" id="superSellFree911HowMany" ondblclick="editNumber('superSellFree911HowMany')"></span> 个用户</div>
                     </div>
                 </div>
+                 <div class="row super_sell_item">
+                    <div class="col-1">静态代理:</div>
+                    <div class="col-1">
+                        <span>状态: <span class="num_text" id="superSellStaticProxyStatus" ondblclick="editNumber('superSellStaticProxyStatus')"></span></span>
+                    </div>
+                    <div class="col-4">
+                        <div>一个静态代理最多卖给 <span class="num_text" id="superSellStaticProxyHowMany" ondblclick="editNumber('superSellStaticProxyHowMany')"></span> 个用户</div>
+                    </div>
+                </div>
             </div>
         </div>
     </div>
@@ -87,7 +117,7 @@
     console.log(_cookies_str)
     let login_token = _cookies_str.split("admin_login_token=")[1].split(";")[0]    //在cookie中得到 login_token
 
-    loadSuperSellSettings();
+    loadSellSettings();
 
     function showErrorTip(inner_html) {
         document.getElementById("sucTipBox").hidden = true;
@@ -102,13 +132,18 @@
     }
 
 
-    function loadSuperSellSettings() {
-        axios.get("/api/setting/sell/super_sell", {
+    function loadSellSettings() {
+        axios.get("/api/setting/sell", {
             headers: {token: login_token}
         }).then(res => {
             console.log(res)
             if (res.data.code === 0) {
                 let setting = res.data.data;
+                document.getElementById("dynamicProxyHowLong").innerText = setting.dynamic_proxy.how_long;
+                document.getElementById("unhealthyTooLongHowLong").innerText = setting.unhealthy_too_long.how_long;
+                document.getElementById("coverHowLong").innerText = setting.cover.how_long;
+                document.getElementById("staticProxyHowLong").innerText = setting.static_proxy.how_long;
+
                 document.getElementById("superSellUserStatus").innerText = setting.user.on_off ? "开" : "关";
                 document.getElementById("superSellUserProb").innerText = setting.user.probability;
                 document.getElementById("superSellUserHowMany").innerText = setting.user.how_many;
@@ -123,6 +158,8 @@
                 document.getElementById("superSellFree911Status").innerText = setting.free_911.on_off ? "开" : "关";
                 document.getElementById("superSellFree911Prob").innerText = setting.free_911.probability;
                 document.getElementById("superSellFree911HowMany").innerText = setting.free_911.how_many;
+                document.getElementById("superSellStaticProxyStatus").innerText = setting.static_proxy.on_off ? "开" : "关";
+                document.getElementById("superSellStaticProxyHowMany").innerText = setting.static_proxy.how_many;
             } else {
                 console.log(res.data.msg)
             }
@@ -177,34 +214,47 @@
             let yes = confirm("确定要更改?  ( " + o_txt + " -> " + edit_value + " )")
             if (yes) {
                 switch (e.id) {
+                    case "dynamicProxyHowLong":
+                        changeSellSetting("dynamic_proxy", "how_long", value); break
+                    case "unhealthyTooLongHowLong":
+                        changeSellSetting("unhealthy_too_long", "how_long", value); break
+                    case "coverHowLong":
+                        changeSellSetting("cover", "how_long", value); break
+                    case "staticProxyHowLong":
+                        changeSellSetting("static_proxy", "how_long", value); break
+
                     case "superSellUserStatus":
-                        changeSuperSellSetting("user", "on_off", value); break
+                        changeSellSetting("user", "on_off", value); break
                     case "superSellUserProb":
-                        changeSuperSellSetting("user", "probability", value); break
+                        changeSellSetting("user", "probability", value); break
                     case "superSellUserHowMany":
-                        changeSuperSellSetting("user", "how_many", value); break
+                        changeSellSetting("user", "how_many", value); break
                     case "superSellUserHowLong":
-                        changeSuperSellSetting("user", "how_long", value); break
+                        changeSellSetting("user", "how_long", value); break
                     case "superSell911Status":
-                        changeSuperSellSetting("911", "on_off", value); break
+                        changeSellSetting("911", "on_off", value); break
                     case "superSell911Prob":
-                        changeSuperSellSetting("911", "probability", value); break
+                        changeSellSetting("911", "probability", value); break
                     case "superSell911HowMany":
-                        changeSuperSellSetting("911", "how_many", value); break
+                        changeSellSetting("911", "how_many", value); break
                     case "superSell911HowLong":
-                        changeSuperSellSetting("911", "how_long", value); break
+                        changeSellSetting("911", "how_long", value); break
                     case "superSellCNStatus":
-                        changeSuperSellSetting("cn", "status", value); break
+                        changeSellSetting("cn", "status", value); break
                     case "superSellCNHowMany":
-                        changeSuperSellSetting("cn", "how_many", value); break
+                        changeSellSetting("cn", "how_many", value); break
                     case "superSellCNHowLong":
-                        changeSuperSellSetting("cn", "how_long", value); break
+                        changeSellSetting("cn", "how_long", value); break
                     case "superSellFree911Status":
-                        changeSuperSellSetting("free_911", "status", value); break
+                        changeSellSetting("free_911", "status", value); break
                     case "superSellFree911Prob":
-                        changeSuperSellSetting("free_911", "probability", value); break
+                        changeSellSetting("free_911", "probability", value); break
                     case "superSellFree911HowMany":
-                        changeSuperSellSetting("free_911", "how_many", value); break
+                        changeSellSetting("free_911", "how_many", value); break
+                    case "superSellStaticProxyStatus":
+                        changeSellSetting("static_proxy", "on_off", value); break
+                    case "superSellStaticProxyHowMany":
+                        changeSellSetting("static_proxy", "how_many", value); break
                 }
                 e.innerText = edit_value;
             }else {
@@ -216,27 +266,26 @@
         e.ondblclick = () => { editNumber(e.id) };
     }
 
-    function changeSuperSellSetting(_type, key, value) {
+    function changeSellSetting(_type, key, value) {
         let post_data = new URLSearchParams();
         post_data.append("type", _type);
         post_data.append("key", key);
         post_data.append("value", value);
         // console.log(post_data)
-        axios.put("/api/setting/sell/super_sell", post_data, {
+        axios.put("/api/setting/sell", post_data, {
             headers: {token: login_token}
         }).then(res => {
             console.log(res)
             if (res.data.code === 0) {
-
-                loadSuperSellSettings();
+                loadSellSettings();
                 showSucceedTip("更改成功")
             } else {
-                loadSuperSellSettings();
+                loadSellSettings();
                 console.log(res.data.msg);
                 showErrorTip("更改失败: 网络连接失败");
             }
         }).catch(err => {
-            loadSuperSellSettings();
+            loadSellSettings();
             showErrorTip("更改失败: 网络连接失败");
             console.log(err);
         })

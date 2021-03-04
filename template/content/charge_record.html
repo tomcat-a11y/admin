@@ -123,9 +123,9 @@
                 data_table.clear();
                 let rows_data = [];
                 res.data.data.ip_orders.forEach(item => {
-                    rows_data.push([item.orderid, item.email, formatDate(item.created_on * 1000),
-                        item.currency, item.currency_type, item.pay_order, item.type + item.amount,
-                        item.note, item.balance, item.is_inner ? "是" : ""]);
+                    rows_data.push([item.orderid, item.email, formatDate(item.created_on * 1000), item.currency, item.currency_type,
+                        item.pay_order + "<br><span style='color: orange;'>" + item.text + "</span>",
+                        item.type + item.amount, item.note, item.balance, item.is_inner ? "是" : ""]);
                 })
                 data_table.rows.add(rows_data).draw();
             } else {

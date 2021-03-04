@@ -21,7 +21,7 @@
             <div class="card-header">
                 <i class="fa fa-server"></i>
                 机器列表
-                <button style="float:right; border-radius: 5px; margin: 0 5px;" onclick="loadMachines()">刷新 <i class="fa">&#xf021</i></button>
+                <button style="float:right; border-radius: 5px; margin: 0 5px;" onclick="selectSuppliersChange()">刷新 <i class="fa">&#xf021</i></button>
                 <button style="float:right; border-radius: 5px; margin: 0 5px;" onclick="refreshCache()">刷新缓存</button>
             </div>
             <div class="card-body">
@@ -279,7 +279,7 @@
         axios.get("/api/machines/refresh_cache", {headers: {token: login_token}}).then(res => {
             if (res.data.code === 0){
                 showSucceedTip("缓存刷新成功")
-                loadMachines();
+                selectSuppliersChange();
             }else{
                 console.log(res);
                 showErrorTip("缓存刷新失败")
@@ -298,7 +298,7 @@
             console.log(res)
             if (res.data.code === 0) {
                 showSucceedTip("清除故障成功")
-                loadMachines();
+                selectSuppliersChange();
             } else {
                 console.log(res);
                 showErrorTip("清除故障失败")

@@ -16,7 +16,7 @@ route_pattern = [
     ("/admin/api/secondary_911_proxies", Secondary911ProxiesApiHandler),
     ("/admin/api/account", AccountOf911ApiHandler),
     # Proxy api
-    ("/admin/api/user_token", UserTokenApiHandler),
+    ("/admin/api/user_token/(.*)", UserTokensApiHandler),
 
     # user page
     ("/login", LoginPageHandler),
@@ -29,7 +29,8 @@ route_pattern = [
     #content page
     ("/clients-list", ClientsListPageHandler),
     ("/charge-record", ChargeRecordPageHandler),
-    ("/proxies-usage", ProxiesUsagePageHandler),
+    ("/dynamic-proxies-usage", DynamicProxiesUsagePageHandler),
+    ("/static-proxies-usage", StaticProxiesUsagePageHandler),
     ("/usage-data", UsageDataPageHandler),
     ("/machines-list", MachinesListPageHandler),
     ("/admin-information", InformationPageHandler),
@@ -39,7 +40,7 @@ route_pattern = [
     ("/api/record/charge/(.*)", ChargeRecordApiHandler),
     ("/api/usage/proxies/(.*)", ProxiesUsageApiHandler),
     ("/api/machines/(.*)", MachinesListApiHandler),
-    ("/api/setting/sell/(.*)", SellSettingsApiHandler),
+    ("/api/setting/sell", SellSettingsApiHandler),
     ("/api/911/summary/(.*)", Refund911ProxySummary),
 
     # other

@@ -1,0 +1,147 @@
+<main>
+    <div class="container-fluid">
+        <h1 class="mt-4">代理用量</h1>
+        <ol class="breadcrumb mb-4">
+            <li class="breadcrumb-item"><a href="/index">Proxy302</a></li>
+            <li class="breadcrumb-item active">代理用量</li>
+        </ol>
+
+        <div class="card mb-4">
+            <div class="card-header">
+                <i class="fas fa-table mr-1"></i>
+                代理用量
+                <button style="float:right; border-radius: 5px;" onclick="loadUsage()">刷新 <i class="fa">&#xf021</i></button>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-bordered" id="_dataTable" width="100%" cellspacing="0">
+                        <thead>
+                            <tr>
+                                <th width="40">ID</th>
+                                <th>用户邮箱</th>
+                                <th>IP</th>
+                                <th>代理地址:端口:用户名:密码</th>
+                                <th>机器:端口</th>
+                                <th>国家 - 州/省 - 城市</th>
+                                <th width="80">网络类型</th>
+                                <th>创建时间</th>
+                                <th width="140">状态</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<script>
+    let _cookies_str = document.cookie;   // 获取cookie
+    let login_token = _cookies_str.split("login_token=")[1].split(";")[0]    //在cookie中得到 login_token
+    let data_table =  $('#_dataTable').DataTable({
+        "columns": [
+            null, {"orderable":false}, {"orderable":false}, {"orderable":false}, null, null, null, null, {"orderable":false}
+        ],
+        "order": [[ 7, 'desc' ]],
+        "language":{
+            "sProcessing": "处理中...",
+            "sLengthMenu": "显示 _MENU_ 项结果",
+            "sSearch": "搜索:",
+            "sInfo": "显示  第 _START_ 至 _END_ 项结果，共 _TOTAL_ 项",
+            "sInfoEmpty": "显示  第 0 至 0 项结果，共 0 项",
+            "sZeroRecords": "没有匹配结果",
+            "oPaginate": {
+                "sFirst": "首页",
+                "sPrevious": "上一页",
+                "sNext": "下一页",
+                "sLast": "末页"
+            },
+        }
+    });
+
+    loadUsage();
+
+    function loadUsage() {
+        axios.get("/api/usage/proxies/all", {headers: {token: login_token}}).then(res => {
+            console.log(res);
+            if (res.data.code === 0) {
+                let machines = res.data.data.machines;
+                data_table.clear();
+                let rows_data = [];
+                res.data.data.usages.forEach(item => {
+                    let machine = machines[item.pm_id];
+                    let machine_port = " (" + item.pm_id + ") : " +  item.forward_port;
+                    if (typeof machine !== "undefined") {
+                        machine_port = machine['supplier'] + machine_port;
+                    }
+                    item.network = item.network.toUpperCase() === "HTTP" ? "HTTP" : "SOCKS5";
+                    let port = item.network === "HTTP" ? "2222" : "3333";
+                    let token_str = item.url + ":" + port + ":" + item.username + ":" + item.passwd;
+                    let copy_btn = "<div class='col-1'><button type='button' class='copy_btn' onclick='copyToClip(\"" + token_str + "\")'></button></div>";
+                    let url_port_username_password = "<div class='row'><div class='col-11'><span>" + token_str + "</span></div>" + copy_btn + "</div>"
+                    // let create_date = new Date(item.created_on * 1000).toLocaleString().replace(/:\d{1,2}$/,' ');
+                    let create_date = formatDate(item.created_on * 1000)
+                    let area_str = "";
+                    if (item.country_name != null){
+                        area_str += item.country_name + "(" + item.country_code + ")";
+                        if (item.state_name != null){
+                            area_str += "-" + item.state_name + "(" + item.state_code + ")";
+                            if (item.city_name != null){
+                                area_str += "-" + item.city_name;
+                            }
+                        }
+                    }
+                    let state_str = "正常";
+                    let state_color = "green";
+                    if (item.expired === 1){
+                        state_str = "已过期";
+                        state_color = "red"
+                    } else if (item.status === 0) {
+                        state_str = "不支持该地区";
+                        state_color = "red";
+                    } else if (item.health === 0 || item.online === 0){
+                        state_str = "不健康";
+                        state_color = "orange";
+                    }
+                    let stop_time = Number(item.proxy_modified_on);
+                    if(state_str === "正常"){
+                        stop_time = parseInt(new Date().getTime() / 1000);
+                    }
+                    let health_elapsed_time = stop_time - Number(item.proxy_created_on);
+                    let health_elapsed_hour = parseInt(health_elapsed_time / (60 * 60));
+                    let health_elapsed_minute = parseInt((health_elapsed_time - health_elapsed_hour * 60 *60) / 60);
+                    let health_elapsed_second = parseInt(health_elapsed_time - health_elapsed_hour * 60 * 60 - health_elapsed_minute * 60);
+                    let health_elapsed_str = health_elapsed_hour + "时" + health_elapsed_minute + "分" + health_elapsed_second + "秒";
+                    if (item.refund){
+                        health_elapsed_str += " <span style='color: gray; font-size: small;'>(已退款)</span>"
+                    }
+                    let state_data = "expired=" + item.expired + ";status=" + item.status + ";health=" + item.health + ";online=" + item.online
+                    rows_data.push([
+                        item.id + ( item.is_static ? "<br><span class='static-proxy-label'>(静态)</span>" : ""),
+                        item.email, item.ip_addr, url_port_username_password, machine_port, area_str, item.network.toUpperCase(), create_date,
+                        "<span style='color: " + state_color + "'>" + state_str + "</span>" +
+                        "<span style='margin-left: 5px; font-size: small'>存活:" + health_elapsed_str + "</span>" +
+                        "</br><span style='font-size: small'>" + state_data + "</span>"
+                    ]);
+
+                })
+                data_table.rows.add(rows_data).draw();
+            } else {
+                console.log(err.data.msg)
+                // alertMsg(document.getElementById('errorAlert'), 3000, res.data.msg)
+            }
+        }).catch(err => {
+            // alertMsg(document.getElementById('errorAlert'), 3000, err)
+            console.log(err)
+        })
+    }
+
+</script>
+
+<style>
+    .static-proxy-label {
+        font-size: 13px;
+        color: orange;
+    }
+</style>

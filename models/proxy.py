@@ -89,8 +89,8 @@ def get_machines_by_ps_id(ps_id:int) -> list:
     """, ps_id)
 
 
-def get_all_user_tokens() -> list:
-    return db.mysql.query("""
+def get_all_user_tokens(is_static=None) -> list:
+    return db.mysql.query(f"""
     SELECT t_proxy_ips.id, email, t_user_tokens.created_on, t_user_tokens.modified_on,
     t_user_tokens.username, t_user_tokens.passwd, url, t_proxy_ips.forward_port, is_static,
     network, INET_NTOA(ip_addr) as ip_addr, pm_id, expired, online, status, health, refund, pm_id,
@@ -104,7 +104,9 @@ def get_all_user_tokens() -> list:
     LEFT JOIN t_geo_state ON t_proxy_ips.state_id = t_geo_state.id
     LEFT JOIN t_geo_city ON t_proxy_ips.city_id = t_geo_city.id
     LEFT JOIN t_users ON t_users.uid = t_user_tokens.uid
-    WHERE t_proxy_ips.deleted_on = 0 ORDER BY t_user_tokens.created_on DESC
+    WHERE t_proxy_ips.deleted_on = 0 
+    {"" if is_static is None else "AND is_static = {}".format(int(is_static)) }
+    ORDER BY t_user_tokens.created_on DESC
     """)
 
 

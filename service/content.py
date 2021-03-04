@@ -23,11 +23,17 @@ class ChargeRecordPageHandler(WebBaseHandler):
             self.render("content/base.html", page="content/charge_record.html", title="充值记录", data={})
 
 
-class ProxiesUsagePageHandler(WebBaseHandler):
+class DynamicProxiesUsagePageHandler(WebBaseHandler):
     def get(self):
         aid = self.check_login()
         if aid:
-            self.render("content/base.html", page="content/proxies_usage.html", title="代理用量", data={})
+            self.render("content/base.html", page="content/dynamic_proxies_usage.html", title="动态代理", data={})
+
+class StaticProxiesUsagePageHandler(WebBaseHandler):
+    def get(self):
+        aid = self.check_login()
+        if aid:
+            self.render("content/base.html", page="content/static_proxies_usage.html", title="动态代理", data={})
 
 
 class UsageDataPageHandler(WebBaseHandler):
@@ -87,6 +93,24 @@ class ProxiesUsageApiHandler(WebBaseHandler):
         if aid:
             if _url.lower() == "all":
                 usages = get_all_user_tokens()
+                machines = {machine['id']: {
+                    'ip': str(ipaddress.ip_address(machine['ip_addr'])),
+                    'supplier': machine['suppliers'] if machine['suppliers'] != "aliyun" else "CN_Proxy",
+                    'port_start': machine['forward_port_start'],
+                    'port_end': machine['forward_port_end'],
+                } for machine in get_all_machines()}
+                self.return_success({'usages': usages, 'total': len(usages), 'machines': machines})
+            elif _url.lower() == "dynamic":
+                usages = get_all_user_tokens(is_static=False)
+                machines = {machine['id']: {
+                    'ip': str(ipaddress.ip_address(machine['ip_addr'])),
+                    'supplier': machine['suppliers'] if machine['suppliers'] != "aliyun" else "CN_Proxy",
+                    'port_start': machine['forward_port_start'],
+                    'port_end': machine['forward_port_end'],
+                } for machine in get_all_machines()}
+                self.return_success({'usages': usages, 'total': len(usages), 'machines': machines})
+            elif _url.lower() == "static":
+                usages = get_all_user_tokens(is_static=True)
                 machines = {machine['id']: {
                     'ip': str(ipaddress.ip_address(machine['ip_addr'])),
                     'supplier': machine['suppliers'] if machine['suppliers'] != "aliyun" else "CN_Proxy",
@@ -332,43 +356,35 @@ class MachinesListApiHandler(WebBaseHandler):
 
 class SellSettingsApiHandler(WebBaseHandler):
 
-    def get(self, _url:str):
+    def get(self):
         aid = self.check_header()
         if aid:
-            if _url.lower() == "super_sell":
-                super_sell_settings = { setting['type']: setting
-                                        for setting in get_all_sell_settings()
-                                        if setting['type'] in ('user', '911', 'cn', 'free_911')}
-                self.return_success(super_sell_settings)
-            else:
-                self.send_error(404)
+            super_sell_settings = {setting['type']: setting for setting in get_all_sell_settings() if setting['type']}
+            self.return_success(super_sell_settings)
         else:
             err = constants.ERR_TOKEN_ERROR
             self.return_error(err)
 
-    def put(self, _url:str):
+    def put(self):
         aid = self.check_header()
         if aid:
-            if _url.lower() == "super_sell":
-                _type, key, value = self.get_argument("type", ""), self.get_argument("key", ""), self.get_argument("value", "")
-                miss_args = []
-                if _type == "":
-                    miss_args.append("type")
-                if key == "":
-                    miss_args.append("key")
-                if value == "":
-                    miss_args.append("value")
-                if miss_args:
-                    err = constants.ERR_ARGUMENT_MISSING
-                    self.return_error(err, ":" + ", ".join(miss_args))
-                    return
-                if set_one_sell_setting_value(_type, key, float(value)):
-                    self.return_success({})
-                else:
-                    err = constants.ERR_INTERNAL_ERROR
-                    self.return_error(err)
+            _type, key, value = self.get_argument("type", ""), self.get_argument("key", ""), self.get_argument("value", "")
+            miss_args = []
+            if _type == "":
+                miss_args.append("type")
+            if key == "":
+                miss_args.append("key")
+            if value == "":
+                miss_args.append("value")
+            if miss_args:
+                err = constants.ERR_ARGUMENT_MISSING
+                self.return_error(err, ":" + ", ".join(miss_args))
+                return
+            if set_one_sell_setting_value(_type, key, float(value)):
+                self.return_success({})
             else:
-                self.send_error(404)
+                err = constants.ERR_INTERNAL_ERROR
+                self.return_error(err)
         else:
             err = constants.ERR_TOKEN_ERROR
             self.return_error(err)
