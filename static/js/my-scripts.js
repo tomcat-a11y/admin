@@ -34,6 +34,19 @@ function formatDate(needTime) {
     return y+'-'+add0(m)+'-'+add0(d)+' '+add0(h)+':'+add0(mm)+':'+add0(s);
 }
 
+function formatSecond(needSecond) {
+    let need_hour = parseInt(needSecond / (60 * 60));
+    let need_minute = parseInt((needSecond - need_hour * 60 *60) / 60);
+    let need_second = parseInt(needSecond - need_hour * 60 * 60 - need_minute * 60);
+    let result = need_second + "秒";
+    if(need_hour > 0){
+        result = need_hour + "时" + need_minute + "分" + result;
+    } else if (need_minute > 0){
+        result = need_minute + "分" + result;
+    }
+    return result
+}
+
 /*
 取get参数，
 variable: 参数的key

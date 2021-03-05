@@ -29,6 +29,7 @@ class DynamicProxiesUsagePageHandler(WebBaseHandler):
         if aid:
             self.render("content/base.html", page="content/dynamic_proxies_usage.html", title="动态代理", data={})
 
+
 class StaticProxiesUsagePageHandler(WebBaseHandler):
     def get(self):
         aid = self.check_login()
@@ -36,11 +37,18 @@ class StaticProxiesUsagePageHandler(WebBaseHandler):
             self.render("content/base.html", page="content/static_proxies_usage.html", title="动态代理", data={})
 
 
-class UsageDataPageHandler(WebBaseHandler):
+class DynamicProxiesUsageDataPageHandler(WebBaseHandler):
     def get(self):
         aid = self.check_login()
         if aid:
-            self.render("content/base.html", page="content/usage_data.html", title="用量数据", data={})
+            self.render("content/base.html", page="content/dynamic_proxies_usage_data.html", title="用量数据", data={})
+
+
+class StaticProxiesUsageDataPageHandler(WebBaseHandler):
+    def get(self):
+        aid = self.check_login()
+        if aid:
+            self.render("content/base.html", page="content/static_proxies_usage_data.html", title="用量数据", data={})
 
 
 class MachinesListPageHandler(WebBaseHandler):

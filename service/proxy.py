@@ -19,7 +19,7 @@ class UserTokensApiHandler(WebBaseHandler):
             err = constants.ERR_TOKEN_ERROR
             self.return_error(err)
         if _url == "dynamic":
-            self.get_argument("")
+            pass
         elif _url == "static":
             pass
         else:
@@ -67,7 +67,7 @@ class UserTokensApiHandler(WebBaseHandler):
     #         self.return_error(err)
 
 
-class Refund911ProxySummary(WebBaseHandler):
+class Refund911ProxySummaryApiHandler(WebBaseHandler):
     def get(self, _url):
         aid = self.check_header()
         if aid:
@@ -115,3 +115,28 @@ class Refund911ProxySummary(WebBaseHandler):
         else:
             err = constants.ERR_TOKEN_ERROR
             self.return_error(err)
+
+
+class StaticProxiesRecordApiHandler(WebBaseHandler):
+    def get(self, _url):
+        aid = self.check_header()
+        if not aid:
+            err = constants.ERR_TOKEN_ERROR
+            self.send_error(err)
+            return
+        if _url == "upload":
+            upload_recode_keys = db.redis.keys("upload_static_proxies_record_*")
+            recode_data = [self._formatRedisData(db.redis.hgetall(key)) for key in upload_recode_keys]
+            self.return_success({'recode': recode_data, 'total': len(recode_data)})
+        elif _url == "scan":
+            upload_recode_keys = db.redis.keys("scan_static_proxies_record_*")
+            recode_data = [self._formatRedisData(db.redis.hgetall(key)) for key in upload_recode_keys]
+            self.return_success({'recode': recode_data, 'total': len(recode_data)})
+        elif _url == "summary":
+            self.return_success({'total': get_static_proxies_total(), 'healthy': get_healthy_static_proxies_total()})
+        else:
+            self.send_error(404)
+
+    @staticmethod
+    def _formatRedisData(redis_data:dict) -> dict:
+        return {k.decode('utf-8'): int(v) for k, v in redis_data.items()}

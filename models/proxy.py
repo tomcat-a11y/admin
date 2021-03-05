@@ -91,8 +91,8 @@ def get_machines_by_ps_id(ps_id:int) -> list:
 
 def get_all_user_tokens(is_static=None) -> list:
     return db.mysql.query(f"""
-    SELECT t_proxy_ips.id, email, t_user_tokens.created_on, t_user_tokens.modified_on,
-    t_user_tokens.username, t_user_tokens.passwd, url, t_proxy_ips.forward_port, is_static,
+    SELECT t_proxy_ips.id, email, t_user_tokens.created_on, t_user_tokens.modified_on, 
+    t_user_tokens.username, t_user_tokens.passwd, url, t_proxy_ips.forward_port, is_static, life_time,
     network, INET_NTOA(ip_addr) as ip_addr, pm_id, expired, online, status, health, refund, pm_id,
     t_proxy_ips.created_on as proxy_created_on, t_proxy_ips.modified_on as proxy_modified_on,
     t_geo_country.name as country_name, t_geo_country.code as country_code,
@@ -248,3 +248,17 @@ def get_911_proxy_error_by_country():
     return country_dict, refund_country_dict
 
 
+##### 静态代理相关 start #####
+
+def get_static_proxies_total() -> int:
+    return db.mysql.get("""
+        SELECT COUNT(1) FROM t_proxy_ips WHERE deleted_on = 0 AND port = 0 AND username != '' AND status = 1
+    """)['COUNT(1)']
+
+
+def get_healthy_static_proxies_total() -> int:
+    return db.mysql.get("""
+        SELECT COUNT(1) FROM t_proxy_ips WHERE deleted_on = 0 AND port = 0 AND username != '' AND status = 1 AND health =1
+    """)['COUNT(1)']
+
+###### 静态代理相关 end ######

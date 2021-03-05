@@ -27,21 +27,23 @@ route_pattern = [
     ("/register-verification/(.*)", RegisterVerificationPageHandler),
 
     #content page
-    ("/clients-list", ClientsListPageHandler),
-    ("/charge-record", ChargeRecordPageHandler),
-    ("/dynamic-proxies-usage", DynamicProxiesUsagePageHandler),
-    ("/static-proxies-usage", StaticProxiesUsagePageHandler),
-    ("/usage-data", UsageDataPageHandler),
-    ("/machines-list", MachinesListPageHandler),
-    ("/admin-information", InformationPageHandler),
-    ("/sell-settings", SellSettingsPageHandler),
+    ("/clients/list", ClientsListPageHandler),
+    ("/charge/record", ChargeRecordPageHandler),
+    ("/proxy/dynamic/usage", DynamicProxiesUsagePageHandler),
+    ("/proxy/static/usage", StaticProxiesUsagePageHandler),
+    ("/proxy/dynamic/data", DynamicProxiesUsageDataPageHandler),
+    ("/proxy/static/data", StaticProxiesUsageDataPageHandler),
+    ("/machines/list", MachinesListPageHandler),
+    ("/information/admin", InformationPageHandler),
+    ("/settings/sell", SellSettingsPageHandler),
     #content api
     ("/api/clients/(.*)", ClientsApiHandler),
     ("/api/record/charge/(.*)", ChargeRecordApiHandler),
+    ("/api/record/proxy/static/(.*)", StaticProxiesRecordApiHandler),
     ("/api/usage/proxies/(.*)", ProxiesUsageApiHandler),
     ("/api/machines/(.*)", MachinesListApiHandler),
     ("/api/setting/sell", SellSettingsApiHandler),
-    ("/api/911/summary/(.*)", Refund911ProxySummary),
+    ("/api/911/summary/(.*)", Refund911ProxySummaryApiHandler),
 
     # other
     ("/index", ClientsListPageHandler),

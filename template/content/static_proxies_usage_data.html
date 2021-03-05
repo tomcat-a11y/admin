@@ -1,0 +1,175 @@
+<main>
+    <div class="container-fluid">
+        <h1 class="mt-4">用量数据</h1>
+        <ol class="breadcrumb mb-4">
+            <li class="breadcrumb-item"><a href="/index">Proxy302</a></li>
+            <li class="breadcrumb-item active">用量数据</li>
+        </ol>
+
+        <div class="row">
+            <div class="col-12">
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <i class="fas fa-chart-bar mr-1"></i>
+                        静态代理数量
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-2">静态代理总数：<span id="staticProxiesTotal"></span></div>
+                            <div class="col-2">可用静态代理数：<span id="staticProxiesHealthyTotal"></span></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-6">
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <i class="fas fa-chart-bar mr-1"></i>
+                        静态代理扫描记录
+                    </div>
+                    <div class="card-body">
+                        <table id="scanStaticProxiesRecordTable" class="table table-bordered" style="width: 100%;">
+                            <thead>
+                                <tr>
+                                    <th>开始时间</th>
+                                    <th>结束时间</th>
+                                    <th>耗时</th>
+                                    <th>数量</th>
+                                </tr>
+                            </thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            <div class="col-6">
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <i class="fas fa-chart-bar mr-1"></i>
+                        静态代理上传记录
+                    </div>
+                    <div class="card-body">
+                        <table id="uploadStaticProxiesRecordTable" class="table table-bordered" style="width: 100%;">
+                            <thead>
+                                <tr>
+                                    <th>开始时间</th>
+                                    <th>结束时间</th>
+                                    <th>耗时</th>
+                                    <th>数量</th>
+                                </tr>
+                            </thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</main>
+
+<script>
+    let _cookies_str = document.cookie;   // 获取cookie
+    let login_token = _cookies_str.split("login_token=")[1].split(";")[0]    //在cookie中得到 login_token
+
+    const scan_static_proxies_table = $('#scanStaticProxiesRecordTable').DataTable({
+        "order": [[ 0, 'desc' ]],
+        "language":{
+            "sProcessing": "处理中...",
+            "sLengthMenu": "显示 _MENU_ 项结果",
+            "sSearch": "搜索:",
+            "sInfo": "显示  第 _START_ 至 _END_ 项结果，共 _TOTAL_ 项",
+            "sInfoEmpty": "显示  第 0 至 0 项结果，共 0 项",
+            "sZeroRecords": "没有匹配结果",
+            "oPaginate": {
+                "sFirst": "首页",
+                "sPrevious": "上一页",
+                "sNext": "下一页",
+                "sLast": "末页"
+            },
+        }
+    })
+
+    const upload_static_proxies_table = $('#uploadStaticProxiesRecordTable').DataTable({
+        "order": [[ 0, 'desc' ]],
+        "language":{
+            "sProcessing": "处理中...",
+            "sLengthMenu": "显示 _MENU_ 项结果",
+            "sSearch": "搜索:",
+            "sInfo": "显示  第 _START_ 至 _END_ 项结果，共 _TOTAL_ 项",
+            "sInfoEmpty": "显示  第 0 至 0 项结果，共 0 项",
+            "sZeroRecords": "没有匹配结果",
+            "oPaginate": {
+                "sFirst": "首页",
+                "sPrevious": "上一页",
+                "sNext": "下一页",
+                "sLast": "末页"
+            },
+        }
+    })
+
+
+    loadScanStaticProxiesRecordData();
+    loadUploadStaticProxiesRecordData();
+    loadStaticProxiesSummary();
+
+
+    function loadStaticProxiesSummary() {
+        axios.get("/api/record/proxy/static/summary", {headers: {token: login_token}}).then( res => {
+            if (res.data.code === 0){
+                document.getElementById("staticProxiesTotal").innerText = res.data.data.total;
+                document.getElementById("staticProxiesHealthyTotal").innerText = res.data.data.healthy;
+            } else {
+                console.log(res.data.msg)
+            }
+        }).catch( err => {
+            console.log(err)
+        })
+    }
+
+    function loadScanStaticProxiesRecordData() {
+        axios.get("/api/record/proxy/static/scan", {headers: {token: login_token}}).then( res => {
+            if (res.data.code === 0){
+                let rows_data = res.data.data.recode.map(item => {
+                    return [
+                        formatDate(item.start * 1000),
+                        formatDate(item.end * 1000),
+                        formatSecond(item.end - item.start),
+                        item.total
+                    ]
+                })
+                scan_static_proxies_table.clear();
+                scan_static_proxies_table.rows.add(rows_data).draw();
+            } else {
+                console.log(res.data.msg)
+            }
+        }).catch( err => {
+            console.log(err)
+        })
+    }
+
+    function loadUploadStaticProxiesRecordData() {
+        axios.get("/api/record/proxy/static/upload", {headers: {token: login_token}}).then( res => {
+            if (res.data.code === 0){
+                let rows_data = res.data.data.recode.map(item => {
+                    return [
+                        formatDate(item.start * 1000),
+                        formatDate(item.end * 1000),
+                        formatSecond(item.end - item.start),
+                        "总共:" + item.total + " 成功:" + item.suc
+                    ]
+                })
+                upload_static_proxies_table.clear();
+                upload_static_proxies_table.rows.add(rows_data).draw();
+            } else {
+                console.log(res.data.msg)
+            }
+        }).catch( err => {
+            console.log(err)
+        })
+    }
+
+</script>

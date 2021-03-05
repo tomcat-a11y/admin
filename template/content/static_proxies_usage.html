@@ -14,18 +14,19 @@
             </div>
             <div class="card-body">
                 <div class="table-responsive">
-                    <table class="table table-bordered" id="_dataTable" width="100%" cellspacing="0">
+                    <table class="table table-bordered" id="_dataTable" style="width: 100%;">
                         <thead>
                             <tr>
-                                <th width="40">ID</th>
+                                <th style="width: 40px;">ID</th>
                                 <th>用户邮箱</th>
                                 <th>IP</th>
                                 <th>代理地址:端口:用户名:密码</th>
                                 <th>机器:端口</th>
                                 <th>国家 - 州/省 - 城市</th>
-                                <th width="80">网络类型</th>
-                                <th>创建时间</th>
-                                <th width="140">状态</th>
+                                <th>网络协议</th>
+                                <th>创建/过期时间</th>
+                                <th>剩余/总共期限</th>
+                                <th style="width: 140px;">状态</th>
                             </tr>
                         </thead>
                         <tbody></tbody>
@@ -41,7 +42,7 @@
     let login_token = _cookies_str.split("login_token=")[1].split(";")[0]    //在cookie中得到 login_token
     let data_table =  $('#_dataTable').DataTable({
         "columns": [
-            null, {"orderable":false}, {"orderable":false}, {"orderable":false}, null, null, null, null, {"orderable":false}
+            null, {"orderable":false}, {"orderable":false}, {"orderable":false}, null, null, null, null, {"orderable":false}, {"orderable":false}
         ],
         "order": [[ 7, 'desc' ]],
         "language":{
@@ -63,13 +64,12 @@
     loadUsage();
 
     function loadUsage() {
-        axios.get("/api/usage/proxies/all", {headers: {token: login_token}}).then(res => {
+        axios.get("/api/usage/proxies/static", {headers: {token: login_token}}).then(res => {
             console.log(res);
             if (res.data.code === 0) {
+                let now_ts = new Date().getTime() / 1000;
                 let machines = res.data.data.machines;
-                data_table.clear();
-                let rows_data = [];
-                res.data.data.usages.forEach(item => {
+                let rows_data = res.data.data.usages.map(item => {
                     let machine = machines[item.pm_id];
                     let machine_port = " (" + item.pm_id + ") : " +  item.forward_port;
                     if (typeof machine !== "undefined") {
@@ -82,6 +82,8 @@
                     let url_port_username_password = "<div class='row'><div class='col-11'><span>" + token_str + "</span></div>" + copy_btn + "</div>"
                     // let create_date = new Date(item.created_on * 1000).toLocaleString().replace(/:\d{1,2}$/,' ');
                     let create_date = formatDate(item.created_on * 1000)
+                    let expired_ts =item.created_on + item.life_time * 60 * 60 * 24
+                    let expired_date = formatDate((expired_ts) * 1000);
                     let area_str = "";
                     if (item.country_name != null){
                         area_str += item.country_name + "(" + item.country_code + ")";
@@ -108,24 +110,35 @@
                     if(state_str === "正常"){
                         stop_time = parseInt(new Date().getTime() / 1000);
                     }
-                    let health_elapsed_time = stop_time - Number(item.proxy_created_on);
-                    let health_elapsed_hour = parseInt(health_elapsed_time / (60 * 60));
-                    let health_elapsed_minute = parseInt((health_elapsed_time - health_elapsed_hour * 60 *60) / 60);
-                    let health_elapsed_second = parseInt(health_elapsed_time - health_elapsed_hour * 60 * 60 - health_elapsed_minute * 60);
-                    let health_elapsed_str = health_elapsed_hour + "时" + health_elapsed_minute + "分" + health_elapsed_second + "秒";
+                    let health_elapsed_str = formatSecond(stop_time - Number(item.proxy_created_on));
                     if (item.refund){
                         health_elapsed_str += " <span style='color: gray; font-size: small;'>(已退款)</span>"
                     }
                     let state_data = "expired=" + item.expired + ";status=" + item.status + ";health=" + item.health + ";online=" + item.online
-                    rows_data.push([
-                        item.id + ( item.is_static ? "<br><span class='static-proxy-label'>(静态)</span>" : ""),
-                        item.email, item.ip_addr, url_port_username_password, machine_port, area_str, item.network.toUpperCase(), create_date,
+                    let remaining_time = (expired_ts - now_ts) / (24 * 60 * 60);
+                    let remaining_day = Number.parseInt(remaining_time) + 1;
+                    if (remaining_day > item.life_time){
+                        remaining_day = item.life_time;
+                    } else if (remaining_time <= 0){
+                        remaining_day = 0
+                    }
+                    return [
+                        item.id,
+                        item.email,
+                        item.ip_addr,
+                        url_port_username_password,
+                        machine_port,
+                        "<span class='form-time'>" + area_str + "</span>",
+                        item.network,
+                        "<div class='form-time'>购买时间: " + create_date + "<br>到期时间: " + expired_date + "</div>",
+                        "<span>" + remaining_day + "</span> / <span class='form-time'>" + item.life_time + "</span> 天" ,
                         "<span style='color: " + state_color + "'>" + state_str + "</span>" +
-                        "<span style='margin-left: 5px; font-size: small'>存活:" + health_elapsed_str + "</span>" +
-                        "</br><span style='font-size: small'>" + state_data + "</span>"
-                    ]);
+                            "<span style='margin-left: 5px; font-size: small'>存活:" + health_elapsed_str + "</span>" +
+                            "</br><span style='font-size: small'>" + state_data + "</span>"
+                    ];
 
                 })
+                data_table.clear();
                 data_table.rows.add(rows_data).draw();
             } else {
                 console.log(err.data.msg)
@@ -143,5 +156,9 @@
     .static-proxy-label {
         font-size: 13px;
         color: orange;
+    }
+
+    .form-time {
+        font-size: 13px;
     }
 </style>
