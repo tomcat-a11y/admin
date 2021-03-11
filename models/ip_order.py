@@ -28,7 +28,7 @@ def set_ip_order(uid: int, type: str, currency_type: str, currency: int, receive
         return 0
     order_id = int(re.sub(r"-|:|\.| ", '', str(datetime.datetime.now()))) // 100
     last_order = db.mysql.get("SELECT total_money, balance FROM t_ip_orders "
-                              "WHERE deleted_on = 0 AND uid = %s AND status = 1 AND valid = true "
+                              "WHERE deleted_on = 0 AND uid = %s AND status != 0 AND valid = true "
                               "ORDER BY orderid DESC LIMIT 1", uid)
     total_money, balance = 0, 0
     if last_order:

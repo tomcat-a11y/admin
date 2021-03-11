@@ -125,7 +125,7 @@
                         document.cookie = "admin_login_token=" + res.data.data.token + "; path=/";
                         document.cookie = "admin_user_name=" + res.data.data.user_name + "; path=/";
                         document.cookie = "admin_email=" + res.data.data.email + "; path=/";
-                        window.location.href = "/clients-list";
+                        window.location.href = "/clients/list";
                     } else {
                         show_tip.innerHTML = "<li>登录失败：" + res.data.msg + "</li>"
                         document.getElementById("tip").hidden = false;
