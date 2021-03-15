@@ -340,11 +340,11 @@
         axios.post("/api/machines/make_machine_fault", post_data, {headers: {token: login_token}}).then(res => {
             console.log(res)
             if (res.data.code === 0) {
-                showSucceedTip("清除故障成功")
+                showSucceedTip("标记故障成功")
                 loadMachines(document.getElementById("selectSuppliers").value);
             } else {
                 console.log(res);
-                showErrorTip("清除故障失败")
+                showErrorTip("标记故障失败")
             }
         }).catch(err => {
             // alertMsg(document.getElementById('errorAlert'), 3000, err)
