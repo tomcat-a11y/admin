@@ -12,7 +12,7 @@ log = loggers.use("mysql", os.path.join(BASE_DIR, "log/clients.log"))
 def get_all_users() -> list:
     return db.mysql.query("""
         SELECT t_users.uid, name, email, t_users.created_on, t_users_info.balance, super_sell, 
-        apply_use_api, use_api, free_911, subid, login_ip as ip_address FROM t_users 
+        apply_use_api, use_api, free_911, subid, register_ip as ip_address FROM t_users 
         LEFT JOIN t_users_info ON t_users.uid = t_users_info.uid 
         WHERE t_users.deleted_on = 0 ORDER BY t_users.created_on DESC 
     """)
