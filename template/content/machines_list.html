@@ -319,7 +319,7 @@
                 console.log(res)
                 if (res.data.code === 0) {
                     showSucceedTip("已释放 代理ID为:" + res.data.data.pi_ids + " 的代理，共 " + res.data.data.total + " 个")
-                    loadMachines();
+                    loadMachines(document.getElementById("selectSuppliers").value);
                 } else {
                     console.log(res);
                     showErrorTip("代理释放失败")
@@ -341,7 +341,7 @@
             console.log(res)
             if (res.data.code === 0) {
                 showSucceedTip("清除故障成功")
-                loadMachines();
+                loadMachines(document.getElementById("selectSuppliers").value);
             } else {
                 console.log(res);
                 showErrorTip("清除故障失败")
