@@ -173,6 +173,8 @@ class MachinesListApiHandler(WebBaseHandler):
                     'created_on': machine['created_on'],
                     'port_start': machine['forward_port_start'],
                     'port_end': machine['forward_port_end'],
+                    'public_ip': machine['public_ip'],
+                    'vm_name': machine['vm_name'],
                     'fault': machine['fault']
                 } for machine in get_machines_by_ps_id(ps_id)]
                 self.return_success({'machines': machines, 'total': len(machines), '911': get_911_machines_condition()})
@@ -184,10 +186,11 @@ class MachinesListApiHandler(WebBaseHandler):
                     'created_on': machine['created_on'],
                     'port_start': machine['forward_port_start'],
                     'port_end': machine['forward_port_end'],
+                    'public_ip': machine['public_ip'],
+                    'vm_name': machine['vm_name'],
                     'fault': machine['fault']
                 } for machine in get_all_machines()]
-                machines_condition = get_911_machines_condition()
-                self.return_success({'machines': machines, 'total': len(machines), '911': machines_condition})
+                self.return_success({'machines': machines, 'total': len(machines), '911': get_911_machines_condition()})
             elif _url.lower() == "proxies": # 显示machine对应的代理： 主要是 国内代理和其他供应商的代理
                 try:
                     pm_id = int(self.get_argument("id", None))

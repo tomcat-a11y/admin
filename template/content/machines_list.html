@@ -186,6 +186,10 @@
                 let machines_911_data = res.data.data['911'];
                 let rows_data = [];
                 res.data.data.machines.forEach(item => {
+                    let ip_addr_str = item.ip
+                    if ('public_ip' in item && item['public_ip'] != null){
+                        ip_addr_str += "<br><span style='color: #ba8b00; font-size: small'>" + item['public_ip'] + "</span>"
+                    }
                     let free_port_num = "";
                     let supplier = item.supplier;
                     let status = "<span style='color: green;'>正常</span>"
@@ -215,7 +219,7 @@
                          control_data += "<button class='control-btn' onclick='showMachineProxies(" + item.id + ", \"" + item.supplier + "\")'>查看代理</button>"
                     }
                     control_data += "</div>"
-                    rows_data.push([item.id, item.ip, supplier, formatDate(item.created_on * 1000),
+                    rows_data.push([item.id, ip_addr_str, supplier, formatDate(item.created_on * 1000),
                         item.port_start + " ~ " + item.port_end , free_port_num, status , control_data ]);
                 })
                 data_table.rows.add(rows_data).draw();

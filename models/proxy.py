@@ -82,7 +82,7 @@ def get_machines_by_supplier(supplier:str) -> list:
 def get_machines_by_ps_id(ps_id:int) -> list:
     return db.mysql.query("""
     SELECT t_proxy_machines.id, t_ips.ip_addr, t_proxy_machines.created_on, forward_port_start, forward_port_end, 
-    t_proxy_suppliers.name as suppliers, only_http, self_check, fault FROM t_proxy_machines 
+    t_proxy_suppliers.name as suppliers, only_http, self_check, fault, public_ip, vm_name FROM t_proxy_machines 
     LEFT JOIN t_proxy_suppliers ON t_proxy_machines.ps_id = t_proxy_suppliers.id 
     LEFT JOIN t_ips ON t_proxy_machines.ip_id = t_ips.id 
     WHERE t_proxy_machines.deleted_on = 0 AND ps_id = %s
@@ -114,7 +114,7 @@ def get_911_machines_condition() -> dict:
     t = int(time.time())
     accounts = {account['pm_id']: {
         'username': account['username'], 'balance': account['balance'], 't': account['modified_on']
-    } for account in db.mysql.query("SELECT * FROM t_911_accounts WHERE deleted_on = 0")}
+    } for account in db.mysql.query(""" SELECT * FROM t_911_accounts WHERE deleted_on = 0 """)}
     machines_condition_in_redis = db.redis.hgetall("machines_of_911")
     if machines_condition_in_redis:
         machines_condition = {int(key.decode('utf-8').replace("911_machine_", "")): {
@@ -124,8 +124,8 @@ def get_911_machines_condition() -> dict:
         } for key in machines_condition_in_redis.keys() if int(machines_condition_in_redis[key]) >= 0}
     else:
         machines = db.mysql.query("""
-            SELECT t_proxy_machines.id as id, forward_port_start,  forward_port_end FROM t_proxy_machines 
-            LEFT JOIN t_proxy_suppliers ON t_proxy_machines.ps_id = t_proxy_suppliers.id 
+            SELECT t_proxy_machines.id AS id, forward_port_start, forward_port_end FROM t_proxy_machines 
+            LEFT JOIN t_proxy_suppliers ON t_proxy_machines.ps_id = t_proxy_suppliers.id
             WHERE t_proxy_machines.deleted_on = 0 AND t_proxy_suppliers.name = '911'
         """)
         machines_condition = {}
@@ -139,6 +139,7 @@ def get_911_machines_condition() -> dict:
             machines_condition[machine['id']] = {
                 'free_port_num': machine['forward_port_end'] - machine['forward_port_start'] + 1 - len(using_ports),
                 'free_port_list': free_ports,
+                'public'
                 'account': {
                     'username': machine['username'],
                     'balance': machine['balance'],
