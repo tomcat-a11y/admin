@@ -110,8 +110,8 @@ def get_all_user_tokens(is_static=None) -> list:
     """)
 
 
-
 def get_911_machines_condition() -> dict:
+    t = int(time.time())
     accounts = {account['pm_id']: {
         'username': account['username'], 'balance': account['balance'], 't': account['modified_on']
     } for account in db.mysql.query("SELECT * FROM t_911_accounts WHERE deleted_on = 0")}
@@ -123,20 +123,31 @@ def get_911_machines_condition() -> dict:
             'account': accounts[int(key.decode('utf-8').replace("911_machine_", ""))] if int(key.decode('utf-8').replace("911_machine_", "")) in accounts else None
         } for key in machines_condition_in_redis.keys() if int(machines_condition_in_redis[key]) >= 0}
     else:
-        machines = db.mysql.query("SELECT t_proxy_machines.id as id, forward_port_start,  forward_port_end FROM t_proxy_machines "
-                                  "LEFT JOIN t_proxy_suppliers ON t_proxy_machines.ps_id = t_proxy_suppliers.id "
-                                  "WHERE t_proxy_machines.deleted_on = 0 AND t_proxy_suppliers.name = '911'")
+        machines = db.mysql.query("""
+            SELECT t_proxy_machines.id as id, forward_port_start,  forward_port_end FROM t_proxy_machines 
+            LEFT JOIN t_proxy_suppliers ON t_proxy_machines.ps_id = t_proxy_suppliers.id 
+            WHERE t_proxy_machines.deleted_on = 0 AND t_proxy_suppliers.name = '911'
+        """)
         machines_condition = {}
         for machine in machines:
-            using_ports = [i['forward_port'] for i in db.mysql.query("SELECT pm_id, forward_port FROM t_proxy_ips "
-                                                                     "WHERE deleted_on = 0 AND online = 1 "
-                                                                     "AND status = 1 AND pm_id = %s", machine['id'])]
+            using_ports = [i['forward_port'] for i in db.mysql.query("""
+                SELECT pm_id, forward_port FROM t_proxy_ips 
+                WHERE deleted_on = 0 AND online = 1 AND status = 1 AND pm_id = %s
+            """, machine['id'])]
             free_ports = list(set(range(machine['forward_port_end'], machine['forward_port_start'] + 1)) - set(using_ports))
             free_ports.sort()
             machines_condition[machine['id']] = {
                 'free_port_num': machine['forward_port_end'] - machine['forward_port_start'] + 1 - len(using_ports),
                 'free_port_list': free_ports,
-                'account': {'username': machine['username'], 'balance': machine['balance'], 't': machine['balance_t']}
+                'account': {
+                    'username': machine['username'],
+                    'balance': machine['balance'],
+                    't': machine['balance_t']
+                } if 'username' in machines else {
+                    'username': None,
+                    'balance': -1,
+                    't': t
+                }
             }
     return machines_condition
 

@@ -28,7 +28,7 @@ def add_machine(ip_address: int, supplier_id:int, is_linux: bool=True,
         if res:
             db.mysql.execute("UPDATE t_ips SET deleted_on = %s, modified_on = %s WHERE ip_addr = %s", 0, t, ip_address)
             db.mysql.execute("UPDATE t_proxy_machines SET deleted_on = %s, modified_on = %s, ps_id = %s,  "
-                             "forward_port_start = %s, forward_port_end = %s "
+                             "forward_port_start = %s, forward_port_end = %s, fault = 0 "
                              "WHERE id = %s", 0, t, supplier_id, forward_port_start, forward_port_end, res['id'])
             machine_id = res['id']
             if supplier_id == get_supplier_by_name("911")['id']:

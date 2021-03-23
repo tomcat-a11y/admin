@@ -113,6 +113,34 @@
                 </div>
             </div>
         </div>
+
+        <div class="card mb-4">
+            <div class="card-header">
+                <i class="fa fa-wrench"></i>
+                云服务器配置 (双击数字修改)
+                <button style="float:right; border-radius: 5px;" onclick="loadSellSettings()">刷新 <i class="fa">&#xf021</i></button>
+            </div>
+            <div class="card-body">
+                <div class="row super_sell_item">
+                    <div class="col-2">自动<span style="color: red;">创建</span>临时Win Server: </div>
+                    <div class="col-1">
+                        <div>状态: <span class="num_text" id="createWinServerLimitStatus" ondblclick="editNumber('createWinServerLimitStatus')"></span></div>
+                    </div>
+                    <div class="col-4">
+                        <div>剩余端口(机器空闲的端口+可覆盖端口)小于 <span class="num_text" id="createWinServerLimitHowMany" ondblclick="editNumber('createWinServerLimitHowMany')"></span> 时自动创建</div>
+                    </div>
+                </div>
+                <div class="row super_sell_item">
+                    <div class="col-2">自动<span style="color: red;">删除</span>临时Win Server: </div>
+                    <div class="col-1">
+                        <div>状态: <span class="num_text" id="deleteWinServerLimitStatus" ondblclick="editNumber('deleteWinServerLimitStatus')"></span></div>
+                    </div>
+                    <div class="col-4">
+                        <div>剩余端口(机器空闲的端口+可覆盖端口)大于 <span class="num_text" id="deleteWinServerLimitHowMany" ondblclick="editNumber('deleteWinServerLimitHowMany')"></span> 时自动删除</div>
+                    </div>
+                </div>
+            </div>
+        </div>
     </div>
 </main>
 
@@ -169,6 +197,11 @@
                 document.getElementById("superSellFree911HowMany").innerText = setting.free_911.how_many;
                 document.getElementById("superSellStaticProxyStatus").innerText = setting.static_proxy.on_off ? "开" : "关";
                 document.getElementById("superSellStaticProxyHowMany").innerText = setting.static_proxy.how_many;
+
+                document.getElementById("createWinServerLimitStatus").innerText = setting.create_win_server_limit.on_off ? "开" : "关";
+                document.getElementById("createWinServerLimitHowMany").innerText = setting.create_win_server_limit.how_many;
+                document.getElementById("deleteWinServerLimitStatus").innerText = setting.delete_win_server_limit.on_off ? "开" : "关";
+                document.getElementById("deleteWinServerLimitHowMany").innerText = setting.delete_win_server_limit.how_many;
             } else {
                 console.log(res.data.msg)
             }
@@ -272,6 +305,16 @@
                         changeSellSetting("static_proxy", "on_off", value); break
                     case "superSellStaticProxyHowMany":
                         changeSellSetting("static_proxy", "how_many", value); break
+
+                    case "createWinServerLimitStatus":
+                        changeSellSetting("create_win_server_limit", "on_off", value); break;
+                    case "createWinServerLimitHowMany":
+                        changeSellSetting("create_win_server_limit", "how_many", value); break;
+                    case "deleteWinServerLimitStatus":
+                        changeSellSetting("delete_win_server_limit", "on_off", value); break;
+                    case "deleteWinServerLimitHowMany":
+                        changeSellSetting("delete_win_server_limit", "how_many", value); break;
+
                 }
                 e.innerText = edit_value;
             }else {
