@@ -1,5 +1,4 @@
 import os
-
 import constants
 import ipaddress
 import requests
@@ -30,11 +29,16 @@ class MachineApiHandler(WebBaseHandler):
             self.write({'code': err[0], 'msg': err[1] + ":supplier", 'data': {}})
             return
         (forward_port_start, forward_port_end) = (5001, 5100) if machine_supplier == "911" else (0, 0)
-        res_id = add_machine(big_int_ip_address, is_linux=machine_system.lower() != "windows", supplier_id=supplier['id'],
+        vm_name, public_ip = (db.redis.hget(f"winserver_{ip_address}", "name"),
+                              db.redis.hget(f"winserver_{ip_address}", "public_ip"))
+        vm_name, public_ip = vm_name if vm_name else "", public_ip if public_ip else ""
+        res_id = add_machine(big_int_ip_address, is_linux=machine_system.lower() != "windows",
+                             supplier_id=supplier['id'], public_ip=public_ip, vm_name=vm_name,
                              forward_port_start=forward_port_start, forward_port_end=forward_port_end)
         if res_id:
             self.machines_use_condition()
             account_obj = get_911_account(res_id)
+            self.feishu.sendText(f"机器: {ip_address} 连入到服务器, 分配911账号: {account_obj['username']}")
             self.return_success({'id': res_id, 'username': account_obj['username'], 'password': account_obj['password']})
         else:
             err = constants.ERR_INTERNAL_ERROR
@@ -50,6 +54,7 @@ class MachineApiHandler(WebBaseHandler):
         res = delete_machine(big_int_ip_address)
         if res > 0:
             self.machines_use_condition()
+            self.feishu.sendText(f"机器: {ip_address} 已退出服务器")
             self.return_success({})
         elif res == 0:
             err = constants.ERR_MACHINE_NEVER_ENTER

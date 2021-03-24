@@ -19,36 +19,43 @@ def get_supplier_by_name(name) -> dict:
     return db.mysql.get("SELECT * FROM t_proxy_suppliers WHERE deleted_on = 0 AND name = %s", name)
 
 
-def add_machine(ip_address: int, supplier_id:int, is_linux: bool=True,
+def add_machine(ip_address: int, supplier_id:int, is_linux: bool=True, public_ip:int="", vm_name:str="",
                 forward_port_start:int=0, forward_port_end:int=0) -> int or None:
     t = int(time.time())
     try:
-        res = db.mysql.get("SELECT t_proxy_machines.id FROM t_proxy_machines LEFT JOIN t_ips ON t_proxy_machines.ip_id = t_ips.id "
-                           "WHERE ip_addr = %s ORDER BY t_proxy_machines.created_on DESC LIMIT 1", ip_address)
+        res = db.mysql.get("""
+            SELECT t_proxy_machines.id FROM t_proxy_machines LEFT JOIN t_ips ON t_proxy_machines.ip_id = t_ips.id 
+            WHERE ip_addr = %s ORDER BY t_proxy_machines.created_on DESC LIMIT 1
+        """, ip_address)
         if res:
             db.mysql.execute("UPDATE t_ips SET deleted_on = %s, modified_on = %s WHERE ip_addr = %s", 0, t, ip_address)
-            db.mysql.execute("UPDATE t_proxy_machines SET deleted_on = %s, modified_on = %s, ps_id = %s,  "
-                             "forward_port_start = %s, forward_port_end = %s, fault = 0 "
-                             "WHERE id = %s", 0, t, supplier_id, forward_port_start, forward_port_end, res['id'])
+            db.mysql.execute_rowcount("""
+                UPDATE t_proxy_machines SET deleted_on = %s, modified_on = %s, ps_id = %s, public_ip = %s, vm_name = %s,  
+                forward_port_start = %s, forward_port_end = %s, fault = 0 WHERE id = %s
+            """, 0, t, supplier_id, public_ip, vm_name, forward_port_start, forward_port_end, res['id'])
             machine_id = res['id']
             if supplier_id == get_supplier_by_name("911")['id']:
                 if not get_911_account(machine_id):    # 当前机器没有 分配911账号
                     ##  分配一个911账号
                     account = get_911_account(0)
                     if account:
-                       effect = db.mysql.execute_rowcount("UPDATE t_911_accounts SET modified_on = %s, pm_id = %s "
-                                                          "WHERE id = %s", t, machine_id, account['id'])
-                       if effect:
+                        effect = db.mysql.execute_rowcount("""
+                            UPDATE t_911_accounts SET modified_on = %s, pm_id = %s WHERE id = %s
+                        """, t, machine_id, account['id'])
+                        if effect:
                            log.info(f"机器绑定账号成功: {str(ipaddress.ip_address(ip_address))} -> {account['username']}")
-                       else:
+                        else:
                             log.error("机器绑定账号失败")
                     else:
                         log.error('没有闲置的911账号了')
         else:
-            id = db.mysql.execute("INSERT INTO t_ips(created_on, modified_on, deleted_on, ip_addr)"
-                                  "VALUES (%s, %s, %s, %s)", t, t, 0, ip_address)
-            machine_id = db.mysql.execute("INSERT INTO t_proxy_machines(ip_id, created_on, modified_on, deleted_on, is_linux, ps_id, forward_port_start, forward_port_end)"
-                                          "VALUES (%s, %s, %s, %s, %s, %s, %s, %s)", id, t, t, 0, is_linux, supplier_id, forward_port_start, forward_port_end)
+            id = db.mysql.execute("""
+                INSERT INTO t_ips(created_on, modified_on, deleted_on, ip_addr) VALUES (%s, %s, %s, %s)
+            """, t, t, 0, ip_address)
+            machine_id = db.mysql.execute("""
+                INSERT INTO t_proxy_machines(ip_id, created_on, modified_on, deleted_on, is_linux, ps_id, 
+                forward_port_start, forward_port_end, public_ip, vm_name) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
+            """, id, t, t, 0, is_linux, supplier_id, forward_port_start, forward_port_end, public_ip, vm_name)
         return machine_id
     except:
         log.error(traceback.format_exc())
