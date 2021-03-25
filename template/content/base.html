@@ -1,194 +1,203 @@
 <!DOCTYPE html>
 <html lang="zh-cn">
-    <head>
-        <meta charset="utf-8" />
-        <meta http-equiv="X-UA-Compatible" content="IE=edge" />
-        <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
-        <meta name="description" content="" />
-        <meta name="author" content="" />
-        <title>proxy302 - {{ title }}</title>
-        <link href="{{ static_url('css/styles.css') }}" rel="stylesheet" />
-        <link href="{{ static_url('css/my-styles.css')}}" rel="stylesheet" />
-        <link href="{{ static_url('css/dataTables.bootstrap4.min.css') }}" rel="stylesheet" crossorigin="anonymous" />
-        <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.3.0/font/bootstrap-icons.css" rel="stylesheet" />
-        <link href="{{ static_url('css/bootstrap-table.min.css') }}" rel="stylesheet" />
-        <script src="{{ static_url('js/all.min.js') }}" crossorigin="anonymous"></script>
-        <script src="{{ static_url('js/axios.min.js') }}"></script>
-        <script src="{{ static_url('js/jquery-3.5.1.min.js') }}" crossorigin="anonymous"></script>
-        <script src="{{ static_url('js/jquery.dataTables.min.js') }}" crossorigin="anonymous"></script>
-        <script src="{{ static_url('js/dataTables.bootstrap4.min.js') }}" crossorigin="anonymous"></script>
-        <script src="{{ static_url('js/Chart.min.js') }}" crossorigin="anonymous"></script>
-        <script src="{{ static_url('js/my-scripts.js') }}"></script>
-        <script src="{{ static_url('js/marked.min.js') }}"></script>
-        <script src="{{ static_url('js/bootstrap-table.min.js') }}"></script>
-        <script src="{{ static_url('js/bootstrap-table-locale-all.min.js') }}"></script>
-    </head>
-    <body class="sb-nav-fixed">
-        <div id="infoAlert" class="alert alert-info alter-state right-top" role="alert" hidden></div>
-        <div id="errorAlert" class="alert alert-danger alter-state right-top" role="alert" hidden></div>
-        <div id="successAlert" class="alert alert-success alter-state right-top" role="alert" hidden></div>
-        <!-- top bar -->
-        <nav class="sb-topnav navbar navbar-expand navbar-dark bg-dark">
-<!--            <a class="navbar-brand" href="index">Proxy Pubic</a>-->
-            <img class="nav-logo" src="{{ static_url('img/proxy302_logo_white_horizontal.png') }}" alt="">
-            <button class="btn btn-link btn-sm order-1 order-lg-0" id="sidebarToggle" href="#"><i class="fas fa-bars"></i></button>
-            <!-- Navbar Search-->
-            <form class="d-none d-md-inline-block form-inline ml-auto mr-0 mr-md-3 my-2 my-md-0">
-                <!-- 搜索栏，暂时用不到 -->
-<!--                <div class="input-group">-->
-<!--                    <input class="form-control" type="text" placeholder="Search for..." aria-label="Search" aria-describedby="basic-addon2" />-->
-<!--                    <div class="input-group-append">-->
-<!--                        <button class="btn btn-primary" type="button"><i class="fas fa-search"></i></button>-->
-<!--                    </div>-->
-<!--                </div>-->
-            </form>
-            <!-- Navbar-->
-            <ul class="navbar-nav ml-auto ml-md-0">
-                <li class="nav-item dropdown">
-                    <a class="nav-link dropdown-toggle" id="userDropdown" href="#" role="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false"><i class="fas fa-user fa-fw"></i> <span id="userName"></span></a>
-                    <div class="dropdown-menu dropdown-menu-right" aria-labelledby="userDropdown">
-<!--                        <div class="dropdown-divider"></div>-->  <!-- 这是在选项中添加一条横线，暂时用不到 -->
-                        <a class="dropdown-item" href="javascript:void(0);" onclick="logout()">退出登录</a>
+<head>
+    <meta charset="utf-8"/>
+    <meta http-equiv="X-UA-Compatible" content="IE=edge"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no"/>
+    <meta name="description" content=""/>
+    <meta name="author" content=""/>
+    <title>proxy302 - {{ title }}</title>
+    <link href="{{ static_url('css/styles.css') }}" rel="stylesheet"/>
+    <link href="{{ static_url('css/my-styles.css')}}" rel="stylesheet"/>
+    <link href="{{ static_url('css/dataTables.bootstrap4.min.css') }}" rel="stylesheet" crossorigin="anonymous"/>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.3.0/font/bootstrap-icons.css" rel="stylesheet"/>
+    <link href="{{ static_url('css/bootstrap-table.min.css') }}" rel="stylesheet"/>
+    <link href="https://cdn.bootcss.com/gijgo/1.9.13/combined/css/gijgo.min.css" rel="stylesheet"/>
+    <script src="{{ static_url('js/all.min.js') }}" crossorigin="anonymous"></script>
+    <script src="{{ static_url('js/axios.min.js') }}"></script>
+    <script src="{{ static_url('js/jquery-3.5.1.min.js') }}" crossorigin="anonymous"></script>
+    <script src="{{ static_url('js/jquery.dataTables.min.js') }}" crossorigin="anonymous"></script>
+    <script src="{{ static_url('js/dataTables.bootstrap4.min.js') }}" crossorigin="anonymous"></script>
+    <script src="{{ static_url('js/Chart.min.js') }}" crossorigin="anonymous"></script>
+    <script src="{{ static_url('js/my-scripts.js') }}"></script>
+    <script src="{{ static_url('js/marked.min.js') }}"></script>
+    <script src="{{ static_url('js/bootstrap-table.min.js') }}"></script>
+    <script src="{{ static_url('js/bootstrap-table-locale-all.min.js') }}"></script>
+    <script src="https://cdn.bootcss.com/gijgo/1.9.13/combined/js/gijgo.min.js"></script>
+    <script src="https://cdn.bootcss.com/gijgo/1.9.13/combined/js/messages/messages.zh-cn.min.js"></script>
+</head>
+<body class="sb-nav-fixed">
+<div id="infoAlert" class="alert alert-info alter-state right-top" role="alert" hidden></div>
+<div id="errorAlert" class="alert alert-danger alter-state right-top" role="alert" hidden></div>
+<div id="successAlert" class="alert alert-success alter-state right-top" role="alert" hidden></div>
+<!-- top bar -->
+<nav class="sb-topnav navbar navbar-expand navbar-dark bg-dark">
+    <!--            <a class="navbar-brand" href="index">Proxy Pubic</a>-->
+    <img class="nav-logo" src="{{ static_url('img/proxy302_logo_white_horizontal.png') }}" alt="">
+    <button class="btn btn-link btn-sm order-1 order-lg-0" id="sidebarToggle" href="#"><i class="fas fa-bars"></i>
+    </button>
+    <!-- Navbar Search-->
+    <form class="d-none d-md-inline-block form-inline ml-auto mr-0 mr-md-3 my-2 my-md-0">
+        <!-- 搜索栏，暂时用不到 -->
+        <!--                <div class="input-group">-->
+        <!--                    <input class="form-control" type="text" placeholder="Search for..." aria-label="Search" aria-describedby="basic-addon2" />-->
+        <!--                    <div class="input-group-append">-->
+        <!--                        <button class="btn btn-primary" type="button"><i class="fas fa-search"></i></button>-->
+        <!--                    </div>-->
+        <!--                </div>-->
+    </form>
+    <!-- Navbar-->
+    <ul class="navbar-nav ml-auto ml-md-0">
+        <li class="nav-item dropdown">
+            <a class="nav-link dropdown-toggle" id="userDropdown" href="#" role="button" data-toggle="dropdown"
+               aria-haspopup="true" aria-expanded="false"><i class="fas fa-user fa-fw"></i> <span id="userName"></span></a>
+            <div class="dropdown-menu dropdown-menu-right" aria-labelledby="userDropdown">
+                <!--                        <div class="dropdown-divider"></div>-->  <!-- 这是在选项中添加一条横线，暂时用不到 -->
+                <a class="dropdown-item" href="javascript:void(0);" onclick="logout()">退出登录</a>
+            </div>
+        </li>
+    </ul>
+</nav>
+<!-- left bar -->
+<div id="layoutSidenav">
+    <div id="layoutSidenav_nav">
+        <nav class="sb-sidenav accordion sb-sidenav-dark" id="sidenavAccordion">
+            <div class="sb-sidenav-menu">
+                <div class="nav">
+                    <!--                            <div class="sb-sidenav-menu-heading">用户</div>-->
+                    <a class="nav-link" href="/clients/list">
+                        <div class="sb-nav-link-icon"> &nbsp;<i class="fa fa-address-book"> &nbsp;</i></div>
+                        用户列表
+                    </a>
+                    <a class="nav-link" href="/charge/record">
+                        <div class="sb-nav-link-icon"> &nbsp;<i class="fa fa-credit-card"> &nbsp;</i></div>
+                        充值记录
+                    </a>
+                    <!--                            <div class="sb-sidenav-menu-heading">代理</div>-->
+                    <a id="collapse1" class="nav-link collapsed" href="" data-toggle="collapse"
+                       data-target="#collapse1Layouts" aria-expanded="false" aria-controls="collapseLayouts">
+                        <div class="sb-nav-link-icon"> &nbsp;<i class="fas fa-tachometer-alt"> &nbsp;</i></div>
+                        动态代理
+                        <div class="sb-sidenav-collapse-arrow"><i class="fas fa-angle-down"></i></div>
+                    </a>
+                    <div class="collapse" id="collapse1Layouts" aria-labelledby="headingOne"
+                         data-parent="#sidenavAccordion">
+                        <nav class="sb-sidenav-menu-nested nav">
+                            <a class="nav-link" href="/proxy/dynamic/usage">用量</a>
+                            <a class="nav-link" href="/proxy/dynamic/data">数据</a>
+                        </nav>
                     </div>
-                </li>
-            </ul>
+
+                    <a id="collapse2" class="nav-link collapsed" href="" data-toggle="collapse"
+                       data-target="#collapse2Layouts" aria-expanded="false" aria-controls="collapseLayouts">
+                        <div class="sb-nav-link-icon"> &nbsp;<i class="fa fa-flask"> &nbsp;</i></div>
+                        静态代理
+                        <div class="sb-sidenav-collapse-arrow"><i class="fas fa-angle-down"></i></div>
+                    </a>
+                    <div class="collapse" id="collapse2Layouts" aria-labelledby="headingOne"
+                         data-parent="#sidenavAccordion">
+                        <nav class="sb-sidenav-menu-nested nav">
+                            <a class="nav-link" href="/proxy/static/usage">用量</a>
+                            <a class="nav-link" href="/proxy/static/data">数据</a>
+                        </nav>
+                    </div>
+                    <a class="nav-link" href="/machines/list">
+                        <div class="sb-nav-link-icon"> &nbsp;<i class="fa fa-server"> &nbsp;</i></div>
+                        机器列表
+                    </a>
+                    <a class="nav-link" href="/settings/sell">
+                        <div class="sb-nav-link-icon"> &nbsp;<i class="fa fa-cogs"> &nbsp;</i></div>
+                        规则配置
+                    </a>
+                    <a class="nav-link" href="/information/admin">
+                        <div class="sb-nav-link-icon"> &nbsp;<i class="fa fa-address-card"> &nbsp;</i></div>
+                        个人信息
+                    </a>
+                    <!--                            <div class="sb-sidenav-menu-heading">Interface</div>-->
+                    <!--                            <a id="collapse" class="nav-link collapsed" href="" data-toggle="collapse" data-target="#collapseLayouts" aria-expanded="false" aria-controls="collapseLayouts">-->
+                    <!--                                <div class="sb-nav-link-icon"> &nbsp;<i class="fa fa-user-circle"> &nbsp;</i></div>-->
+                    <!--                                个人中心-->
+                    <!--                                <div class="sb-sidenav-collapse-arrow"><i class="fas fa-angle-down"></i></div>-->
+                    <!--                            </a>-->
+                    <!--                            <div class="collapse" id="collapseLayouts" aria-labelledby="headingOne" data-parent="#sidenavAccordion">-->
+                    <!--                                <nav class="sb-sidenav-menu-nested nav">-->
+                    <!--                                    <a class="nav-link" href="/admin-information">资料</a>-->
+                    <!--                                </nav>-->
+                    <!--                            </div>-->
+                </div>
+                <!--                    <div class="sb-sidenav-footer">-->
+                <!--                        <div class="small">Logged in as:</div>-->
+                <!--                        Start Bootstrap-->
+            </div>
         </nav>
-        <!-- left bar -->
-        <div id="layoutSidenav">
-            <div id="layoutSidenav_nav">
-                <nav class="sb-sidenav accordion sb-sidenav-dark" id="sidenavAccordion">
-                    <div class="sb-sidenav-menu">
-                        <div class="nav">
-<!--                            <div class="sb-sidenav-menu-heading">用户</div>-->
-                            <a class="nav-link" href="/clients/list">
-                                <div class="sb-nav-link-icon"> &nbsp;<i class="fa fa-address-book"> &nbsp;</i></div>
-                                用户列表
-                            </a>
-                            <a class="nav-link" href="/charge/record">
-                                <div class="sb-nav-link-icon"> &nbsp;<i class="fa fa-credit-card"> &nbsp;</i></div>
-                                充值记录
-                            </a>
-<!--                            <div class="sb-sidenav-menu-heading">代理</div>-->
-                            <a id="collapse1" class="nav-link collapsed" href="" data-toggle="collapse" data-target="#collapse1Layouts" aria-expanded="false" aria-controls="collapseLayouts">
-                                <div class="sb-nav-link-icon"> &nbsp;<i class="fas fa-tachometer-alt"> &nbsp;</i></div>
-                                动态代理
-                                <div class="sb-sidenav-collapse-arrow"><i class="fas fa-angle-down"></i></div>
-                            </a>
-                             <div class="collapse" id="collapse1Layouts" aria-labelledby="headingOne" data-parent="#sidenavAccordion">
-                                <nav class="sb-sidenav-menu-nested nav">
-                                    <a class="nav-link" href="/proxy/dynamic/usage">用量</a>
-                                    <a class="nav-link" href="/proxy/dynamic/data">数据</a>
-                                </nav>
-                            </div>
+    </div>
+    <div id="layoutSidenav_content">
 
-                            <a id="collapse2" class="nav-link collapsed" href="" data-toggle="collapse" data-target="#collapse2Layouts" aria-expanded="false" aria-controls="collapseLayouts">
-                                <div class="sb-nav-link-icon"> &nbsp;<i class="fa fa-flask"> &nbsp;</i></div>
-                                静态代理
-                                <div class="sb-sidenav-collapse-arrow"><i class="fas fa-angle-down"></i></div>
-                            </a>
-                            <div class="collapse" id="collapse2Layouts" aria-labelledby="headingOne" data-parent="#sidenavAccordion">
-                                <nav class="sb-sidenav-menu-nested nav">
-                                    <a class="nav-link" href="/proxy/static/usage">用量</a>
-                                    <a class="nav-link" href="/proxy/static/data">数据</a>
-                                </nav>
-                            </div>
-                            <a class="nav-link" href="/machines/list">
-                                <div class="sb-nav-link-icon"> &nbsp;<i class="fa fa-server"> &nbsp;</i></div>
-                                机器列表
-                            </a>
-                            <a class="nav-link" href="/settings/sell">
-                                <div class="sb-nav-link-icon"> &nbsp;<i class="fa fa-cogs"> &nbsp;</i></div>
-                                规则配置
-                            </a>
-                            <a class="nav-link" href="/information/admin">
-                                <div class="sb-nav-link-icon"> &nbsp;<i class="fa fa-address-card"> &nbsp;</i></div>
-                                个人信息
-                            </a>
-<!--                            <div class="sb-sidenav-menu-heading">Interface</div>-->
-<!--                            <a id="collapse" class="nav-link collapsed" href="" data-toggle="collapse" data-target="#collapseLayouts" aria-expanded="false" aria-controls="collapseLayouts">-->
-<!--                                <div class="sb-nav-link-icon"> &nbsp;<i class="fa fa-user-circle"> &nbsp;</i></div>-->
-<!--                                个人中心-->
-<!--                                <div class="sb-sidenav-collapse-arrow"><i class="fas fa-angle-down"></i></div>-->
-<!--                            </a>-->
-<!--                            <div class="collapse" id="collapseLayouts" aria-labelledby="headingOne" data-parent="#sidenavAccordion">-->
-<!--                                <nav class="sb-sidenav-menu-nested nav">-->
-<!--                                    <a class="nav-link" href="/admin-information">资料</a>-->
-<!--                                </nav>-->
-<!--                            </div>-->
-                    </div>
-<!--                    <div class="sb-sidenav-footer">-->
-<!--                        <div class="small">Logged in as:</div>-->
-<!--                        Start Bootstrap-->
-                    </div>
-                </nav>
+        <!-- 模板 -->
+        {% module Template(page, **data) %}
+
+        <footer class="py-4 bg-light mt-auto">
+            <div class="container-fluid">
+                <div class="d-flex align-items-center justify-content-between small">
+                </div>
             </div>
-            <div id="layoutSidenav_content">
+        </footer>
+    </div>
+</div>
 
-                <!-- 模板 -->
-                {% module Template(page, **data) %}
-
-                <footer class="py-4 bg-light mt-auto">
-                    <div class="container-fluid">
-                        <div class="d-flex align-items-center justify-content-between small">
-                        </div>
-                    </div>
-                </footer>
-            </div>
-        </div>
-
-        <script src="{{ static_url('js/bootstrap.bundle.min.js') }}" crossorigin="anonymous"></script>
-        <script src="{{ static_url('js/scripts.js') }}"></script>
-        <script src="{{ static_url('js/md5.js') }}"></script>
-        <script>
+<script src="{{ static_url('js/bootstrap.bundle.min.js') }}" crossorigin="anonymous"></script>
+<script src="{{ static_url('js/scripts.js') }}"></script>
+<script src="{{ static_url('js/md5.js') }}"></script>
+<script>
 
 
-            // 拿到cookie中 user_name 填到top bar的userName中
-            let cookies_str = document.cookie;
-            let user_name = cookies_str.split("admin_user_name=")[1].split(";")[0]
-            document.getElementById("userName").innerHTML = user_name;
+    // 拿到cookie中 user_name 填到top bar的userName中
+    let cookies_str = document.cookie;
+    let user_name = cookies_str.split("admin_user_name=")[1].split(";")[0]
+    document.getElementById("userName").innerHTML = user_name;
 
-            (function collapseInit() {
-                let collapse1 = $("#collapseLayouts");
-                // let collapse2 = $("#collapse2Layouts");
-                if (sessionStorage.getItem("collapse1") === "show"){
-                    collapse1.addClass("show")
-                }
-                // if (sessionStorage.getItem("collapse2") === "show"){
-                //     collapse2.addClass("show")
-                // }
-                collapse1.on("show.bs.collapse", ()=>{
-                    sessionStorage.setItem("collapse1", "show");
-                }).on("hide.bs.collapse", ()=>{
-                    sessionStorage.setItem("collapse1", "hide");
-                })
-                // collapse2.on("show.bs.collapse", ()=>{
-                //     sessionStorage.setItem("collapse2", "show");
-                // }).on("hide.bs.collapse", ()=>{
-                //     sessionStorage.setItem("collapse2", "hide");
-                // })
-            })();
+    (function collapseInit() {
+        let collapse1 = $("#collapseLayouts");
+        // let collapse2 = $("#collapse2Layouts");
+        if (sessionStorage.getItem("collapse1") === "show") {
+            collapse1.addClass("show")
+        }
+        // if (sessionStorage.getItem("collapse2") === "show"){
+        //     collapse2.addClass("show")
+        // }
+        collapse1.on("show.bs.collapse", () => {
+            sessionStorage.setItem("collapse1", "show");
+        }).on("hide.bs.collapse", () => {
+            sessionStorage.setItem("collapse1", "hide");
+        })
+        // collapse2.on("show.bs.collapse", ()=>{
+        //     sessionStorage.setItem("collapse2", "show");
+        // }).on("hide.bs.collapse", ()=>{
+        //     sessionStorage.setItem("collapse2", "hide");
+        // })
+    })();
 
 
-            function logout() {
-                let login_token = cookies_str.split("admin_login_token=")[1].split(";")[0];
-                axios.delete("/api/login", {
-                    headers: {token: login_token},      // 把token 放在请求头中，验证账号登录（下同）
-                }).then( res => {
-                    console.log(res)
-                    if (res.data.code === 0) {
-                        // 清除cookie
-                        document.cookie = "admin_login_token=; path=/";
-                        document.cookie = "admin_user_name=; path=/";
-                        document.cookie = "admin_email=; path=/";
-                        window.location.href = "/login"
-                    } else {
-                        alertMsg(document.getElementById("errorAlert"), 3000, res.data.msg);
-                    }
-                }).catch( err => {
-                    alertMsg(document.getElementById("errorAlert"), 3000, err);
-                })
+    function logout() {
+        let login_token = cookies_str.split("admin_login_token=")[1].split(";")[0];
+        axios.delete("/api/login", {
+            headers: {token: login_token},      // 把token 放在请求头中，验证账号登录（下同）
+        }).then(res => {
+            console.log(res)
+            if (res.data.code === 0) {
+                // 清除cookie
+                document.cookie = "admin_login_token=; path=/";
+                document.cookie = "admin_user_name=; path=/";
+                document.cookie = "admin_email=; path=/";
+                window.location.href = "/login"
+            } else {
+                alertMsg(document.getElementById("errorAlert"), 3000, res.data.msg);
             }
+        }).catch(err => {
+            alertMsg(document.getElementById("errorAlert"), 3000, err);
+        })
+    }
 
-        </script>
-    </body>
+</script>
+</body>
 </html>

@@ -57,11 +57,11 @@ def change_proxy_status(id: int, online: int, status: int, health: int) -> bool:
 
 def get_all_machines() -> list:
     return db.mysql.query("""
-    SELECT t_proxy_machines.id, t_ips.ip_addr, t_proxy_machines.created_on, forward_port_start, forward_port_end, 
-    t_proxy_suppliers.name as suppliers, only_http, self_check, fault FROM t_proxy_machines 
-    LEFT JOIN t_proxy_suppliers ON t_proxy_machines.ps_id = t_proxy_suppliers.id 
-    LEFT JOIN t_ips ON t_proxy_machines.ip_id = t_ips.id 
-    WHERE t_proxy_machines.deleted_on = 0
+        SELECT t_proxy_machines.id, t_ips.ip_addr, t_proxy_machines.created_on, forward_port_start, forward_port_end, 
+        t_proxy_suppliers.name as suppliers, only_http, self_check, fault FROM t_proxy_machines 
+        LEFT JOIN t_proxy_suppliers ON t_proxy_machines.ps_id = t_proxy_suppliers.id 
+        LEFT JOIN t_ips ON t_proxy_machines.ip_id = t_ips.id 
+        WHERE t_proxy_machines.deleted_on = 0
     """)
 
 
@@ -89,25 +89,26 @@ def get_machines_by_ps_id(ps_id:int) -> list:
     """, ps_id)
 
 
-def get_all_user_tokens(is_static=None) -> list:
+def get_all_user_tokens(after_ts:int=None, before_ts:int=None, is_static:bool=None) -> list:
+    before_ts = int(time.time()) if before_ts is None else int(before_ts)                   # 默认 当前时间
+    after_ts = int(time.time() - 60 * 60 * 24 * 30) if after_ts is None else int(after_ts)  # 默认 30天前
     return db.mysql.query(f"""
-    SELECT t_proxy_ips.id, email, t_user_tokens.created_on, t_user_tokens.modified_on, 
-    t_user_tokens.username, t_user_tokens.passwd, url, t_proxy_ips.forward_port, is_static, life_time,
-    network, INET_NTOA(ip_addr) as ip_addr, pm_id, expired, online, status, health, refund, pm_id,
-    t_proxy_ips.created_on as proxy_created_on, t_proxy_ips.modified_on as proxy_modified_on,
-    t_geo_country.name as country_name, t_geo_country.code as country_code,
-    t_geo_state.name as state_name, t_geo_state.code as state_code,
-    t_geo_city.name as city_name  FROM t_user_tokens
-    LEFT JOIN t_proxy_ips ON t_proxy_ips.id = t_user_tokens.pi_id
-    LEFT JOIN t_ips ON t_ips.id = t_proxy_ips.ip_id
-    LEFT JOIN t_geo_country ON t_proxy_ips.country_id = t_geo_country.id
-    LEFT JOIN t_geo_state ON t_proxy_ips.state_id = t_geo_state.id
-    LEFT JOIN t_geo_city ON t_proxy_ips.city_id = t_geo_city.id
-    LEFT JOIN t_users ON t_users.uid = t_user_tokens.uid
-    WHERE t_proxy_ips.deleted_on = 0 
-    {"" if is_static is None else "AND is_static = {}".format(int(is_static)) }
-    ORDER BY t_user_tokens.created_on DESC
-    """)
+        SELECT t_proxy_ips.id, email, t_user_tokens.created_on, t_user_tokens.modified_on, 
+        t_user_tokens.username, t_user_tokens.passwd, url, t_proxy_ips.forward_port, is_static, life_time,
+        network, INET_NTOA(ip_addr) as ip_addr, pm_id, expired, online, status, health, refund, pm_id,
+        t_proxy_ips.created_on as proxy_created_on, t_proxy_ips.modified_on as proxy_modified_on,
+        t_geo_country.name as country_name, t_geo_country.code as country_code,
+        t_geo_state.name as state_name, t_geo_state.code as state_code,
+        t_geo_city.name as city_name  FROM t_user_tokens
+        LEFT JOIN t_proxy_ips ON t_proxy_ips.id = t_user_tokens.pi_id
+        LEFT JOIN t_ips ON t_ips.id = t_proxy_ips.ip_id
+        LEFT JOIN t_geo_country ON t_proxy_ips.country_id = t_geo_country.id
+        LEFT JOIN t_geo_state ON t_proxy_ips.state_id = t_geo_state.id
+        LEFT JOIN t_geo_city ON t_proxy_ips.city_id = t_geo_city.id
+        LEFT JOIN t_users ON t_users.uid = t_user_tokens.uid
+        WHERE t_proxy_ips.deleted_on = 0 {"" if is_static is None else "AND is_static = {}".format(int(is_static)) }
+        AND t_user_tokens.created_on BETWEEN %s AND %s ORDER BY t_user_tokens.created_on DESC
+    """, after_ts, before_ts)
 
 
 def get_911_machines_condition() -> dict:

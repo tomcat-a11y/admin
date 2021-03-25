@@ -15,9 +15,9 @@ route_pattern = [
     ("/admin/api/check_port", MachinePortApiHandler),
     ("/admin/api/secondary_911_proxies", Secondary911ProxiesApiHandler),
     ("/admin/api/account", AccountOf911ApiHandler),
-    # Proxy api
-    ("/admin/api/user_token/(.*)", UserTokensApiHandler),
 
+    # Proxy api
+    ("/api/user_token/(.*)", UserTokensApiHandler),
     # user page
     ("/login", LoginPageHandler),
     ("/register", RegisterPageHandler),

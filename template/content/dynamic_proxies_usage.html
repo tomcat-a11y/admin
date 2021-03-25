@@ -13,6 +13,25 @@
                 <button style="float:right; border-radius: 5px;" onclick="loadUsage()">刷新 <i class="fa">&#xf021</i></button>
             </div>
             <div class="card-body">
+                <!-- 时间范围选择 -->
+                <div class="mb-3 mt-2 d-flex justify-content-center">
+                    <div class="text-center" style="width: 100px;">
+                        <label for="datepicker_after" class="align-text-bottom">时间范围: </label>
+                    </div>
+                    <div style="width: 200px;">
+                        <input id="datepicker_after" class="form-control-sm">
+                    </div>
+                    <div class="text-center" style="width: 50px;">
+                        <label for="datepicker_before"> 至 </label>
+                    </div>
+                    <div style="width: 200px;">
+                        <input id="datepicker_before" class="form-control-sm">
+                    </div>
+                    <div class="ml-3">
+                        <button type="button" class="btn btn-primary btn-sm" onclick="chooseDate()">提交</button>
+                    </div>
+                </div>
+                <!-- 表格 -->
                 <div class="table-responsive">
                     <table class="table table-bordered" id="_dataTable" width="100%" cellspacing="0">
                         <thead>
@@ -60,10 +79,44 @@
         }
     });
 
+    let before_date = new Date();
+    let after_date = new Date(before_date.getFullYear(), before_date.getMonth() - 1, before_date.getDate());
+
+    console.log(before_date)
+    console.log(after_date)
+
+    const datepicker_after = $("#datepicker_after").datepicker({
+        uiLibrary: 'bootstrap4',
+        // footer: true,
+        locale: 'zh-cn',
+        format: 'yyyy-mm-dd',
+        weekStartDay: 0,
+        value: formatDate(after_date).split(" ")[0]
+    });
+
+    const datepicker_before = $("#datepicker_before").datepicker({
+        uiLibrary: 'bootstrap4',
+        // footer: true,
+        locale: 'zh-cn',
+        format: 'yyyy-mm-dd',
+        weekStartDay: 0,
+        value: formatDate(before_date).split(" ")[0]
+    });
+
     loadUsage();
 
+    function chooseDate() {
+        after_date = new Date(datepicker_after.value())
+        before_date = new Date(datepicker_before.value())
+        loadUsage()
+    }
+
     function loadUsage() {
-        axios.get("/api/usage/proxies/dynamic", {headers: {token: login_token}}).then(res => {
+        let after_ts = new Date(after_date.getFullYear(), after_date.getMonth(), after_date.getDate(), 0, 0, 0).getTime()
+        let before_ts = new Date(before_date.getFullYear(), before_date.getMonth(), before_date.getDate(), 24,0,0).getTime()
+        axios.get("/api/user_token/dynamic?after=" + parseInt(after_ts / 1000) + "&before=" + parseInt(before_ts / 1000),
+            {headers: {token: login_token}}
+        ).then(res => {
             console.log(res);
             if (res.data.code === 0) {
                 let machines = res.data.data.machines;

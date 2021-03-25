@@ -18,10 +18,41 @@ class UserTokensApiHandler(WebBaseHandler):
         if not aid:
             err = constants.ERR_TOKEN_ERROR
             self.return_error(err)
-        if _url == "dynamic":
-            pass
-        elif _url == "static":
-            pass
+        try:
+            after_ts = int(self.get_argument("after", None))
+        except:
+            after_ts = None
+        try:
+            before_ts = int(self.get_argument("before", None))
+        except:
+            before_ts = None
+        if _url.lower() == "all":
+            usages = get_all_user_tokens(after_ts=after_ts, before_ts=before_ts)
+            machines = {machine['id']: {
+                'ip': str(ipaddress.ip_address(machine['ip_addr'])),
+                'supplier': machine['suppliers'] if machine['suppliers'] != "aliyun" else "CN_Proxy",
+                'port_start': machine['forward_port_start'],
+                'port_end': machine['forward_port_end'],
+            } for machine in get_all_machines()}
+            self.return_success({'usages': usages, 'total': len(usages), 'machines': machines})
+        elif _url.lower() == "dynamic":
+            usages = get_all_user_tokens(after_ts=after_ts, before_ts=before_ts, is_static=False)
+            machines = {machine['id']: {
+                'ip': str(ipaddress.ip_address(machine['ip_addr'])),
+                'supplier': machine['suppliers'] if machine['suppliers'] != "aliyun" else "CN_Proxy",
+                'port_start': machine['forward_port_start'],
+                'port_end': machine['forward_port_end'],
+            } for machine in get_all_machines()}
+            self.return_success({'usages': usages, 'total': len(usages), 'machines': machines})
+        elif _url.lower() == "static":
+            usages = get_all_user_tokens(after_ts=after_ts, before_ts=before_ts, is_static=True)
+            machines = {machine['id']: {
+                'ip': str(ipaddress.ip_address(machine['ip_addr'])),
+                'supplier': machine['suppliers'] if machine['suppliers'] != "aliyun" else "CN_Proxy",
+                'port_start': machine['forward_port_start'],
+                'port_end': machine['forward_port_end'],
+            } for machine in get_all_machines()}
+            self.return_success({'usages': usages, 'total': len(usages), 'machines': machines})
         else:
             self.send_error(404)
 
