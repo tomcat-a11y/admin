@@ -10,7 +10,8 @@
             <div class="card-header">
                 <i class="fas fa-table mr-1"></i>
                 代理用量
-                <button style="float:right; border-radius: 5px;" onclick="loadUsage()">刷新 <i class="fa">&#xf021</i></button>
+                <button style="float:right; border-radius: 5px;" onclick="loadUsage()">刷新 <i class="fa">&#xf021</i>
+                </button>
             </div>
             <div class="card-body">
                 <!-- 时间范围选择 -->
@@ -35,17 +36,17 @@
                 <div class="table-responsive">
                     <table class="table table-bordered" id="_dataTable" width="100%" cellspacing="0">
                         <thead>
-                            <tr>
-                                <th width="40">ID</th>
-                                <th>用户邮箱</th>
-                                <th>IP</th>
-                                <th>代理地址:端口:用户名:密码</th>
-                                <th>机器:端口</th>
-                                <th>国家 - 州/省 - 城市</th>
-                                <th width="80">网络类型</th>
-                                <th>创建时间</th>
-                                <th width="140">状态</th>
-                            </tr>
+                        <tr>
+                            <th width="40">ID</th>
+                            <th>用户邮箱</th>
+                            <th>IP</th>
+                            <th>代理地址:端口:用户名:密码</th>
+                            <th>机器:端口</th>
+                            <th>国家 - 州/省 - 城市</th>
+                            <th width="80">网络类型</th>
+                            <th>创建时间</th>
+                            <th width="140">状态</th>
+                        </tr>
                         </thead>
                         <tbody></tbody>
                     </table>
@@ -58,12 +59,12 @@
 <script>
     let _cookies_str = document.cookie;   // 获取cookie
     let login_token = _cookies_str.split("login_token=")[1].split(";")[0]    //在cookie中得到 login_token
-    let data_table =  $('#_dataTable').DataTable({
+    let data_table = $('#_dataTable').DataTable({
         "columns": [
-            null, {"orderable":false}, {"orderable":false}, {"orderable":false}, null, null, null, null, {"orderable":false}
+            null, {"orderable": false}, {"orderable": false}, {"orderable": false}, null, null, null, null, {"orderable": false}
         ],
-        "order": [[ 7, 'desc' ]],
-        "language":{
+        "order": [[7, 'desc']],
+        "language": {
             "sProcessing": "处理中...",
             "sLengthMenu": "显示 _MENU_ 项结果",
             "sSearch": "搜索:",
@@ -80,7 +81,8 @@
     });
 
     let before_date = new Date();
-    let after_date = new Date(before_date.getFullYear(), before_date.getMonth() - 1, before_date.getDate());
+    // let after_date = new Date(before_date.getFullYear(), before_date.getMonth() - 1, before_date.getDate());  // 默认显示1个月内
+    let after_date = new Date(nowdate - 7 * 24 * 3600 * 1000);    // 默认显示7天内
 
     console.log(before_date)
     console.log(after_date)
@@ -113,7 +115,7 @@
 
     function loadUsage() {
         let after_ts = new Date(after_date.getFullYear(), after_date.getMonth(), after_date.getDate(), 0, 0, 0).getTime()
-        let before_ts = new Date(before_date.getFullYear(), before_date.getMonth(), before_date.getDate(), 24,0,0).getTime()
+        let before_ts = new Date(before_date.getFullYear(), before_date.getMonth(), before_date.getDate(), 24, 0, 0).getTime()
         axios.get("/api/user_token/dynamic?after=" + parseInt(after_ts / 1000) + "&before=" + parseInt(before_ts / 1000),
             {headers: {token: login_token}}
         ).then(res => {
@@ -124,7 +126,7 @@
                 let rows_data = [];
                 res.data.data.usages.forEach(item => {
                     let machine = machines[item.pm_id];
-                    let machine_port = " (" + item.pm_id + ") : " +  item.forward_port;
+                    let machine_port = " (" + item.pm_id + ") : " + item.forward_port;
                     if (typeof machine !== "undefined") {
                         machine_port = machine['supplier'] + machine_port;
                     }
@@ -136,33 +138,33 @@
                     // let create_date = new Date(item.created_on * 1000).toLocaleString().replace(/:\d{1,2}$/,' ');
                     let create_date = formatDate(item.created_on * 1000)
                     let area_str = "";
-                    if (item.country_name != null){
+                    if (item.country_name != null) {
                         area_str += item.country_name + "(" + item.country_code + ")";
-                        if (item.state_name != null){
+                        if (item.state_name != null) {
                             area_str += "-" + item.state_name + "(" + item.state_code + ")";
-                            if (item.city_name != null){
+                            if (item.city_name != null) {
                                 area_str += "-" + item.city_name;
                             }
                         }
                     }
                     let state_str = "正常";
                     let state_color = "green";
-                    if (item.expired === 1){
+                    if (item.expired === 1) {
                         state_str = "已过期";
                         state_color = "red"
                     } else if (item.status === 0) {
                         state_str = "不支持该地区";
                         state_color = "red";
-                    } else if (item.health === 0 || item.online === 0){
+                    } else if (item.health === 0 || item.online === 0) {
                         state_str = "不健康";
                         state_color = "orange";
                     }
                     let stop_time = Number(item.proxy_modified_on);
-                    if(state_str === "正常"){
+                    if (state_str === "正常") {
                         stop_time = parseInt(new Date().getTime() / 1000);
                     }
                     let health_elapsed_str = formatSecond(stop_time - Number(item.proxy_created_on))
-                    if (item.refund){
+                    if (item.refund) {
                         health_elapsed_str += " <span style='color: gray; font-size: small;'>(已退款)</span>"
                     }
                     let state_data = "expired=" + item.expired + ";status=" + item.status + ";health=" + item.health + ";online=" + item.online
