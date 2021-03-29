@@ -31,7 +31,7 @@ class MachineApiHandler(WebBaseHandler):
         (forward_port_start, forward_port_end) = (5001, 5100) if machine_supplier == "911" else (0, 0)
         vm_name, public_ip = (db.redis.hget(f"winserver_{ip_address}", "name"),
                               db.redis.hget(f"winserver_{ip_address}", "public_ip"))
-        vm_name, public_ip = vm_name if vm_name else "", public_ip if public_ip else ""
+        vm_name, public_ip = vm_name.decode("utf-8") if vm_name else "", public_ip.decode("utf-8") if public_ip else ""
         res_id = add_machine(big_int_ip_address, is_linux=machine_system.lower() != "windows",
                              supplier_id=supplier['id'], public_ip=public_ip, vm_name=vm_name,
                              forward_port_start=forward_port_start, forward_port_end=forward_port_end)

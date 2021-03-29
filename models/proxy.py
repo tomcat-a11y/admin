@@ -266,14 +266,14 @@ def get_911_proxy_error_by_country():
 def get_static_proxies_total() -> int:
     return db.mysql.get("""
         SELECT COUNT(1) FROM t_proxy_ips 
-        WHERE deleted_on = 0 AND port = 0 AND username != '' AND status = 1 AND online = 1
+        WHERE deleted_on = 0 AND port = 0 AND username != '' AND status = 1
     """)['COUNT(1)']
 
 
 def get_healthy_static_proxies_total() -> int:
     return db.mysql.get("""
-        SELECT COUNT(1) FROM t_proxy_ips 
-        WHERE deleted_on = 0 AND port = 0 AND username != '' AND status = 1 AND online = 1 AND health =1
+        SELECT COUNT(1) FROM t_proxy_ips WHERE deleted_on = 0 AND port = 0 AND username != '' 
+        AND status = 1 AND online = 1 AND health =1 AND country_id > 0
     """)['COUNT(1)']
 
 ###### 静态代理相关 end ######
