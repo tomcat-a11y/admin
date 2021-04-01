@@ -60,14 +60,14 @@ def set_ip_order(uid: int, type: str, currency_type: str, currency: int, receive
 
 
 def get_all_ip_order() -> list:
-    return db.mysql.query("SELECT orderid, t_ip_orders.created_on, email, t_ip_orders.type, currency_type, "
-                          "t_ip_orders.currency, pay_order, amount, balance, is_inner, note, en_note, text "
-                          "FROM t_ip_orders LEFT JOIN t_users ON t_users.uid = t_ip_orders.uid "
-                          "LEFT JOIN t_payways ON t_payways.payway = t_ip_orders.payway "
-                          "WHERE t_ip_orders.deleted_on = 0 AND status > 0 AND valid = 1 "
-                          "AND t_ip_orders.payway LIKE 'charge%%'  ORDER BY orderid DESC")
-                          # "AND t_ip_orders.payway != 'buy' AND t_ip_orders.payway != 'refund' ORDER BY orderid DESC")
-                          # "AND t_ip_orders.payway != 'refund' AND (t_ip_orders.type = '+' OR is_inner = 1)")
+    return db.mysql.query("""
+        SELECT orderid, t_ip_orders.created_on, email, t_ip_orders.type, currency_type, t_ip_orders.currency, 
+        pay_order, amount, balance, is_inner, note, en_note, text FROM t_ip_orders 
+        LEFT JOIN t_users ON t_users.uid = t_ip_orders.uid 
+        LEFT JOIN t_payways ON t_payways.payway = t_ip_orders.payway 
+        WHERE t_ip_orders.deleted_on = 0 AND status > 0 AND valid = 1 AND t_ip_orders.currency_type != '' 
+        AND t_ip_orders.payway != 'new user'  ORDER BY orderid DESC
+    """)
 
 
 def get_amount_record() -> dict:

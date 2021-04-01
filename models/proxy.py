@@ -185,9 +185,11 @@ def get_machine_using_forward_port(machine_id: int) -> list:
 def get_24h_summary(time_zone_offset:int=0) -> dict:
     hour, now = 24, datetime.now(pytz.timezone('Etc/GMT+0')) - relativedelta(minutes=time_zone_offset)
     before_24h_dict = {(now + relativedelta(hours=-i)).strftime('%Y-%m-%d %H'): 0 for i in range(hour + 1)}
-    group = db.mysql.query("SELECT FROM_UNIXTIME(created_on - %s,'%%Y-%%m-%%d %%H') AS date_h, COUNT(*) AS num FROM t_user_tokens "
-                           "WHERE deleted_on = 0 AND FROM_UNIXTIME(created_on - %s,'%%Y-%%m-%%d %%H') >= CAST(%s as datetime)"
-                           "GROUP BY FROM_UNIXTIME(created_on - %s,'%%Y-%%m-%%d %%H');", time_zone_offset * 60, time_zone_offset * 60, (now + relativedelta(hours=-hour-1)).strftime('%Y-%m-%d %H:%M:%S'), time_zone_offset * 60)
+    group = db.mysql.query("""
+        SELECT FROM_UNIXTIME(created_on - %s,'%%Y-%%m-%%d %%H') AS date_h, COUNT(*) AS num FROM t_user_tokens 
+        WHERE deleted_on = 0 AND is_static = 0 AND FROM_UNIXTIME(created_on - %s,'%%Y-%%m-%%d %%H') >= CAST(%s as datetime)
+        GROUP BY FROM_UNIXTIME(created_on - %s,'%%Y-%%m-%%d %%H');
+    """, time_zone_offset * 60, time_zone_offset * 60, (now + relativedelta(hours=-hour-1)).strftime('%Y-%m-%d %H:%M:%S'), time_zone_offset * 60)
     for g in group:
         before_24h_dict[g['date_h']] = g['num']
     return before_24h_dict
@@ -196,9 +198,11 @@ def get_24h_summary(time_zone_offset:int=0) -> dict:
 def get_30day_summary(time_zone_offset:int=0) -> dict:
     day, today = 30,  (datetime.now(pytz.timezone('Etc/GMT+0')) - relativedelta(minutes=time_zone_offset)).date()   #date.today()
     before_30day_dict = {date.isoformat(today + relativedelta(days=-i)): 0 for i in range(day + 1)}
-    group = db.mysql.query("SELECT FROM_UNIXTIME(created_on - %s,'%%Y-%%m-%%d') AS date, COUNT(*) AS num FROM t_user_tokens "
-                           "WHERE deleted_on = 0 AND FROM_UNIXTIME(created_on - %s,'%%Y-%%m-%%d') >= DATE(%s) "
-                           "GROUP BY FROM_UNIXTIME(created_on - %s,'%%Y-%%m-%%d');", time_zone_offset * 60, time_zone_offset * 60, date.isoformat(today + relativedelta(days=-day-1)), time_zone_offset * 60)
+    group = db.mysql.query("""
+        SELECT FROM_UNIXTIME(created_on - %s,'%%Y-%%m-%%d') AS date, COUNT(*) AS num FROM t_user_tokens
+        WHERE deleted_on = 0 AND is_static = 0 AND FROM_UNIXTIME(created_on - %s,'%%Y-%%m-%%d') >= DATE(%s)
+        GROUP BY FROM_UNIXTIME(created_on - %s,'%%Y-%%m-%%d');
+    """, time_zone_offset * 60, time_zone_offset * 60, date.isoformat(today + relativedelta(days=-day-1)), time_zone_offset * 60)
     for g in group:
         before_30day_dict[g['date']] = g['num']
     return before_30day_dict
@@ -226,9 +230,9 @@ def get_24h_911_proxy_error_summary(time_zone_offset:int=0):
     before_24h_dict = {(now + relativedelta(hours=-i)).strftime('%Y-%m-%d %H'): 0 for i in range(hour + 1)}
     before_24h_refund_dict = deepcopy(before_24h_dict)
     group = db.mysql.query("""
-     SELECT FROM_UNIXTIME(created_on - %s,'%%Y-%%m-%%d %%H') AS date_h, refund, COUNT(1) AS num FROM t_user_tokens 
-     WHERE deleted_on = 0 AND FROM_UNIXTIME(created_on - %s,'%%Y-%%m-%%d %%H') >= CAST(%s as datetime) 
-     GROUP BY FROM_UNIXTIME(created_on - %s,'%%Y-%%m-%%d %%H'), refund;
+        SELECT FROM_UNIXTIME(created_on - %s,'%%Y-%%m-%%d %%H') AS date_h, refund, COUNT(1) AS num FROM t_user_tokens 
+        WHERE deleted_on = 0 AND is_static = 0 AND FROM_UNIXTIME(created_on - %s,'%%Y-%%m-%%d %%H') >= CAST(%s as datetime) 
+        GROUP BY FROM_UNIXTIME(created_on - %s,'%%Y-%%m-%%d %%H'), refund;
     """, time_zone_offset * 60, time_zone_offset * 60, (now + relativedelta(hours=-hour-1)).strftime('%Y-%m-%d %H:%M:%S'), time_zone_offset * 60)
     for g in group:
         if g['refund']:
@@ -245,7 +249,7 @@ def get_911_proxy_error_by_country():
     LEFT JOIN t_proxy_ips ON t_user_tokens.pi_id = t_proxy_ips.id
     LEFT JOIN t_geo_country ON t_proxy_ips.country_id = t_geo_country.id
     WHERE t_user_tokens.deleted_on = 0 AND port != 0 AND t_geo_country.code is not null 
-    AND t_user_tokens.created_on >= %s
+    AND t_user_tokens.created_on >= %s AND is_static = 0
     GROUP BY country_id, refund ORDER BY t_proxy_ips.country_id
     """, t)
     country_dict, refund_country_dict  = {}, {}
@@ -275,5 +279,33 @@ def get_healthy_static_proxies_total() -> int:
         SELECT COUNT(1) FROM t_proxy_ips WHERE deleted_on = 0 AND port = 0 AND username != '' 
         AND status = 1 AND online = 1 AND health =1 AND country_id > 0
     """)['COUNT(1)']
+
+
+def get_static_proxies_summary() -> dict:
+    data = db.mysql.query("""
+        SELECT t_geo_country.code, health, COUNT(1) FROM t_proxy_ips 
+        LEFT JOIN t_geo_country ON t_geo_country.id = country_id
+        WHERE t_proxy_ips.deleted_on = 0 AND port = 0 AND username != '' AND status = 1 AND online = 1
+        GROUP BY t_geo_country.code, health
+    """)
+    summary = {}
+    for i in data:
+        if i['code'] not in summary:
+            summary[i['code']]  = {'healthy': 0, 'unhealthy': 0}
+        summary[i['code']]['healthy' if i['health'] else 'unhealthy'] = i['COUNT(1)']
+    return summary
+
+
+def get_30day_static_summary(time_zone_offset:int=0) -> dict:
+    day, today = 30,  (datetime.now(pytz.timezone('Etc/GMT+0')) - relativedelta(minutes=time_zone_offset)).date()   #date.today()
+    before_30day_dict = {date.isoformat(today + relativedelta(days=-i)): 0 for i in range(day + 1)}
+    group = db.mysql.query("""
+        SELECT FROM_UNIXTIME(created_on - %s,'%%Y-%%m-%%d') AS date, COUNT(*) AS num, SUM(life_time) AS sum FROM t_user_tokens 
+        WHERE deleted_on = 0 AND is_static = 1 AND FROM_UNIXTIME(created_on - %s,'%%Y-%%m-%%d') >= DATE(%s) 
+        GROUP BY FROM_UNIXTIME(created_on - %s,'%%Y-%%m-%%d');
+    """, time_zone_offset * 60, time_zone_offset * 60, date.isoformat(today + relativedelta(days=-day-1)), time_zone_offset * 60)
+    for g in group:
+        before_30day_dict[g['date']] = {'num': g['num'],'sum': int(g['sum'])}
+    return before_30day_dict
 
 ###### 静态代理相关 end ######

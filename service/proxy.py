@@ -165,6 +165,16 @@ class StaticProxiesRecordApiHandler(WebBaseHandler):
             self.return_success({'recode': recode_data, 'total': len(recode_data)})
         elif _url == "summary":
             self.return_success({'total': get_static_proxies_total(), 'healthy': get_healthy_static_proxies_total()})
+        elif _url == "30d_summary":
+            try:
+                time_zone_offset = int(self.get_argument("time_zone_offset", '0'))
+            except:
+                time_zone_offset = 0
+            summary = get_30day_static_summary(time_zone_offset)
+            self.return_success({'labels': list(summary.keys())[::-1], 'values': list(summary.values())[::-1]})
+        elif _url == "group":
+            summary = get_static_proxies_summary()
+            self.return_success({'total': len(summary), 'summary': summary})
         else:
             self.send_error(404)
 

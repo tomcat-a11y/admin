@@ -10,7 +10,7 @@
             <div class="col-12">
                 <div class="card mb-4">
                     <div class="card-header">
-                        <i class="fas fa-chart-bar mr-1"></i>
+                        <i class="fa fa-calculator mr-1"></i>
                         静态代理数量
                     </div>
                     <div class="card-body">
@@ -23,11 +23,46 @@
             </div>
         </div>
 
+        <div class="row mb-4">
+            <div class="col-6">
+                <div class="card">
+                    <div class="card-header">
+                        <i class="fas fa-chart-bar mr-1"></i>
+                        静态代理30天购买量
+                    </div>
+                    <div class="card-body">
+                        <canvas id="chart30d" width="100%" height="52"></canvas>
+                    </div>
+                </div>
+            </div>
+            <div class="col-6">
+                <div class="card">
+                    <div class="card-header">
+                        <i class="fa fa-table mr-1"></i>
+                        每个国家静态代理数量统计
+                    </div>
+                    <div class="card-body">
+                        <table id="groupStaticProxiesByCountriesTable" class="table table-bordered" style="width: 100%;">
+                            <thead>
+                            <tr>
+                                <th>国家缩写</th>
+                                <th>总共</th>
+                                <th>健康</th>
+                                <th>不健康</th>
+                            </tr>
+                            </thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
         <div class="row">
             <div class="col-6">
                 <div class="card mb-4">
                     <div class="card-header">
-                        <i class="fas fa-chart-bar mr-1"></i>
+                        <i class="fa fa-table mr-1"></i>
                         静态代理扫描记录
                     </div>
                     <div class="card-body">
@@ -48,7 +83,7 @@
             <div class="col-6">
                 <div class="card mb-4">
                     <div class="card-header">
-                        <i class="fas fa-chart-bar mr-1"></i>
+                        <i class="fa fa-table mr-1"></i>
                         静态代理上传记录
                     </div>
                     <div class="card-body">
@@ -75,8 +110,34 @@
     let _cookies_str = document.cookie;   // 获取cookie
     let login_token = _cookies_str.split("login_token=")[1].split(";")[0]    //在cookie中得到 login_token
 
+    Chart.defaults.global.defaultFontFamily = '-apple-system,system-ui,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif';
+    Chart.defaults.global.defaultFontColor = '#292b2c';
+    var ctx30d = document.getElementById("chart30d");
+
+    const group_static_proxies_by_countries_table = $('#groupStaticProxiesByCountriesTable').DataTable({
+        "order": [[ 2, 'desc' ]],
+        "aLengthMenu": [5, 10, 25, 50],
+        "iDisplayLength": 5,
+        "language":{
+            "sProcessing": "处理中...",
+            "sLengthMenu": "显示 _MENU_ 项结果",
+            "sSearch": "搜索:",
+            "sInfo": "显示  第 _START_ 至 _END_ 项结果，共 _TOTAL_ 项",
+            "sInfoEmpty": "显示  第 0 至 0 项结果，共 0 项",
+            "sZeroRecords": "没有匹配结果",
+            "oPaginate": {
+                "sFirst": "首页",
+                "sPrevious": "上一页",
+                "sNext": "下一页",
+                "sLast": "末页"
+            },
+        }
+    })
+
     const scan_static_proxies_table = $('#scanStaticProxiesRecordTable').DataTable({
         "order": [[ 0, 'desc' ]],
+        "aLengthMenu": [5, 10, 25, 50],
+        "iDisplayLength": 5,
         "language":{
             "sProcessing": "处理中...",
             "sLengthMenu": "显示 _MENU_ 项结果",
@@ -95,6 +156,8 @@
 
     const upload_static_proxies_table = $('#uploadStaticProxiesRecordTable').DataTable({
         "order": [[ 0, 'desc' ]],
+        "aLengthMenu": [5, 10, 25, 50],
+        "iDisplayLength": 5,
         "language":{
             "sProcessing": "处理中...",
             "sLengthMenu": "显示 _MENU_ 项结果",
@@ -111,17 +174,105 @@
         }
     })
 
-
+    load30dSummary();
     loadScanStaticProxiesRecordData();
+    loadGroupStaticProxiesData();
     loadUploadStaticProxiesRecordData();
     loadStaticProxiesSummary();
-
 
     function loadStaticProxiesSummary() {
         axios.get("/api/record/proxy/static/summary", {headers: {token: login_token}}).then( res => {
             if (res.data.code === 0){
                 document.getElementById("staticProxiesTotal").innerText = res.data.data.total;
                 document.getElementById("staticProxiesHealthyTotal").innerText = res.data.data.healthy;
+            } else {
+                console.log(res.data.msg)
+            }
+        }).catch( err => {
+            console.log(err)
+        })
+    }
+
+    function load30dSummary() {
+        let time_zone_offset = new Date().getTimezoneOffset().toString();
+        axios.get("/api/record/proxy/static/30d_summary?time_zone_offset=" + time_zone_offset, {
+            headers: {token: login_token}
+        }).then(res => {
+            console.log(res);
+            if(res.data.code === 0) {
+                draw30dChart(res.data.data.labels, res.data.data.values);
+            } else {
+                console.log(res.data.msg);
+            }
+        }).catch( err => {
+            console.log(err);
+        })
+    }
+
+    function draw30dChart(labels, values) {
+        var chart30d = new Chart(ctx30d, {
+            type: 'line',
+            data: {
+                labels: labels,
+                scaleGridLineWidth:2,
+                datasets: [{
+                    label: "个数",
+                    backgroundColor: "rgba(2,117,216,0.2)",
+                    borderColor: "rgba(2,117,216,1)",
+                    data: values.map(v => v['num']),
+                }, {
+                    label: "天数",
+                    backgroundColor: "rgba(216,120,2,0.2)",
+                    borderColor: "rgba(216,120,2,1)",
+                    data: values.map(v => v['sum']),
+                }],
+            },
+            options: {
+                scales: {
+                    xAxes: [{
+                        gridLines: {
+                            display: false   // 不显示背景竖线
+                        },
+                        // ticks: {
+                        //     maxTicksLimit: 6
+                        // }
+                    }],
+                    yAxes: [{
+                        ticks: {
+                            // stepSize: 1,
+                            beginAtZero: true,
+                        },
+                        gridLines: {
+                            display: true    // 显示背景横行
+                        }
+                    }],
+                },
+                legend: {
+                    display: false   // 不显示每个颜色代表什么
+                }
+            }
+        });
+    }
+
+
+    function loadGroupStaticProxiesData() {
+        let time_zone_offset = new Date().getTimezoneOffset().toString();
+        axios.get("/api/record/proxy/static/group?time_zone_offset=" + time_zone_offset, {
+            headers: {token: login_token}
+        }).then( res => {
+            console.log(res.data.data.summary);
+            if (res.data.code === 0){
+                let rows_data = Object.keys(res.data.data.summary).map(item => {
+                    return [
+                        item == "null" ? "获取不到国家" : item,
+                        res.data.data.summary[item]['healthy'] + res.data.data.summary[item]['unhealthy'],
+                        res.data.data.summary[item]['healthy'],
+                        res.data.data.summary[item]['unhealthy']
+                    ]
+                })
+                console.log(rows_data)
+                group_static_proxies_by_countries_table.clear();
+                group_static_proxies_by_countries_table.rows.add(rows_data).draw();
             } else {
                 console.log(res.data.msg)
             }
