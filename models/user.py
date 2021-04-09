@@ -23,7 +23,7 @@ def get_admin_by_email(email:str) -> dict:
 def add_admin(email:str, salt:str="") -> bool:
     t = int(time.time())
     try:
-        db.mysql.execute("INSERT INTO t_admins (eamil, created_on, salt) VALUES (%s, %s, %s)", email, t, salt)
+        db.mysql.execute("INSERT INTO t_admins (email, created_on, salt) VALUES (%s, %s, %s)", email, t, salt)
         return True
     except:
         return False
