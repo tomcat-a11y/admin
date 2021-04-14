@@ -23,7 +23,7 @@ def get_admin_by_email(email:str) -> dict:
 def add_admin(email:str, salt:str="") -> bool:
     t = int(time.time())
     try:
-        db.mysql.execute("INSERT INTO t_admins (eamil, created_on, salt) VALUES (%s, %s, %s)", email, t, salt)
+        db.mysql.execute("INSERT INTO t_admins (email, created_on, salt) VALUES (%s, %s, %s)", email, t, salt)
         return True
     except:
         return False
@@ -68,6 +68,7 @@ def get_admin_role_by_aid(aid: int) -> dict:
     return db.mysql.get("SELECT aid, t_admins_role.id FROM t_admins "
                         "LEFT JOIN t_admins_role ON t_admins_role.id = t_admins.role "
                         "WHERE t_admins.deleted_on = 0 AND t_admins_role.deleted_on = 0 AND t_admins.aid = %s", aid)
+
 
 def get_role_by_id(role_id: int) -> dict:
     return db.mysql.get("SELECT * FROM t_admins_role WHERE id = %s AND deleted_on = 0 ", role_id)

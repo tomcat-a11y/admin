@@ -1,0 +1,241 @@
+<main>
+    <div class="container-fluid">
+        <h1 class="mt-4">辅助工具</h1>
+        <ol class="breadcrumb mb-4">
+            <li class="breadcrumb-item"><a href="/index">Proxy302</a></li>
+            <li class="breadcrumb-item active">辅助工具</li>
+        </ol>
+        <div>
+            <div class="alert alert-danger alert-dismissible" role="alert" id="errTipBox" hidden>
+                <button type="button" class="close" style="outline: none;" onclick="document.getElementById('errTipBox').hidden = true;"><span>&times;</span></button>
+                <span id="errTip">...</span>
+            </div>
+            <div class="alert alert-success alert-dismissible" role="alert" id="sucTipBox" hidden>
+                <button type="button" class="close" style="outline: none;" onclick="document.getElementById('sucTipBox').hidden = true;"><span>&times;</span></button>
+                <span id="sucTip"></span>
+            </div>
+        </div>
+
+        <div class="card mb-4">
+            <div class="card-header">
+                <i class="fa fa-wrench"></i>
+                代理可用性测试
+            </div>
+            <div class="card-body">
+                <div class="row mr-2 ml-2">
+                    <div class="col-6">
+                        <div class="row mb-2">
+                            <div class="col-1">
+                                <label for="inputUrl">Url:</label>
+                            </div>
+                            <div class="col-10">
+                                <input type="text" id="inputUrl" style="width: 100%">
+                            </div>
+                        </div>
+                        <div class="row mb-2">
+                            <div class="col-1"></div>
+                            <div class="col-10">
+                                <div>
+                                    <div class="form-check form-check-inline">
+                                        <input class="form-check-input" type="radio" checked name="testUrl" id="custom_url" value="option1" onclick="document.getElementById('inputUrl').value = ''">
+                                        <label class="form-check-label" for="custom_url">custom</label>
+                                    </div>
+                                    <div class="form-check form-check-inline">
+                                        <input class="form-check-input" type="radio" name="testUrl" id="ipinfo_url" value="option1"  onclick="document.getElementById('inputUrl').value = 'https://ipinfo.io/json'">
+                                        <label class="form-check-label" for="ipinfo_url">ipinfo</label>
+                                    </div>
+                                    <div class="form-check form-check-inline">
+                                        <input class="form-check-input" type="radio" name="testUrl" id="ipip_url" value="option1"  onclick="document.getElementById('inputUrl').value = 'http://myip.ipip.net/'">
+                                        <label class="form-check-label" for="ipip_url">ipip</label>
+                                    </div>
+                                    <div class="form-check form-check-inline">
+                                        <input class="form-check-input" type="radio" name="testUrl" id="google_url" value="option1"  onclick="document.getElementById('inputUrl').value = 'https://www.google.com/'">
+                                        <label class="form-check-label" for="google_url">google</label>
+                                    </div>
+                                    <div class="form-check form-check-inline">
+                                        <input class="form-check-input" type="radio" name="testUrl" id="8888_url" value="option1"  onclick="document.getElementById('inputUrl').value = 'http://8.8.8.8'">
+                                        <label class="form-check-label" for="8888_url">8.8.8.8</label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row mb-2">
+                            <div class="col-1">
+                                <label for="inputProxy">Proxy:</label>
+                            </div>
+                            <div class="col-10">
+                                <input type="text" id="inputProxy" style="width: 100%">
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-1">
+                                <label for="selectMethod">Method:</label>
+                            </div>
+                            <div class="col-2">
+                                <select id="selectMethod">
+                                    <option>GET</option>
+                                    <option>POST</option>
+                                </select>
+                            </div>
+                            <div class="col-1">
+                                <label for="selectProtocol">Protocol:</label>
+                            </div>
+                            <div class="col-2">
+                                <select id="selectProtocol">
+                                    <option>SOCKS5</option>
+                                    <option>HTTP</option>
+                                </select>
+                            </div>
+                            <div class="col-3"></div>
+                            <div class="col-2 ">
+                                <button class="btn btn-primary btn-sm" type="button" style="width: 100%;" onclick="testProxy()">Test</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <div class="row">Result: &nbsp;&nbsp;&nbsp;<span id="showResultCode"></span></div>
+                        <div class="row">
+                            <textarea id="showResult" style="width: 100%; height: 120px;"></textarea>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+<!--        <div class="card mb-4">-->
+<!--            <div class="card-header">-->
+<!--                <i class="fa fa-wrench"></i>-->
+<!--                测试911机器申请代理-->
+<!--            </div>-->
+<!--            <div class="card-body">-->
+<!--            </div>-->
+<!--        </div>-->
+
+        <div class="card mb-4">
+            <div class="card-header">
+                <i class="fa fa-wrench"></i>
+                IP地址格式互换
+            </div>
+            <div class="card-body">
+                <div class="row mr-2 ml-2 mb-3">
+                    <div class="col-2">
+                        <input type="text" id="inputIP" style="width: 100%">
+                    </div>
+                    <div class="col-2 text-right">选择输入的IP的格式：</div>
+                    <div class="col-8">
+                        <button type="button" style="width: 200px" onclick="transformIP(1)">整形IP</button>
+                        <button type="button" style="width: 200px" onclick="transformIP(2)">一般IP地址</button>
+                        <button type="button" style="width: 200px" onclick="transformIP(3)">16进制IP</button>
+                        <button type="button" style="width: 200px" onclick="transformIP(4)">数据库IP表ID</button>
+                    </div>
+                </div>
+                <div class="row mr-2 ml-2">
+                    <div class="col-3">
+                        <label for="inputStrIP">一般IP地址:</label>
+                        <input type="text" id="inputStrIP">
+                    </div>
+                    <div class="col-3">
+                        <label for="inputIntIP">整形IP地址:</label>
+                        <input type="text" id="inputIntIP">
+                    </div>
+                    <div class="col-3">
+                        <label for="inputHexIP">16进制IP地址:</label>
+                        <input type="text" id="inputHexIP">
+                    </div>
+                    <div class="col-3">
+                        <label for="inputDBIPID">数据库IP表ID:</label>
+                        <input type="text" id="inputDBIPID">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<script>
+
+    let _cookies_str = document.cookie;   // 获取cookie
+    console.log(_cookies_str)
+    let login_token = _cookies_str.split("admin_login_token=")[1].split(";")[0]    //在cookie中得到 login_token
+
+
+    function showErrorTip(inner_html) {
+        document.getElementById("sucTipBox").hidden = true;
+        document.getElementById("errTip").innerHTML = inner_html;
+        document.getElementById("errTipBox").hidden = false;
+    }
+
+    function showSucceedTip(inner_html) {
+        document.getElementById("errTipBox").hidden = true;
+        document.getElementById("sucTip").innerHTML = inner_html;
+        document.getElementById("sucTipBox").hidden = false;
+    }
+    
+    function testProxy() {
+        let test_url = document.getElementById("inputUrl").value;
+        let proxy_str = document.getElementById("inputProxy").value;
+        let method = document.getElementById("selectMethod").value;
+        let protocol = document.getElementById("selectProtocol").value;
+        console.log(protocol)
+        let post_data = new URLSearchParams();
+        post_data.append('test_url', test_url)
+        post_data.append('method', method);
+        post_data.append('protocol', protocol);
+        post_data.append('proxy_str', proxy_str);
+        axios.post("/api/test_proxy", post_data, {headers: {token: login_token}}).then(res => {
+            console.log(res);
+            if (res.data.code === 0){
+                document.getElementById("showResultCode").innerText = " status code: " + res.data.data.status_code;
+                if (res.data.data.success){
+                    document.getElementById("showResultCode").style = "color: green;  font-weight: bolder;"
+                } else {
+                    document.getElementById("showResultCode").style = "color: red;  font-weight: bolder;"
+                }
+                document.getElementById("showResult").value = res.data.data.text;
+            } else {
+                console.log(res.data.msg)
+                showErrorTip(res.data.msg)
+            }
+        }).catch(err => {
+            console.log(err)
+            showErrorTip("内部错误")
+        })
+    }
+    
+    function transformIP(ip_type) {
+        let ip_address = document.getElementById("inputIP").value;
+
+        axios.get("/api/transform_ip?ip_address=" + ip_address + "&type=" + ip_type, {
+            headers: {token: login_token}
+        }).then(res => {
+            console.log(res);
+            if (res.data.code === 0){
+                document.getElementById("inputStrIP").value = res.data.data.str;
+                document.getElementById("inputIntIP").value = res.data.data.int;
+                document.getElementById("inputHexIP").value = res.data.data.hex;
+                document.getElementById("inputDBIPID").value = res.data.data.db_id;
+            } else {
+                console.log(res.data.msg)
+                showErrorTip(res.data.msg)
+                document.getElementById("inputStrIP").value = "";
+                document.getElementById("inputIntIP").value = "";
+                document.getElementById("inputHexIP").value = "";
+                document.getElementById("inputDBIPID").value = "";
+            }
+        }).catch(err => {
+            console.log(err)
+            showErrorTip("内部错误")
+            document.getElementById("inputStrIP").value = "";
+            document.getElementById("inputIntIP").value = "";
+            document.getElementById("inputHexIP").value = "";
+            document.getElementById("inputDBIPID").value = "";
+        })
+    }
+
+
+</script>
+
+<style>
+
+
+</style>

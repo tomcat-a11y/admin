@@ -36,6 +36,7 @@ route_pattern = [
     ("/machines/list", MachinesListPageHandler),
     ("/information/admin", InformationPageHandler),
     ("/settings/sell", SellSettingsPageHandler),
+    ("/tools", ToolsPageHandler),
     #content api
     ("/api/clients/(.*)", ClientsApiHandler),
     ("/api/record/charge/(.*)", ChargeRecordApiHandler),
@@ -44,6 +45,8 @@ route_pattern = [
     ("/api/machines/(.*)", MachinesListApiHandler),
     ("/api/setting/sell", SellSettingsApiHandler),
     ("/api/911/summary/(.*)", Refund911ProxySummaryApiHandler),
+    ("/api/test_proxy", TestProxyToolApiHandler),
+    ("/api/transform_ip", IPAddressTransformToolApiHandler),
 
     # other
     ("/index", ClientsListPageHandler),

@@ -1,8 +1,8 @@
 import requests
-
+import re
 import constants
 import ipaddress
-
+import requests
 from models.machine import get_machine_by_id
 from protocols import WebBaseHandler
 from models.ip_order import *
@@ -70,6 +70,13 @@ class InformationPageHandler(WebBaseHandler):
         aid = self.check_login()
         if aid:
             self.render("content/base.html", page="content/information.html", title="个人信息", data={})
+
+
+class ToolsPageHandler(WebBaseHandler):
+    def get(self):
+        aid = self.check_login()
+        if aid:
+            self.render("content/base.html", page="content/tools_page.html", title="辅助工具", data={})
 
 
 class ChargeRecordApiHandler(WebBaseHandler):
@@ -399,3 +406,91 @@ class SellSettingsApiHandler(WebBaseHandler):
         else:
             err = constants.ERR_TOKEN_ERROR
             self.return_error(err)
+
+
+class TestProxyToolApiHandler(WebBaseHandler):
+    def post(self):
+        aid = self.check_header()
+        if not aid:
+            self.return_error(constants.ERR_TOKEN_ERROR)
+            return
+        test_url = self.get_argument("test_url", "")
+        if not test_url:
+            self.return_error(constants.ERR_ARGUMENT_MISSING, ": 测试地址")
+            return
+        method = self.get_argument("method", "GET").upper()
+        if method not in ("GET", "POST"):
+            self.return_error(constants.ERR_ARGUMENT_TYPE, ": 请求方式只支持POST和GET")
+            return
+        protocol = self.get_argument("protocol", "").lower() or self.get_argument("network", "").lower()
+        if protocol in ('socks', 'socks5', 'socket'):
+            protocol_str = "socks5://"
+        elif protocol in ('http', 'https'):
+            protocol_str = "http://"
+        else:
+            self.return_error(constants.ERR_ARGUMENT_TYPE, ": 协议类型")
+            return
+        proxy_str = self.get_argument("proxy_str", None)
+        if proxy_str is None:
+            self.return_error(constants.ERR_ARGUMENT_MISSING, ": 代理")
+            return
+        if proxy_str.startswith("http://") or proxy_str.startswith("socks5://"):
+            proxy_str = proxy_str.split("://")[-1]
+        # 判断代理是否正确
+        if len(proxy_str.split(":")) == 4:
+            p = proxy_str.split(":")
+            proxy_str = p[2] + ":" + p[3] + "@" + p[0] + ":" + p[1]
+            proxies = {'http': protocol_str + proxy_str, 'https': protocol_str + proxy_str}
+        elif bool(re.match("((.+):(.+)@)?([0-9a-zA-Z\.]+):([0-9]+)", proxy_str)):
+            proxies = {'http': protocol_str + proxy_str, 'https': protocol_str + proxy_str}
+        else:
+            self.return_error(constants.ERR_ARGUMENT_TYPE, ": 代理")
+            return
+        log.info(proxies)
+        if method == "POST":
+            resp = requests.post(url=test_url, proxies=proxies, timeout=10)
+        else:
+            resp = requests.get(url=test_url, proxies=proxies, timeout=10)
+        self.return_success({'status_code': resp.status_code, 'success': resp.status_code // 100 == 2, 'text': resp.text})
+
+
+
+class IPAddressTransformToolApiHandler(WebBaseHandler):
+    def get(self):
+        aid = self.check_header()
+        if not aid:
+            self.return_error(constants.ERR_TOKEN_ERROR)
+            return
+        ip_address, ip_type = self.get_argument("ip_address", ""), self.get_argument("type", "0")
+        if not ip_address:
+            self.return_error(constants.ERR_ARGUMENT_MISSING, ": IP地址")
+            return
+        if ip_type == "1" or ip_type == "2":    # 一般IP地址  或者   整形IP地址
+            try:
+                ip_address = ipaddress.ip_address(ip_address)
+                ip_obj = get_ip_by_ip_addr(ip_address)
+                self.return_success({'str': str(ip_address), 'int': str(int(ip_address)),
+                                     'hex': hex(int(ip_address)).upper().replace("0X", ""),
+                                     'db_id': str(ip_obj['id']) if ip_obj else ""})
+            except:
+                self.return_error(constants.ERR_ARGUMENT_TYPE, ": IP地址")
+        elif ip_type == "3":                    # 十六进制ip
+            try:
+                ip_address = ipaddress.ip_address(int(ip_address, 16))
+                ip_obj = get_ip_by_ip_addr(ip_address)
+                self.return_success({'str': str(ip_address), 'int': str(int(ip_address)),
+                                     'hex': hex(int(ip_address)).upper().replace("0X", ""),
+                                     'db_id': str(ip_obj['id']) if ip_obj else ""})
+            except:
+                self.return_error(constants.ERR_ARGUMENT_TYPE, ": IP地址")
+        elif ip_type == "4":
+            ip_obj = get_ip_by_id(int(ip_address))
+            if not ip_obj:
+                self.return_success({'str': "", 'int': "", 'hex': "", 'db_id': ""})
+                return
+            ip_address = ipaddress.ip_address(ip_obj['ip_addr'])
+            self.return_success({'str': str(ip_address), 'int': str(int(ip_address)),
+                                 'hex': hex(int(ip_address)).upper().replace("0X", ""),
+                                 'db_id': str(ip_obj['id'])})
+        else:
+            self.return_error(constants.ERR_ARGUMENT_TYPE, ": IP类型")

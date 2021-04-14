@@ -1,6 +1,7 @@
 import os
 import time
 import pytz
+import ipaddress
 from datetime import datetime, date
 from dateutil.relativedelta import relativedelta
 import traceback
@@ -10,6 +11,16 @@ from copy import deepcopy
 from utils import loggers
 
 log = loggers.use("service_proxy.log", os.path.join(constants.BASE_DIR, "log/service_proxy.log"))
+
+
+def get_ip_by_id(ip_id:int) -> dict:
+    return db.mysql.get(""" SELECT id, ip_addr FROM t_ips WHERE id = %s """, ip_id)
+
+
+def get_ip_by_ip_addr(ip_addr) -> dict:
+    ip_addr = ipaddress.ip_address(ip_addr)
+    return db.mysql.get(""" SELECT id, ip_addr FROM t_ips WHERE ip_addr = %s LIMIT 1 """, int(ip_addr))
+
 
 def get_user_token_by_username_and_password(username:str, password:str) -> dict:
     return db.mysql.get("SELECT t_user_tokens.created_on, pi_id, ip_addr, pm_id,  "
