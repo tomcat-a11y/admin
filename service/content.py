@@ -447,11 +447,17 @@ class TestProxyToolApiHandler(WebBaseHandler):
             self.return_error(constants.ERR_ARGUMENT_TYPE, ": 代理")
             return
         log.info(proxies)
-        if method == "POST":
-            resp = requests.post(url=test_url, proxies=proxies, timeout=10)
-        else:
-            resp = requests.get(url=test_url, proxies=proxies, timeout=10)
-        self.return_success({'status_code': resp.status_code, 'success': resp.status_code // 100 == 2, 'text': resp.text})
+        try:
+            if method == "POST":
+                resp = requests.post(url=test_url, proxies=proxies, timeout=10)
+            else:
+                resp = requests.get(url=test_url, proxies=proxies, timeout=10)
+            self.return_success(
+                {'status_code': resp.status_code, 'success': resp.status_code // 100 == 2, 'text': resp.text})
+        except Exception as e:
+            self.return_success(
+                {'status_code': 500, 'success': False, 'text': str(e)})
+
 
 
 
