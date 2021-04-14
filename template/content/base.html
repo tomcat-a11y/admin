@@ -161,24 +161,24 @@
     document.getElementById("userName").innerHTML = user_name;
 
     (function collapseInit() {
-        let collapse1 = $("#collapseLayouts");
-        // let collapse2 = $("#collapse2Layouts");
+        let collapse1 = $("#collapse1Layouts");
+        let collapse2 = $("#collapse2Layouts");
         if (sessionStorage.getItem("collapse1") === "show") {
             collapse1.addClass("show")
         }
-        // if (sessionStorage.getItem("collapse2") === "show"){
-        //     collapse2.addClass("show")
-        // }
+        if (sessionStorage.getItem("collapse2") === "show"){
+            collapse2.addClass("show")
+        }
         collapse1.on("show.bs.collapse", () => {
             sessionStorage.setItem("collapse1", "show");
         }).on("hide.bs.collapse", () => {
             sessionStorage.setItem("collapse1", "hide");
         })
-        // collapse2.on("show.bs.collapse", ()=>{
-        //     sessionStorage.setItem("collapse2", "show");
-        // }).on("hide.bs.collapse", ()=>{
-        //     sessionStorage.setItem("collapse2", "hide");
-        // })
+        collapse2.on("show.bs.collapse", ()=>{
+            sessionStorage.setItem("collapse2", "show");
+        }).on("hide.bs.collapse", ()=>{
+            sessionStorage.setItem("collapse2", "hide");
+        })
     })();
 
 
