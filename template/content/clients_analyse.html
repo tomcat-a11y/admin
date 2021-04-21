@@ -101,17 +101,17 @@
         total = parseInt(total)
         num = parseInt(num)
         if (num == -1) {
-            return "<div class='num'></div><br><div class='rate'></div>"
+            return "<div class='num'></div><div class='rate'></div>"
         } else if (total == 0) {
-            return "<div class='num'>0</div>" + "<br>" + "<div class='rate'>0%</div>"
+            return "<div class='num'>0</div><div class='rate'>0%</div>"
         }else {
-            return "<div class='num'>" + num + "</div>" + "<br>" + "<div class='rate'>" + (total / num * 100).toFixed(2) + "%</div>"
+            return "<div class='num'>" + num + "</div><div class='rate'>" + (nun / total * 100).toFixed(2) + "%</div>"
         }
     }
 
     function loadDayLoginRetentionRate() {
         let time_zone_offset = new Date().getTimezoneOffset().toString();
-        axios.get("/api/clients_login_retention_rate/day?day=" + 7 + "&time_zone_offset=" + time_zone_offset,
+        axios.get("/api/clients_login_retention_rate/day?num=" + 7 + "&time_zone_offset=" + time_zone_offset,
             {headers: {token: login_token}}).then(res => {
             console.log(res)
             if (res.data.code === 0) {
@@ -120,15 +120,15 @@
                 let rows_data = Object.keys(data).map(key => {
                     if (key === "sum") {
                         return [
-                            "<div class='num sum'>" + key + "</div>",
+                            "<div class='num sum'>访问全部用户</div>",
                             "<div class='num sum'>" + parseInt(data[key]['total']) + "</div>",
-                            formatRate(data[key]['total'], data[key][0]),
-                            formatRate(data[key]['total'], data[key][1]),
-                            formatRate(data[key]['total'], data[key][2]),
-                            formatRate(data[key]['total'], data[key][3]),
-                            formatRate(data[key]['total'], data[key][4]),
-                            formatRate(data[key]['total'], data[key][5]),
-                            formatRate(data[key]['total'], data[key][6]),
+                            "<span class='sum'>" + formatRate(data[key]['total'], data[key][0]) + "</span>",
+                            "<span class='sum'>" + formatRate(data[key]['total'], data[key][1]) + "</span>",
+                            "<span class='sum'>" + formatRate(data[key]['total'], data[key][2]) + "</span>",
+                            "<span class='sum'>" + formatRate(data[key]['total'], data[key][3]) + "</span>",
+                            "<span class='sum'>" + formatRate(data[key]['total'], data[key][4]) + "</span>",
+                            "<span class='sum'>" + formatRate(data[key]['total'], data[key][5]) + "</span>",
+                            "<span class='sum'>" + formatRate(data[key]['total'], data[key][6]) + "</span>",
                         ]
                     } else {
                         return [
