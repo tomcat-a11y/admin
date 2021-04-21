@@ -1,5 +1,6 @@
 import pytz
 from datetime import datetime, date
+from dateutil import rrule
 import pandas as pd
 import os
 
@@ -156,5 +157,25 @@ def get_day_retention_rate_by_login(day:int=5, time_zone_offset:int=0) -> dict:
 
 
 def get_month_retention_rate_by_login(month:int=5, time_zone_offset:int=0) -> dict:
-    pass
+    today = (datetime.now(pytz.timezone('Etc/GMT+0')) - relativedelta(minutes=time_zone_offset)).date()  # date.today()
+    d = today - relativedelta(months=month)
+    month_start = date(d.year, d.month, 1)
+    month_list = [date.isoformat(today + relativedelta(months=-i))[:-3] for i in range(month)]
+    df = pd.DataFrame(db.mysql.query("""
+        SELECT DISTINCT t_users.uid, FROM_UNIXTIME(t_users.created_on - %s,'%%Y-%%m') AS register_date,
+        FROM_UNIXTIME(t_user_logs.created_on - %s,'%%Y-%%m') AS login_date FROM t_users
+        RIGHT JOIN t_user_logs ON t_users.uid = t_user_logs.uid
+        WHERE t_users.deleted_on = 0 AND t_user_logs.deleted_on = 0
+        AND FROM_UNIXTIME(t_users.created_on + %s,'%%Y-%%m-%%d') >= DATE(%s)
+    """, time_zone_offset * 60, time_zone_offset * 60, time_zone_offset * 60, date.isoformat(month_start)))
+    if df.empty:
+        return {}
+    df['num'] = df.apply(lambda item: rrule.rrule(rrule.MONTHLY, until=datetime.strptime(item['login_date'], "%Y-%m"),
+                                        dtstart=datetime.strptime(item['register_date'], "%Y-%m")).count(), axis=1)
+    df['ret'] = 1
+    res_df = pd.DataFrame({v: foo(df, len(month_list), v, i + 1) for i, v in enumerate(month_list)}).T
+    sum_df = res_df.sum()
+    sum_df.name = "sum"
+    res_df = res_df.append(sum_df).fillna(-1)[::-1]  # type: pd.DataFrame
+    return res_df.to_dict("index")
 

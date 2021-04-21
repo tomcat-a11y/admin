@@ -48,6 +48,32 @@
                 </div>
             </div>
         </div>
+        <div class="row">
+            <div class="col-12">
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <i class="fa fa-users"></i>
+                        用户5月留存率
+                    </div>
+                    <div class="card-body">
+                        <table class="table table-bordered" id="dataTable2" width="100%" cellspacing="0">
+                        <thead>
+                            <tr>
+                                <th>月份</th>
+                                <th>用户量</th>
+                                <th>当月</th>
+                                <th>次月</th>
+                                <th>2月后</th>
+                                <th>3月后</th>
+                                <th>4月后</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                    </div>
+                </div>
+            </div>
+        </div>
 
     </div>
 </main>
@@ -78,9 +104,31 @@
             },
         }
     });
+    let data_table2 =  $('#dataTable2').DataTable({
+        "ordering": false, // 禁止排序
+        // "order": [[ 4, 'desc' ]],
+        "bFilter": false,    //去掉搜索框方法三：这种方法可以
+        "bLengthChange": false,   //去掉每页显示多少条数据方法
+        "paging": false, // 禁止分页
+        "language":{
+            "sProcessing": "处理中...",
+            "sLengthMenu": "显示 _MENU_ 项结果",
+            "sSearch": "搜索:",
+            "sInfo": "显示  第 _START_ 至 _END_ 项结果，共 _TOTAL_ 项",
+            "sInfoEmpty": "显示  第 0 至 0 项结果，共 0 项",
+            "sZeroRecords": "没有匹配结果",
+            "oPaginate": {
+                "sFirst": "首页",
+                "sPrevious": "上一页",
+                "sNext": "下一页",
+                "sLast": "末页"
+            },
+        }
+    });
 
 
     loadDayLoginRetentionRate();
+    loadMonthLoginRetentionRate()；
 
 
     function showErrorTip(inner_html) {
@@ -141,6 +189,48 @@
                             formatRate(data[key]['total'], data[key][4]),
                             formatRate(data[key]['total'], data[key][5]),
                             formatRate(data[key]['total'], data[key][6]),
+                        ]
+                    }
+                })
+                data_table1.rows.add(rows_data).draw();
+            } else {
+                console.log(err.data.msg)
+                // alertMsg(document.getElementById('errorAlert'), 3000, res.data.msg)
+            }
+        }).catch(err => {
+            // alertMsg(document.getElementById('errorAlert'), 3000, err)
+            console.log(err)
+        })
+    }
+
+    function loadMonthLoginRetentionRate() {
+        let time_zone_offset = new Date().getTimezoneOffset().toString();
+        axios.get("/api/clients_login_retention_rate/month?num=" + 5 + "&time_zone_offset=" + time_zone_offset,
+            {headers: {token: login_token}}).then(res => {
+            console.log(res)
+            if (res.data.code === 0) {
+                data_table1.clear();
+                data = res.data.data;
+                let rows_data = Object.keys(data).map(key => {
+                    if (key === "sum") {
+                        return [
+                            "<div class='num sum'>访问全部用户</div>",
+                            "<div class='num sum'>" + parseInt(data[key]['total']) + "</div>",
+                            "<span class='sum'>" + formatRate(data[key]['total'], data[key][0]) + "</span>",
+                            "<span class='sum'>" + formatRate(data[key]['total'], data[key][1]) + "</span>",
+                            "<span class='sum'>" + formatRate(data[key]['total'], data[key][2]) + "</span>",
+                            "<span class='sum'>" + formatRate(data[key]['total'], data[key][3]) + "</span>",
+                            "<span class='sum'>" + formatRate(data[key]['total'], data[key][4]) + "</span>",
+                        ]
+                    } else {
+                        return [
+                            "<div class='num'>" + key + "</div>",
+                            "<div class='num'>" + parseInt(data[key]['total']) + "</div>",
+                            formatRate(data[key]['total'], data[key][0]),
+                            formatRate(data[key]['total'], data[key][1]),
+                            formatRate(data[key]['total'], data[key][2]),
+                            formatRate(data[key]['total'], data[key][3]),
+                            formatRate(data[key]['total'], data[key][4]),
                         ]
                     }
                 })
