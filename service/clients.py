@@ -169,20 +169,20 @@ class ClientsLoginRetentionRateApiHandler(WebBaseHandler):
                 time_zone_offset = int(self.get_argument("time_zone_offset", '0'))
             except:
                 time_zone_offset = 0
-            day = self.get_argument("num", '5')
-            if not day.isdigit() or int(day) < 1:
+            num = self.get_argument("num", '5')
+            if not num.isdigit() or int(num) < 1:
                 self.return_error(constants.ERR_ARGUMENT_TYPE, "num")
                 return
-            self.return_success(get_day_retention_rate_by_login(day=5, time_zone_offset=time_zone_offset))
+            self.return_success(get_day_retention_rate_by_login(day=int(num), time_zone_offset=time_zone_offset))
         elif _url == "month":
             try:
                 time_zone_offset = int(self.get_argument("time_zone_offset", '0'))
             except:
                 time_zone_offset = 0
-            day = self.get_argument("num", '5')
-            if not day.isdigit() or int(day) < 1:
+            num = self.get_argument("num", '5')
+            if not num.isdigit() or int(num) < 1:
                 self.return_error(constants.ERR_ARGUMENT_TYPE, "num")
                 return
-            self.return_success(get_month_retention_rate_by_login(month=5, time_zone_offset=time_zone_offset))
+            self.return_success(get_month_retention_rate_by_login(month=int(num), time_zone_offset=time_zone_offset))
         else:
             self.send_error(404)
