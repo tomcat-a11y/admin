@@ -123,7 +123,7 @@ def foo(df, day, date, _no=None):
     _no = _no or day
     date_df = df[df['register_date'] == date]
     dic = {'total': date_df.shape[0]}
-    dic.update({i: 0 if i <= _no else None for i in range(day)})
+    dic.update({i: 0 if i < _no else None for i in range(day)})
     se = pd.Series(dic)
     d = df[df['register_date'] == date].pivot(index='uid', columns='num', values='ret').fillna(0).sum()
     d.reset_index('num')

@@ -21,7 +21,7 @@
             </div>
         </div>
         <div class="row">
-            <div class="col-6">
+            <div class="col-12">
                 <div class="card mb-4">
                     <div class="card-header">
                         <i class="fa fa-users"></i>
@@ -101,13 +101,12 @@
         total = parseInt(total)
         num = parseInt(num)
         if (num == -1) {
-            return ""
+            return "<div class='num'></div><br><div class='rate'></div>"
         } else if (total == 0) {
-            return "0%"
+            return "<div class='num'>0</div>" + "<br>" + "<div class='rate'>0%</div>"
         }else {
-            return (total / num * 100).toFixed(2) + "%"
+            return "<div class='num'>" + num + "</div>" + "<br>" + "<div class='rate'>" + (total / num * 100).toFixed(2) + "%</div>"
         }
-
     }
 
     function loadDayLoginRetentionRate() {
@@ -123,25 +122,25 @@
                         return [
                             "<div class='num sum'>" + key + "</div>",
                             "<div class='num sum'>" + parseInt(data[key]['total']) + "</div>",
-                            "<div class='num sum'>" + parseInt(data[key][0]) + "</div>" + "<br>" + "<div class='rate sum'>" + formatRate(data[key]['total'], data[key][0]) + "</div>",
-                            "<div class='num sum'>" + parseInt(data[key][1]) + "</div>" + "<br>" + "<div class='rate sum'>" + formatRate(data[key]['total'], data[key][1]) + "</div>",
-                            "<div class='num sum'>" + parseInt(data[key][2]) + "</div>" + "<br>" + "<div class='rate sum'>" + formatRate(data[key]['total'], data[key][2]) + "</div>",
-                            "<div class='num sum'>" + parseInt(data[key][3]) + "</div>" + "<br>" + "<div class='rate sum'>" + formatRate(data[key]['total'], data[key][3]) + "</div>",
-                            "<div class='num sum'>" + parseInt(data[key][4]) + "</div>" + "<br>" + "<div class='rate sum'>" + formatRate(data[key]['total'], data[key][4]) + "</div>",
-                            "<div class='num sum'>" + parseInt(data[key][5]) + "</div>" + "<br>" + "<div class='rate sum'>" + formatRate(data[key]['total'], data[key][5]) + "</div>",
-                            "<div class='num sum'>" + parseInt(data[key][6]) + "</div>" + "<br>" + "<div class='rate sum'>" + formatRate(data[key]['total'], data[key][6]) + "</div>",
+                            formatRate(data[key]['total'], data[key][0]),
+                            formatRate(data[key]['total'], data[key][1]),
+                            formatRate(data[key]['total'], data[key][2]),
+                            formatRate(data[key]['total'], data[key][3]),
+                            formatRate(data[key]['total'], data[key][4]),
+                            formatRate(data[key]['total'], data[key][5]),
+                            formatRate(data[key]['total'], data[key][6]),
                         ]
                     } else {
                         return [
                             "<div class='num'>" + key + "</div>",
                             "<div class='num'>" + parseInt(data[key]['total']) + "</div>",
-                            "<div class='num'>" + parseInt(data[key][0]) + "</div>" + "<br>" + "<div class='rate'>" + formatRate(data[key]['total'], data[key][0]) + "</div>",
-                            "<div class='num'>" + parseInt(data[key][1]) + "</div>" + "<br>" + "<div class='rate'>" + formatRate(data[key]['total'], data[key][1]) + "</div>",
-                            "<div class='num'>" + parseInt(data[key][2]) + "</div>" + "<br>" + "<div class='rate'>" + formatRate(data[key]['total'], data[key][2]) + "</div>",
-                            "<div class='num'>" + parseInt(data[key][3]) + "</div>" + "<br>" + "<div class='rate'>" + formatRate(data[key]['total'], data[key][3]) + "</div>",
-                            "<div class='num'>" + parseInt(data[key][4]) + "</div>" + "<br>" + "<div class='rate'>" + formatRate(data[key]['total'], data[key][4]) + "</div>",
-                            "<div class='num'>" + parseInt(data[key][5]) + "</div>" + "<br>" + "<div class='rate'>" + formatRate(data[key]['total'], data[key][5]) + "</div>",
-                            "<div class='num'>" + parseInt(data[key][6]) + "</div>" + "<br>" + "<div class='rate'>" + formatRate(data[key]['total'], data[key][6]) + "</div>",
+                            formatRate(data[key]['total'], data[key][0]),
+                            formatRate(data[key]['total'], data[key][1]),
+                            formatRate(data[key]['total'], data[key][2]),
+                            formatRate(data[key]['total'], data[key][3]),
+                            formatRate(data[key]['total'], data[key][4]),
+                            formatRate(data[key]['total'], data[key][5]),
+                            formatRate(data[key]['total'], data[key][6]),
                         ]
                     }
                 })
