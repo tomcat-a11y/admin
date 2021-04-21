@@ -1,7 +1,13 @@
+import pytz
+from datetime import datetime, date
+import pandas as pd
 import os
 
 import time
 import traceback
+
+from dateutil.relativedelta import relativedelta
+
 import db
 from constants import BASE_DIR
 from utils import loggers
@@ -111,3 +117,44 @@ def get_30d_register_account() -> int:
     now = int(time.time())
     before_30d = now - 86400 * 30
     return db.mysql.get("SELECT COUNT(*) FROM t_users WHERE deleted_on = 0 AND created_on >= %s ", before_30d)['COUNT(*)']
+
+
+def foo(df, day, date, _no=None):
+    _no = _no or day
+    date_df = df[df['register_date'] == date]
+    dic = {'total': date_df.shape[0]}
+    dic.update({i: 0 if i < _no else None for i in range(day)})
+    se = pd.Series(dic)
+    d = df[df['register_date'] == date].pivot(index='uid', columns='num', values='ret').fillna(0).sum()
+    d.reset_index('num')
+    #     print(d)
+    se.update(d)
+    return se
+
+
+def get_day_retention_rate_by_login(day:int=5, time_zone_offset:int=0) -> dict:
+    today = (datetime.now(pytz.timezone('Etc/GMT+0')) - relativedelta(minutes=time_zone_offset)).date()  # date.today()
+    before_30day_list = [date.isoformat(today + relativedelta(days=-i)) for i in range(day + 1)]
+    df = pd.DataFrame(db.mysql.query("""
+        SELECT DISTINCT t_users.uid, FROM_UNIXTIME(t_users.created_on - %s,'%%Y-%%m-%%d') AS register_date,
+        FROM_UNIXTIME(t_user_logs.created_on - %s,'%%Y-%%m-%%d') AS login_date FROM t_users
+        RIGHT JOIN t_user_logs ON t_users.uid = t_user_logs.uid
+        WHERE t_users.deleted_on = 0 AND t_user_logs.deleted_on = 0
+        AND FROM_UNIXTIME(t_users.created_on + %s,'%%Y-%%m-%%d') > DATE(%s)
+    """, time_zone_offset * 60, time_zone_offset * 60, time_zone_offset * 60,
+    date.isoformat(today + relativedelta(days=-day-1))))
+    if df.empty:
+        return {}
+    df['num'] = df.apply(lambda item: (datetime.strptime(item['login_date'], "%Y-%m-%d")
+                                       - datetime.strptime(item['register_date'], "%Y-%m-%d")).days, axis=1)
+    df['ret'] = 1
+    res_df = pd.DataFrame({v:foo(df, len(before_30day_list), v, i + 1) for i, v in enumerate(before_30day_list)}).T
+    sum_df = res_df.sum()
+    sum_df.name = "sum"
+    res_df = res_df.append(sum_df).fillna(-1)[::-1]
+    return res_df.to_json("index")
+
+
+def get_month_retention_rate_by_login(month:int=5, time_zone_offset:int=0) -> dict:
+    pass
+

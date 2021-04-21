@@ -16,6 +16,13 @@ class ClientsListPageHandler(WebBaseHandler):
             self.render("content/base.html", page="content/clients_list.html", title="用户列表", data={})
 
 
+class ClientsAnalysePageHandler(WebBaseHandler):
+    def get(self):
+        aid = self.check_login()
+        if aid:
+            self.render("content/base.html", page="content/clients_analyse.html", title="用户分析", data={})
+
+
 class ChargeRecordPageHandler(WebBaseHandler):
     def get(self):
         aid = self.check_login()
@@ -500,3 +507,4 @@ class IPAddressTransformToolApiHandler(WebBaseHandler):
                                  'db_id': str(ip_obj['id'])})
         else:
             self.return_error(constants.ERR_ARGUMENT_TYPE, ": IP类型")
+

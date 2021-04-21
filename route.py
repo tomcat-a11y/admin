@@ -28,6 +28,7 @@ route_pattern = [
 
     #content page
     ("/clients/list", ClientsListPageHandler),
+    ("/clients/analyse", ClientsAnalysePageHandler),
     ("/charge/record", ChargeRecordPageHandler),
     ("/proxy/dynamic/usage", DynamicProxiesUsagePageHandler),
     ("/proxy/static/usage", StaticProxiesUsagePageHandler),
@@ -39,6 +40,7 @@ route_pattern = [
     ("/tools", ToolsPageHandler),
     #content api
     ("/api/clients/(.*)", ClientsApiHandler),
+    ("/api/clients_login_retention_rate/(.*)", ClientsLoginRetentionRateApiHandler),
     ("/api/record/charge/(.*)", ChargeRecordApiHandler),
     ("/api/record/proxy/static/(.*)", StaticProxiesRecordApiHandler),
     ("/api/usage/proxies/(.*)", ProxiesUsageApiHandler),
