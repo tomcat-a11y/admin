@@ -129,7 +129,7 @@ def _count_retention(df, day, date, _no=None):
     d = df[df['register_date'] == date]
     if d.empty:
         return se
-    d.pivot(index='uid', columns='num', values='ret').fillna(0).sum()
+    d = d.pivot_table(index='uid', columns='num', values='ret').fillna(0).sum()
     d.reset_index('num')
     #     print(d)
     se.update(d)
@@ -175,6 +175,7 @@ def get_month_retention_rate_by_login(month:int=5, time_zone_offset:int=0) -> di
         return {}
     df['num'] = df.apply(lambda item: rrule.rrule(rrule.MONTHLY, until=datetime.strptime(item['login_date'], "%Y-%m"),
                                         dtstart=datetime.strptime(item['register_date'], "%Y-%m")).count(), axis=1)
+    df = df.drop_duplicates()
     df['ret'] = 1
     res_df = pd.DataFrame({v: _count_retention(df, len(month_list), v, i + 1) for i, v in enumerate(month_list)}).T
     sum_df = res_df.sum()

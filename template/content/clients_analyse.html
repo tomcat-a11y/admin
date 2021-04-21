@@ -209,7 +209,7 @@
             {headers: {token: login_token}}).then(res => {
             console.log(res)
             if (res.data.code === 0) {
-                data_table1.clear();
+                data_table2.clear();
                 data = res.data.data;
                 let rows_data = Object.keys(data).map(key => {
                     if (key === "sum") {
@@ -234,7 +234,7 @@
                         ]
                     }
                 })
-                data_table1.rows.add(rows_data).draw();
+                data_table2.rows.add(rows_data).draw();
             } else {
                 console.log(err.data.msg)
                 // alertMsg(document.getElementById('errorAlert'), 3000, res.data.msg)
