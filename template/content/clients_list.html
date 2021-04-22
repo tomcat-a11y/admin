@@ -5,14 +5,27 @@
             <li class="breadcrumb-item"><a href="/index">Proxy302</a></li>
             <li class="breadcrumb-item active">用户列表</li>
         </ol>
+        <div>
+            <div class="alert alert-danger alert-dismissible" role="alert" id="errTipBox" hidden>
+                <button type="button" class="close" style="outline: none;"
+                        onclick="document.getElementById('errTipBox').hidden = true;"><span>&times;</span></button>
+                <span id="errTip">...</span>
+            </div>
+            <div class="alert alert-success alert-dismissible" role="alert" id="sucTipBox" hidden>
+                <button type="button" class="close" style="outline: none;"
+                        onclick="document.getElementById('sucTipBox').hidden = true;"><span>&times;</span></button>
+                <span id="sucTip"></span>
+            </div>
+        </div>
+
         <div class="row">
-            <div class="col-lg-6">
+            <div class="col-lg-5">
                 <div class="card mb-4">
                     <div class="card-header">
                         <i class="fa fa-calculator"></i>
                         用户数量汇总
                     </div>
-                    <div class="card-body" style="height: 150px;">
+                    <div class="card-body" style="height: 140px;">
                         <div class="row">
                             <div class="col-6" style="font-size: 30px;">
                                 用户总数: <span style="font-size: 50px;" id="showAllAccount"></span>
@@ -30,32 +43,40 @@
                             </div>
                         </div>
                     </div>
-<!--                    <div class="card-footer small text-muted">Updated yesterday at 11:59 PM</div>-->
                 </div>
             </div>
-            <div class="col-lg-6">
-                <div class="alert alert-danger alert-dismissible" role="alert" id="errTipBox" hidden>
-                    <button type="button" class="close" style="outline: none;"
-                            onclick="document.getElementById('errTipBox').hidden = true;"><span>&times;</span></button>
-                    <span id="errTip">...</span>
-                </div>
-                <div class="alert alert-success alert-dismissible" role="alert" id="sucTipBox" hidden>
-                    <button type="button" class="close" style="outline: none;"
-                            onclick="document.getElementById('sucTipBox').hidden = true;"><span>&times;</span></button>
-                    <span id="sucTip"></span>
+            <div class="col-lg-7">
+                <div class="card mb-4">
+                    <div class="card-header">
+                        黑名单列表
+                    </div>
+                    <div class="card-body row" style="height: 140px;">
+                        <div class="col-6">
+                            <select id="selectBlacklist" class="custom-select" size="4" onchange="blacklistChange(this)"></select>
+                        </div>
+                        <div class="col-6">
+                            <div>
+                                <div class="input-group flex-nowrap">
+                                    <div class="input-group-prepend"><span class="input-group-text">@</span></div>
+                                    <input id="inputBlacklistEmail" type="text" class="form-control" placeholder="输入邮箱中的域名">
+                                    <div class="input-group-append">
+                                        <button class="btn btn-outline-primary" type="button" onclick="insertBlacklist()">添加</button>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="mt-3">
+                                <div id="divDeleteBlacklist" class="input-group flex-nowrap" hidden>
+                                    <input readonly type="text" class="form-control" id="inputSelectBlacklist">
+                                    <input id="deleteBlacklist" value="0" hidden>
+                                    <div class="input-group-append">
+                                        <button class="btn btn-outline-warning" type="button" onclick="deleteBlacklist()">移除</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
                 </div>
             </div>
-<!--            <div class="col-lg-7">-->
-<!--                <div class="card mb-4">-->
-<!--                    <div class="card-header">-->
-<!--                        <i class="fa fa-wrench"></i>-->
-<!--                        -->
-<!--                    </div>-->
-<!--                    <div class="card-body" style="height: 150px;">-->
-<!--                    </div>-->
-<!--&lt;!&ndash;                    <div class="card-footer small text-muted">Updated yesterday at 11:59 PM</div>&ndash;&gt;-->
-<!--                </div>-->
-<!--            </div>-->
         </div>
         <div class="card mb-4">
             <div class="card-header">
@@ -136,7 +157,7 @@
 
 <script>
     let _cookies_str = document.cookie;   // 获取cookie
-    let login_token = _cookies_str.split("admin_login_token=")[1].split(";")[0]    //在cookie中得到 login_token
+    let login_token = getCookie("admin_login_token")    //在cookie中得到 login_token
     let data_table =  $('#_dataTable').DataTable({
         "columns": [
             {"orderable":false}, null, null, null, null, null, null, null, null, null, {"orderable":false}
@@ -159,8 +180,16 @@
     });
 
 
+    $('#example').dataTable( {
+        "scrollY": "200px",
+        "scrollCollapse": "true",
+        "paging": "false"
+    });
+
+
     loadClients();
     loadAccount();
+    loadBlacklist();
 
 
     function showErrorTip(inner_html) {
@@ -288,7 +317,7 @@
         // console.log(uids)
         changeSuperSellSubmit(uids, super_sell, emails);
     }
-    
+
     function setFree911Sell(free_911) {
         let uids = [];
         let emails = [];
@@ -331,7 +360,7 @@
             })
         }
     }
-    
+
     function changeFree911Submit(uids, free_911, emails) {
         if(uids.length === 0) {
             alert("没有选择任何用户");
@@ -416,6 +445,78 @@
                 if (res.data.code === 0) {
                     showSucceedTip("注销成功，" + res.data.data.effect + "条数据受影响。")
                     loadClients(); loadAccount();
+                } else {
+                    showErrorTip(res.data.msg)
+                }
+            }).catch(err => {
+                console.log(err);
+                showErrorTip("网络连接失败")
+            })
+        }
+    }
+
+
+    function blacklistChange(res) {
+        let select_blacklist_id = res.value
+        let select_blacklist_email = res.options[res.selectedIndex].text
+        document.getElementById("divDeleteBlacklist").hidden = false;
+        document.getElementById("deleteBlacklist").value = select_blacklist_id;
+        document.getElementById("inputSelectBlacklist").value = select_blacklist_email;
+    }
+
+    function loadBlacklist() {
+        axios.get("/api/blacklist/email", {
+            headers: {token: login_token},
+        }).then(res => {
+            console.log(res)
+            if (res.data.code === 0) {
+                $("#selectBlacklist option").remove();
+                let select_blacklist = $("#selectBlacklist")
+                res.data.data.emails.forEach(item => {
+                    select_blacklist.append("<option value='" + item.id + "'>@" + item.email + "</option>")
+                })
+            } else {
+                showErrorTip(res.data.msg)
+            }
+        }).catch(err => {
+            console.log(err);
+            showErrorTip("网络连接失败")
+        })
+    }
+
+    function insertBlacklist() {
+        let email = document.getElementById("inputBlacklistEmail").value;
+        let post_data = new URLSearchParams();
+        post_data.append('email', email)
+        axios.post("/api/blacklist/email", post_data, {
+            headers: {token: login_token},
+        }).then(res => {
+            console.log(res)
+            if (res.data.code === 0) {
+                showSucceedTip("添加成功")
+                loadBlacklist()
+            } else {
+                showErrorTip(res.data.msg)
+            }
+        }).catch(err => {
+            console.log(err);
+            showErrorTip("网络连接失败")
+        })
+    }
+
+    function deleteBlacklist() {
+        let email = document.getElementById("inputSelectBlacklist").value
+        let yes = confirm("确定要把 " + email + " 从黑名单中移除吗？")
+        if (yes) {
+            let id = document.getElementById("deleteBlacklist").value
+            axios.delete("/api/blacklist/email?id=" + id, {
+                headers: {token: login_token},
+            }).then(res => {
+                console.log(res)
+                if (res.data.code === 0) {
+                    document.getElementById("divDeleteBlacklist").hidden = true;
+                    showSucceedTip("移除成功")
+                    loadBlacklist()
                 } else {
                     showErrorTip(res.data.msg)
                 }

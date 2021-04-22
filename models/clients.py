@@ -102,6 +102,43 @@ def change_user_use_api(uid:int, apply:int=0, use:int=0) -> bool:
         return False
 
 
+def get_email_blacklists():
+    return db.mysql.query(""" SELECT * FROM t_email_blacklists WHERE deleted_on = 0""")
+
+
+def get_email_blacklist_by_email(email):
+    return db.mysql.get(""" SELECT * FROM t_email_blacklists WHERE deleted_on = 0 AND email = %s """, email)
+
+
+def add_email_blacklist(email):
+    t = int(time.time())
+    try:
+        eb_obj = db.mysql.get(""" SELECT * FROM t_email_blacklists WHERE email = %s """, email)
+        if eb_obj:
+            effect = db.mysql.execute_rowcount(""" 
+                UPDATE t_email_blacklists SET modified_on = %s, deleted_on = 0 WHERE id = %s
+            """, t, eb_obj['id'])
+        else:
+            effect = db.mysql.execute_rowcount("""
+                INSERT INTO t_email_blacklists (created_on, modified_on, deleted_on, email) VALUE (%s, %s, %s, %s)
+            """, t, t, 0, email)
+        return effect > 0
+    except:
+        traceback.print_exc()
+        return False
+
+
+def del_email_blacklist(id):
+    t = int(time.time())
+    try:
+        effect = db.mysql.execute_rowcount(""" 
+            UPDATE t_email_blacklists SET deleted_on = %s , modified_on = %s WHERE id = %s 
+        """, t, t, id)
+        return effect > 0
+    except:
+        traceback.print_exc()
+        return False
+
 def get_24h_register_account() -> int:
     now = int(time.time())
     before_24h = now - 86400

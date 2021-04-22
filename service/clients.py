@@ -186,3 +186,56 @@ class ClientsLoginRetentionRateApiHandler(WebBaseHandler):
             self.return_success(get_month_retention_rate_by_login(month=int(num), time_zone_offset=time_zone_offset))
         else:
             self.send_error(404)
+
+
+class BlacklistApiHandler(WebBaseHandler):
+    def get(self, _url):
+        aid = self.check_header()
+        if not aid:
+            self.return_error(constants.ERR_TOKEN_ERROR)
+        if _url == "email":
+            self.return_success({'emails': get_email_blacklists()})
+        else:
+            self.send_error(404)
+
+    def delete(self, _url):
+        aid = self.check_header()
+        if not aid:
+            self.return_error(constants.ERR_TOKEN_ERROR)
+            return
+        if _url == "email":
+            try:
+                id = int(self.get_argument("id", None))
+            except ValueError:
+                self.return_error(constants.ERR_ARGUMENT_TYPE, ":id")
+                return
+            except TypeError:
+                self.return_error(constants.ERR_ARGUMENT_MISSING, ":id")
+                return
+            if del_email_blacklist(id):
+                self.return_success()
+            else:
+                self.return_error(constants.ERR_BLACKLIST_HAVING)
+        else:
+            self.send_error(404)
+
+    def post(self, _url):
+        aid = self.check_header()
+        if not aid:
+            self.return_error(constants.ERR_TOKEN_ERROR)
+            return
+        if _url == "email":
+            email = self.get_argument("email", None)
+            if not email:
+                self.return_error(constants.ERR_ARGUMENT_MISSING, ": email")
+                return
+            if get_email_blacklist_by_email(email):
+                self.return_error(constants.ERR_BLACKLIST_HAVING)
+                return
+            if add_email_blacklist(email):
+                self.return_success()
+            else:
+                self.return_error(constants.ERR_BLACKLIST_HAVING)
+        else:
+            self.send_error(404)
+

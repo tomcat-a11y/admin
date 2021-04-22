@@ -59,6 +59,9 @@ ERR_PWD_ERROR = (2003, "密码错误", "Wrong password")
 ERR_REGISTER_ERROR = (2005, "注册失败", "Registration failed")
 ERR_TOKEN_ERROR = (2004, "身份认证失败", "Identity authentication failed")
 ERR_LOGOUT_ERROR = (2006, "退出登录失败", "Logout failed")
+ERR_BLACKLIST_HAVING = (2007, "黑名单已存在此邮箱", "This email exists in the blacklist")
+ERR_BLACKLIST_NOT_HAVING = (2007, "黑名单不存在此邮箱", "This email not exists in the blacklist")
+ERR_EMAIL_BLACKED = (2008, "你的邮箱账号行为有异常，请联系我们寻求帮助。", "Your email has abnormal behavior, please message us for help.")
 
 """ 账单相关 """
 ERR_CHARGE_ERROR = (3001, "充值失败", "Recharge failed")

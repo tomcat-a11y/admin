@@ -56,11 +56,10 @@
 
 <script>
 
-    let _cookies_str = document.cookie;   // 获取cookie
-    console.log(_cookies_str)
-    let login_token = _cookies_str.split("admin_login_token=")[1].split(";")[0]    //在cookie中得到 login_token
-    let u_name = _cookies_str.split("admin_user_name=")[1].split(";")[0];
-    let email = _cookies_str.split("admin_email=")[1].split(";")[0];
+    let login_token = getCookie("admin_login_token")
+    let u_name = getCookie("admin_user_name")
+    let u_email = getCookie("admin_email")
+
 
     informationInit();
 
@@ -80,7 +79,7 @@
 
     function informationInit() {
         document.getElementById("name").value = u_name;
-        document.getElementById("email").value = email;
+        document.getElementById("email").value = u_email;
     }
 
     function showChangeUserNameButton(){

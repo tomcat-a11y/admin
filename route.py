@@ -40,6 +40,7 @@ route_pattern = [
     ("/tools", ToolsPageHandler),
     #content api
     ("/api/clients/(.*)", ClientsApiHandler),
+    ("/api/blacklist/(.*)", BlacklistApiHandler),
     ("/api/clients_login_retention_rate/(.*)", ClientsLoginRetentionRateApiHandler),
     ("/api/record/charge/(.*)", ChargeRecordApiHandler),
     ("/api/record/proxy/static/(.*)", StaticProxiesRecordApiHandler),

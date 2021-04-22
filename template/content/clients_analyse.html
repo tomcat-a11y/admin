@@ -81,8 +81,8 @@
 
 
 <script>
-    let _cookies_str = document.cookie;   // 获取cookie
-    let login_token = _cookies_str.split("admin_login_token=")[1].split(";")[0]    //在cookie中得到 login_token
+    let login_token = getCookie("admin_login_token")   //在cookie中得到 login_token
+
     let data_table1 =  $('#dataTable1').DataTable({
         "ordering": false, // 禁止排序
         // "order": [[ 4, 'desc' ]],

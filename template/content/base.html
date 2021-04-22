@@ -165,8 +165,7 @@
 
 
     // 拿到cookie中 user_name 填到top bar的userName中
-    let cookies_str = document.cookie;
-    let user_name = cookies_str.split("admin_user_name=")[1].split(";")[0]
+    let user_name = getCookie("admin_user_name")
     document.getElementById("userName").innerHTML = user_name;
 
     (function collapseInit() {
