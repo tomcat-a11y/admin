@@ -2,6 +2,7 @@ import os
 import time
 import pytz
 import ipaddress
+from typing import Union
 from datetime import datetime, date
 from dateutil.relativedelta import relativedelta
 import traceback
@@ -23,43 +24,48 @@ def get_ip_by_ip_addr(ip_addr) -> dict:
 
 
 def get_user_token_by_username_and_password(username:str, password:str) -> dict:
-    return db.mysql.get("SELECT t_user_tokens.created_on, pi_id, ip_addr, pm_id,  "
-                        "t_user_tokens.username, t_user_tokens.passwd, network, online, status, health, "
-                        "t_geo_country.name as country_name, t_geo_country.code as country_code,"
-                        "t_geo_state.name as state_name, t_geo_state.code as state_code,"
-                        "t_geo_city.name as city_name  FROM t_user_tokens "
-                        "LEFT JOIN t_proxy_ips ON t_user_tokens.pi_id = t_proxy_ips.id "
-                        "LEFT JOIN t_ips ON t_proxy_ips.ip_id = t_ips.id "
-                        "LEFT JOIN t_geo_country ON t_proxy_ips.country_id = t_geo_country.id "
-                        "LEFT JOIN t_geo_state ON t_proxy_ips.state_id = t_geo_state.id "
-                        "LEFT JOIN t_geo_city ON t_proxy_ips.city_id = t_geo_city.id "
-                        "WHERE t_user_tokens.username = %s AND passwd = %s AND t_proxy_ips.deleted_on = 0 "
-                        "AND t_user_tokens.deleted_on = 0", username, password)
+    return db.mysql.get("""
+        SELECT t_user_tokens.created_on, pi_id, CAST(CONV(ip_address, 16, 10) AS SIGNED) AS ip_addr, pm_id,  
+        t_user_tokens.username, t_user_tokens.passwd, network, online, status, health, 
+        t_geo_country.name as country_name, t_geo_country.code as country_code,
+        t_geo_state.name as state_name, t_geo_state.code as state_code,
+        t_geo_city.name as city_name  FROM t_user_tokens 
+        LEFT JOIN t_proxy_ips ON t_user_tokens.pi_id = t_proxy_ips.id 
+        LEFT JOIN t_ips ON t_proxy_ips.ip_id = t_ips.id 
+        LEFT JOIN t_geo_country ON t_proxy_ips.country_id = t_geo_country.id 
+        LEFT JOIN t_geo_state ON t_proxy_ips.state_id = t_geo_state.id 
+        LEFT JOIN t_geo_city ON t_proxy_ips.city_id = t_geo_city.id 
+        WHERE t_user_tokens.username = %s AND passwd = %s AND t_proxy_ips.deleted_on = 0 
+        AND t_user_tokens.deleted_on = 0
+    """, username, password)
 
 
 def get_proxies_by_pm_id(pm_id:int) -> list:
-    return db.mysql.query("SELECT t_proxy_ips.id, INET_NTOA(ip_addr) as ip_addr, username, password, pm_id, t_proxy_ips.created_on, port, forward_port, "
-                          "t_geo_country.name as country_name, t_geo_country.code as country_code,"
-                          "t_geo_state.name as state_name, t_geo_state.code as state_code, "
-                          "t_geo_city.name as city_name  FROM t_proxy_ips "
-                          "LEFT JOIN t_ips ON t_proxy_ips.ip_id = t_ips.id "
-                          "LEFT JOIN t_geo_country ON t_proxy_ips.country_id = t_geo_country.id "
-                          "LEFT JOIN t_geo_state ON t_proxy_ips.state_id = t_geo_state.id "
-                          "LEFT JOIN t_geo_city ON t_proxy_ips.city_id = t_geo_city.id "
-                          "WHERE t_proxy_ips.deleted_on = 0 AND online = 1 AND status = 1 AND pm_id = %s", pm_id)
+    return db.mysql.query("""
+        SELECT t_proxy_ips.id, INET6_NTOA(UNHEX(ip_address)) AS ip_addr, username, password, t_proxy_ips.created_on, 
+        pm_id, port, forward_port, t_geo_country.name AS country_name, t_geo_country.code AS country_code,
+        t_geo_state.name AS state_name, t_geo_state.code AS state_code, t_geo_city.name AS city_name FROM t_proxy_ips 
+        LEFT JOIN t_ips ON t_proxy_ips.ip_id = t_ips.id 
+        LEFT JOIN t_geo_country ON t_proxy_ips.country_id = t_geo_country.id 
+        LEFT JOIN t_geo_state ON t_proxy_ips.state_id = t_geo_state.id 
+        LEFT JOIN t_geo_city ON t_proxy_ips.city_id = t_geo_city.id 
+        WHERE t_proxy_ips.deleted_on = 0 AND online = 1 AND status = 1 AND pm_id = %s
+    """, pm_id)
 
 
-def get_proxies_by_ids(ids:list) -> list:
+def get_proxies_by_ids(ids:Union[list, tuple]) -> list:
     if len(ids) == 0:
         return []
-    return db.mysql.query(f"SELECT * FROM t_proxy_ips WHERE deleted_on = 0 AND id IN ({','.join([str(id) for id in ids])})")
+    return db.mysql.query(f"SELECT * FROM t_proxy_ips WHERE deleted_on = 0 AND id IN %s", (ids,))
 
 
 def change_proxy_status(id: int, online: int, status: int, health: int) -> bool:
     t = int(time.time())
     try:
-        effect = db.mysql.execute_rowcount("UPDATE t_proxy_ips SET modified_on = %s, online = %s, status = %s, health = %s "
-                                           "WHERE deleted_on = 0 AND id = %s", t, online, status, health, id)
+        effect = db.mysql.execute_rowcount("""
+            UPDATE t_proxy_ips SET modified_on = %s, online = %s, status = %s, health = %s 
+            WHERE deleted_on = 0 AND id = %s
+        """, t, online, status, health, id)
         return effect > 0
     except:
         log.error(traceback.format_exc())
@@ -68,8 +74,9 @@ def change_proxy_status(id: int, online: int, status: int, health: int) -> bool:
 
 def get_all_machines() -> list:
     return db.mysql.query("""
-        SELECT t_proxy_machines.id, t_ips.ip_addr, t_proxy_machines.created_on, forward_port_start, forward_port_end, 
-        t_proxy_suppliers.name as suppliers, only_http, self_check, fault FROM t_proxy_machines 
+        SELECT t_proxy_machines.id, CAST(CONV(ip_address, 16, 10) AS SIGNED) AS ip_addr, 
+        t_proxy_machines.created_on, forward_port_start, forward_port_end, 
+        t_proxy_suppliers.name AS suppliers, only_http, self_check, fault FROM t_proxy_machines 
         LEFT JOIN t_proxy_suppliers ON t_proxy_machines.ps_id = t_proxy_suppliers.id 
         LEFT JOIN t_ips ON t_proxy_machines.ip_id = t_ips.id 
         WHERE t_proxy_machines.deleted_on = 0
@@ -82,21 +89,22 @@ def get_all_suppliers() -> list:
 
 def get_machines_by_supplier(supplier:str) -> list:
     return db.mysql.query("""
-    SELECT t_proxy_machines.id, t_ips.ip_addr, is_linux, forward_port_start, forward_port_end, 
-    t_proxy_suppliers.name as suppliers, only_http, self_check, fault  FROM t_proxy_machines 
-    LEFT JOIN t_proxy_suppliers ON t_proxy_machines.ps_id = t_proxy_suppliers.id 
-    LEFT JOIN t_ips ON t_proxy_machines.ip_id = t_ips.id 
-    WHERE t_proxy_machines.deleted_on = 0 AND t_proxy_suppliers.deleted_on = 0 AND t_proxy_suppliers.name = %s
+        SELECT t_proxy_machines.id, CAST(CONV(ip_address, 16, 10) AS SIGNED) AS ip_addr, is_linux, forward_port_start, forward_port_end, 
+        t_proxy_suppliers.name as suppliers, only_http, self_check, fault  FROM t_proxy_machines 
+        LEFT JOIN t_proxy_suppliers ON t_proxy_machines.ps_id = t_proxy_suppliers.id 
+        LEFT JOIN t_ips ON t_proxy_machines.ip_id = t_ips.id 
+        WHERE t_proxy_machines.deleted_on = 0 AND t_proxy_suppliers.deleted_on = 0 AND t_proxy_suppliers.name = %s
     """, supplier)
 
 
 def get_machines_by_ps_id(ps_id:int) -> list:
     return db.mysql.query("""
-    SELECT t_proxy_machines.id, t_ips.ip_addr, t_proxy_machines.created_on, forward_port_start, forward_port_end, 
-    t_proxy_suppliers.name as suppliers, only_http, self_check, fault, public_ip, vm_name FROM t_proxy_machines 
-    LEFT JOIN t_proxy_suppliers ON t_proxy_machines.ps_id = t_proxy_suppliers.id 
-    LEFT JOIN t_ips ON t_proxy_machines.ip_id = t_ips.id 
-    WHERE t_proxy_machines.deleted_on = 0 AND ps_id = %s
+        SELECT t_proxy_machines.id, CAST(CONV(ip_address, 16, 10) AS SIGNED) AS ip_addr, 
+        t_proxy_machines.created_on, forward_port_start, forward_port_end, t_proxy_suppliers.name as suppliers, 
+        only_http, self_check, fault, public_ip, vm_name FROM t_proxy_machines 
+        LEFT JOIN t_proxy_suppliers ON t_proxy_machines.ps_id = t_proxy_suppliers.id 
+        LEFT JOIN t_ips ON t_proxy_machines.ip_id = t_ips.id 
+        WHERE t_proxy_machines.deleted_on = 0 AND ps_id = %s
     """, ps_id)
 
 
@@ -106,7 +114,7 @@ def get_all_user_tokens(after_ts:int=None, before_ts:int=None, is_static:bool=No
     return db.mysql.query(f"""
         SELECT t_proxy_ips.id, email, t_user_tokens.created_on, t_user_tokens.modified_on, 
         t_user_tokens.username, t_user_tokens.passwd, url, t_proxy_ips.forward_port, is_static, life_time,
-        network, INET_NTOA(ip_addr) as ip_addr, pm_id, expired, online, status, health, refund, pm_id,
+        network, INET6_NTOA(UNHEX(ip_address)) AS ip_addr, pm_id, expired, online, status, health, refund, pm_id,
         t_proxy_ips.created_on as proxy_created_on, t_proxy_ips.modified_on as proxy_modified_on,
         t_geo_country.name as country_name, t_geo_country.code as country_code,
         t_geo_state.name as state_name, t_geo_state.code as state_code,
@@ -117,9 +125,9 @@ def get_all_user_tokens(after_ts:int=None, before_ts:int=None, is_static:bool=No
         LEFT JOIN t_geo_state ON t_proxy_ips.state_id = t_geo_state.id
         LEFT JOIN t_geo_city ON t_proxy_ips.city_id = t_geo_city.id
         LEFT JOIN t_users ON t_users.uid = t_user_tokens.uid
-        WHERE t_proxy_ips.deleted_on = 0 {"" if is_static is None else "AND is_static = {}".format(int(is_static)) }
+        WHERE t_proxy_ips.deleted_on = 0 AND (%s OR is_static = %s) 
         AND t_user_tokens.created_on BETWEEN %s AND %s ORDER BY t_user_tokens.created_on DESC
-    """, after_ts, before_ts)
+    """, is_static is None, int(is_static), after_ts, before_ts)
 
 
 def get_911_machines_condition() -> dict:
