@@ -130,11 +130,11 @@
                         item.currency,
                         item.currency_type,
                         item.pay_order + "<br><span style='color: orange;'>" + item.text + "</span>",
-                        item.type + item.value,
-                        item.type + item.extra_value,
-                        item.type + item.amount,
+                        item.type + (item.value / 100).toFixed(2) ,
+                        item.type + (item.extra_value / 100).toFixed(2),
+                        item.type + (item.amount / 100).toFixed(2),
                         item.note,
-                        item.balance,
+                        (item.balance / 100).toFixed(2),
                         item.is_inner ? "是" : ""
                     ];
                 })
