@@ -82,7 +82,7 @@ def set_ip_order(uid: int, type: str, currency_type: str, currency: int, payway:
 def get_all_ip_order() -> list:
     return db.mysql.query("""
         SELECT orderid, t_ip_orders.created_on, email, t_ip_orders.type, currency_type, t_ip_orders.currency, 
-        pay_order, amount, balance, is_inner, note, en_note, text FROM t_ip_orders 
+        pay_order, value, t_ip_orders.extra_value, amount, balance, is_inner, note, en_note, text FROM t_ip_orders 
         LEFT JOIN t_users ON t_users.uid = t_ip_orders.uid 
         LEFT JOIN t_payways ON t_payways.payway = t_ip_orders.payway 
         WHERE t_ip_orders.deleted_on = 0 AND status > 0 AND valid = 1 AND t_ip_orders.currency_type != '' 
