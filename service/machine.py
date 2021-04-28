@@ -132,13 +132,13 @@ class HealthReportApiHandler(WebBaseHandler):
         if p_ip['status'] == 1 and p_ip['online'] == 1:
             user_tokens = get_user_token_by_pi_id(p_ip['id'])
             if user_tokens:
-                payway = get_payway("repay")
+                payway = get_payway("repay_a_dynamic")
                 change_user_token_refund([u_token['id'] for u_token in user_tokens if u_token['refund']], refund=0)
                 for u_token in user_tokens:
                     if u_token['refund']:
                         set_ip_order(uid=u_token['uid'], type=payway['type'], currency_type="", currency=0,
                                      receive_currency=0, is_inner=False, payway=payway['payway'], pay_order="",
-                                     amount=payway['pay_value'], status=1, checksum=True, valid=True)
+                                     value=payway['pay_value'], extra_value=0, status=1, checksum=True, valid=True)
 
 
     def _unhealthyDo(self, p_ip):
@@ -148,14 +148,14 @@ class HealthReportApiHandler(WebBaseHandler):
             if alive_time <= constants.PROXY_ALIVE:
                 user_tokens = get_user_token_by_pi_id(p_ip['id'])
                 if user_tokens:
-                    payway = get_payway("refund")
+                    payway = get_payway("refund_a_dynamic")
                     change_user_token_refund([u_token['id'] for u_token in user_tokens], refund=1)
                     using_this_proxy_users  = []
                     for u_token in user_tokens:
                         using_this_proxy_users.append(u_token['email'])
                         set_ip_order(uid=u_token['uid'], type=payway['type'], currency_type="", currency=0,
                                      receive_currency=0, is_inner=False, payway=payway['payway'], pay_order="",
-                                     amount=payway['pay_value'], status=1, checksum=True, valid=True)
+                                     value=payway['pay_value'], extra_value=0, status=1, checksum=True, valid=True)
                     machine_ip = self.request.remote_ip
                     proxy_ip = str(ipaddress.ip_address(p_ip.get('ip_addr', 0)))
                     ## 发送飞书

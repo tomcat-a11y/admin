@@ -5,18 +5,6 @@
             <li class="breadcrumb-item"><a href="/index">Proxy302</a></li>
             <li class="breadcrumb-item active">用户列表</li>
         </ol>
-        <div>
-            <div class="alert alert-danger alert-dismissible" role="alert" id="errTipBox" hidden>
-                <button type="button" class="close" style="outline: none;"
-                        onclick="document.getElementById('errTipBox').hidden = true;"><span>&times;</span></button>
-                <span id="errTip">...</span>
-            </div>
-            <div class="alert alert-success alert-dismissible" role="alert" id="sucTipBox" hidden>
-                <button type="button" class="close" style="outline: none;"
-                        onclick="document.getElementById('sucTipBox').hidden = true;"><span>&times;</span></button>
-                <span id="sucTip"></span>
-            </div>
-        </div>
 
         <div class="row">
             <div class="col-lg-5">
@@ -190,20 +178,6 @@
     loadClients();
     loadAccount();
     loadBlacklist();
-
-
-    function showErrorTip(inner_html) {
-
-        document.getElementById("sucTipBox").hidden = true;
-        document.getElementById("errTip").innerHTML = inner_html;
-        document.getElementById("errTipBox").hidden = false;
-    }
-
-    function showSucceedTip(inner_html) {
-        document.getElementById("errTipBox").hidden = true;
-        document.getElementById("sucTip").innerHTML = inner_html;
-        document.getElementById("sucTipBox").hidden = false;
-    }
 
 
     function loadClients() {

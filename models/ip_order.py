@@ -22,15 +22,34 @@ def get_payway(payway: str) -> dict:
     return db.mysql.get("SELECT * FROM t_payways WHERE payway = %s AND deleted_on = 0", payway)
 
 
-def set_ip_order(uid: int, type: str, currency_type: str, currency: int, receive_currency: int, payway: str,
-                 pay_order: str, amount: int, status: int, checksum: bool, valid: bool, is_inner: bool) -> int:
+
+def set_ip_order(uid: int, type: str, currency_type: str, currency: int, payway: str, pay_order: str, value:int,
+                 extra_value:int = 0, receive_currency: int = 0, status: int = 0, checksum: bool = True,
+                 valid: bool = False, is_inner: bool = False) -> int:
+    """
+
+    :param uid:
+    :param type:
+    :param currency_type:
+    :param currency:
+    :param receive_currency:
+    :param payway:
+    :param pay_order:
+    :param amount:
+    :param status:
+    :param checksum:
+    :param valid:
+    :param is_inner:
+    :return:    失败返回0  成功返回orderID
+    """
     if type not in ['+', '-']:
         return 0
     order_id = int(re.sub(r"-|:|\.| ", '', str(datetime.datetime.now()))) // 100
-    last_order = db.mysql.get("SELECT total_money, balance FROM t_ip_orders "
-                              "WHERE deleted_on = 0 AND uid = %s AND status != 0 AND valid = true "
-                              "ORDER BY orderid DESC LIMIT 1", uid)
-    total_money, balance = 0, 0
+    last_order = db.mysql.get("""
+        SELECT total_money, balance FROM t_ip_orders 
+        WHERE deleted_on = 0 AND uid = %s AND status != 0 AND valid = true  ORDER BY orderid DESC LIMIT 1
+    """, uid)
+    total_money, balance, amount = 0, 0, value + extra_value
     if last_order:
         if type == "+":
             total_money, balance = last_order['total_money'] + amount, last_order['balance'] + amount
@@ -45,14 +64,15 @@ def set_ip_order(uid: int, type: str, currency_type: str, currency: int, receive
         return 0
     t = int(time.time())
     try:
-        db.mysql.execute("INSERT INTO t_ip_orders(orderid, created_on, modified_on, deleted_on, "
-                         "uid, `type`, currency_type, currency, receive_currency, payway, pay_order, "
-                         "amount, balance, total_money, status, checksum, valid, is_inner ) "
-                         "VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)",
-                         order_id, t, t, 0, uid, type, currency_type, currency, receive_currency, payway, pay_order,
-                         amount, balance, total_money, status, checksum, valid, is_inner)
-        db.mysql.execute("UPDATE t_users_info SET balance = %s, total_balance = %s, ex_balance = %s, modified_on = %s "
-                         "WHERE uid = %s", balance, total_money, total_money - balance, t, uid)
+        db.mysql.execute("""
+            INSERT INTO t_ip_orders(orderid, created_on, modified_on, deleted_on, uid, `type`, currency_type, currency, 
+            receive_currency, payway, pay_order, value, extra_value, amount, balance, total_money, status, checksum, valid, is_inner ) 
+            VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
+        """, order_id, t, t, 0, uid, type, currency_type, currency, receive_currency, payway, pay_order,
+        value, extra_value, amount, balance, total_money, status, checksum, valid, is_inner)
+        db.mysql.execute("""
+            UPDATE t_users_info SET balance = %s, total_balance = %s, ex_balance = %s, modified_on = %s WHERE uid = %s
+        """, balance, total_money, total_money - balance, t, uid)
         return order_id
     except:
         log.error(traceback.format_exc())

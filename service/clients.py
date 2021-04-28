@@ -51,8 +51,8 @@ class ClientsApiHandler(WebBaseHandler):
                     return
                 print(value)
                 order_id = set_ip_order(
-                    uid=uid, type="+" if value >= 0 else "-", currency_type="IP", currency=0, receive_currency=0,
-                    payway="charge_by_ip", pay_order="", amount=abs(value), status=1, checksum=True, valid=True, is_inner=True
+                    uid=uid, type="+" if value >= 0 else "-", currency_type="IP", currency=0, receive_currency=0, payway="charge_by_ip",
+                    pay_order="", value=0, extra_value=abs(value), status=1, checksum=True, valid=True, is_inner=True
                 )
                 if order_id == 0:
                     err = constants.ERR_CHARGE_ERROR
