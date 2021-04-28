@@ -91,9 +91,29 @@ def get_all_ip_order() -> list:
 
 
 def get_amount_record() -> dict:
-    not_inner =  db.mysql.get("SELECT SUM(amount) FROM t_ip_orders WHERE deleted_on = 0 AND  status = 1 AND valid = 1 AND is_inner = 0 AND payway != 'refund' AND payway != 'buy' ")['SUM(amount)']
-    is_inner = db.mysql.get("SELECT SUM(amount) FROM t_ip_orders WHERE deleted_on = 0 AND  status = 1 AND valid = 1 AND is_inner = 1 AND payway != 'refund' AND payway != 'buy' ")['SUM(amount)']
-    return {'total': int(not_inner + is_inner), 'not_inner': int(not_inner), 'is_inner': int(is_inner)}
+    value = db.mysql.get("""
+        SELECT SUM(value) FROM t_ip_orders WHERE deleted_on = 0 
+        AND status = 1 AND valid = 1 AND is_inner = 0 AND currency_type != '' AND currency_type != 'IP'
+    """)['SUM(value)']
+    extra_value = db.mysql.get("""
+        SELECT SUM(extra_value) FROM t_ip_orders WHERE deleted_on = 0
+        AND status = 1 AND valid = 1 AND is_inner = 0 AND currency_type != '' AND currency_type != 'IP'
+    """)['SUM(extra_value)']
+    not_inner =  db.mysql.get("""
+        SELECT SUM(amount) FROM t_ip_orders WHERE deleted_on = 0 
+        AND status = 1 AND valid = 1 AND is_inner = 0 AND currency_type != '' 
+    """)['SUM(amount)']
+    is_inner = db.mysql.get("""
+        SELECT SUM(amount) FROM t_ip_orders WHERE deleted_on = 0 
+        AND status = 1 AND valid = 1 AND is_inner = 1 AND currency_type != '' 
+    """)['SUM(amount)']
+    return {
+        # 'total': int(not_inner + is_inner),
+        'value': int(value),
+        'extra_value': int(extra_value),
+        'not_inner': int(not_inner),
+        'is_inner': int(is_inner)
+    }
 
 
 def get_currency_record() -> dict:
