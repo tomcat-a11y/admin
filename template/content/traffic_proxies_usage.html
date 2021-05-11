@@ -146,6 +146,21 @@
                             }
                         }
                     }
+                    let state_str = "正常";
+                    let state_color = "green";
+                    if (item.status === 0) {
+                        state_str = "已删除";
+                        state_color = "#535353";
+                    } else if (item.expired === 1) {
+                        state_str = "欠费中";
+                        state_color = "red"
+                    } else if (item.health === 0 || item.online === 0) {
+                        state_str = "已关闭";
+                        state_color = "orange";
+                    }
+                    if (item.refund) {
+                        health_elapsed_str += " <span style='color: #535353; font-size: small;'>(已退款)</span>"
+                    }
                     let state_data = "expired=" + item.expired + ";status=" + item.status + ";health=" + item.health + ";online=" + item.online
                     return [
                         item.id,
