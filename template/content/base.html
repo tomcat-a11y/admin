@@ -162,7 +162,7 @@
                             <!--                            <div class="sb-sidenav-menu-heading">用户</div>-->
                             <a id="collapse0" class="nav-link collapsed" href="" data-toggle="collapse"
                                data-target="#collapse0Layouts" aria-expanded="false" aria-controls="collapseLayouts">
-                                <div class="sb-nav-link-icon"> &nbsp;<i class="fa fa-address-book"> &nbsp;</i></div>
+                                <div class="sb-nav-link-icon"> &nbsp;<i class="fa fa-address-book fa-fw"> &nbsp;</i></div>
                                 用户统计
                                 <div class="sb-sidenav-collapse-arrow"><i class="fas fa-angle-down"></i></div>
                             </a>
@@ -174,15 +174,15 @@
                                 </nav>
                             </div>
                             <a class="nav-link" href="/charge/record">
-                                <div class="sb-nav-link-icon"> &nbsp;<i class="fa fa-credit-card"> &nbsp;</i></div>
+                                <div class="sb-nav-link-icon"> &nbsp;<i class="fa fa-credit-card fa-fw"> &nbsp;</i></div>
                                 充值记录
                             </a>
                             <!--                            <div class="sb-sidenav-menu-heading">代理</div>-->
                             <a id="collapse1" class="nav-link collapsed" href="" data-toggle="collapse"
                                data-target="#collapse1Layouts" aria-expanded="false" aria-controls="collapseLayouts">
-                                <div class="sb-nav-link-icon"> &nbsp;<i class="fas fa-tachometer-alt"> &nbsp;</i></div>
+                                <div class="sb-nav-link-icon"> &nbsp;<i class="fas fa-globe fa-fw"></i></i></div>
                                 动态代理
-                                <div class="sb-sidenav-collapse-arrow"><i class="fas fa-angle-down"></i></div>
+                                <div class="sb-sidenav-collapse-arrow"><i class="fas fa-angle-down  fa-fw"></i></div>
                             </a>
                             <div class="collapse" id="collapse1Layouts" aria-labelledby="headingOne"
                                  data-parent="#sidenavAccordion">
@@ -194,7 +194,7 @@
 
                             <a id="collapse2" class="nav-link collapsed" href="" data-toggle="collapse"
                                data-target="#collapse2Layouts" aria-expanded="false" aria-controls="collapseLayouts">
-                                <div class="sb-nav-link-icon"> &nbsp;<i class="fa fa-flask"> &nbsp;</i></div>
+                                <div class="sb-nav-link-icon"> &nbsp;<i class="fas fa-tachometer-alt fa-fw"> &nbsp;</i></div>
                                 静态代理
                                 <div class="sb-sidenav-collapse-arrow"><i class="fas fa-angle-down"></i></div>
                             </a>
@@ -205,20 +205,33 @@
                                     <a class="nav-link" href="/proxy/static/data">数据</a>
                                 </nav>
                             </div>
+                            <a id="collapse3" class="nav-link collapsed" href="" data-toggle="collapse"
+                               data-target="#collapse3Layouts" aria-expanded="false" aria-controls="collapseLayouts">
+                                <div class="sb-nav-link-icon"> &nbsp;<i class="fa fa-flask fa-fw"> &nbsp;</i></div>
+                                流量代理
+                                <div class="sb-sidenav-collapse-arrow"><i class="fas fa-angle-down"></i></div>
+                            </a>
+                            <div class="collapse" id="collapse3Layouts" aria-labelledby="headingOne"
+                                 data-parent="#sidenavAccordion">
+                                <nav class="sb-sidenav-menu-nested nav">
+                                    <a class="nav-link" href="/proxy/traffic/usage">用量</a>
+                                    <a class="nav-link" href="/proxy/traffic/data">数据</a>
+                                </nav>
+                            </div>
                             <a class="nav-link" href="/machines/list">
-                                <div class="sb-nav-link-icon"> &nbsp;<i class="fa fa-server"> &nbsp;</i></div>
+                                <div class="sb-nav-link-icon"> &nbsp;<i class="fa fa-server fa-fw"> &nbsp;</i></div>
                                 机器列表
                             </a>
                             <a class="nav-link" href="/settings/sell">
-                                <div class="sb-nav-link-icon"> &nbsp;<i class="fa fa-cogs"> &nbsp;</i></div>
+                                <div class="sb-nav-link-icon"> &nbsp;<i class="fa fa-cogs fa-fw"> &nbsp;</i></div>
                                 规则配置
                             </a>
                             <a class="nav-link" href="/information/admin">
-                                <div class="sb-nav-link-icon"> &nbsp;<i class="fa fa-address-card"> &nbsp;</i></div>
+                                <div class="sb-nav-link-icon"> &nbsp;<i class="fa fa-address-card fa-fw"> &nbsp;</i></div>
                                 个人信息
                             </a>
                             <a class="nav-link" href="/tools">
-                                <div class="sb-nav-link-icon"> &nbsp;<i class="fa fa-wrench"> &nbsp;</i></div>
+                                <div class="sb-nav-link-icon"> &nbsp;<i class="fa fa-wrench fa-fw"> &nbsp;</i></div>
                                 辅助工具
                             </a>
                         </div>
@@ -255,6 +268,7 @@
                 let collapse0 = $("#collapse0Layouts");
                 let collapse1 = $("#collapse1Layouts");
                 let collapse2 = $("#collapse2Layouts");
+                let collapse3 = $("#collapse3Layouts");
                 if (sessionStorage.getItem("collapse0") === "show") {
                     collapse0.addClass("show")
                 }
@@ -263,6 +277,9 @@
                 }
                 if (sessionStorage.getItem("collapse2") === "show"){
                     collapse2.addClass("show")
+                }
+                if (sessionStorage.getItem("collapse3") === "show"){
+                    collapse3.addClass("show")
                 }
 
                 collapse0.on("show.bs.collapse", () => {
@@ -279,6 +296,11 @@
                     sessionStorage.setItem("collapse2", "show");
                 }).on("hide.bs.collapse", ()=>{
                     sessionStorage.setItem("collapse2", "hide");
+                })
+                collapse3.on("show.bs.collapse", ()=>{
+                    sessionStorage.setItem("collapse3", "show");
+                }).on("hide.bs.collapse", ()=>{
+                    sessionStorage.setItem("collapse3", "hide");
                 })
             })();
 

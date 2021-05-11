@@ -107,3 +107,24 @@ function copyToClip(content, message) {
         alert(message);
     }
 }
+
+function formatTraffic(b) {
+    // let m = parseInt(b / 1024);
+    // b = b % 1024;
+    // let g = parseInt(m / 1024);
+    // m = m % 1024
+    // return  (g ? g + "GB " : "") + (m ? m + "MB " : "") + b + "B"
+    let g =  b / 1024 / 1024 / 1024;
+    if(g > 1){
+        return g.toFixed(2) + "GB"
+    }
+    let m =  b / 1024 / 1024;
+    if(m > 1){
+        return m.toFixed(2) + "MB"
+    }
+    let k = b / 1024;
+    if(k > 1){
+        return k.toFixed(2) + "KB"
+    }
+    return b + "B"
+}

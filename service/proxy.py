@@ -29,30 +29,40 @@ class UserTokensApiHandler(WebBaseHandler):
         if _url.lower() == "all":
             usages = get_all_user_tokens(after_ts=after_ts, before_ts=before_ts)
             machines = {machine['id']: {
-                'ip': str(ipaddress.ip_address(machine['ip_addr'])),
+                'ip': str(ipaddress.ip_address(machine['ip_addr'])) if machine['ip_addr'] else "",
                 'supplier': machine['suppliers'] if machine['suppliers'] != "aliyun" else "CN_Proxy",
                 'port_start': machine['forward_port_start'],
                 'port_end': machine['forward_port_end'],
             } for machine in get_all_machines()}
             self.return_success({'usages': usages, 'total': len(usages), 'machines': machines})
         elif _url.lower() == "dynamic":
-            usages = get_all_user_tokens(after_ts=after_ts, before_ts=before_ts, is_static=False)
+            usages = get_all_user_tokens(after_ts=after_ts, before_ts=before_ts, is_static=False, is_traffic=False)
             machines = {machine['id']: {
-                'ip': str(ipaddress.ip_address(machine['ip_addr'])),
+                'ip': str(ipaddress.ip_address(machine['ip_addr'])) if machine['ip_addr'] else "",
                 'supplier': machine['suppliers'] if machine['suppliers'] != "aliyun" else "CN_Proxy",
                 'port_start': machine['forward_port_start'],
                 'port_end': machine['forward_port_end'],
             } for machine in get_all_machines()}
             self.return_success({'usages': usages, 'total': len(usages), 'machines': machines})
         elif _url.lower() == "static":
-            usages = get_all_user_tokens(after_ts=after_ts, before_ts=before_ts, is_static=True)
+            usages = get_all_user_tokens(after_ts=after_ts, before_ts=before_ts, is_static=True, is_traffic=False)
             machines = {machine['id']: {
-                'ip': str(ipaddress.ip_address(machine['ip_addr'])),
+                'ip': str(ipaddress.ip_address(machine['ip_addr'])) if machine['ip_addr'] else "",
                 'supplier': machine['suppliers'] if machine['suppliers'] != "aliyun" else "CN_Proxy",
                 'port_start': machine['forward_port_start'],
                 'port_end': machine['forward_port_end'],
             } for machine in get_all_machines()}
             self.return_success({'usages': usages, 'total': len(usages), 'machines': machines})
+        elif _url.lower() == "traffic":
+            usages = get_all_user_tokens(after_ts=after_ts, before_ts=before_ts, is_static=False, is_traffic=True)
+            machines = {machine['id']: {
+                'ip': str(ipaddress.ip_address(machine['ip_addr'])) if machine['ip_addr'] else "",
+                'supplier': machine['suppliers'] if machine['suppliers'] != "aliyun" else "CN_Proxy",
+                'port_start': machine['forward_port_start'],
+                'port_end': machine['forward_port_end'],
+            } for machine in get_all_machines()}
+            self.return_success({'usages': usages, 'total': len(usages), 'machines': machines})
+
         else:
             self.send_error(404)
 

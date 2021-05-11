@@ -1,5 +1,5 @@
 import constants
-from models.ip_order import set_ip_order
+from models.ip_order import set_ip_order, set_user_traffic_proxy_expired
 from protocols import WebBaseHandler
 from models.clients import *
 
@@ -54,6 +54,8 @@ class ClientsApiHandler(WebBaseHandler):
                     uid=uid, type="+" if value >= 0 else "-", currency_type="IP", currency=0, receive_currency=0, payway="charge_by_ip",
                     pay_order="", value=0, extra_value=abs(value), status=1, checksum=True, valid=True, is_inner=True
                 )
+                if value >= 0:
+                    set_user_traffic_proxy_expired(uid, expired=False)
                 if order_id == 0:
                     err = constants.ERR_CHARGE_ERROR
                     self.return_error(err)

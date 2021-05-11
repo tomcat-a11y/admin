@@ -131,3 +131,15 @@ def get_30d_currency_record(time_zone_offset:int=0) -> dict:
         before_30day_dict[g['date']] = g['num']
     return before_30day_dict
 
+def set_user_traffic_proxy_expired(uid, expired=True):
+    t = int(time.time())
+    try:
+        effect = db.mysql.execute_rowcount("""
+            UPDATE t_user_tokens SET expired = %s, modified_on = %s 
+            WHERE uid = %s AND deleted_on = 0 AND la_id > 0 AND expired != %s
+        """, expired, t, uid, expired)
+        return effect > 0
+    except:
+        traceback.print_exc()
+        return False
+

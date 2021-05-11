@@ -44,18 +44,32 @@ class StaticProxiesUsagePageHandler(WebBaseHandler):
             self.render("content/base.html", page="content/static_proxies_usage.html", title="静态代理", data={})
 
 
+class TrafficProxiesUsagePageHandler(WebBaseHandler):
+    def get(self):
+        aid = self.check_login()
+        if aid:
+            self.render("content/base.html", page="content/traffic_proxies_usage.html", title="流量代理", data={})
+
+
 class DynamicProxiesUsageDataPageHandler(WebBaseHandler):
     def get(self):
         aid = self.check_login()
         if aid:
-            self.render("content/base.html", page="content/dynamic_proxies_usage_data.html", title="静态用量数据", data={})
+            self.render("content/base.html", page="content/dynamic_proxies_usage_data.html", title="动态代理用量数据", data={})
 
 
 class StaticProxiesUsageDataPageHandler(WebBaseHandler):
     def get(self):
         aid = self.check_login()
         if aid:
-            self.render("content/base.html", page="content/static_proxies_usage_data.html", title="动态用量数据", data={})
+            self.render("content/base.html", page="content/static_proxies_usage_data.html", title="静态代理用量数据", data={})
+
+
+class TrafficProxiesUsageDataPageHandler(WebBaseHandler):
+    def get(self):
+        aid = self.check_login()
+        if aid:
+            self.render("content/base.html", page="content/traffic_proxies_usage_data.html", title="流量代理用量数据", data={})
 
 
 class MachinesListPageHandler(WebBaseHandler):
@@ -116,7 +130,7 @@ class ProxiesUsageApiHandler(WebBaseHandler):
             if _url.lower() == "all":
                 usages = get_all_user_tokens()
                 machines = {machine['id']: {
-                    'ip': str(ipaddress.ip_address(machine['ip_addr'])),
+                    'ip': str(ipaddress.ip_address(machine['ip_addr'])) if machine['ip_addr'] else "",
                     'supplier': machine['suppliers'] if machine['suppliers'] != "aliyun" else "CN_Proxy",
                     'port_start': machine['forward_port_start'],
                     'port_end': machine['forward_port_end'],
@@ -125,7 +139,7 @@ class ProxiesUsageApiHandler(WebBaseHandler):
             elif _url.lower() == "dynamic":
                 usages = get_all_user_tokens(is_static=False)
                 machines = {machine['id']: {
-                    'ip': str(ipaddress.ip_address(machine['ip_addr'])),
+                    'ip': str(ipaddress.ip_address(machine['ip_addr'])) if machine['ip_addr'] else "",
                     'supplier': machine['suppliers'] if machine['suppliers'] != "aliyun" else "CN_Proxy",
                     'port_start': machine['forward_port_start'],
                     'port_end': machine['forward_port_end'],
@@ -134,7 +148,7 @@ class ProxiesUsageApiHandler(WebBaseHandler):
             elif _url.lower() == "static":
                 usages = get_all_user_tokens(is_static=True)
                 machines = {machine['id']: {
-                    'ip': str(ipaddress.ip_address(machine['ip_addr'])),
+                    'ip': str(ipaddress.ip_address(machine['ip_addr'])) if machine['ip_addr'] else "",
                     'supplier': machine['suppliers'] if machine['suppliers'] != "aliyun" else "CN_Proxy",
                     'port_start': machine['forward_port_start'],
                     'port_end': machine['forward_port_end'],
