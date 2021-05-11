@@ -44,6 +44,7 @@ route_pattern = [
     ("/api/clients/(.*)", ClientsApiHandler),
     ("/api/blacklist/(.*)", BlacklistApiHandler),
     ("/api/clients_login_retention_rate/(.*)", ClientsLoginRetentionRateApiHandler),
+    ("/api/clients_source/(.*)", ClientsSourceApiHandler),
     ("/api/record/charge/(.*)", ChargeRecordApiHandler),
     ("/api/record/proxy/static/(.*)", StaticProxiesRecordApiHandler),
     ("/api/usage/proxies/(.*)", ProxiesUsageApiHandler),

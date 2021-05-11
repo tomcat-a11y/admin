@@ -161,7 +161,7 @@
                     if (item.refund) {
                         health_elapsed_str += " <span style='color: #535353; font-size: small;'>(已退款)</span>"
                     }
-                    let state_data = "expired=" + item.expired + ";status=" + item.status + ";health=" + item.health + ";online=" + item.online
+                    // let state_data = "expired=" + item.expired + ";status=" + item.status + ";health=" + item.health + ";online=" + item.online
                     return [
                         item.id,
                         item.email,
@@ -173,8 +173,8 @@
                         "<span class='ml-3'>" + (item.cost / 1000).toFixed(3) + " PTC</span></div>" +
                         "<div style='font-size: small'><span class='mr-3'>req:" + formatTraffic(item.req_usage_amount) + "</span>" +
                         "<span class='ml-3'>resp:" + formatTraffic(item.resp_usage_amount) + "</span></div>",
-                        "<span style='color: " + state_color + "'>" + state_str + "</span>" +
-                        "</br><span style='font-size: small'>" + state_data + "</span>"
+                        "<span style='color: " + state_color + "'>" + state_str + "</span>" //+
+                        // "</br><span style='font-size: small'>" + state_data + "</span>"
                     ];
 
                 })

@@ -190,6 +190,18 @@ class ClientsLoginRetentionRateApiHandler(WebBaseHandler):
             self.send_error(404)
 
 
+class ClientsSourceApiHandler(WebBaseHandler):
+    def get(self, _url):
+        aid = self.check_header()
+        if not aid:
+            self.return_error(constants.ERR_TOKEN_ERROR)
+            return
+        if _url == "subid_collect":
+            self.return_success({'collect': get_client_subid_collect()})
+        else:
+            self.send_error(404)
+
+
 class BlacklistApiHandler(WebBaseHandler):
     def get(self, _url):
         aid = self.check_header()

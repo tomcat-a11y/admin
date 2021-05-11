@@ -219,3 +219,13 @@ def get_month_retention_rate_by_login(month:int=5, time_zone_offset:int=0) -> di
     res_df = res_df.append(sum_df).fillna(-1)[::-1]  # type: pd.DataFrame
     return res_df.to_dict("index")
 
+def get_client_subid_collect():
+    now = int(time.time())
+    before_7d = now - 86400 * 7
+    now = int(time.time())
+    before_30d = now - 86400 * 30
+    return db.mysql.query("""
+        SELECT subid, COUNT(1) AS collect, COUNT(case WHEN created_on >= %s then 1 end) AS collect_7d, 
+        COUNT(case WHEN created_on >= %s then 1 end) AS collect_30d FROM t_users 
+        WHERE deleted_on = 0 GROUP BY subid ORDER BY collect DESC 
+    """, before_7d, before_30d)
