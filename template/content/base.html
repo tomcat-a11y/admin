@@ -178,12 +178,20 @@
                                 充值记录
                             </a>
                             <!--                            <div class="sb-sidenav-menu-heading">代理</div>-->
+
                             <a id="collapse3" class="nav-link collapsed" href="" data-toggle="collapse"
                                data-target="#collapse3Layouts" aria-expanded="false" aria-controls="collapseLayouts">
                                 <div class="sb-nav-link-icon"> &nbsp;<i class="fa fa-flask fa-fw"> &nbsp;</i></div>
                                 流量代理
                                 <div class="sb-sidenav-collapse-arrow"><i class="fas fa-angle-down"></i></div>
                             </a>
+                            <div class="collapse" id="collapse3Layouts" aria-labelledby="headingOne"
+                                 data-parent="#sidenavAccordion">
+                                <nav class="sb-sidenav-menu-nested nav">
+                                    <a class="nav-link" href="/proxy/traffic/usage">用量</a>
+<!--                                    <a class="nav-link" href="/proxy/traffic/data">数据</a>-->
+                                </nav>
+                            </div>
                             <a id="collapse1" class="nav-link collapsed" href="" data-toggle="collapse"
                                data-target="#collapse1Layouts" aria-expanded="false" aria-controls="collapseLayouts">
                                 <div class="sb-nav-link-icon"> &nbsp;<i class="fas fa-globe fa-fw"></i></i></div>
@@ -197,6 +205,7 @@
                                     <a class="nav-link" href="/proxy/dynamic/data">数据</a>
                                 </nav>
                             </div>
+
                             <a id="collapse2" class="nav-link collapsed" href="" data-toggle="collapse"
                                data-target="#collapse2Layouts" aria-expanded="false" aria-controls="collapseLayouts">
                                 <div class="sb-nav-link-icon"> &nbsp;<i class="fas fa-tachometer-alt fa-fw"> &nbsp;</i></div>
@@ -210,13 +219,7 @@
                                     <a class="nav-link" href="/proxy/static/data">数据</a>
                                 </nav>
                             </div>
-                            <div class="collapse" id="collapse3Layouts" aria-labelledby="headingOne"
-                                 data-parent="#sidenavAccordion">
-                                <nav class="sb-sidenav-menu-nested nav">
-                                    <a class="nav-link" href="/proxy/traffic/usage">用量</a>
-                                    <a class="nav-link" href="/proxy/traffic/data">数据</a>
-                                </nav>
-                            </div>
+
                             <a class="nav-link" href="/machines/list">
                                 <div class="sb-nav-link-icon"> &nbsp;<i class="fa fa-server fa-fw"> &nbsp;</i></div>
                                 机器列表
