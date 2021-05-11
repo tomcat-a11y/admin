@@ -117,11 +117,11 @@
                         item.currency,
                         item.currency_type,
                         item.pay_order + "<br><span style='color: orange;'>" + item.text + "</span>",
-                        item.type + (item.value / 100).toFixed(2) ,
-                        item.type + (item.extra_value / 100).toFixed(2),
-                        item.type + (item.amount / 100).toFixed(2),
+                        item.type + (item.value / 1000).toFixed(3) ,
+                        item.type + (item.extra_value / 1000).toFixed(3),
+                        item.type + (item.amount / 1000).toFixed(3),
                         item.note,
-                        (item.balance / 100).toFixed(2),
+                        (item.balance / 1000).toFixed(3),
                         item.is_inner ? "是" : ""
                     ];
                 })
@@ -151,10 +151,10 @@
             if (res.data.code === 0) {
                 console.log(res)
                 // document.getElementById("amountTotal").innerText = (res.data.data.total / 100).toFixed(2);
-                document.getElementById("amountValue").innerText = (res.data.data.value / 100).toFixed(2);
-                document.getElementById("amountExtraValue").innerText = (res.data.data.extra_value / 100).toFixed(2);
-                document.getElementById("amountIsInner").innerText = (res.data.data.is_inner / 100).toFixed(2);
-                document.getElementById("amountNotInner").innerText = (res.data.data.not_inner / 100).toFixed(2);
+                document.getElementById("amountValue").innerText = (res.data.data.value / 1000).toFixed(3);
+                document.getElementById("amountExtraValue").innerText = (res.data.data.extra_value / 1000).toFixed(3);
+                document.getElementById("amountIsInner").innerText = (res.data.data.is_inner / 1000).toFixed(3);
+                document.getElementById("amountNotInner").innerText = (res.data.data.not_inner / 1000).toFixed(3);
             } else {
                 console.log(err.data.msg)
             }
@@ -188,6 +188,9 @@
                         ticks: {
                             // stepSize: 1,
                             beginAtZero: true,
+                            callback: function (label, index, labels) {
+                                return (Number(label) / 1000).toFixed(3)
+                            }
                         },
                         gridLines: {
                             display: true    // 显示背景横行
