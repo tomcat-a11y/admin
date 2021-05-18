@@ -111,7 +111,18 @@ class ChargeRecordApiHandler(WebBaseHandler):
                 currency = get_currency_record()
                 self.return_success(currency)
             elif _url.lower() == "30d_currency_summary":
-                summary = get_30d_currency_record()
+                try:
+                    time_zone_offset = int(self.get_argument("time_zone_offset", '0'))
+                except:
+                    time_zone_offset = 0
+                summary = get_30d_currency_record(time_zone_offset)
+                self.return_success({'labels': list(summary.keys())[::-1], 'values': list([int(i) for i in summary.values()])[::-1]})
+            elif _url.lower() == "12m_currency_summary":
+                try:
+                    time_zone_offset = int(self.get_argument("time_zone_offset", '0'))
+                except:
+                    time_zone_offset = 0
+                summary = get_12m_currency_record(time_zone_offset)
                 self.return_success({'labels': list(summary.keys())[::-1], 'values': list([int(i) for i in summary.values()])[::-1]})
             elif _url.lower() == "amount":
                 amount = get_amount_record()

@@ -35,7 +35,21 @@
                         30天收入汇总
                     </div>
                     <div class="card-body">
-                        <canvas id="chart30d" width="100%" height="30"></canvas>
+                        <canvas id="chart30d" width="100%" height="20"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-12">
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <i class="fas fa-chart-bar mr-1"></i>
+                        12月收入汇总
+                    </div>
+                    <div class="card-body">
+                        <canvas id="chart12m" width="100%" height="20"></canvas>
                     </div>
                 </div>
             </div>
@@ -99,11 +113,13 @@
     Chart.defaults.global.defaultFontFamily = '-apple-system,system-ui,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif';
     Chart.defaults.global.defaultFontColor = '#292b2c';
     var ctx30d = document.getElementById("chart30d");
+    var ctx12m = document.getElementById("chart12m");
 
     loadChargeRecord();
     loadCurrency();
     loadAmount();
     load30dSummary();
+    load12mSummary();
 
     function loadChargeRecord() {
         axios.get("/api/record/charge/all", {headers: {token: login_token}}).then(res => {
@@ -188,9 +204,50 @@
                         ticks: {
                             // stepSize: 1,
                             beginAtZero: true,
-                            callback: function (label, index, labels) {
-                                return (Number(label) / 1000).toFixed(3)
-                            }
+                            // callback: function (label, index, labels) {
+                            //     return label
+                            // }
+                        },
+                        gridLines: {
+                            display: true    // 显示背景横行
+                        }
+                    }],
+                },
+                legend: {
+                    display: false   // 不显示每个颜色代表什么
+                }
+            }
+        });
+    }
+
+    function draw12mChart(labels, values) {
+        var chart12m = new Chart(ctx12m, {
+            type: 'bar',
+            data: {
+                labels: labels,
+                datasets: [{
+                    backgroundColor: "rgba(2,117,216,1)",
+                    borderColor: "rgba(2,117,216,1)",
+                    data: values,
+                }],
+            },
+            options: {
+                scales: {
+                    xAxes: [{
+                        gridLines: {
+                            display: false   // 不显示背景竖线
+                        },
+                        // ticks: {
+                        //     maxTicksLimit: 6
+                        // }
+                    }],
+                    yAxes: [{
+                        ticks: {
+                            // stepSize: 1,
+                            beginAtZero: true,
+                            // callback: function (label, index, labels) {
+                            //     return label
+                            // }
                         },
                         gridLines: {
                             display: true    // 显示背景横行
@@ -212,6 +269,23 @@
             console.log(res);
             if(res.data.code === 0) {
                 draw30dChart(res.data.data.labels, res.data.data.values);
+
+            } else {
+                console.log(res.data.msg);
+            }
+        }).catch( err => {
+            console.log(err);
+        })
+    }
+
+    function load12mSummary() {
+        let time_zone_offset = new Date().getTimezoneOffset().toString();
+        axios.get("/api/record/charge/12m_currency_summary?time_zone_offset=" + time_zone_offset, {
+            headers: {token: login_token}
+        }).then(res => {
+            console.log(res);
+            if(res.data.code === 0) {
+                draw12mChart(res.data.data.labels, res.data.data.values);
 
             } else {
                 console.log(res.data.msg);
