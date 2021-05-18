@@ -15,12 +15,12 @@
                     </div>
                     <div class="card-body" style="height: 90px;">
                         <div class="row">
-                            <div class="col-2 summary-text-key">总收入：<span id="currencyTotal" class="summary-text-value" ></span></div>
+                            <div class="col-2 summary-text-key">总收入:<span id="currencyTotal" class="summary-text-value" ></span></div>
 <!--                             <div class="col-3 summary-text-key">总充值：<span id="amountTotal" class="summary-text-value" ></span></div>-->
-                             <div class="col-2 summary-text-key">总充值:<span id="amountValue" class="summary-text-value"></span>PTC</div>
-                             <div class="col-2 summary-text-key">赠送:<span id="amountExtraValue" class="summary-text-value"></span>PTC</div>
-                             <div class="col-2 summary-text-key">内部充值:<span id="amountIsInner" class="summary-text-value"></span>PTC</div>
-                             <div class="col-2 summary-text-key">非内部充值:<span id="amountNotInner" class="summary-text-value" ></span>PTC</div>
+                             <div class="col-2 summary-text-key">总充值:<span id="amountValue" class="summary-text-value"></span></div>
+                             <div class="col-2 summary-text-key">赠送:<span id="amountExtraValue" class="summary-text-value"></span></div>
+                             <div class="col-3 summary-text-key">内部充值:<span id="amountIsInner" class="summary-text-value"></span></div>
+                             <div class="col-3 summary-text-key">非内部充值:<span id="amountNotInner" class="summary-text-value" ></span></div>
                         </div>
                     </div>
                 </div>
@@ -153,7 +153,7 @@
     function loadCurrency() {
         axios.get("/api/record/charge/currency", {headers: {token: login_token}}).then(res => {
             if (res.data.code === 0) {
-                document.getElementById("currencyTotal").innerText = "$ " + res.data.data.total;
+                document.getElementById("currencyTotal").innerText = "$" + res.data.data.total;
             } else {
                 console.log(err.data.msg)
             }
@@ -166,11 +166,11 @@
         axios.get("/api/record/charge/amount", {headers: {token: login_token}}).then(res => {
             if (res.data.code === 0) {
                 console.log(res)
-                // document.getElementById("amountTotal").innerText = (res.data.data.total / 100).toFixed(2);
-                document.getElementById("amountValue").innerText = (res.data.data.value / 1000).toFixed(3);
-                document.getElementById("amountExtraValue").innerText = (res.data.data.extra_value / 1000).toFixed(3);
-                document.getElementById("amountIsInner").innerText = (res.data.data.is_inner / 1000).toFixed(3);
-                document.getElementById("amountNotInner").innerText = (res.data.data.not_inner / 1000).toFixed(3);
+                // document.getElementById("amountTotal").innerText = (res.data.data.total / 100).toFixed(2) + "PTC";
+                document.getElementById("amountValue").innerText = (res.data.data.value / 1000).toFixed(3) + "PTC";
+                document.getElementById("amountExtraValue").innerText = (res.data.data.extra_value / 1000).toFixed(3) + "PTC";
+                document.getElementById("amountIsInner").innerText = (res.data.data.is_inner / 1000).toFixed(3) + "PTC";
+                document.getElementById("amountNotInner").innerText = (res.data.data.not_inner / 1000).toFixed(3) + "PTC";
             } else {
                 console.log(err.data.msg)
             }
