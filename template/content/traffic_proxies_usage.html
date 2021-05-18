@@ -121,14 +121,14 @@
         ).then(res => {
             console.log(res);
             if (res.data.code === 0) {
-                let machines = res.data.data.machines;
+                // let machines = res.data.data.machines;
                 data_table.clear();
                 let rows_data = res.data.data.usages.map(item => {
-                    let machine = machines[item.pm_id];
-                    let machine_port = " (" + item.pm_id + ") : " + item.forward_port;
-                    if (typeof machine !== "undefined") {
-                        machine_port = machine['supplier'] + machine_port;
-                    }
+                    // let machine = machines[item.pm_id];
+                    // let machine_port = " (" + item.pm_id + ") : " + item.forward_port;
+                    // if (typeof machine !== "undefined") {
+                    //     machine_port = machine['supplier'] + machine_port;
+                    // }
                     let port = item.network.toUpperCase() === "HTTP" ? "2222" : "3333";
                     let token_str = item.url + ":" + port + ":" + item.username + ":" + item.passwd;
                     let copy_btn = "<div class='col-1'><button type='button' class='copy_btn' onclick='copyToClip(\"" + token_str + "\")'></button></div>";

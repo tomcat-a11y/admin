@@ -159,6 +159,9 @@
                  type: "value",
                  name: "Proxies",
                  min: 0,
+                 splitLine: {
+                     show: false
+                 },
                  axisLabel: {
                      show: true,
                      interval: 'auto',
@@ -168,13 +171,14 @@
              }],
              series: [{
                  name: '流量(' + unit + ")",
+                 smooth: true,
                  type: 'line',
                  data: trafficDataOf24h['traffic']['values'].map(res => (res / _rate).toFixed(_round)),
              },{
                  name: '代理数量',
                  type: 'bar',
                  yAxisIndex: 1,
-                 data: trafficDataOf24h['proxies']['values'].map(res => (res / _rate).toFixed(_round)),
+                 data: trafficDataOf24h['proxies']['values'],
              }]
          }
          echart24hTraffic.setOption(option)
@@ -233,6 +237,9 @@
                  type: "value",
                  name: "Proxies",
                  min: 0,
+                 splitLine: {
+                     show: false
+                 },
                  axisLabel: {
                      show: true,
                      interval: 'auto',
@@ -242,13 +249,14 @@
              }],
              series: [{
                  name: '流量(' + unit + ")",
+                 smooth: true,
                  type: 'line',
                  data: trafficDataOf30d['traffic']['values'].map(res => (res / _rate).toFixed(_round)),
              },{
                  name: '代理数量',
                  type: 'bar',
                  yAxisIndex: 1,
-                 data: trafficDataOf30d['proxies']['values'].map(res => (res / _rate).toFixed(_round)),
+                 data: trafficDataOf30d['proxies']['values'],
              }]
          }
          echart30dTraffic.setOption(option)
