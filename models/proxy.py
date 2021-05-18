@@ -199,7 +199,9 @@ def get_machine_using_forward_port(machine_id: int) -> list:
     :return: 返回端口整形列表  eg: [4001, 4003, ...]
     """
     # 满足正在使用的端口的条件： 1 未过期（online = 1）；  2 当初请求开端口时返回成功（status = 1）
-    using_port_dicts = db.mysql.query("SELECT forward_port FROM t_proxy_ips WHERE deleted_on = 0 AND online = 1 AND status = 1 AND pm_id = %s ", machine_id)
+    using_port_dicts = db.mysql.query("""
+        SELECT forward_port FROM t_proxy_ips WHERE deleted_on = 0 AND online = 1 AND status = 1 AND pm_id = %s 
+    """, machine_id)
     return [using_port_dict['forward_port'] for using_port_dict in using_port_dicts]
 
 
@@ -208,7 +210,8 @@ def get_24h_summary(time_zone_offset:int=0) -> dict:
     before_24h_dict = {(now + relativedelta(hours=-i)).strftime('%Y-%m-%d %H'): 0 for i in range(hour + 1)}
     group = db.mysql.query("""
         SELECT FROM_UNIXTIME(created_on - %s,'%%Y-%%m-%%d %%H') AS date_h, COUNT(*) AS num FROM t_user_tokens 
-        WHERE deleted_on = 0 AND is_static = 0 AND FROM_UNIXTIME(created_on - %s,'%%Y-%%m-%%d %%H') >= CAST(%s as datetime)
+        WHERE deleted_on = 0 AND is_static = 0 AND la_id = 0 
+        AND FROM_UNIXTIME(created_on - %s,'%%Y-%%m-%%d %%H') >= CAST(%s as datetime)
         GROUP BY FROM_UNIXTIME(created_on - %s,'%%Y-%%m-%%d %%H');
     """, time_zone_offset * 60, time_zone_offset * 60, (now + relativedelta(hours=-hour-1)).strftime('%Y-%m-%d %H:%M:%S'), time_zone_offset * 60)
     for g in group:
@@ -221,7 +224,8 @@ def get_30day_summary(time_zone_offset:int=0) -> dict:
     before_30day_dict = {date.isoformat(today + relativedelta(days=-i)): 0 for i in range(day + 1)}
     group = db.mysql.query("""
         SELECT FROM_UNIXTIME(created_on - %s,'%%Y-%%m-%%d') AS date, COUNT(*) AS num FROM t_user_tokens
-        WHERE deleted_on = 0 AND is_static = 0 AND FROM_UNIXTIME(created_on - %s,'%%Y-%%m-%%d') >= DATE(%s)
+        WHERE deleted_on = 0 AND is_static = 0 AND la_id = 0 
+        AND FROM_UNIXTIME(created_on - %s,'%%Y-%%m-%%d') >= DATE(%s)
         GROUP BY FROM_UNIXTIME(created_on - %s,'%%Y-%%m-%%d');
     """, time_zone_offset * 60, time_zone_offset * 60, date.isoformat(today + relativedelta(days=-day-1)), time_zone_offset * 60)
     for g in group:
@@ -330,3 +334,63 @@ def get_30day_static_summary(time_zone_offset:int=0) -> dict:
     return before_30day_dict
 
 ###### 静态代理相关 end ######
+
+##### 流量代理相关 start #####
+
+def get_24h_traffic_summary(time_zone_offset:int=0) -> dict:
+    hour, now = 24, datetime.now(pytz.timezone('Etc/GMT+0')) - relativedelta(minutes=time_zone_offset)
+    before_24h_dict = {(now + relativedelta(hours=-i)).strftime('%Y-%m-%d %H'): 0 for i in range(hour + 1)}
+    group = db.mysql.query(""" 
+        SELECT FROM_UNIXTIME(created_on - %s,'%%Y-%%m-%%d %%H') AS date_h, SUM(traffic_usage) AS num FROM t_ip_orders
+        WHERE deleted_on = 0 AND payway = 'buy_1g_traffic' 
+        AND FROM_UNIXTIME(created_on - %s,'%%Y-%%m-%%d %%H') >= CAST(%s as datetime)
+        GROUP BY FROM_UNIXTIME(created_on - %s,'%%Y-%%m-%%d %%H');
+        """, time_zone_offset * 60, time_zone_offset * 60,
+            (now + relativedelta(hours=-hour-1)).strftime('%Y-%m-%d %H:%M:%S'), time_zone_offset * 60)
+    for g in group:
+        before_24h_dict[g['date_h']] = int(g['num'])
+    return before_24h_dict
+
+
+def get_30day_traffic_summary(time_zone_offset:int=0) -> dict:
+    day, today = 30,  (datetime.now(pytz.timezone('Etc/GMT+0')) - relativedelta(minutes=time_zone_offset)).date()   #date.today()
+    before_30day_dict = {date.isoformat(today + relativedelta(days=-i)): 0 for i in range(day + 1)}
+    group = db.mysql.query("""
+        SELECT FROM_UNIXTIME(created_on - %s,'%%Y-%%m-%%d') AS date, SUM(traffic_usage) AS num FROM t_ip_orders 
+        WHERE deleted_on = 0 AND payway = 'buy_1g_traffic' 
+        AND FROM_UNIXTIME(created_on - %s,'%%Y-%%m-%%d') >= DATE(%s) 
+        GROUP BY FROM_UNIXTIME(created_on - %s,'%%Y-%%m-%%d');
+    """, time_zone_offset * 60, time_zone_offset * 60,
+                           date.isoformat(today + relativedelta(days=-day-1)), time_zone_offset * 60)
+    for g in group:
+        before_30day_dict[g['date']] = int(g['num'])
+    return before_30day_dict
+
+def get_24h_traffic_proxies_summary(time_zone_offset:int=0) -> dict:
+    hour, now = 24, datetime.now(pytz.timezone('Etc/GMT+0')) - relativedelta(minutes=time_zone_offset)
+    before_24h_dict = {(now + relativedelta(hours=-i)).strftime('%Y-%m-%d %H'): 0 for i in range(hour + 1)}
+    group = db.mysql.query("""
+        SELECT FROM_UNIXTIME(created_on - %s,'%%Y-%%m-%%d %%H') AS date_h, COUNT(*) AS num FROM t_user_tokens 
+        WHERE deleted_on = 0 AND is_static = 0 AND la_id > 0 
+        AND FROM_UNIXTIME(created_on - %s,'%%Y-%%m-%%d %%H') >= CAST(%s as datetime)
+        GROUP BY FROM_UNIXTIME(created_on - %s,'%%Y-%%m-%%d %%H');
+    """, time_zone_offset * 60, time_zone_offset * 60, (now + relativedelta(hours=-hour-1)).strftime('%Y-%m-%d %H:%M:%S'), time_zone_offset * 60)
+    for g in group:
+        before_24h_dict[g['date_h']] = g['num']
+    return before_24h_dict
+
+
+def get_30day_traffic_proxies_summary(time_zone_offset:int=0) -> dict:
+    day, today = 30,  (datetime.now(pytz.timezone('Etc/GMT+0')) - relativedelta(minutes=time_zone_offset)).date()   #date.today()
+    before_30day_dict = {date.isoformat(today + relativedelta(days=-i)): 0 for i in range(day + 1)}
+    group = db.mysql.query("""
+        SELECT FROM_UNIXTIME(created_on - %s,'%%Y-%%m-%%d') AS date, COUNT(*) AS num FROM t_user_tokens
+        WHERE deleted_on = 0 AND is_static = 0 AND la_id > 0
+        AND FROM_UNIXTIME(created_on - %s,'%%Y-%%m-%%d') >= DATE(%s)
+        GROUP BY FROM_UNIXTIME(created_on - %s,'%%Y-%%m-%%d');
+    """, time_zone_offset * 60, time_zone_offset * 60, date.isoformat(today + relativedelta(days=-day-1)), time_zone_offset * 60)
+    for g in group:
+        before_30day_dict[g['date']] = g['num']
+    return before_30day_dict
+
+##### 流量代理相关 end ######

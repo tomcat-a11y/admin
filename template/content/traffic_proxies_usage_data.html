@@ -1,3 +1,5 @@
+<script src="{{ static_url('js/echarts.min.js') }}"></script>
+
 <main>
     <div class="container-fluid">
         <h1 class="mt-4">流量代理 - 数据</h1>
@@ -7,14 +9,262 @@
             <li class="breadcrumb-item active">数据</li>
         </ol>
 
+        <div class="card mb-4">
+            <div class="card-header">
+                <i class="fas fa-chart-bar mr-1"></i>
+                24小时流量用量汇总
+                <select id="selectTrafficUnitOf24h" class="float-right" onchange="change24hTrafficUnit(this)">
+                    <option value="B">B</option>
+                    <option value="KB">KB</option>
+                    <option value="MB" selected>MB</option>
+                    <option value="GB">GB</option>
+                </select>
+            </div>
+            <div class="card-body">
+                <div id="echart24hTraffic" class="chart-div"></div>
+            </div>
+        </div>
 
-
-
-
+        <div class="card mb-4">
+            <div class="card-header">
+                <i class="fas fa-chart-bar mr-1"></i>
+                30天流量用量汇总
+                <select id="selectTrafficUnitOf30d" class="float-right" onchange="change30dTrafficUnit(this)">
+                    <option value="B">B</option>
+                    <option value="KB">KB</option>
+                    <option value="MB" selected>MB</option>
+                    <option value="GB">GB</option>
+                </select>
+            </div>
+            <div class="card-body">
+                <div id="echart30dTraffic" class="chart-div"></div>
+            </div>
+        </div>
     </div>
 </main>
 
 <script>
     let login_token = getCookie("admin_login_token")    //在cookie中得到 login_token
 
+    var echart24hTraffic = echarts.init(document.getElementById("echart24hTraffic"));
+    var echart30dTraffic = echarts.init(document.getElementById("echart30dTraffic"));
+
+    let trafficDataOf24h = {'traffic': {'labels': [], 'values': []}, 'proxies':  {'labels': [], 'values': []}}
+    let trafficDataOf30d = {'traffic': {'labels': [], 'values': []}, 'proxies':  {'labels': [], 'values': []}}
+    document.getElementById("selectTrafficUnitOf24h").value = (sessionStorage.getItem("traffic_data_unit_of_24h") ? sessionStorage.getItem("traffic_data_unit_of_24h") : "MB")
+    document.getElementById("selectTrafficUnitOf30d").value = (sessionStorage.getItem("traffic_data_unit_of_30d") ? sessionStorage.getItem("traffic_data_unit_of_30d") : "MB")
+
+    load24hSummary();
+    load30dSummary();
+
+    function change24hTrafficUnit(e) {
+        console.log()
+        sessionStorage.setItem('traffic_data_unit_of_24h', e.value);
+        draw24hTrafficEChart();
+    }
+
+    function change30dTrafficUnit(e) {
+        sessionStorage.setItem('traffic_data_unit_of_30d', e.value);
+        draw30dTrafficEChart();
+    }
+
+    function load24hSummary() {
+        let time_zone_offset = new Date().getTimezoneOffset().toString();
+        axios.get("/api/record/proxy/traffic/24h_summary?time_zone_offset=" + time_zone_offset, {
+            headers: {token: login_token}
+        }).then(res => {
+            console.log(res);
+            if(res.data.code === 0) {
+                trafficDataOf24h['traffic']["labels"] = res.data.data.traffic.labels;
+                trafficDataOf24h['traffic']["values"] = res.data.data.traffic.values;
+                trafficDataOf24h['proxies']["labels"] = res.data.data.proxies.labels;
+                trafficDataOf24h['proxies']["values"] = res.data.data.proxies.values;
+                draw24hTrafficEChart();
+            } else {
+                console.log(res.data.msg);
+            }
+        }).catch( err => {
+            console.log(err);
+        })
+    }
+
+    function load30dSummary() {
+        let time_zone_offset = new Date().getTimezoneOffset().toString();
+        axios.get("/api/record/proxy/traffic/30d_summary?time_zone_offset=" + time_zone_offset, {
+            headers: {token: login_token}
+        }).then(res => {
+            console.log(res);
+            if(res.data.code === 0) {
+                trafficDataOf30d['traffic']["labels"] = res.data.data.traffic.labels;
+                trafficDataOf30d['traffic']["values"] = res.data.data.traffic.values;
+                trafficDataOf30d['proxies']["labels"] = res.data.data.proxies.labels;
+                trafficDataOf30d['proxies']["values"] = res.data.data.proxies.values;
+                draw30dTrafficEChart();
+            } else {
+                console.log(res.data.msg);
+            }
+        }).catch( err => {
+            console.log(err);
+        })
+    }
+
+
+
+    function draw24hTrafficEChart() {
+         let unit = sessionStorage.getItem("traffic_data_unit_of_24h")
+         if (unit === null) {
+             unit = "MB"
+             sessionStorage.setItem("traffic_data_unit_of_24h", unit)
+         } else {
+             unit = unit.toUpperCase()
+         }
+         var _rate = 1024 * 1024;    // mb
+         var _round = 4
+         switch (unit) {
+             case "B":
+                 _rate = 1; _round = 0; break;
+             case "KB":
+                 _rate = 1024; _round = 2; break;
+             case "GB":
+                 _rate = 1024 * 1024 * 1024; _round = 6; break;
+         }
+         let option = {
+             tooltip: {
+                 trigger: 'axis',
+                 axisPointer: {
+                     type: 'cross',
+                     crossStyle: {
+                         color: '#BBB'
+                     }
+                 }
+             },
+             legend: {
+                 data: ['流量(' + unit + ")", '代理数量']
+             },
+             xAxis: [{
+                 type: 'category',
+                 data: trafficDataOf24h['traffic']['labels']
+             }],
+             yAxis: [{
+                 type: "value",
+                 name: "Traffic",
+                 min: 0,
+                 axisLabel: {
+                     show: true,
+                     interval: 'auto',
+                     formatter: '{value}' + unit
+                 },
+                 show: true
+             }, {
+                 type: "value",
+                 name: "Proxies",
+                 min: 0,
+                 axisLabel: {
+                     show: true,
+                     interval: 'auto',
+                     formatter: '{value}'
+                 },
+                 show: true
+             }],
+             series: [{
+                 name: '流量(' + unit + ")",
+                 type: 'line',
+                 data: trafficDataOf24h['traffic']['values'].map(res => (res / _rate).toFixed(_round)),
+             },{
+                 name: '代理数量',
+                 type: 'bar',
+                 yAxisIndex: 1,
+                 data: trafficDataOf24h['proxies']['values'].map(res => (res / _rate).toFixed(_round)),
+             }]
+         }
+         echart24hTraffic.setOption(option)
+         window.addEventListener("resize", () => {
+             echart24hTraffic.resize()
+         })
+         echart24hTraffic.resize();
+    }
+
+    function draw30dTrafficEChart() {
+         let unit = sessionStorage.getItem("traffic_data_unit_of_30d")
+         if (unit === null) {
+             unit = "MB"
+             sessionStorage.setItem("traffic_data_unit_of_30d", unit)
+         } else {
+             unit = unit.toUpperCase()
+         }
+         var _rate = 1024 * 1024;    // mb
+         var _round = 4
+         switch (unit) {
+             case "B":
+                 _rate = 1; _round = 0; break;
+             case "KB":
+                 _rate = 1024; _round = 2; break;
+             case "GB":
+                 _rate = 1024 * 1024 * 1024; _round = 6; break;
+         }
+         let option = {
+             tooltip: {
+                 trigger: 'axis',
+                 axisPointer: {
+                     type: 'cross',
+                     crossStyle: {
+                         color: '#BBB'
+                     }
+                 }
+             },
+             legend: {
+                 data: ['流量(' + unit + ")", '代理数量']
+             },
+             xAxis: [{
+                 type: 'category',
+                 data: trafficDataOf30d['traffic']['labels']
+             }],
+             yAxis: [{
+                 type: "value",
+                 name: "Traffic",
+                 min: 0,
+                 axisLabel: {
+                     show: true,
+                     interval: 'auto',
+                     formatter: '{value}' + unit
+                 },
+                 show: true
+             }, {
+                 type: "value",
+                 name: "Proxies",
+                 min: 0,
+                 axisLabel: {
+                     show: true,
+                     interval: 'auto',
+                     formatter: '{value}'
+                 },
+                 show: true
+             }],
+             series: [{
+                 name: '流量(' + unit + ")",
+                 type: 'line',
+                 data: trafficDataOf30d['traffic']['values'].map(res => (res / _rate).toFixed(_round)),
+             },{
+                 name: '代理数量',
+                 type: 'bar',
+                 yAxisIndex: 1,
+                 data: trafficDataOf30d['proxies']['values'].map(res => (res / _rate).toFixed(_round)),
+             }]
+         }
+         echart30dTraffic.setOption(option)
+         window.addEventListener("resize", () => {
+             echart30dTraffic.resize()
+         })
+         echart30dTraffic.resize();
+    }
+
 </script>
+
+<style>
+    .chart-div {
+        padding-top: 20px;
+        width: 100%;
+        height: 350px;
+        transform: scale(1.13);
+    }
+</style>

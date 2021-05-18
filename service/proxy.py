@@ -55,13 +55,7 @@ class UserTokensApiHandler(WebBaseHandler):
             self.return_success({'usages': usages, 'total': len(usages), 'machines': machines})
         elif _url.lower() == "traffic":
             usages = get_all_user_tokens(after_ts=after_ts, before_ts=before_ts, is_static=False, is_traffic=True)
-            machines = {machine['id']: {
-                'ip': str(ipaddress.ip_address(machine['ip_addr'])) if machine['ip_addr'] else "",
-                'supplier': machine['suppliers'] if machine['suppliers'] != "aliyun" else "CN_Proxy",
-                'port_start': machine['forward_port_start'],
-                'port_end': machine['forward_port_end'],
-            } for machine in get_all_machines()}
-            self.return_success({'usages': usages, 'total': len(usages), 'machines': machines})
+            self.return_success({'usages': usages, 'total': len(usages)})
 
         else:
             self.send_error(404)
@@ -163,7 +157,7 @@ class StaticProxiesRecordApiHandler(WebBaseHandler):
         aid = self.check_header()
         if not aid:
             err = constants.ERR_TOKEN_ERROR
-            self.send_error(err)
+            self.return_error(err)
             return
         if _url == "upload":
             upload_recode_keys = db.redis.keys("upload_static_proxies_record_*")
@@ -191,3 +185,47 @@ class StaticProxiesRecordApiHandler(WebBaseHandler):
     @staticmethod
     def _formatRedisData(redis_data:dict) -> dict:
         return {k.decode('utf-8'): int(v) for k, v in redis_data.items()}
+
+
+class TrafficProxiesUsageApiHandler(WebBaseHandler):
+    def get(self, _url):
+        aid = self.check_header()
+        if not aid:
+            self.return_error(constants.ERR_TOKEN_ERROR)
+            return
+        if _url == "24h_summary":
+            try:
+                time_zone_offset = int(self.get_argument("time_zone_offset", '0'))
+            except:
+                time_zone_offset = 0
+            traffic_summary = get_24h_traffic_summary(time_zone_offset)
+            proxies_summary = get_24h_traffic_proxies_summary(time_zone_offset)
+            self.return_success({
+                'traffic': {
+                    'labels': list(traffic_summary.keys())[::-1],
+                    'values': list(traffic_summary.values())[::-1]
+                },
+                'proxies': {
+                    'labels': list(proxies_summary.keys())[::-1],
+                    'values': list(proxies_summary.values())[::-1]
+                }
+            })
+        elif _url == "30d_summary":
+            try:
+                time_zone_offset = int(self.get_argument("time_zone_offset", '0'))
+            except:
+                time_zone_offset = 0
+            traffic_summary = get_30day_traffic_summary(time_zone_offset)
+            proxies_summary = get_30day_traffic_proxies_summary(time_zone_offset)
+            self.return_success({
+                'traffic': {
+                    'labels': list(traffic_summary.keys())[::-1],
+                    'values': list(traffic_summary.values())[::-1]
+                },
+                'proxies': {
+                    'labels': list(proxies_summary.keys())[::-1],
+                    'values': list(proxies_summary.values())[::-1]
+                }
+            })
+        else:
+            self.send_error(404)

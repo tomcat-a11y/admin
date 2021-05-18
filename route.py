@@ -47,6 +47,7 @@ route_pattern = [
     ("/api/clients_source/(.*)", ClientsSourceApiHandler),
     ("/api/record/charge/(.*)", ChargeRecordApiHandler),
     ("/api/record/proxy/static/(.*)", StaticProxiesRecordApiHandler),
+    ("/api/record/proxy/traffic/(.*)", TrafficProxiesUsageApiHandler),
     ("/api/usage/proxies/(.*)", ProxiesUsageApiHandler),
     ("/api/machines/(.*)", MachinesListApiHandler),
     ("/api/setting/sell", SellSettingsApiHandler),

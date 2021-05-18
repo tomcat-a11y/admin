@@ -41,7 +41,6 @@
                             <th width="40">ID</th>
                             <th>用户邮箱</th>
                             <th>代理地址:端口:用户名:密码</th>
-                            <th>机器&端口</th>
                             <th>国家 - 州/省 - 城市</th>
                             <th>创建时间</th>
                             <th>使用流量</th>
@@ -62,9 +61,9 @@
 
     let data_table = $('#_dataTable').DataTable({
         "columns": [
-            null, {"orderable": false}, {"orderable": false}, {"orderable": false}, null, null, null, null,
+            null, {"orderable": false}, {"orderable": false}, {"orderable": false}, null, null, null,
         ],
-        "order": [[7, 'desc']],
+        "order": [[5, 'desc']],
         "language": {
             "sProcessing": "处理中...",
             "sLengthMenu": "显示 _MENU_ 项结果",
@@ -166,13 +165,12 @@
                         item.id,
                         item.email,
                         url_port_username_password,
-                        machine_port,
                         area_str,
                         create_date,
-                        "<div><span class='mr-3'>" + formatTraffic(item.traffic_usage) + "</span>" +
-                        "<span class='ml-3'>" + (item.cost / 1000).toFixed(3) + " PTC</span></div>" +
-                        "<div style='font-size: small'><span class='mr-3'>req:" + formatTraffic(item.req_usage_amount) + "</span>" +
-                        "<span class='ml-3'>resp:" + formatTraffic(item.resp_usage_amount) + "</span></div>",
+                        "<div class='row'><div class='col-6'><span class='mr-3'>" + formatTraffic(item.traffic_usage) + "</span></div>" +
+                        "<div class='col-6'><span class='ml-3'>" + (item.cost / 1000).toFixed(3) + " PTC</span></div></div>" +
+                        "<div class='row' style='font-size: small'><div class='col-6'><span class='mr-3'>req:" + formatTraffic(item.req_usage_amount) + "</span></div>" +
+                        "<div class='col-6'><span class='ml-3'>resp:" + formatTraffic(item.resp_usage_amount) + "</span></div></div>",
                         "<span style='color: " + state_color + "'>" + state_str + "</span>" //+
                         // "</br><span style='font-size: small'>" + state_data + "</span>"
                     ];

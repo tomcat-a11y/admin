@@ -100,7 +100,7 @@ class ToolsPageHandler(WebBaseHandler):
             self.render("content/base.html", page="content/tools_page.html", title="辅助工具", data={})
 
 
-class ChargeRecordApiHandler(WebBaseHandler):
+class ChargeRecordApiHandler(WebBaseHandler): 
     def get(self, _url:str):
         aid = self.check_header()
         if aid:
