@@ -241,10 +241,14 @@ def set_one_sell_setting_value(_type:str, key:str, value) -> bool:
     t = int(time.time())
     try:
         print(t, key, value, _type)
-        effect = db.mysql.execute_rowcount(f"UPDATE t_sell_settings SET modified_on = %s,  {key} = %s "
-                                           "WHERE deleted_on = 0 AND `type` = %s", t, value, _type)
-        print(effect)
-        return effect > 0
+        effect = db.mysql.execute_rowcount(f"""
+            UPDATE t_sell_settings SET modified_on = %s,  {key} = %s 
+            WHERE deleted_on = 0 AND `type` = %s
+        """, t, value, _type)
+        if effect > 0:
+            db.redis.delete('sell_setting_' + _type)
+            return True
+        return False
     except:
         log.error(traceback.format_exc())
         return False
