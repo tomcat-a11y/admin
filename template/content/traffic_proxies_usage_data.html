@@ -75,9 +75,9 @@
         }).then(res => {
             console.log(res);
             if(res.data.code === 0) {
-                trafficDataOf24h['traffic']["labels"] = res.data.data.traffic.labels;
+                trafficDataOf24h['traffic']["labels"] = res.data.data.traffic.labels.map(item => { return item.split(" ")[1] + ":00" });
                 trafficDataOf24h['traffic']["values"] = res.data.data.traffic.values;
-                trafficDataOf24h['proxies']["labels"] = res.data.data.proxies.labels;
+                trafficDataOf24h['proxies']["labels"] = res.data.data.proxies.labels.map(item => { return item.split(" ")[1] + ":00" });
                 trafficDataOf24h['proxies']["values"] = res.data.data.proxies.values;
                 draw24hTrafficEChart();
             } else {

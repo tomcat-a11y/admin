@@ -299,13 +299,13 @@ def get_911_proxy_error_by_country():
 def get_static_proxies_total() -> int:
     return db.mysql.get("""
         SELECT COUNT(1) FROM t_proxy_ips 
-        WHERE deleted_on = 0 AND port = 0 AND username != '' AND status = 1
+        WHERE deleted_on = 0 AND port = 0 AND username != '' AND status = 1 AND ip_id != 0 
     """)['COUNT(1)']
 
 
 def get_healthy_static_proxies_total() -> int:
     return db.mysql.get("""
-        SELECT COUNT(1) FROM t_proxy_ips WHERE deleted_on = 0 AND port = 0 AND username != '' 
+        SELECT COUNT(1) FROM t_proxy_ips WHERE deleted_on = 0 AND port = 0 AND username != '' AND ip_id != 0 
         AND status = 1 AND online = 1 AND health =1 AND country_id > 0
     """)['COUNT(1)']
 
@@ -314,7 +314,7 @@ def get_static_proxies_summary() -> dict:
     data = db.mysql.query("""
         SELECT t_geo_country.code, health, COUNT(1) FROM t_proxy_ips 
         LEFT JOIN t_geo_country ON t_geo_country.id = country_id
-        WHERE t_proxy_ips.deleted_on = 0 AND port = 0 AND username != '' AND status = 1 AND online = 1
+        WHERE t_proxy_ips.deleted_on = 0 AND port = 0 AND username != '' AND status = 1 AND online = 1 AND ip_id != 0
         GROUP BY t_geo_country.code, health
     """)
     summary = {}
