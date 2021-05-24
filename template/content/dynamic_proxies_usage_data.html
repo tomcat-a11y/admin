@@ -1,3 +1,4 @@
+<script src="{{ static_url('js/echarts.min.js') }}"></script>
 <main>
     <div class="container-fluid">
         <h1 class="mt-4">用量数据</h1>
@@ -7,138 +8,62 @@
         </ol>
 
         <div class="row">
-            <div class="col-6">
+            <div class="col-12">
                 <div class="card mb-4">
                     <div class="card-header">
                         <i class="fas fa-chart-bar mr-1"></i>
-                        24小时代理使用量
+                        24小时动态IP申请数据
                     </div>
                     <div class="card-body">
-                        <canvas id="chart24h" width="100%" height="35"></canvas>
-                    </div>
-                </div>
-            </div>
-
-            <div class="col-6">
-                <div class="card mb-4">
-                    <div class="card-header">
-                        <i class="fas fa-chart-bar mr-1"></i>
-                        30天代理使用量
-                    </div>
-                    <div class="card-body">
-                        <canvas id="chart30d" width="100%" height="35"></canvas>
+                        <div id="echart24hData" class="chart-div"></div>
                     </div>
                 </div>
             </div>
         </div>
 
         <div class="row">
-            <div class="col-6">
+            <div class="col-12">
                 <div class="card mb-4">
                     <div class="card-header">
                         <i class="fas fa-chart-bar mr-1"></i>
-                        代理国家退款比例
+                        30天动态IP申请数据
                     </div>
                     <div class="card-body">
-                        <canvas id="chartCountryRefundPercent" width="100%" height="35"></canvas>
-                    </div>
-                </div>
-            </div>
-
-            <div class="col-6">
-                <div class="card mb-4">
-                    <div class="card-header">
-                        <i class="fas fa-chart-bar mr-1"></i>
-                        24小时退款比例
-                    </div>
-                    <div class="card-body">
-                        <canvas id="chart24hRefundPercent" width="100%" height="35"></canvas>
+                        <div id="echart30dData" class="chart-div"></div>
                     </div>
                 </div>
             </div>
         </div>
 
         <div class="row">
-            <div class="col-6">
+            <div class="col-12">
                 <div class="card mb-4">
                     <div class="card-header">
                         <i class="fas fa-chart-bar mr-1"></i>
-                        代理国家退款量
+                        动态IP国家数据
                     </div>
                     <div class="card-body">
-                        <canvas id="chartCountryRefund" width="100%" height="35"></canvas>
-                    </div>
-                </div>
-            </div>
-
-            <div class="col-6">
-                <div class="card mb-4">
-                    <div class="card-header">
-                        <i class="fas fa-chart-bar mr-1"></i>
-                        24小时退款量
-                    </div>
-                    <div class="card-body">
-                        <canvas id="chart24hRefund" width="100%" height="35"></canvas>
+                        <div id="echartCountryData" class="chart-div"></div>
                     </div>
                 </div>
             </div>
         </div>
+
     </div>
 </main>
 
 <script>
     let login_token = getCookie("admin_login_token")    //在cookie中得到 login_token
 
+    var echart24hData = echarts.init(document.getElementById("echart24hData"));
+    var echart30dData = echarts.init(document.getElementById("echart30dData"));
+    var echartCountryData = echarts.init(document.getElementById("echartCountryData"));
 
-    Chart.defaults.global.defaultFontFamily = '-apple-system,system-ui,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif';
-    Chart.defaults.global.defaultFontColor = '#292b2c';
-    var ctx24h = document.getElementById("chart24h");
-    var ctx30d = document.getElementById("chart30d");
-    var ctxCountryRefund = document.getElementById("chartCountryRefund");
-    var ctx24hRefund= document.getElementById("chart24hRefund");
-    var ctxCountryRefundPercent = document.getElementById("chartCountryRefundPercent");
-    var ctx24hRefundPercent = document.getElementById("chart24hRefundPercent");
+    load24hData();
+    load30dData();
+    loadCountryData();
 
-    load24hSummary();
-    load30dSummary();
-    loadCountryRefund();
-    load24hRefund();
-    loadCountryRefundPercent();
-    load24hRefundPercent();
-
-    function load24hSummary() {
-        let time_zone_offset = new Date().getTimezoneOffset().toString();
-        axios.get("/api/usage/proxies/hour?time_zone_offset=" + time_zone_offset, {
-            headers: {token: login_token}}
-        ).then(res => {
-            console.log(res);
-            if(res.data.code === 0) {
-                draw24hChart(res.data.data.labels, res.data.data.values);
-            } else {
-            }
-        }).catch( err => {
-            console.log(err);
-        })
-    }
-
-    function load30dSummary() {
-        let time_zone_offset = new Date().getTimezoneOffset().toString();
-        axios.get("/api/usage/proxies/day?time_zone_offset=" + time_zone_offset, {
-            headers: {token: login_token}
-        }).then(res => {
-            console.log(res);
-            if(res.data.code === 0) {
-                draw30dChart(res.data.data.labels, res.data.data.values);
-
-            } else {
-                console.log(res.data.msg);
-            }
-        }).catch( err => {
-            console.log(err);
-        })
-    }
-
-    function loadCountryRefund() {
+    function loadCountryData() {
         axios.get("/api/911/summary/country", {
             headers: {token: login_token}
         }).then(res => {
@@ -151,7 +76,7 @@
                     normal_values.push(res in normal ? normal[res] : 0)
                     refund_values.push(res in refund ? refund[res] : 0)
                 })
-                drawCountryRefund(labels, normal_values, refund_values)
+                drawCountryData(labels, normal_values, refund_values);
             } else {
                 console.log(res.data.msg);
             }
@@ -160,9 +85,9 @@
         })
     }
 
-    function load24hRefund() {
+    function load24hData() {
         let time_zone_offset = new Date().getTimezoneOffset().toString();
-        axios.get("/api/911/summary/hour?time_zone_offset=" + time_zone_offset, {
+        axios.get("/api/911/summary/24h?time_zone_offset=" + time_zone_offset, {
             headers: {token: login_token}
         }).then(res => {
             console.log(res);
@@ -174,7 +99,7 @@
                     normal_values.push(res in normal ? normal[res] : 0)
                     refund_values.push(res in refund ? refund[res] : 0)
                 })
-                draw24hRefund(labels.reverse(), normal_values.reverse(), refund_values.reverse())
+                draw24hData(labels.reverse(), normal_values.reverse(), refund_values.reverse())
             } else {
                 console.log(res.data.msg);
             }
@@ -183,30 +108,21 @@
         })
     }
 
-    function loadCountryRefundPercent() {
-        axios.get("/api/911/summary/country_percent", {
-            headers: {token: login_token}
-        }).then(res => {
-            console.log(res);
-            if(res.data.code === 0) {
-                drawCountryRefundPercent(res.data.data.labels, res.data.data.values)
-            } else {
-                console.log(res.data.msg);
-            }
-        }).catch( err => {
-            console.log(err);
-        })
-    }
-
-    function load24hRefundPercent() {
+    function load30dData() {
         let time_zone_offset = new Date().getTimezoneOffset().toString();
-        axios.get("/api/911/summary/hour_percent?time_zone_offset=" + time_zone_offset, {
+        axios.get("/api/911/summary/30d?time_zone_offset=" + time_zone_offset, {
             headers: {token: login_token}
         }).then(res => {
             console.log(res);
             if(res.data.code === 0) {
-                let labels = res.data.data.labels.map(x=>{ return x.split(" ")[1] + ":00" })
-                draw24hRefundPercent(labels.reverse(), res.data.data.values.reverse())
+                const normal = res.data.data.normal, refund = res.data.data.refund;
+                let labels = [], normal_values = [], refund_values = [];
+                Object.keys(normal).forEach(res => {
+                    labels.push(res);
+                    normal_values.push(res in normal ? normal[res] : 0)
+                    refund_values.push(res in refund ? refund[res] : 0)
+                })
+                draw30dData(labels, normal_values, refund_values)
             } else {
                 console.log(res.data.msg);
             }
@@ -215,244 +131,310 @@
         })
     }
 
-
-    function draw24hChart(labels, values) {
-        var chart24h = new Chart(ctx24h, {
-            type: 'bar',
-            data: {
-                labels: labels,
-                datasets: [{
-                    backgroundColor: "rgba(2,117,216,1)",
-                    borderColor: "rgba(2,117,216,1)",
-                    data: values,
-                }],
-            },
-            options: {
-                scales: {
-                    xAxes: [{
-                        gridLines: {
-                            display: false   // 不显示背景竖线
-                        },
-                    }],
-                    yAxes: [{
-                        ticks: {
-                            // stepSize: 1,
-                            beginAtZero: true,
-                        },
-                        gridLines: {
-                            display: true    // 显示背景横行
-                        }
-                    }],
-                },
-                legend: {
-                    display: false   // 不显示每个颜色代表什么
+    function draw24hData(labels, normal_values, refund_values) {
+        let sum_values = new Array(labels.length), rate_values = new Array(labels.length);
+        for (let i = 0; i < labels.length; i++) {
+            sum_values[i] = normal_values[i] + refund_values[i];
+            rate_values[i] = refund_values[i] / (normal_values[i] + refund_values[i]);
+        }
+        console.log(normal_values);
+        let option = {
+            tooltip: {
+                trigger: 'axis',
+                axisPointer: {
+                    type: 'cross',
+                    crossStyle: {
+                        color: '#BBB'
+                    }
                 }
-            }
-        });
+            },
+            legend: {
+                data: ['总量', '正常', '退款', '退款率']
+            },
+            xAxis: [{
+                type: 'category',
+                data: labels
+            }],
+            yAxis: [{
+                type: "value",
+                name: "代理数量",
+                min: 0,
+                axisLabel: {
+                    show: true,
+                    interval: 'auto',
+                    formatter: '{value}'
+                },
+                show: true
+            }, {
+                type: "value",
+                name: "退款率",
+                min: 0,
+                splitLine: {
+                    show: false
+                },
+                axisLabel: {
+                    show: true,
+                    interval: 'auto',
+                    formatter: '{value}%'
+                },
+                show: true
+            }],
+            series: [{
+                name: '总量',
+                type: 'bar',
+                barWidth: 3,
+                itemStyle: {
+                    normal: {color: '#73c0de'}
+                },
+                data: sum_values
+            }, {
+                name: "退款",
+                type: "bar",
+                stack: "总量",
+                // barWidth: 10,
+                itemStyle: {
+                    normal: {color: '#fac858'}
+                },
+                emphasis: {
+                    focus: 'series'
+                },
+                data: refund_values
+
+            }, {
+                name: "正常",
+                type: "bar",
+                stack: "总量",
+                // barWidth: 10,
+                itemStyle: {
+                    normal: {color: '#91cc75'}
+                },
+                emphasis: {
+                    focus: 'series'
+                },
+                data: normal_values
+            }, {
+                name: '退款率',
+                smooth: false,
+                type: 'line',
+                yAxisIndex: 1,
+                itemStyle: {
+                    normal: {color: '#ee6666'}
+                },
+                data: rate_values,
+            }]
+        }
+        echart24hData.setOption(option)
+        window.addEventListener("resize", () => {
+            echart24hData.resize()
+        })
+        echart24hData.resize();
     }
 
-    function draw30dChart(labels, values) {
-        var chart30d = new Chart(ctx30d, {
-            type: 'bar',
-            data: {
-                labels: labels,
-                datasets: [{
-                    backgroundColor: "rgba(2,117,216,1)",
-                    borderColor: "rgba(2,117,216,1)",
-                    data: values,
-                }],
-            },
-            options: {
-                scales: {
-                    xAxes: [{
-                        gridLines: {
-                            display: false   // 不显示背景竖线
-                        },
-                        // ticks: {
-                        //     maxTicksLimit: 6
-                        // }
-                    }],
-                    yAxes: [{
-                        ticks: {
-                            // stepSize: 1,
-                            beginAtZero: true,
-                        },
-                        gridLines: {
-                            display: true    // 显示背景横行
-                        }
-                    }],
-                },
-                legend: {
-                    display: false   // 不显示每个颜色代表什么
+    function draw30dData(labels, normal_values, refund_values) {
+        let sum_values = new Array(labels.length), rate_values = new Array(labels.length);
+        for (let i = 0; i < labels.length; i++) {
+            sum_values[i] = normal_values[i] + refund_values[i];
+            rate_values[i] = refund_values[i] / (normal_values[i] + refund_values[i]);
+        }
+        console.log(normal_values);
+        let option = {
+            tooltip: {
+                trigger: 'axis',
+                axisPointer: {
+                    type: 'cross',
+                    crossStyle: {
+                        color: '#BBB'
+                    }
                 }
-            }
-        });
+            },
+            legend: {
+                data: ['总量', '正常', '退款', '退款率']
+            },
+            xAxis: [{
+                type: 'category',
+                data: labels
+            }],
+            yAxis: [{
+                type: "value",
+                name: "代理数量",
+                min: 0,
+                axisLabel: {
+                    show: true,
+                    interval: 'auto',
+                    formatter: '{value}'
+                },
+                show: true
+            }, {
+                type: "value",
+                name: "退款率",
+                min: 0,
+                splitLine: {
+                    show: false
+                },
+                axisLabel: {
+                    show: true,
+                    interval: 'auto',
+                    formatter: '{value}%'
+                },
+                show: true
+            }],
+            series: [{
+                name: '总量',
+                type: 'bar',
+                barWidth: 3,
+                itemStyle: {
+                    normal: {color: '#73c0de'}
+                },
+                data: sum_values
+            }, {
+                name: "退款",
+                type: "bar",
+                stack: "总量",
+                // barWidth: 10,
+                itemStyle: {
+                    normal: {color: '#fac858'}
+                },
+                emphasis: {
+                    focus: 'series'
+                },
+                data: refund_values
+
+            }, {
+                name: "正常",
+                type: "bar",
+                stack: "总量",
+                // barWidth: 10,
+                itemStyle: {
+                    normal: {color: '#91cc75'}
+                },
+                emphasis: {
+                    focus: 'series'
+                },
+                data: normal_values
+            }, {
+                name: '退款率',
+                smooth: false,
+                type: 'line',
+                yAxisIndex: 1,
+                itemStyle: {
+                    normal: {color: '#ee6666'}
+                },
+                data: rate_values,
+            }]
+        }
+        echart30dData.setOption(option)
+        window.addEventListener("resize", () => {
+            echart30dData.resize()
+        })
+        echart30dData.resize();
     }
 
-    function drawCountryRefund(labels, normal_values, refund_values) {
-        var chartCountryRefund = new Chart(ctxCountryRefund, {
-            type: 'bar',
-            data: {
-                labels: labels,
-                datasets: [{
-                    backgroundColor: "rgba(2,117,216,1)",
-                    borderColor: "rgba(2,117,216,1)",
-                    data: normal_values,
-                }, {
-                    backgroundColor: "rgb(216,102,2)",
-                    borderColor: "rgb(216,102,2)",
-                    data: refund_values,
-                }],
-            },
-            options: {
-                scales: {
-                    xAxes: [{
-                        gridLines: {
-                            display: false   // 不显示背景竖线
-                        },
-                        // ticks: {
-                        //     maxTicksLimit: 6
-                        // }
-                    }],
-                    yAxes: [{
-                        ticks: {
-                            // stepSize: 1，
-                            beginAtZero: true,
-                        },
-                        gridLines: {
-                            display: true    // 显示背景横行
-                        }
-                    }],
-                },
-                legend: {
-                    display: false   // 不显示每个颜色代表什么
+    function drawCountryData(labels, normal_values, refund_values) {
+        let sum_values = new Array(labels.length), rate_values = new Array(labels.length);
+        for (let i = 0; i < labels.length; i++) {
+            sum_values[i] = normal_values[i] + refund_values[i];
+            rate_values[i] = refund_values[i] / (normal_values[i] + refund_values[i]);
+        }
+        console.log(normal_values);
+        let option = {
+            tooltip: {
+                trigger: 'axis',
+                axisPointer: {
+                    type: 'cross',
+                    crossStyle: {
+                        color: '#BBB'
+                    }
                 }
-            }
-        });
-    }
+            },
+            legend: {
+                data: ['总量', '正常', '退款', '退款率']
+            },
+            xAxis: [{
+                type: 'category',
+                data: labels
+            }],
+            yAxis: [{
+                type: "value",
+                name: "代理数量",
+                min: 0,
+                axisLabel: {
+                    show: true,
+                    interval: 'auto',
+                    formatter: '{value}'
+                },
+                show: true
+            }, {
+                type: "value",
+                name: "退款率",
+                min: 0,
+                splitLine: {
+                    show: false
+                },
+                axisLabel: {
+                    show: true,
+                    interval: 'auto',
+                    formatter: '{value}%'
+                },
+                show: true
+            }],
+            series: [{
+                name: '总量',
+                type: 'bar',
+                barWidth: 3,
+                itemStyle: {
+                    normal: {color: '#73c0de'}
+                },
+                data: sum_values
+            }, {
+                name: "退款",
+                type: "bar",
+                stack: "总量",
+                // barWidth: 10,
+                itemStyle: {
+                    normal: {color: '#fac858'}
+                },
+                emphasis: {
+                    focus: 'series'
+                },
+                data: refund_values
 
-    function draw24hRefund(labels, normal_values, refund_values) {
-        var chart24hRefund = new Chart(ctx24hRefund, {
-            type: 'bar',
-            data: {
-                labels: labels,
-                datasets: [{
-                    backgroundColor: "rgba(2,117,216,1)",
-                    borderColor: "rgba(2,117,216,1)",
-                    data: normal_values,
-                }, {
-                    backgroundColor: "rgb(216,102,2)",
-                    borderColor: "rgb(216,102,2)",
-                    data: refund_values,
-                }],
-            },
-            options: {
-                scales: {
-                    xAxes: [{
-                        gridLines: {
-                            display: false   // 不显示背景竖线
-                        },
-                        // ticks: {
-                        //     maxTicksLimit: 6
-                        // }
-                    }],
-                    yAxes: [{
-                        ticks: {
-                            // stepSize: 1,
-                            beginAtZero: true,
-                        },
-                        gridLines: {
-                            display: true    // 显示背景横行
-                        }
-                    }],
+            }, {
+                name: "正常",
+                type: "bar",
+                stack: "总量",
+                // barWidth: 10,
+                itemStyle: {
+                    normal: {color: '#91cc75'}
                 },
-                legend: {
-                    display: false   // 不显示每个颜色代表什么
-                }
-            }
-        });
-    }
-
-    function drawCountryRefundPercent(labels, values) {
-        var chartCountryRefundPercent = new Chart(ctxCountryRefundPercent, {
-            type: 'bar',
-            data: {
-                labels: labels,
-                datasets: [{
-                    backgroundColor: "rgba(2,117,216,1)",
-                    borderColor: "rgba(2,117,216,1)",
-                    data: values,
-                }],
-            },
-            options: {
-                scales: {
-                    xAxes: [{
-                        gridLines: {
-                            display: false   // 不显示背景竖线
-                        },
-                        // ticks: {
-                        //     maxTicksLimit: 6
-                        // }
-                    }],
-                    yAxes: [{
-                        ticks: {
-                            // stepSize: 1,
-                            beginAtZero: true,
-                            callback: function (label, index, labels) {
-                                return label + '%'
-                            }
-                        },
-                        gridLines: {
-                            display: true    // 显示背景横行
-                        }
-                    }],
+                emphasis: {
+                    focus: 'series'
                 },
-                legend: {
-                    display: false   // 不显示每个颜色代表什么
-                }
-            }
-        });
-    }
-
-        function draw24hRefundPercent(labels, values) {
-        var chart24hRefundPercent = new Chart(ctx24hRefundPercent, {
-            type: 'bar',
-            data: {
-                labels: labels,
-                datasets: [{
-                    backgroundColor: "rgba(2,117,216,1)",
-                    borderColor: "rgba(2,117,216,1)",
-                    data: values,
-                }],
-            },
-            options: {
-                scales: {
-                    xAxes: [{
-                        gridLines: {
-                            display: false   // 不显示背景竖线
-                        },
-                        // ticks: {
-                        //     maxTicksLimit: 6
-                        // }
-                    }],
-                    yAxes: [{
-                        ticks: {
-                            // stepSize: 1,
-                            beginAtZero: true,
-                            callback: function (label, index, labels) {
-                                return label + '%'
-                            }
-                        },
-                        gridLines: {
-                            display: true    // 显示背景横行
-                        }
-                    }],
+                data: normal_values
+            }, {
+                name: '退款率',
+                smooth: false,
+                type: 'line',
+                yAxisIndex: 1,
+                itemStyle: {
+                    normal: {color: '#ee6666'}
                 },
-                legend: {
-                    display: false   // 不显示每个颜色代表什么
-                }
-            }
-        });
+                data: rate_values,
+            }]
+        }
+        echartCountryData.setOption(option)
+        window.addEventListener("resize", () => {
+            echartCountryData.resize()
+        })
+        echartCountryData.resize();
     }
 
 </script>
+
+<style>
+    .chart-div {
+        padding-top: 20px;
+        width: 100%;
+        height: 350px;
+        transform: scale(1.13);
+    }
+</style>

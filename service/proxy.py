@@ -106,7 +106,7 @@ class Refund911ProxySummaryApiHandler(WebBaseHandler):
     def get(self, _url):
         aid = self.check_header()
         if aid:
-            if _url == "hour":
+            if _url == "hour" or _url == "24h":
                 try:
                     time_zone_offset = int(self.get_argument("time_zone_offset", '0'))
                 except:
@@ -114,36 +114,17 @@ class Refund911ProxySummaryApiHandler(WebBaseHandler):
                 normal_data, refund_data = get_24h_911_proxy_error_summary(time_zone_offset)
                 self.return_success({'normal': normal_data, 'refund': refund_data})
                 return
-            elif _url == "hour_percent":
+            elif _url == "30d":
                 try:
                     time_zone_offset = int(self.get_argument("time_zone_offset", '0'))
                 except:
                     time_zone_offset = 0
-                normal_data, refund_data = get_24h_911_proxy_error_summary(time_zone_offset)
-                p_list = [(key, 0 if key not in refund_data or refund_data[key] == 0 else
-                int(100 * refund_data[key] / (normal_data[key] + refund_data[key]) )) \
-                          for key in normal_data.keys()]
-                self.return_success({'labels': [p[0] for p in p_list], 'values': [p[1] for p in p_list]})
+                normal_data, refund_data = get_30d_911_proxy_error_summary(time_zone_offset)
+                self.return_success({'normal': normal_data, 'refund': refund_data})
                 return
-            # elif _url == "day":
-            #     try:
-            #         time_zone_offset = int(self.get_argument("time_zone_offset", '0'))
-            #     except:
-            #         time_zone_offset = 0
-            #     normal_data, refund_data = get_24h_911_proxy_error_summary(time_zone_offset)
-            #     self.return_success({'normal': normal_data, 'refund': refund_data})
-            #     return
             elif _url == "country":
                 normal_data, refund_data = get_911_proxy_error_by_country()
                 self.return_success({'normal': normal_data, 'refund': refund_data})
-                return
-            elif _url == "country_percent":
-                normal_data, refund_data = get_911_proxy_error_by_country()
-                p_list = [(key, 0 if key not in refund_data or refund_data[key] == 0 else
-                          int(100 * refund_data[key] / (normal_data[key] + refund_data[key]) )) \
-                          for key in  normal_data.keys()]
-                p_list.sort(key=lambda x:x[1], reverse=True)
-                self.return_success({'labels': [p[0] for p in p_list], 'values': [p[1] for p in p_list]})
                 return
             else:
                 self.send_error(404)
