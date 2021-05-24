@@ -277,7 +277,7 @@ def get_30d_911_proxy_error_summary(time_zone_offset:int=0):
     before_30day_dict = {date.isoformat(today + relativedelta(days=-i)): 0 for i in range(day + 1)}
     before_30day_refund_dict = deepcopy(before_30day_dict)
     group = db.mysql.query("""
-        SELECT FROM_UNIXTIME(created_on - %s,'%%Y-%%m-%%d %%H') AS date_h, refund, COUNT(1) AS num FROM t_user_tokens 
+        SELECT FROM_UNIXTIME(created_on - %s,'%%Y-%%m-%%d') AS date_h, refund, COUNT(1) AS num FROM t_user_tokens 
         WHERE deleted_on = 0 AND is_static = 0 AND la_id = 0 
         AND FROM_UNIXTIME(created_on - %s,'%%Y-%%m-%%d') >= DATE(%s)
         GROUP BY FROM_UNIXTIME(created_on - %s,'%%Y-%%m-%%d'), refund;
