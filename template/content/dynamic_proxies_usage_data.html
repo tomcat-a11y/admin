@@ -136,7 +136,7 @@
         let sum_values = new Array(labels.length), rate_values = new Array(labels.length);
         for (let i = 0; i < labels.length; i++) {
             sum_values[i] = normal_values[i] + refund_values[i];
-            rate_values[i] = sum_values[i] === 0 ? 0 : (refund_values[i] / sum_values[i]).toFixed(2);
+            rate_values[i] = sum_values[i] === 0 ? 0 : (refund_values[i] / sum_values[i] * 100).toFixed(2);
         }
         console.log(normal_values);
         let option = {
@@ -150,7 +150,7 @@
                 }
             },
             legend: {
-                data: ['总量', '正常', '退款', '退款率']
+                data: ['总量', '正常', '退款', '退款率(%)']
             },
             xAxis: [{
                 type: 'category',
@@ -214,7 +214,7 @@
                 },
                 data: normal_values
             }, {
-                name: '退款率',
+                name: '退款率(%)',
                 smooth: true,
                 type: 'line',
                 yAxisIndex: 1,
@@ -235,7 +235,7 @@
         let sum_values = new Array(labels.length), rate_values = new Array(labels.length);
         for (let i = 0; i < labels.length; i++) {
             sum_values[i] = normal_values[i] + refund_values[i];
-            rate_values[i] = sum_values[i] === 0 ? 0 : (refund_values[i] / sum_values[i]).toFixed(2);
+            rate_values[i] = sum_values[i] === 0 ? 0 : (refund_values[i] / sum_values[i] * 100).toFixed(2);
         }
         console.log(normal_values);
         let option = {
@@ -249,7 +249,7 @@
                 }
             },
             legend: {
-                data: ['总量', '正常', '退款', '退款率']
+                data: ['总量', '正常', '退款', '退款率(%)']
             },
             xAxis: [{
                 type: 'category',
@@ -313,7 +313,7 @@
                 },
                 data: normal_values
             }, {
-                name: '退款率',
+                name: '退款率(%)',
                 smooth: true,
                 type: 'line',
                 yAxisIndex: 1,
@@ -334,7 +334,7 @@
         let sum_values = new Array(labels.length), rate_values = new Array(labels.length);
         for (let i = 0; i < labels.length; i++) {
             sum_values[i] = normal_values[i] + refund_values[i];
-            rate_values[i] = sum_values[i] === 0 ? 0 : (refund_values[i] / sum_values[i]).toFixed(2);
+            rate_values[i] = sum_values[i] === 0 ? 0 : (refund_values[i] / sum_values[i] * 100).toFixed(2);
         }
         console.log(normal_values);
         let option = {
@@ -348,7 +348,7 @@
                 }
             },
             legend: {
-                data: ['总量', '正常', '退款', '退款率']
+                data: ['总量', '正常', '退款', '退款率(%)']
             },
             xAxis: [{
                 type: 'category',
@@ -412,7 +412,7 @@
                 },
                 data: normal_values
             }, {
-                name: '退款率',
+                name: '退款率(%)',
                 smooth: true,
                 type: 'line',
                 yAxisIndex: 1,
