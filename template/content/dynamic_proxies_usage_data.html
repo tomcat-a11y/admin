@@ -118,11 +118,11 @@
                 const normal = res.data.data.normal, refund = res.data.data.refund;
                 let labels = [], normal_values = [], refund_values = [];
                 Object.keys(normal).forEach(res => {
-                    labels.push(res);
+                    labels.push(res.split(" ")[0]);
                     normal_values.push(res in normal ? normal[res] : 0)
                     refund_values.push(res in refund ? refund[res] : 0)
                 })
-                draw30dData(labels, normal_values, refund_values)
+                draw30dData(labels.reverse(), normal_values.reverse(), refund_values.reverse())
             } else {
                 console.log(res.data.msg);
             }
@@ -135,7 +135,7 @@
         let sum_values = new Array(labels.length), rate_values = new Array(labels.length);
         for (let i = 0; i < labels.length; i++) {
             sum_values[i] = normal_values[i] + refund_values[i];
-            rate_values[i] = refund_values[i] / (normal_values[i] + refund_values[i]);
+            rate_values[i] = sum_values[i] === 0 ? 0 : refund_values[i] / sum_values[i];
         }
         console.log(normal_values);
         let option = {
@@ -234,7 +234,7 @@
         let sum_values = new Array(labels.length), rate_values = new Array(labels.length);
         for (let i = 0; i < labels.length; i++) {
             sum_values[i] = normal_values[i] + refund_values[i];
-            rate_values[i] = refund_values[i] / (normal_values[i] + refund_values[i]);
+            rate_values[i] = sum_values[i] === 0 ? 0 : refund_values[i] / sum_values[i];
         }
         console.log(normal_values);
         let option = {
@@ -333,7 +333,7 @@
         let sum_values = new Array(labels.length), rate_values = new Array(labels.length);
         for (let i = 0; i < labels.length; i++) {
             sum_values[i] = normal_values[i] + refund_values[i];
-            rate_values[i] = refund_values[i] / (normal_values[i] + refund_values[i]);
+            rate_values[i] = sum_values[i] === 0 ? 0 : refund_values[i] / sum_values[i];
         }
         console.log(normal_values);
         let option = {

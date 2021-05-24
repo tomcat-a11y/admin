@@ -291,7 +291,7 @@ def get_30d_911_proxy_error_summary(time_zone_offset:int=0):
 
 
 def get_911_proxy_error_by_country():
-    t = int(time.time()) - 60 * 60 * 24 * 30
+    t = int(time.time()) - 60 * 60 * 24 * 7
     group = db.mysql.query("""
     SELECT t_geo_country.code as country, refund, count(1) AS num FROM t_user_tokens 
     LEFT JOIN t_proxy_ips ON t_user_tokens.pi_id = t_proxy_ips.id
