@@ -221,6 +221,14 @@
                     crossStyle: {
                         color: '#BBB'
                     }
+                },
+                formatter: function (args) {
+                    let result = [];
+                    result.push("<div>" + args[0].name + "</div>")
+                    result.push("<div><i style='display: inline-block;width: 10px;height: 10px;background:" + args[0].color +
+                    ";margin-right: 5px;border-radius: 50%;}'></i><span style='width:70px; display:inline-block;'>" +
+                    args[0].seriesName + "</span><span style='font-weight: bolder;'>$" + args[0].value + "</span></div>")
+                    return result.join("")
                 }
             },
             legend: {
@@ -263,6 +271,14 @@
                     crossStyle: {
                         color: '#BBB'
                     }
+                },
+                formatter: function (args) {
+                    let result = [];
+                    result.push("<div>" + args[0].name + "</div>")
+                    result.push("<div><i style='display: inline-block;width: 10px;height: 10px;background:" + args[0].color +
+                    ";margin-right: 5px;border-radius: 50%;}'></i><span style='width:70px; display:inline-block;'>" +
+                    args[0].seriesName + "</span><span style='font-weight: bolder;'>$" + args[0].value + "</span></div>")
+                    return result.join("")
                 }
             },
             legend: {
