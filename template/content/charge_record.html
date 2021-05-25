@@ -1,5 +1,3 @@
-<script src="{{ static_url('js/echarts.min.js') }}"></script>
-
 <main>
     <div class="container-fluid">
         <h1 class="mt-4">充值记录</h1>
@@ -15,14 +13,14 @@
                         <i class="fa fa-calculator"></i>
                         充值记录汇总
                     </div>
-                    <div class="card-body" style="height: 90px;">
-                        <div class="row">
-                            <div class="col-2 summary-text-key">总收入:<span id="currencyTotal" class="summary-text-value" ></span></div>
+                    <div class="card-body">
+                        <div class="d-flex flex-wrap">
+                            <div class="mr-5 summary-text-key">总收入: <span id="currencyTotal" class="summary-text-value" ></span></div>
 <!--                             <div class="col-3 summary-text-key">总充值：<span id="amountTotal" class="summary-text-value" ></span></div>-->
-                             <div class="col-2 summary-text-key">总充值:<span id="amountValue" class="summary-text-value"></span></div>
-                             <div class="col-2 summary-text-key">赠送:<span id="amountExtraValue" class="summary-text-value"></span></div>
-                             <div class="col-3 summary-text-key">内部充值:<span id="amountIsInner" class="summary-text-value"></span></div>
-                             <div class="col-3 summary-text-key">非内部充值:<span id="amountNotInner" class="summary-text-value"></span></div>
+                             <div class="mr-5 summary-text-key">总充值: <span id="amountValue" class="summary-text-value"></span></div>
+                             <div class="mr-5 summary-text-key">赠送: <span id="amountExtraValue" class="summary-text-value"></span></div>
+                             <div class="mr-5 summary-text-key">内部充值: <span id="amountIsInner" class="summary-text-value"></span></div>
+                             <div class="mr-5 summary-text-key">非内部充值: <span id="amountNotInner" class="summary-text-value"></span></div>
                         </div>
                     </div>
                 </div>

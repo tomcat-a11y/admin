@@ -1,4 +1,3 @@
-<script src="{{ static_url('js/echarts.min.js') }}"></script>
 <main>
     <div class="container-fluid">
         <h1 class="mt-4">用量数据</h1>
@@ -122,7 +121,6 @@
                     normal_values.push(res in normal ? normal[res] : 0)
                     refund_values.push(res in refund ? refund[res] : 0)
                 })
-                console.log(labels)
                 draw30dData(labels.reverse(), normal_values.reverse(), refund_values.reverse())
             } else {
                 console.log(res.data.msg);
@@ -138,7 +136,6 @@
             sum_values[i] = normal_values[i] + refund_values[i];
             rate_values[i] = sum_values[i] === 0 ? 0 : (refund_values[i] / sum_values[i] * 100).toFixed(2);
         }
-        console.log(normal_values);
         let option = {
             tooltip: {
                 trigger: 'axis',
@@ -237,7 +234,6 @@
             sum_values[i] = normal_values[i] + refund_values[i];
             rate_values[i] = sum_values[i] === 0 ? 0 : (refund_values[i] / sum_values[i] * 100).toFixed(2);
         }
-        console.log(normal_values);
         let option = {
             tooltip: {
                 trigger: 'axis',
@@ -336,7 +332,6 @@
             sum_values[i] = normal_values[i] + refund_values[i];
             rate_values[i] = sum_values[i] === 0 ? 0 : (refund_values[i] / sum_values[i] * 100).toFixed(2);
         }
-        console.log(normal_values);
         let option = {
             tooltip: {
                 trigger: 'axis',
