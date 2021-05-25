@@ -1,3 +1,5 @@
+<script src="{{ static_url('js/echarts.min.js') }}"></script>
+
 <main>
     <div class="container-fluid">
         <h1 class="mt-4">充值记录</h1>
@@ -35,7 +37,7 @@
                         30天收入汇总
                     </div>
                     <div class="card-body">
-                        <canvas id="chart30d" width="100%" height="20"></canvas>
+                        <div id="echart30d" class="chart-div"></div>
                     </div>
                 </div>
             </div>
@@ -49,7 +51,7 @@
                         12月收入汇总
                     </div>
                     <div class="card-body">
-                        <canvas id="chart12m" width="100%" height="20"></canvas>
+                        <div id="echart12m" class="chart-div"></div>
                     </div>
                 </div>
             </div>
@@ -110,10 +112,8 @@
         }
     });
 
-    Chart.defaults.global.defaultFontFamily = '-apple-system,system-ui,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif';
-    Chart.defaults.global.defaultFontColor = '#292b2c';
-    var ctx30d = document.getElementById("chart30d");
-    var ctx12m = document.getElementById("chart12m");
+    var echart30d = echarts.init(document.getElementById("echart30d"));
+    var echart12m = echarts.init(document.getElementById("echart12m"));
 
     loadChargeRecord();
     loadCurrency();
@@ -179,87 +179,6 @@
         })
     }
 
-    function draw30dChart(labels, values) {
-        var chart30d = new Chart(ctx30d, {
-            type: 'bar',
-            data: {
-                labels: labels,
-                datasets: [{
-                    backgroundColor: "rgba(2,117,216,1)",
-                    borderColor: "rgba(2,117,216,1)",
-                    data: values,
-                }],
-            },
-            options: {
-                scales: {
-                    xAxes: [{
-                        gridLines: {
-                            display: false   // 不显示背景竖线
-                        },
-                        // ticks: {
-                        //     maxTicksLimit: 6
-                        // }
-                    }],
-                    yAxes: [{
-                        ticks: {
-                            // stepSize: 1,
-                            beginAtZero: true,
-                            callback: function (label, index, labels) {
-                                return "$" + label
-                            }
-                        },
-                        gridLines: {
-                            display: true    // 显示背景横行
-                        }
-                    }],
-                },
-                legend: {
-                    display: false   // 不显示每个颜色代表什么
-                }
-            }
-        });
-    }
-
-    function draw12mChart(labels, values) {
-        var chart12m = new Chart(ctx12m, {
-            type: 'bar',
-            data: {
-                labels: labels,
-                datasets: [{
-                    backgroundColor: "rgba(2,117,216,1)",
-                    borderColor: "rgba(2,117,216,1)",
-                    data: values,
-                }],
-            },
-            options: {
-                scales: {
-                    xAxes: [{
-                        gridLines: {
-                            display: false   // 不显示背景竖线
-                        },
-                        // ticks: {
-                        //     maxTicksLimit: 6
-                        // }
-                    }],
-                    yAxes: [{
-                        ticks: {
-                            // stepSize: 1,
-                            beginAtZero: true,
-                            callback: function (label, index, labels) {
-                                return "$" + label
-                            }
-                        },
-                        gridLines: {
-                            display: true    // 显示背景横行
-                        }
-                    }],
-                },
-                legend: {
-                    display: false   // 不显示每个颜色代表什么
-                }
-            }
-        });
-    }
 
     function load30dSummary() {
         let time_zone_offset = new Date().getTimezoneOffset().toString();
@@ -268,8 +187,7 @@
         }).then(res => {
             console.log(res);
             if(res.data.code === 0) {
-                draw30dChart(res.data.data.labels, res.data.data.values);
-
+                draw30dEChart(res.data.data.labels, res.data.data.values);
             } else {
                 console.log(res.data.msg);
             }
@@ -285,14 +203,97 @@
         }).then(res => {
             console.log(res);
             if(res.data.code === 0) {
-                draw12mChart(res.data.data.labels, res.data.data.values);
-
+                draw12mEChart(res.data.data.labels, res.data.data.values);
             } else {
                 console.log(res.data.msg);
             }
         }).catch( err => {
             console.log(err);
         })
+    }
+
+    function draw30dEChart(labels, values) {
+        let option = {
+            tooltip: {
+                trigger: 'axis',
+                axisPointer: {
+                    type: 'cross',
+                    crossStyle: {
+                        color: '#BBB'
+                    }
+                }
+            },
+            legend: {
+                data: ['充值金额']
+            },
+            xAxis: [{
+                type: 'category',
+                data: labels
+            }],
+            yAxis: [{
+                type: "value",
+                name: "金额",
+                min: 0,
+                axisLabel: {
+                    show: true,
+                    interval: 'auto',
+                    formatter: '${value}'
+                },
+                show: true
+            }],
+            series: [{
+                name: '充值金额',
+                type: 'bar',
+                data: values,
+            }]
+        }
+        echart30d.setOption(option)
+        window.addEventListener("resize", () => {
+            echart30d.resize()
+        })
+        echart30d.resize();
+    }
+
+    function draw12mEChart(labels, values) {
+        let option = {
+            tooltip: {
+                trigger: 'axis',
+                axisPointer: {
+                    type: 'cross',
+                    crossStyle: {
+                        color: '#BBB'
+                    }
+                }
+            },
+            legend: {
+                data: ['充值金额']
+            },
+            xAxis: [{
+                type: 'category',
+                data: labels
+            }],
+            yAxis: [{
+                type: "value",
+                name: "金额",
+                min: 0,
+                axisLabel: {
+                    show: true,
+                    interval: 'auto',
+                    formatter: '${value}'
+                },
+                show: true
+            }],
+            series: [{
+                name: '充值金额',
+                type: 'bar',
+                data: values,
+            }]
+        }
+        echart12m.setOption(option)
+        window.addEventListener("resize", () => {
+            echart12m.resize()
+        })
+        echart12m.resize();
     }
 
 </script>
@@ -304,5 +305,12 @@
 
     .summary-text-value {
         font-size: 26px;
+    }
+
+    .chart-div {
+        padding-top: 20px;
+        width: 100%;
+        height: 350px;
+        transform: scale(1.13);
     }
 </style>
