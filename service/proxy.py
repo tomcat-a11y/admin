@@ -53,8 +53,11 @@ class UserTokensApiHandler(WebBaseHandler):
                 'port_end': machine['forward_port_end'],
             } for machine in get_all_machines()}
             self.return_success({'usages': usages, 'total': len(usages), 'machines': machines})
-        elif _url.lower() == "traffic":
+        elif _url.lower() == "dynamic-traffic":
             usages = get_all_user_tokens(after_ts=after_ts, before_ts=before_ts, is_static=False, is_traffic=True)
+            self.return_success({'usages': usages, 'total': len(usages)})
+        elif _url.lower() == "static-traffic":
+            usages = get_all_user_tokens(after_ts=after_ts, before_ts=before_ts, is_static=True, is_traffic=True)
             self.return_success({'usages': usages, 'total': len(usages)})
 
         else:
@@ -169,18 +172,25 @@ class StaticProxiesRecordApiHandler(WebBaseHandler):
 
 
 class TrafficProxiesUsageApiHandler(WebBaseHandler):
-    def get(self, _url):
+    def get(self, _url1, _url2):
         aid = self.check_header()
         if not aid:
             self.return_error(constants.ERR_TOKEN_ERROR)
             return
-        if _url == "24h_summary":
+        if _url1 == 'static':
+            payway, is_static = "buy_1g_static_traffic", True
+        elif _url1 == 'dynamic':
+            payway, is_static = "buy_1g_dynamic_traffic", False
+        else:
+            self.send_error(404)
+            return
+        if _url2 == "24h_summary":
             try:
                 time_zone_offset = int(self.get_argument("time_zone_offset", '0'))
             except:
                 time_zone_offset = 0
-            traffic_summary = get_24h_traffic_summary(time_zone_offset)
-            proxies_summary = get_24h_traffic_proxies_summary(time_zone_offset)
+            traffic_summary = get_24h_traffic_summary(time_zone_offset, payway=payway)
+            proxies_summary = get_24h_traffic_proxies_summary(time_zone_offset, is_static=is_static)
             self.return_success({
                 'traffic': {
                     'labels': list(traffic_summary.keys())[::-1],
@@ -191,13 +201,13 @@ class TrafficProxiesUsageApiHandler(WebBaseHandler):
                     'values': list(proxies_summary.values())[::-1]
                 }
             })
-        elif _url == "30d_summary":
+        elif _url2 == "30d_summary":
             try:
                 time_zone_offset = int(self.get_argument("time_zone_offset", '0'))
             except:
                 time_zone_offset = 0
-            traffic_summary = get_30day_traffic_summary(time_zone_offset)
-            proxies_summary = get_30day_traffic_proxies_summary(time_zone_offset)
+            traffic_summary = get_30day_traffic_summary(time_zone_offset, payway=payway)
+            proxies_summary = get_30day_traffic_proxies_summary(time_zone_offset, is_static=is_static)
             self.return_success({
                 'traffic': {
                     'labels': list(traffic_summary.keys())[::-1],

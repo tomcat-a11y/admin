@@ -180,44 +180,53 @@
                             </a>
                             <!--                            <div class="sb-sidenav-menu-heading">代理</div>-->
 
-                            <a id="collapse3" class="nav-link collapsed" href="" data-toggle="collapse"
-                               data-target="#collapse3Layouts" aria-expanded="false" aria-controls="collapseLayouts">
-                                <div class="sb-nav-link-icon"> &nbsp;<i class="fa fa-flask fa-fw"> &nbsp;</i></div>
-                                流量代理
-                                <div class="sb-sidenav-collapse-arrow"><i class="fas fa-angle-down"></i></div>
-                            </a>
-                            <div class="collapse" id="collapse3Layouts" aria-labelledby="headingOne"
-                                 data-parent="#sidenavAccordion">
-                                <nav class="sb-sidenav-menu-nested nav">
-                                    <a class="nav-link" href="/proxy/traffic/usage">用量</a>
-                                    <a class="nav-link" href="/proxy/traffic/data">数据</a>
-                                </nav>
-                            </div>
                             <a id="collapse1" class="nav-link collapsed" href="" data-toggle="collapse"
                                data-target="#collapse1Layouts" aria-expanded="false" aria-controls="collapseLayouts">
+                                <div class="sb-nav-link-icon"> &nbsp;<i class="fa fa-flask fa-fw"> &nbsp;</i></div>
+                                动态流量代理
+                                <div class="sb-sidenav-collapse-arrow"><i class="fas fa-angle-down"></i></div>
+                            </a>
+                            <div class="collapse" id="collapse1Layouts" aria-labelledby="headingOne" data-parent="#sidenavAccordion">
+                                <nav class="sb-sidenav-menu-nested nav">
+                                    <a class="nav-link" href="/proxy/dynamic/traffic/usage">用量</a>
+                                    <a class="nav-link" href="/proxy/dynamic/traffic/data">数据</a>
+                                </nav>
+                            </div>
+                            <a id="collapse2" class="nav-link collapsed" href="" data-toggle="collapse"
+                               data-target="#collapse2Layouts" aria-expanded="false" aria-controls="collapseLayouts">
+                                <div class="sb-nav-link-icon"> &nbsp;<i class="fa fa-flask fa-fw"> &nbsp;</i></div>
+                                静态流量代理
+                                <div class="sb-sidenav-collapse-arrow"><i class="fas fa-angle-down"></i></div>
+                            </a>
+                            <div class="collapse" id="collapse2Layouts" aria-labelledby="headingOne" data-parent="#sidenavAccordion">
+                                <nav class="sb-sidenav-menu-nested nav">
+                                    <a class="nav-link" href="/proxy/static/traffic/usage">用量</a>
+                                    <a class="nav-link" href="/proxy/static/traffic/data">数据</a>
+                                </nav>
+                            </div>
+                            <a id="collapse3" class="nav-link collapsed" href="" data-toggle="collapse"
+                               data-target="#collapse3Layouts" aria-expanded="false" aria-controls="collapseLayouts">
                                 <div class="sb-nav-link-icon"> &nbsp;<i class="fas fa-globe fa-fw"></i></div>
                                 动态代理
                                 <div class="sb-sidenav-collapse-arrow"><i class="fas fa-angle-down  fa-fw"></i></div>
                             </a>
-                            <div class="collapse" id="collapse1Layouts" aria-labelledby="headingOne"
-                                 data-parent="#sidenavAccordion">
+                            <div class="collapse" id="collapse3Layouts" aria-labelledby="headingOne" data-parent="#sidenavAccordion">
                                 <nav class="sb-sidenav-menu-nested nav">
-                                    <a class="nav-link" href="/proxy/dynamic/usage">用量</a>
-                                    <a class="nav-link" href="/proxy/dynamic/data">数据</a>
+                                    <a class="nav-link" href="/proxy/dynamic/ip/usage">用量</a>
+                                    <a class="nav-link" href="/proxy/dynamic/ip/data">数据</a>
                                 </nav>
                             </div>
 
-                            <a id="collapse2" class="nav-link collapsed" href="" data-toggle="collapse"
-                               data-target="#collapse2Layouts" aria-expanded="false" aria-controls="collapseLayouts">
+                            <a id="collapse4" class="nav-link collapsed" href="" data-toggle="collapse"
+                               data-target="#collapse4Layouts" aria-expanded="false" aria-controls="collapseLayouts">
                                 <div class="sb-nav-link-icon"> &nbsp;<i class="fas fa-tachometer-alt fa-fw"> &nbsp;</i></div>
                                 静态代理
                                 <div class="sb-sidenav-collapse-arrow"><i class="fas fa-angle-down"></i></div>
                             </a>
-                            <div class="collapse" id="collapse2Layouts" aria-labelledby="headingOne"
-                                 data-parent="#sidenavAccordion">
+                            <div class="collapse" id="collapse4Layouts" aria-labelledby="headingOne" data-parent="#sidenavAccordion">
                                 <nav class="sb-sidenav-menu-nested nav">
-                                    <a class="nav-link" href="/proxy/static/usage">用量</a>
-                                    <a class="nav-link" href="/proxy/static/data">数据</a>
+                                    <a class="nav-link" href="/proxy/static/ip/usage">用量</a>
+                                    <a class="nav-link" href="/proxy/static/ip/data">数据</a>
                                 </nav>
                             </div>
 
@@ -272,6 +281,7 @@
                 let collapse1 = $("#collapse1Layouts");
                 let collapse2 = $("#collapse2Layouts");
                 let collapse3 = $("#collapse3Layouts");
+                let collapse4 = $("#collapse4Layouts");
                 if (sessionStorage.getItem("collapse0") === "show") {
                     collapse0.addClass("show")
                 }
@@ -283,6 +293,9 @@
                 }
                 if (sessionStorage.getItem("collapse3") === "show"){
                     collapse3.addClass("show")
+                }
+                if (sessionStorage.getItem("collapse4") === "show"){
+                    collapse4.addClass("show")
                 }
 
                 collapse0.on("show.bs.collapse", () => {
@@ -304,6 +317,11 @@
                     sessionStorage.setItem("collapse3", "show");
                 }).on("hide.bs.collapse", ()=>{
                     sessionStorage.setItem("collapse3", "hide");
+                })
+                collapse4.on("show.bs.collapse", ()=>{
+                    sessionStorage.setItem("collapse4", "show");
+                }).on("hide.bs.collapse", ()=>{
+                    sessionStorage.setItem("collapse4", "hide");
                 })
             })();
 

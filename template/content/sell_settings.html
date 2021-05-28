@@ -33,9 +33,14 @@
                     <div class="col-3"><span class="num_text" id="searchStaticProxyByAreaHowLong" ondblclick="editNumber('searchStaticProxyByAreaHowLong')"></span> 小时恢复</div>
                 </div>
                 <div class="row super_sell_item">
-                    <div class="col-3">流量动态代理  按真实值的<span class="num_text" id="trafficProxyDeductionProb" ondblclick="editNumber('trafficProxyDeductionProb')"></span> 倍计算流量</div>
-                    <div class="col-3">停止使用代理 <span class="num_text" id="trafficProxyDeductionHowLong" ondblclick="editNumber('trafficProxyDeductionHowLong')"></span> 分钟后扣费</div>
-                    <div class="col-3">累计流量达到 <span class="num_text" id="trafficProxyDeductionHowMany" ondblclick="editNumber('trafficProxyDeductionHowMany')"></span> MB后扣费</div>
+                    <div class="col-3">静态流量动态代理  按真实值的<span class="num_text" id="dynamicTrafficProxyDeductionProb" ondblclick="editNumber('dynamicTrafficProxyDeductionProb')"></span> 倍计算流量</div>
+                    <div class="col-3">停止使用代理 <span class="num_text" id="dynamicTrafficProxyDeductionHowLong" ondblclick="editNumber('dynamicTrafficProxyDeductionHowLong')"></span> 分钟后扣费</div>
+                    <div class="col-3">累计流量达到 <span class="num_text" id="dynamicTrafficProxyDeductionHowMany" ondblclick="editNumber('dynamicTrafficProxyDeductionHowMany')"></span> MB后扣费</div>
+                </div>
+                <div class="row super_sell_item">
+                    <div class="col-3">动态流量动态代理  按真实值的<span class="num_text" id="staticTrafficProxyDeductionProb" ondblclick="editNumber('staticTrafficProxyDeductionProb')"></span> 倍计算流量</div>
+                    <div class="col-3">停止使用代理 <span class="num_text" id="staticTrafficProxyDeductionHowLong" ondblclick="editNumber('staticTrafficProxyDeductionHowLong')"></span> 分钟后扣费</div>
+                    <div class="col-3">累计流量达到 <span class="num_text" id="staticTrafficProxyDeductionHowMany" ondblclick="editNumber('staticTrafficProxyDeductionHowMany')"></span> MB后扣费</div>
                 </div>
             </div>
         </div>
@@ -165,9 +170,12 @@
                 document.getElementById("searchStaticProxyByIpHowMany").innerText = setting.search_static_proxy_by_ip.how_many;
                 document.getElementById("searchStaticProxyByAreaHowLong").innerText = setting.search_static_proxy_by_area.how_long;
                 document.getElementById("searchStaticProxyByAreaHowMany").innerText = setting.search_static_proxy_by_area.how_many;
-                document.getElementById("trafficProxyDeductionProb").innerText = setting.traffic_proxy_deduction.probability;
-                document.getElementById("trafficProxyDeductionHowLong").innerText = setting.traffic_proxy_deduction.how_long;
-                document.getElementById("trafficProxyDeductionHowMany").innerText = setting.traffic_proxy_deduction.how_many;
+                document.getElementById("dynamicTrafficProxyDeductionProb").innerText = setting.dynamic_traffic_proxy_deduction.probability;
+                document.getElementById("dynamicTrafficProxyDeductionHowLong").innerText = setting.dynamic_traffic_proxy_deduction.how_long;
+                document.getElementById("dynamicTrafficProxyDeductionHowMany").innerText = setting.dynamic_traffic_proxy_deduction.how_many;
+                document.getElementById("staticTrafficProxyDeductionProb").innerText = setting.static_traffic_proxy_deduction.probability;
+                document.getElementById("staticTrafficProxyDeductionHowLong").innerText = setting.static_traffic_proxy_deduction.how_long;
+                document.getElementById("staticTrafficProxyDeductionHowMany").innerText = setting.static_traffic_proxy_deduction.how_many;
 
                 document.getElementById("superSellUserStatus").innerText = setting.user.on_off ? "开" : "关";
                 document.getElementById("superSellUserProb").innerText = setting.user.probability;
@@ -262,12 +270,18 @@
                         changeSellSetting("search_static_proxy_by_area", "how_long", value); break
                     case "searchStaticProxyByAreaHowMany":
                         changeSellSetting("search_static_proxy_by_area", "how_many", value); break
-                    case "trafficProxyDeductionProb":
-                        changeSellSetting("traffic_proxy_deduction", "probability", value); break
-                    case "trafficProxyDeductionHowLong":
-                        changeSellSetting("traffic_proxy_deduction", "how_long", value); break
-                    case "trafficProxyDeductionHowMany":
-                        changeSellSetting("traffic_proxy_deduction", "how_many", value); break
+                    case "dynamicTrafficProxyDeductionProb":
+                        changeSellSetting("dynamic_traffic_proxy_deduction", "probability", value); break
+                    case "dynamicTrafficProxyDeductionHowLong":
+                        changeSellSetting("dynamic_traffic_proxy_deduction", "how_long", value); break
+                    case "dynamicTrafficProxyDeductionHowMany":
+                        changeSellSetting("dynamic_traffic_proxy_deduction", "how_many", value); break
+                    case "staticTrafficProxyDeductionProb":
+                        changeSellSetting("static_traffic_proxy_deduction", "probability", value); break
+                    case "staticTrafficProxyDeductionHowLong":
+                        changeSellSetting("static_traffic_proxy_deduction", "how_long", value); break
+                    case "staticTrafficProxyDeductionHowMany":
+                        changeSellSetting("static_traffic_proxy_deduction", "how_many", value); break
 
                     case "superSellUserStatus":
                         changeSellSetting("user", "on_off", value); break

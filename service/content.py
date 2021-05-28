@@ -13,91 +13,150 @@ class ClientsListPageHandler(WebBaseHandler):
     def get(self):
         aid = self.check_login()
         if aid:
-            self.render("content/base.html", page="content/clients_list.html", title="用户列表", data={})
+            self.render("content/base.html",
+                        page="content/clients_list.html",
+                        title="用户列表",
+                        data={})
 
 
 class ClientsAnalysePageHandler(WebBaseHandler):
     def get(self):
         aid = self.check_login()
         if aid:
-            self.render("content/base.html", page="content/clients_analyse.html", title="用户分析", data={})
+            self.render("content/base.html",
+                        page="content/clients_analyse.html",
+                        title="用户分析",
+                        data={})
 
 
 class ChargeRecordPageHandler(WebBaseHandler):
     def get(self):
         aid = self.check_login()
         if aid:
-            self.render("content/base.html", page="content/charge_record.html", title="充值记录", data={})
+            self.render("content/base.html",
+                        page="content/charge_record.html",
+                        title="充值记录",
+                        data={})
 
 
 class DynamicProxiesUsagePageHandler(WebBaseHandler):
     def get(self):
         aid = self.check_login()
         if aid:
-            self.render("content/base.html", page="content/dynamic_proxies_usage.html", title="动态代理", data={})
+            self.render("content/base.html",
+                        page="content/dynamic_ip_proxies_usage.html",
+                        title="动态代理",
+                        data={})
 
 
 class StaticProxiesUsagePageHandler(WebBaseHandler):
     def get(self):
         aid = self.check_login()
         if aid:
-            self.render("content/base.html", page="content/static_proxies_usage.html", title="静态代理", data={})
+            self.render("content/base.html",
+                        page="content/static_ip_proxies_usage.html",
+                        title="静态代理",
+                        data={})
 
 
-class TrafficProxiesUsagePageHandler(WebBaseHandler):
+class DynamicTrafficProxiesUsagePageHandler(WebBaseHandler):
     def get(self):
         aid = self.check_login()
         if aid:
-            self.render("content/base.html", page="content/traffic_proxies_usage.html", title="流量代理", data={})
+            self.render("content/base.html",
+                        page="content/dynamic_traffic_proxies_usage.html",
+                        title="动态流量代理",
+                        data={})
+
+
+class StaticTrafficProxiesUsagePageHandler(WebBaseHandler):
+    def get(self):
+        aid = self.check_login()
+        if aid:
+            self.render("content/base.html",
+                        page="content/static_traffic_proxies_usage.html",
+                        title="静态流量代理",
+                        data={})
 
 
 class DynamicProxiesUsageDataPageHandler(WebBaseHandler):
     def get(self):
         aid = self.check_login()
         if aid:
-            self.render("content/base.html", page="content/dynamic_proxies_usage_data.html", title="动态代理用量数据", data={})
+            self.render("content/base.html",
+                        page="content/dynamic_ip_proxies_usage_data.html",
+                        title="动态代理用量数据",
+                        data={})
 
 
 class StaticProxiesUsageDataPageHandler(WebBaseHandler):
     def get(self):
         aid = self.check_login()
         if aid:
-            self.render("content/base.html", page="content/static_proxies_usage_data.html", title="静态代理用量数据", data={})
+            self.render("content/base.html",
+                        page="content/static_ip_proxies_usage_data.html",
+                        title="静态代理用量数据",
+                        data={})
 
 
-class TrafficProxiesUsageDataPageHandler(WebBaseHandler):
+class DynamicTrafficProxiesUsageDataPageHandler(WebBaseHandler):
     def get(self):
         aid = self.check_login()
         if aid:
-            self.render("content/base.html", page="content/traffic_proxies_usage_data.html", title="流量代理用量数据", data={})
+            self.render("content/base.html",
+                        page="content/dynamic_traffic_proxies_usage_data.html",
+                        title="动态流量代理用量数据",
+                        data={})
+
+
+class StaticTrafficProxiesUsageDataPageHandler(WebBaseHandler):
+    def get(self):
+        aid = self.check_login()
+        if aid:
+            self.render("content/base.html",
+                        page="content/static_traffic_proxies_usage_data.html",
+                        title="静态流量代理用量数据",
+                        data={})
 
 
 class MachinesListPageHandler(WebBaseHandler):
     def get(self):
         aid = self.check_login()
         if aid:
-            self.render("content/base.html", page="content/machines_list.html", title="机器列表", data={})
+            self.render("content/base.html",
+                        page="content/machines_list.html",
+                        title="机器列表",
+                        data={})
 
 
 class SellSettingsPageHandler(WebBaseHandler):
     def get(self):
         aid = self.check_login()
         if aid:
-            self.render("content/base.html", page="content/sell_settings.html", title="规则配置", data={})
+            self.render("content/base.html",
+                        page="content/sell_settings.html",
+                        title="规则配置",
+                        data={})
 
 
 class InformationPageHandler(WebBaseHandler):
     def get(self):
         aid = self.check_login()
         if aid:
-            self.render("content/base.html", page="content/information.html", title="个人信息", data={})
+            self.render("content/base.html",
+                        page="content/information.html",
+                        title="个人信息",
+                        data={})
 
 
 class ToolsPageHandler(WebBaseHandler):
     def get(self):
         aid = self.check_login()
         if aid:
-            self.render("content/base.html", page="content/tools_page.html", title="辅助工具", data={})
+            self.render("content/base.html",
+                        page="content/tools_page.html",
+                        title="辅助工具",
+                        data={})
 
 
 class ChargeRecordApiHandler(WebBaseHandler): 

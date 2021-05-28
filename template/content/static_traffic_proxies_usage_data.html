@@ -68,7 +68,7 @@
 
     function load24hSummary() {
         let time_zone_offset = new Date().getTimezoneOffset().toString();
-        axios.get("/api/record/proxy/traffic/24h_summary?time_zone_offset=" + time_zone_offset, {
+        axios.get("/api/record/proxy/traffic/static/24h_summary?time_zone_offset=" + time_zone_offset, {
             headers: {token: login_token}
         }).then(res => {
             console.log(res);
@@ -88,7 +88,7 @@
 
     function load30dSummary() {
         let time_zone_offset = new Date().getTimezoneOffset().toString();
-        axios.get("/api/record/proxy/traffic/30d_summary?time_zone_offset=" + time_zone_offset, {
+        axios.get("/api/record/proxy/traffic/static/30d_summary?time_zone_offset=" + time_zone_offset, {
             headers: {token: login_token}
         }).then(res => {
             console.log(res);
