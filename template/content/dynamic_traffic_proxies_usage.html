@@ -45,6 +45,7 @@
                             <th>创建时间</th>
                             <th width="200">使用流量</th>
                             <th width="80">状态</th>
+                            <th>状态检查</th>
                         </tr>
                         </thead>
                         <tbody></tbody>
@@ -61,7 +62,7 @@
 
     let data_table = $('#_dataTable').DataTable({
         "columns": [
-            null, {"orderable": false}, {"orderable": false}, {"orderable": false}, null, null, null,
+            null, {"orderable": false}, {"orderable": false}, {"orderable": false}, null, null, null, null
         ],
         "order": [[4, 'desc']],
         "language": {
@@ -160,19 +161,22 @@
                     if (item.refund) {
                         health_elapsed_str += " <span style='color: #535353; font-size: small;'>(已退款)</span>"
                     }
-                    // let state_data = "expired=" + item.expired + ";status=" + item.status + ";health=" + item.health + ";online=" + item.online
+                    let usage = "<div class='d-flex justify-content-between'><div><span>" + formatTraffic(item.traffic_usage) + "</span></div>" +
+                        "<div><span>" + (item.cost / 1000).toFixed(3) + "PTC</span></div></div>" +
+                        "<div class='d-flex justify-content-between' style='font-size: small'><div><span>req:" + formatTraffic(item.req_usage_amount) + "</span></div>" +
+                        "<div><span>resp:" + formatTraffic(item.resp_usage_amount) + "</span></div></div>"
+                    let state_data = "<span style='color: " + state_color + "'>" + state_str + "</span>" //+
+                        // "</br><span style='font-size: small'>" + state_data + "</span>"
+                    let control_btn = "<button type='button' style='min-width: 105px;' onclick='testProxy(" + item.id + ")'>状态检测</button>"
                     return [
                         item.id,
                         item.email,
                         url_port_username_password,
                         area_str,
                         create_date,
-                        "<div class='d-flex justify-content-between'><div><span>" + formatTraffic(item.traffic_usage) + "</span></div>" +
-                        "<div><span>" + (item.cost / 1000).toFixed(3) + "PTC</span></div></div>" +
-                        "<div class='d-flex justify-content-between' style='font-size: small'><div><span>req:" + formatTraffic(item.req_usage_amount) + "</span></div>" +
-                        "<div><span>resp:" + formatTraffic(item.resp_usage_amount) + "</span></div></div>",
-                        "<span style='color: " + state_color + "'>" + state_str + "</span>" //+
-                        // "</br><span style='font-size: small'>" + state_data + "</span>"
+                        usage,
+                        state_data,
+                        control_btn
                     ];
 
                 })
@@ -183,6 +187,26 @@
             }
         }).catch(err => {
             // alertMsg(document.getElementById('errorAlert'), 3000, err)
+            console.log(err)
+        })
+    }
+
+
+    function testProxy(proxy_id){
+        let post_data = new URLSearchParams();
+        post_data.append("proxy_id", proxy_id)
+        axios.post("/self-api/test_proxy", post_data, {headers: {token: login_token}}).then(res => {
+            console.log(res);
+            if (res.data.code === 0){
+                if (parseInt(res.data.data.status_code / 100) === 2){
+                    alert("代理正常\nstatus_code: " + res.data.data.status_code + "\nresult:\n" + res.data.data.text)
+                } else {
+                    alert("代理不可用\nstatus_code: " + res.data.data.status_code + "\nresult:\n" + res.data.data.text)
+                }
+            } else {
+                console.log(res.data.msg);
+            }
+        }).catch(err => {
             console.log(err)
         })
     }

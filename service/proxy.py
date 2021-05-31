@@ -105,6 +105,48 @@ class UserTokensApiHandler(WebBaseHandler):
     #         self.return_error(err)
 
 
+class TestProxySelfApiHandler(WebBaseHandler):
+    def get(self):
+        self.return_success()
+
+    def post(self):
+        aid = self.check_header()
+        if not aid:
+            self.return_error(constants.ERR_TOKEN_ERROR)
+            return
+        try:
+            proxy_id = int(self.get_argument('proxy_id', None))
+            proxy_obj = get_proxies_by_ids([proxy_id])[0]
+        except:
+            self.return_error(constants.ERR_ARGUMENT_TYPE, " : proxy_id")
+            return
+        protocol = self.get_argument('protocol', None)
+        if protocol is None:
+            proxy = "http://"
+        elif protocol.lower().startswith("http"):
+            proxy = "http://"
+        elif protocol.lower().startswith("sock"):
+            proxy = "socks5://"
+        else:
+            self.return_error(constants.ERR_ARGUMENT_TYPE, " : protocol")
+            return
+        if proxy_obj['username']:
+            proxy += f"{proxy_obj['username']}:{proxy_obj['password']}@"
+        link = self.get_argument('link', "")
+        if not link:
+            link = "http://test-admin.proxy302.com/api/test-proxy"
+        machine_obj = get_machine_by_id(proxy_obj['pm_id'])
+        url = machine_obj['domain'] or machine_obj['ip_addr']
+        proxy += url
+        proxy += f":{proxy_obj['forward_port']}"
+        log.info(f"url: {link}    proxy: {proxy}")
+        try:
+            res = requests.get(url=link, proxies={'http': proxy, 'https': proxy}, timeout=10)
+            self.return_success({'status_code': res.status_code, 'text': res.text})
+        except Exception as e:
+            self.return_success({'status_code': 500, 'text': str(e) })
+
+
 class Refund911ProxySummaryApiHandler(WebBaseHandler):
     def get(self, _url):
         aid = self.check_header()

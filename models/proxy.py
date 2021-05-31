@@ -394,10 +394,10 @@ def get_24h_traffic_proxies_summary(time_zone_offset:int=0, is_static:bool=None)
     before_24h_dict = {(now + relativedelta(hours=-i)).strftime('%Y-%m-%d %H'): 0 for i in range(hour + 1)}
     group = db.mysql.query("""
         SELECT FROM_UNIXTIME(created_on - %s,'%%Y-%%m-%%d %%H') AS date_h, COUNT(*) AS num FROM t_user_tokens 
-        WHERE deleted_on = 0 AND t_user_tokens.is_static = 0 AND la_id > 0 AND (%s OR is_static = %s)
+        WHERE deleted_on = 0 AND la_id > 0 AND (%s OR t_user_tokens.is_static = %s)
         AND FROM_UNIXTIME(created_on - %s,'%%Y-%%m-%%d %%H') >= CAST(%s as datetime)
         GROUP BY FROM_UNIXTIME(created_on - %s,'%%Y-%%m-%%d %%H');
-    """, time_zone_offset * 60, is_static is None, bool(is_static), time_zone_offset * 60,
+    """, time_zone_offset * 60, is_static is None, is_static, time_zone_offset * 60,
          (now + relativedelta(hours=-hour-1)).strftime('%Y-%m-%d %H:%M:%S'), time_zone_offset * 60)
     for g in group:
         before_24h_dict[g['date_h']] = g['num']
@@ -409,10 +409,10 @@ def get_30day_traffic_proxies_summary(time_zone_offset:int=0, is_static:bool=Non
     before_30day_dict = {date.isoformat(today + relativedelta(days=-i)): 0 for i in range(day + 1)}
     group = db.mysql.query("""
         SELECT FROM_UNIXTIME(created_on - %s,'%%Y-%%m-%%d') AS date, COUNT(*) AS num FROM t_user_tokens
-        WHERE deleted_on = 0 AND t_user_tokens.is_static = 0 AND la_id > 0 AND (%s OR is_static = %s)
+        WHERE deleted_on = 0 AND la_id > 0 AND (%s OR t_user_tokens.is_static = %s)
         AND FROM_UNIXTIME(created_on - %s,'%%Y-%%m-%%d') >= DATE(%s)
         GROUP BY FROM_UNIXTIME(created_on - %s,'%%Y-%%m-%%d');
-    """, time_zone_offset * 60, is_static is None, bool(is_static), time_zone_offset * 60,
+    """, time_zone_offset * 60, is_static is None, is_static, time_zone_offset * 60,
          date.isoformat(today + relativedelta(days=-day-1)), time_zone_offset * 60)
     for g in group:
         before_30day_dict[g['date']] = g['num']

@@ -60,6 +60,7 @@ route_pattern = [
     # other
     ("/index", ClientsListPageHandler),
     ("/", ClientsListPageHandler),
+    ("/self-api/test_proxy", TestProxySelfApiHandler),
     ("/static/(.*)$", StaticFileHandler, {'path': STATIC_DIR}),  # 静态资源
     (".*", WebBaseHandler)      # 找不到页面跳转404,这个必须放在最后
 ]

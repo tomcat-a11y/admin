@@ -141,7 +141,7 @@ def get_machine_by_id(pm_id: int) -> dict:
     :return:
     """
     return db.mysql.get("""
-        SELECT t_proxy_machines.id, CAST(CONV(ip_address, 16, 10) AS SIGNED) AS ip_addr, is_linux, 
+        SELECT t_proxy_machines.id, CAST(CONV(ip_address, 16, 10) AS SIGNED) AS ip_addr, is_linux, domain,
         forward_port_start, forward_port_end, t_proxy_machines.deleted_on FROM t_proxy_machines 
         LEFT JOIN t_ips ON t_proxy_machines.ip_id = t_ips.id 
         WHERE t_proxy_machines.id = %s AND t_proxy_machines.deleted_on = 0
