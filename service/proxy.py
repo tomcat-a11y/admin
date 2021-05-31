@@ -134,7 +134,7 @@ class TestProxySelfApiHandler(WebBaseHandler):
             proxy += f"{proxy_obj['username']}:{proxy_obj['password']}@"
         link = self.get_argument('link', "")
         if not link:
-            link = "http://test-admin.proxy302.com/self-api/test-proxy"
+            link = "http://test-admin.proxy302.com/self-api/test_proxy"
         machine_obj = get_machine_by_id(proxy_obj['pm_id'])
         url = machine_obj['domain'] or machine_obj['ip_addr']
         proxy += url
