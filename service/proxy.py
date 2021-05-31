@@ -134,12 +134,12 @@ class TestProxySelfApiHandler(WebBaseHandler):
             proxy += f"{proxy_obj['username']}:{proxy_obj['password']}@"
         link = self.get_argument('link', "")
         if not link:
-            link = "http://test-admin.proxy302.com/api/test-proxy"
+            link = "http://test-admin.proxy302.com/self-api/test-proxy"
         machine_obj = get_machine_by_id(proxy_obj['pm_id'])
         url = machine_obj['domain'] or machine_obj['ip_addr']
         proxy += url
         proxy += f":{proxy_obj['forward_port']}"
-        log.info(f"url: {link}    proxy: {proxy}")
+        log.info(f"url: {link}    proxy: {proxy:}")
         try:
             res = requests.get(url=link, proxies={'http': proxy, 'https': proxy}, timeout=10)
             self.return_success({'status_code': res.status_code, 'text': res.text})

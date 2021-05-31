@@ -327,7 +327,7 @@
 
 
             function logout() {
-                let login_token = cookies_str.split("admin_login_token=")[1].split(";")[0];
+                let login_token = getCookie("admin_login_token=");
                 axios.delete("/api/login", {
                     headers: {token: login_token},      // 把token 放在请求头中，验证账号登录（下同）
                 }).then(res => {
