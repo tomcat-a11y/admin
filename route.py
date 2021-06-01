@@ -24,7 +24,6 @@ route_pattern = [
     #user api
     ("/api/login", LoginApiHandler),
     ("/api/user", UserApiHandler),
-    ("/register-verification/(.*)", RegisterVerificationPageHandler),
 
     #content page
     ("/clients/list", ClientsListPageHandler),
