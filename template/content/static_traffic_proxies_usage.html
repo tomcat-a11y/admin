@@ -40,6 +40,7 @@
                         <tr>
                             <th width="40">ID</th>
                             <th>用户邮箱</th>
+                            <th>IP</th>
                             <th>代理地址:端口:用户名:密码</th>
                             <th>国家 - 州/省 - 城市</th>
                             <th>创建时间</th>
@@ -62,9 +63,9 @@
 
     let data_table = $('#_dataTable').DataTable({
         "columns": [
-            null, {"orderable": false}, {"orderable": false}, {"orderable": false}, null, null, null, null,
+            null, {"orderable": false}, {"orderable": false}, {"orderable": false}, {"orderable": false}, null, null, null, null,
         ],
-        "order": [[4, 'desc']],
+        "order": [[5, 'desc']],
         "language": {
             "sProcessing": "处理中...",
             "sLengthMenu": "显示 _MENU_ 项结果",
@@ -171,6 +172,7 @@
                     return [
                         item.id,
                         item.email,
+                        item.ip_addr,
                         url_port_username_password,
                         area_str,
                         create_date,
