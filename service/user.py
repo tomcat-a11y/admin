@@ -9,7 +9,7 @@ from utils import randomString
 
 class LoginPageHandler(WebBaseHandler):
     def get(self):
-        self.render("user/base.html", page="user/login.html", title="登录", data={})
+        self.render("user/base2.html", page="user/login2.html", title="登录", data={})
 
 
 class RegisterPageHandler(WebBaseHandler):
@@ -19,30 +19,9 @@ class RegisterPageHandler(WebBaseHandler):
             self.write_error(404)
         a = get_admin_by_email(email)
         if a and a['password'] == "":
-            self.render("user/base.html", page="user/register.html", title="账号初始化", data={'email': email})
+            self.render("user/base2.html", page="user/register2.html", title="账号初始化", data={'email': email})
         else:
             self.write_error(404)
-
-
-class RegisterVerificationPageHandler(WebBaseHandler):
-    def get(self, _url):
-        register_verification = _url
-        user =  self.redis.hgetall(register_verification)
-        if user:
-            u = get_admin_by_email(user[b'email'].decode('utf-8'))
-            if not u:
-                data = {'code': 1, 'msg': "账号不存在"}
-            elif u and u['password'] != "":
-                data = {'code': 1, 'msg': "账号已初始化，请勿重复提交"}
-            else:
-                if change_admin_name(u['aid'], user[b'name']) and \
-                        change_admin_password(u['aid'], user[b'pwd'].decode("utf-8"), user[b'salt'].decode("utf-8")):
-                    data = {'code': 0, 'msg': "注册验证成功，请点击下方按钮跳转登录。" }
-                else:
-                    data = {'code': 1, 'msg': "账号初始化失败" }
-        else:
-            data = {'code': 1, 'msg': "验证链接错误或认证已过期。"}
-        self.render("user/base.html", page="user/register-verification.html", title="用户验证", data=data)
 
 
 class LoginApiHandler(WebBaseHandler):

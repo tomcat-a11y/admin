@@ -103,13 +103,15 @@ class WebBaseHandler(tornado.web.RequestHandler):
         """
         login_token = self.get_cookie('admin_login_token', None)
         if login_token is None or len(login_token) == 0:
-            self.render("user/base.html", page="user/login.html", title="登录", data={})  # token不存在跳转到未登录页面
+            # self.render("user/base.html", page="user/login.html", title="登录", data={})  # token不存在跳转到未登录页面
+            self.redirect(f"/login")
             return None
         uid = self.redis.get(login_token)
         if uid:
             self.redis.setex(login_token, 86400, uid)  # 刷新token
             return uid
-        self.render("user/base.html", page="user/login.html", title="登录", data={})  # token无效跳转到未登录页面
+        # self.render("user/base.html", page="user/login.html", title="登录", data={})  # token无效跳转到未登录页面
+        self.redirect(f"/login")
         return None
 
     def check_api_token(self) -> bool:

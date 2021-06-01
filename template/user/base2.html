@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <link rel="shortcut icon" href="{{ static_url('img/logo.ico') }}" type="image/x-icon">
+        <meta charset="utf-8" />
+        <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+        <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
+        <meta name="description" content="" />
+        <meta name="author" content="" />
+        <title>proxy302 - {{ title }}</title>
+        <script src="{{ static_url('js/jquery-3.5.1.min.js') }}" crossorigin="anonymous"></script>
+        <script src="{{ static_url('js/bootstrap.bundle.min.js') }}" crossorigin="anonymous"></script>
+        <script src="{{ static_url('js/axios.min.js') }}"></script>
+        <link href="{{ static_url('css/my-styles.css') }}" rel="stylesheet" />
+        <link href="{{ static_url('css/styles.css') }}" rel="stylesheet" />
+        <link href="{{ static_url('css/bootoast.css') }}" rel="stylesheet">
+        <script src="{{ static_url('js/all.min.js') }}" crossorigin="anonymous"></script>
+        <script src="{{ static_url('js/my-scripts.js') }}"></script>
+        <script src="{{ static_url('js/md5.js') }}"></script>
+        <script src="{{ static_url('js/bootoast.js') }}"></script>
+    </head>
+<body>
+    <!-- 账号初始化成功提示model -->
+    <div class="modal fade" id="staticBackdrop" data-backdrop="static" data-keyboard="false" tabindex="-1" role="dialog"
+         aria-labelledby="staticBackdropLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="staticBackdropLabel">提交成功</h5>
+                </div>
+                <div class="modal-body">
+                    账号初始化成功，请回到登录页面使用新密码登录。
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-primary" data-dismiss="modal" onclick="back2login()">返回登录页面</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="layoutAuthentication">
+        <div id="layoutAuthentication_content">
+            <div class="login">
+                <div class="user-page-container">
+                    <div class="left">
+                        <h3>{{ _('代理按流量或 IP 收费') }}</h3>
+                        <p>{{ _('以便宜的价格获得更快的网络') }}<br>{{ _('IP来自240+国家&地区') }}</p>
+                    </div>
+                    <div class="right">
+                        <div class="item"></div>
+                        <div class="item"></div>
+                        <div class="item">
+                            <div class="title" onclick="jump2homepage()">
+                                <img src="{{ static_url('img/proxy302_logo_b_horizontal.svg') }}" alt="">
+                            </div>
+                            {% module Template(page, **data) %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+<!--        <div id="layoutAuthentication_footer">-->
+<!--            <footer class="bg-light mt-auto py-3">-->
+<!--                <div class="container-fluid">-->
+<!--                    <div class="d-flex align-items-center justify-content-between small">-->
+<!--                        <div>-->
+<!--                            <select onchange="changeLanguage(this)" class="custom-select input-group-sm custom-select-sm" id="selectLanguage"></select>-->
+<!--                        </div>-->
+<!--                    </div>-->
+<!--                </div>-->
+<!--            </footer>-->
+<!--        </div>-->
+    </div>
+
+</body>
+<script src="{{ static_url('js/scripts.js') }}"></script>
+<script>
+    function jump2homepage(subid) {
+        if (typeof subid == 'undefined') {
+            window.location.href = "https://proxy302.com?subid=";
+        } else {
+            window.location.href = "https://proxy302.com?subid=" + subid;
+        }
+    }
+
+    function back2login(){
+        window.location.href = "/login";
+    }
+
+    function showSucceedTip(txt) {
+        bootoast({
+            message: txt,
+            type: 'success',
+            position: 'right-top',
+            outnumbering: 1,
+            timeout: 60,
+        })
+    }
+
+    function showInfoTip(txt) {
+        bootoast({
+            message: txt,
+            type: 'info',
+            position: 'right-top',
+            outnumbering: 1,
+            timeout: 60,
+        })
+    }
+
+    function showErrorTip(txt) {
+        bootoast({
+            message: txt + "",
+            type: 'danger',
+            position: 'right-top',
+            outnumbering: 1,
+            timeout: 60,
+        })
+    }
+
+</script>
+
+<style>
+    input {
+        width: 100%;
+        padding: 8px;
+        padding-left: 30px;
+        border: 1px solid #7177d0;
+        border-radius: 30px;
+        outline: none;
+        box-sizing: border-box;
+
+    }
+
+    input::-webkit-input-placeholder {
+        color: #7177d0;
+        font-size: 13px;
+    }
+
+    input::-moz-placeholder {
+        /* Mozilla Firefox 19+ */
+        color: #7177d0;
+        font-size: 13px;
+    }
+
+    input:-moz-placeholder {
+        /* Mozilla Firefox 4 to 18 */
+        color: #7177d0;
+        font-size: 13px;
+    }
+
+    input:-ms-input-placeholder {
+        /* Internet Explorer 10-11 */
+        color: #7177d0;
+        font-size: 13px;
+    }
+
+    a {
+        color: #7177d0 !important;
+        text-decoration: none;
+    }
+
+    .login {
+        width: 80%;
+        height: 580px;
+        /*max-width: 700px;*/
+        max-width: 800px;
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+    }
+
+    .login .user-page-container {
+        width: 100%;
+        height: 100%;
+        background: black url({{ static_url('img/user_page_bg.svg') }}) no-repeat top center / cover;
+        position: relative;
+        overflow: hidden;
+        border-radius: 20px;
+        box-shadow: 0px 0px 20px 3px #999;
+    }
+
+    .login .user-page-container .left {
+        width: 55%;
+        height: 100%;
+        float: left;
+        position: relative;
+        padding: 20px;
+        box-sizing: border-box;
+        color: #fff;
+        display: flex;
+        flex-direction: column;
+        justify-content: flex-end;
+        align-items: flex-start;
+    }
+
+    .login .user-page-container .left h1 {
+        margin: 10px 0;
+    }
+
+    .login .user-page-container .right {
+        width: 45%;
+        height: 99%;
+        float: right;
+        position: relative;
+    }
+
+    .login .user-page-container .right .item {
+        width: 95%;
+        border-radius: 20px;
+        margin: 0 auto;
+        background: #fff;
+        right: 0;
+    }
+
+    .login .user-page-container .right .item:nth-child(1) {
+        height: 100px;
+        position: absolute;
+        top: 20px;
+        z-index: 9;
+        opacity: 0.4;
+    }
+
+    .login .user-page-container .right .item:nth-child(2) {
+        height: 100px;
+        position: absolute;
+        top: 40px;
+        z-index: 99;
+        opacity: 0.6;
+    }
+
+    .login .user-page-container .right .item:nth-child(3) {
+        position: absolute;
+        height: 89%;
+        top: 60px;
+        z-index: 999;
+        box-sizing: border-box;
+        padding: 30px 20px;
+    }
+
+    .login .user-page-container .right .item:nth-child(3) .title {
+        width: 100%;
+        margin-bottom: 10px;
+        text-align: center;
+    }
+
+    .login .user-page-container .right .item:nth-child(3) .title img {
+        width: 50%;
+    }
+
+    .login .user-page-container .right .item:nth-child(3) {
+        margin: 10px auto;
+    }
+
+    .login .user-page-container .right .item:nth-child(3) p {
+        margin: 5px 0 -5px 0;
+        font-size: 12px;
+    }
+
+    .login .user-page-container .right .item:nth-child(3) .input {
+        width: 100%;
+        position: relative;
+    }
+
+    .login .container .right .item:nth-child(3) .input .icon {
+        position: absolute;
+        width: 10px;
+        height: 12px;
+        left: 12px;
+        top: 10px;
+    }
+
+    .login .user-page-container .right .item:nth-child(3) .other {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin: 30px 0;
+        /*padding-bottom: 20px;*/
+    }
+    .login .user-page-container .right .item:nth-child(3) .other .forget {
+        flex: 1;
+        font-size: 12px;
+        white-space: nowrap;
+        text-align: center;
+        text-align: left;
+        padding-left: 5px;
+    }
+    .login .user-page-container .right .item:nth-child(3) .other .btn {
+        flex: 1;
+        color: #fff;
+        text-align: center;
+        padding: 7px 0;
+        border-radius: 30px;
+        font-size: 14px;
+        background: #5848d5;
+        cursor: pointer;
+    }
+    .login .user-page-container .right .item:nth-child(3) .bottom {
+        font-size: 12px;
+        border-top: 1px solid #7177d0;
+        padding-top: 15px;
+        text-align: center;
+    }
+
+    @media screen and (max-width: 700px) {
+        .login {
+            /*height: 610px;*/
+            height: 570px;
+        }
+
+        .login .user-page-container{
+            height: 99%;
+        }
+
+        .left {
+            display: none !important;
+        }
+        .right {
+            width: 100% !important;
+        }
+        .right .item {
+            left: 50%;
+            transform: translateX(-50%);
+        }
+    }
+
+    .must:before {
+        content: '* ';
+        color: red;
+    }
+
+</style>
+</html>

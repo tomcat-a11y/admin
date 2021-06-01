@@ -1,0 +1,120 @@
+<main>
+    <div>
+        <label for="inputUserName">
+            <p class="must">{{ _('用户名') }}</p>
+        </label>
+        <div class="input">
+            <span class="icon"></span>
+            <input type="email" placeholder="{{ _('输入您的用户名') }}" id="inputUserName">
+        </div>
+    </div>
+    <div>
+        <label for="inputEmailAddress">
+            <p class="must">{{ _('邮箱') }}</p>
+        </label>
+        <div class="input">
+            <span class="icon"></span>
+            <input disabled type="email" value="{{ email }}" id="inputEmailAddress">
+        </div>
+    </div>
+    <div>
+        <label for="inputPassword">
+            <p class="must">{{ _('密码') }}</p>
+        </label>
+        <div class="input">
+            <span class="icon"></span>
+            <input type="password" placeholder="{{ _('输入密码') }}" id="inputPassword">
+        </div>
+    </div>
+    <div class="pw">
+        <label for="inputConfirmPassword">
+            <p class="must">{{ _('确认密码') }}</p>
+        </label>
+        <div class="input">
+            <span class="icon"></span>
+            <input type="password" placeholder="{{ _('再输入一次密码') }}" id="inputConfirmPassword">
+        </div>
+    </div>
+    <div class="other">
+        <div class="btn" id="registerButton" onclick="registerClick()">
+            {{ _('账号初始化') }}
+        </div>
+    </div>
+    <div class="bottom">
+        <div class="forget">
+            <a href="/login">{{ _('回到登录页面') }}</a>
+        </div>
+    </div>
+</main>
+
+<script>
+
+    alert("此管理员账号尚未初始化，请提交您的用户名和密码");
+
+    /*
+    提交用户注册表单
+     */
+    function registerClick() {
+        let register_button = document.getElementById("registerButton");
+        register_button.disabled = true;
+        let user_name = document.getElementById("inputUserName").value;
+        if(user_name === "") {
+            showErrorTip("<li>{{ _('用户名不能为空') }}</li>")
+            return;
+        }
+        if(user_name.length > 16 || user_name.length < 2){
+            showErrorTip("<li>{{ _('用户名需是2~6位汉字或字母') }}</li>")
+            return;
+        }
+        let email = document.getElementById("inputEmailAddress").value;
+        if(email === "") {
+            showErrorTip("<li>{{ _('邮箱不能为空') }}</li>")
+            return;
+        }
+        let password = document.getElementById("inputPassword").value;
+        if(password === "") {
+            showErrorTip("<li>{{ _('密码不能为空') }}</li>")
+            return;
+        }
+        if(password.length < 6 || password.length > 32) {
+            showErrorTip("<li>{{ _('密码需是6~32位字母或数字') }}</li>")
+            return;
+        }
+        let confirm_password = document.getElementById("inputConfirmPassword").value;
+        if(confirm_password!== password) {
+            showErrorTip("<li>{{ _('两次密码不一致') }}</li>")
+            return;
+        }
+        registerSubmit(user_name, email, password);
+        register_button.disabled = false;
+    }
+
+    /*
+    提交注册申请
+    name:  用户名
+    email: 邮箱
+    pwd: 密码（未加密）
+     */
+    function registerSubmit(name, email, pwd) {
+        // 密码加盐
+        let salt = md5(new Date().getTime().toString());  // 使用时间戳生成salt
+        let password = md5(md5(pwd) + md5(salt));
+        let post_data = new URLSearchParams();
+        post_data.append('user_name', name);
+        post_data.append('password', password);
+        post_data.append('email', email);
+        post_data.append('salt', salt);
+        axios.post("/api/user", post_data).then( res => {
+            console.log(res)
+            if(res.data.code === 0){
+                $("#staticBackdrop").modal("show");
+            } else {
+                showErrorTip("<li>{{ _('注册失败') }} :" + res.data.msg + "</li>")
+            }
+        }).catch( err => {
+            console.log(err)
+            showErrorTip("<li>{{ _('网络连接失败') }}</li>")
+        })
+    }
+
+</script>
