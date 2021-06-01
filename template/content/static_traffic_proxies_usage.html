@@ -194,6 +194,7 @@
     function testProxy(proxy_id){
         let post_data = new URLSearchParams();
         post_data.append("proxy_id", proxy_id)
+        post_data.append('link', "http://lumtest.com/myip.json")
         axios.post("/self-api/test_proxy", post_data, {headers: {token: login_token}}).then(res => {
             console.log(res);
             if (res.data.code === 0){
