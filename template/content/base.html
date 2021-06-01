@@ -182,7 +182,7 @@
 
                             <a id="collapse1" class="nav-link collapsed" href="" data-toggle="collapse"
                                data-target="#collapse1Layouts" aria-expanded="false" aria-controls="collapseLayouts">
-                                <div class="sb-nav-link-icon"> &nbsp;<i class="fa fa-flask fa-fw"> &nbsp;</i></div>
+                                <div class="sb-nav-link-icon"> &nbsp;<i class="fas fa-rocket fa-fw"> &nbsp;</i></div>
                                 动态流量代理
                                 <div class="sb-sidenav-collapse-arrow"><i class="fas fa-angle-down"></i></div>
                             </a>
@@ -194,7 +194,7 @@
                             </div>
                             <a id="collapse2" class="nav-link collapsed" href="" data-toggle="collapse"
                                data-target="#collapse2Layouts" aria-expanded="false" aria-controls="collapseLayouts">
-                                <div class="sb-nav-link-icon"> &nbsp;<i class="fa fa-flask fa-fw"> &nbsp;</i></div>
+                                <div class="sb-nav-link-icon"> &nbsp;<i class="fas fa-plane fa-fw"> &nbsp;</i></div>
                                 静态流量代理
                                 <div class="sb-sidenav-collapse-arrow"><i class="fas fa-angle-down"></i></div>
                             </a>
@@ -277,51 +277,18 @@
             document.getElementById("userName").innerHTML = user_name;
 
             (function collapseInit() {
-                let collapse0 = $("#collapse0Layouts");
-                let collapse1 = $("#collapse1Layouts");
-                let collapse2 = $("#collapse2Layouts");
-                let collapse3 = $("#collapse3Layouts");
-                let collapse4 = $("#collapse4Layouts");
-                if (sessionStorage.getItem("collapse0") === "show") {
-                    collapse0.addClass("show")
-                }
-                if (sessionStorage.getItem("collapse1") === "show") {
-                    collapse1.addClass("show")
-                }
-                if (sessionStorage.getItem("collapse2") === "show"){
-                    collapse2.addClass("show")
-                }
-                if (sessionStorage.getItem("collapse3") === "show"){
-                    collapse3.addClass("show")
-                }
-                if (sessionStorage.getItem("collapse4") === "show"){
-                    collapse4.addClass("show")
-                }
-
-                collapse0.on("show.bs.collapse", () => {
-                    sessionStorage.setItem("collapse0", "show");
-                }).on("hide.bs.collapse", () => {
-                    sessionStorage.setItem("collapse0", "hide");
-                })
-                collapse1.on("show.bs.collapse", () => {
-                    sessionStorage.setItem("collapse1", "show");
-                }).on("hide.bs.collapse", () => {
-                    sessionStorage.setItem("collapse1", "hide");
-                })
-                collapse2.on("show.bs.collapse", ()=>{
-                    sessionStorage.setItem("collapse2", "show");
-                }).on("hide.bs.collapse", ()=>{
-                    sessionStorage.setItem("collapse2", "hide");
-                })
-                collapse3.on("show.bs.collapse", ()=>{
-                    sessionStorage.setItem("collapse3", "show");
-                }).on("hide.bs.collapse", ()=>{
-                    sessionStorage.setItem("collapse3", "hide");
-                })
-                collapse4.on("show.bs.collapse", ()=>{
-                    sessionStorage.setItem("collapse4", "show");
-                }).on("hide.bs.collapse", ()=>{
-                    sessionStorage.setItem("collapse4", "hide");
+                [0,1,2,3,4].forEach(i => {
+                    let collapse = $("#collapse" + i + "Layouts")
+                    if (sessionStorage.getItem("collapse" + i) === "show") {
+                        $("#collapse" + i).removeClass("collapsed");
+                        collapse.addClass("show");
+                        // collapse.collapse().collapse('show');   // 使用这个会有过度动画
+                    }
+                    collapse.on("show.bs.collapse", ()=>{
+                        sessionStorage.setItem("collapse" + i, "show");
+                    }).on("hide.bs.collapse", ()=>{
+                        sessionStorage.setItem("collapse" + i, "hide");
+                    })
                 })
             })();
 
