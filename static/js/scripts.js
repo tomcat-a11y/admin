@@ -11,6 +11,7 @@
         $("#layoutSidenav_nav .sb-sidenav a.nav-link:not(.collapsed)").each(function() {
             if (this.href === path) {
                 $(this).addClass("active");
+                $(this).parents(".collapse").prev("span").children(".nav-link").addClass("active");
                 $(this).parents(".collapse").prev(".nav-link").addClass("active");
             }
         });
