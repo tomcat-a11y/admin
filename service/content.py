@@ -207,7 +207,7 @@ class ProxiesUsageApiHandler(WebBaseHandler):
                 } for machine in get_all_machines()}
                 self.return_success({'usages': usages, 'total': len(usages), 'machines': machines})
             elif _url.lower() == "dynamic":
-                usages = get_all_user_tokens(is_static=False)
+                usages = get_all_user_tokens(is_static=False, is_traffic=False)
                 machines = {machine['id']: {
                     'ip': str(ipaddress.ip_address(machine['ip_addr'])) if machine['ip_addr'] else "",
                     'supplier': machine['suppliers'] if machine['suppliers'] != "aliyun" else "CN_Proxy",
@@ -216,7 +216,7 @@ class ProxiesUsageApiHandler(WebBaseHandler):
                 } for machine in get_all_machines()}
                 self.return_success({'usages': usages, 'total': len(usages), 'machines': machines})
             elif _url.lower() == "static":
-                usages = get_all_user_tokens(is_static=True)
+                usages = get_all_user_tokens(is_static=True, is_traffic=False)
                 machines = {machine['id']: {
                     'ip': str(ipaddress.ip_address(machine['ip_addr'])) if machine['ip_addr'] else "",
                     'supplier': machine['suppliers'] if machine['suppliers'] != "aliyun" else "CN_Proxy",
@@ -224,6 +224,12 @@ class ProxiesUsageApiHandler(WebBaseHandler):
                     'port_end': machine['forward_port_end'],
                 } for machine in get_all_machines()}
                 self.return_success({'usages': usages, 'total': len(usages), 'machines': machines})
+            elif _url.lower() == "dynamic-traffic":
+                usages = get_all_user_tokens(is_static=False, is_traffic=True)
+                self.return_success({'usages': usages, 'total': len(usages)})
+            elif _url.lower() == "static-traffic":
+                usages = get_all_user_tokens(is_static=True, is_traffic=True)
+                self.return_success({'usages': usages, 'total': len(usages)})
             elif _url.lower() == "hour":
                 try:
                     time_zone_offset = int(self.get_argument("time_zone_offset", '0'))

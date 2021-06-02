@@ -111,6 +111,7 @@ def get_machines_by_ps_id(ps_id:int) -> list:
 def get_all_user_tokens(after_ts:int=None, before_ts:int=None, is_static:bool=None, is_traffic:bool=None) -> list:
     before_ts = int(time.time()) if before_ts is None else int(before_ts)                   # 默认 当前时间
     after_ts = int(time.time() - 60 * 60 * 24 * 30) if after_ts is None else int(after_ts)  # 默认 30天前
+    print(is_static is None, int(is_static), is_traffic is None, not is_traffic, is_traffic, after_ts, before_ts)
     return db.mysql.query(f"""
         SELECT t_proxy_ips.id, email, t_user_tokens.created_on, t_user_tokens.modified_on, 
         t_user_tokens.username, t_user_tokens.passwd, url, t_proxy_ips.forward_port, t_user_tokens.is_static, life_time,
@@ -318,14 +319,21 @@ def get_911_proxy_error_by_country():
 def get_static_proxies_total() -> int:
     return db.mysql.get("""
         SELECT COUNT(1) FROM t_proxy_ips 
-        WHERE deleted_on = 0 AND port = 0 AND username != '' AND status = 1 AND ip_id != 0 
+        LEFT JOIN t_proxy_machines ON t_proxy_machines.id = t_proxy_ips.pm_id
+        LEFT JOIN t_proxy_suppliers ON t_proxy_suppliers.id = t_proxy_machines.ps_id
+        WHERE t_proxy_ips.deleted_on = 0 AND port = 0 AND username != '' AND status = 1 AND t_proxy_ips.ip_id != 0 
+        AND t_proxy_suppliers.name IN ('supplier1_http', 'supplier1_socks5')
     """)['COUNT(1)']
 
 
 def get_healthy_static_proxies_total() -> int:
     return db.mysql.get("""
-        SELECT COUNT(1) FROM t_proxy_ips WHERE deleted_on = 0 AND port = 0 AND username != '' AND ip_id != 0 
-        AND status = 1 AND online = 1 AND health =1 AND country_id > 0
+        SELECT COUNT(1) FROM t_proxy_ips 
+        LEFT JOIN t_proxy_machines ON t_proxy_machines.id = t_proxy_ips.pm_id
+        LEFT JOIN t_proxy_suppliers ON t_proxy_suppliers.id = t_proxy_machines.ps_id
+        WHERE t_proxy_ips.deleted_on = 0 AND port = 0 AND username != '' 
+        AND t_proxy_ips.ip_id != 0 AND status = 1 AND online = 1 AND health =1 AND country_id > 0
+        AND t_proxy_suppliers.name IN ('supplier1_http', 'supplier1_socks5')
     """)['COUNT(1)']
 
 
@@ -333,7 +341,11 @@ def get_static_proxies_summary() -> dict:
     data = db.mysql.query("""
         SELECT t_geo_country.code, health, COUNT(1) FROM t_proxy_ips 
         LEFT JOIN t_geo_country ON t_geo_country.id = country_id
-        WHERE t_proxy_ips.deleted_on = 0 AND port = 0 AND username != '' AND status = 1 AND online = 1 AND ip_id != 0
+        LEFT JOIN t_proxy_machines ON t_proxy_machines.id = t_proxy_ips.pm_id
+        LEFT JOIN t_proxy_suppliers ON t_proxy_suppliers.id = t_proxy_machines.ps_id
+        WHERE t_proxy_ips.deleted_on = 0 AND t_proxy_ips.ip_id != 0 AND port = 0 
+        AND username != '' AND status = 1 AND online = 1 
+        AND t_proxy_suppliers.name IN ('supplier1_http', 'supplier1_socks5')
         GROUP BY t_geo_country.code, health
     """)
     summary = {}
