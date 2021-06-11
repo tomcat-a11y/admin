@@ -120,7 +120,7 @@
     function chooseDate() {
         after_date = new Date(datepicker_after.value())
         before_date = new Date(datepicker_before.value())
-        loadUsage()
+        loadUnhealthyTimeData()
     }
 
     load24hData();
@@ -197,7 +197,9 @@
     }
 
     function loadUnhealthyTimeData(){
-        axios.get("/api/911/summary/unhealthy_time?before=" + before_date + "&after" + after_date, {
+        let after_ts = new Date(after_date.getFullYear(), after_date.getMonth(), after_date.getDate(), 0, 0, 0).getTime()
+        let before_ts = new Date(before_date.getFullYear(), before_date.getMonth(), before_date.getDate(), 24, 0, 0).getTime()
+        axios.get("/api/911/summary/unhealthy_time?before=" + parseInt(before_ts / 1000) + "&after=" + parseInt(after_ts / 1000), {
             headers: {token: login_token}
         }).then(res => {
             console.log(res);
