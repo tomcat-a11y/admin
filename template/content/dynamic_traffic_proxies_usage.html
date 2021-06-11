@@ -44,6 +44,7 @@
                             <th>国家 - 州/省 - 城市</th>
                             <th>创建时间</th>
                             <th width="200">使用流量</th>
+                            <th width="50">用量</th>
                             <th width="80">状态</th>
                             <th>状态检查</th>
                         </tr>
@@ -62,7 +63,7 @@
 
     let data_table = $('#_dataTable').DataTable({
         "columns": [
-            null, {"orderable": false}, {"orderable": false}, {"orderable": false}, null, null, null, null
+            null, {"orderable": false}, {"orderable": false}, {"orderable": false}, null, null, null, null, null,
         ],
         "order": [[4, 'desc']],
         "language": {
@@ -161,8 +162,7 @@
                     if (item.refund) {
                         health_elapsed_str += " <span style='color: #535353; font-size: small;'>(已退款)</span>"
                     }
-                    let usage = "<span hidden>" + item.traffic_usage + "</span>" +  // 用于排序
-                        "<div class='d-flex justify-content-between'><div><span>" + formatTraffic(item.traffic_usage) + "</span></div>" +
+                    let usage = "<div class='d-flex justify-content-between'><div><span>" + formatTraffic(item.traffic_usage) + "</span></div>" +
                         "<div><span>" + (item.cost / 1000).toFixed(3) + "PTC</span></div></div>" +
                         "<div class='d-flex justify-content-between' style='font-size: small'><div><span>req:" + formatTraffic(item.req_usage_amount) + "</span></div>" +
                         "<div><span>resp:" + formatTraffic(item.resp_usage_amount) + "</span></div></div>"
@@ -176,6 +176,7 @@
                         area_str,
                         create_date,
                         usage,
+                        item.traffic_usage,
                         state_data,
                         control_btn
                     ];
