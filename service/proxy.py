@@ -124,7 +124,6 @@ class Refund911ProxySummaryApiHandler(WebBaseHandler):
                     time_zone_offset = 0
                 normal_data, refund_data = get_24h_911_proxy_error_summary(time_zone_offset)
                 self.return_success({'normal': normal_data, 'refund': refund_data})
-                return
             elif _url == "30d":
                 try:
                     time_zone_offset = int(self.get_argument("time_zone_offset", '0'))
@@ -132,11 +131,12 @@ class Refund911ProxySummaryApiHandler(WebBaseHandler):
                     time_zone_offset = 0
                 normal_data, refund_data = get_30d_911_proxy_error_summary(time_zone_offset)
                 self.return_success({'normal': normal_data, 'refund': refund_data})
-                return
             elif _url == "country":
                 normal_data, refund_data = get_911_proxy_error_by_country()
                 self.return_success({'normal': normal_data, 'refund': refund_data})
-                return
+            elif _url == "unhealthy_time":
+                summary = get_911_proxies_unhealthy_time_summary()
+                self.return_success({'summary': summary})
             else:
                 self.send_error(404)
         else:

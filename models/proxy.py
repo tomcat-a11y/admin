@@ -56,7 +56,7 @@ def get_proxies_by_pm_id(pm_id:int) -> list:
 def get_proxies_by_ids(ids:Union[list, tuple]) -> list:
     if len(ids) == 0:
         return []
-    return db.mysql.query(f"SELECT * FROM t_proxy_ips WHERE deleted_on = 0 AND id IN %s", (ids,))
+    return db.mysql.query(f"SELECT * FROM t_proxy_ips WHERE deleted_on = 0 AND id IN %s", ids)
 
 
 def change_proxy_status(id: int, online: int, status: int, health: int) -> bool:
@@ -232,6 +232,50 @@ def get_30day_summary(time_zone_offset:int=0) -> dict:
     for g in group:
         before_30day_dict[g['date']] = g['num']
     return before_30day_dict
+
+
+def get_911_proxies_unhealthy_time_summary(days=30) -> dict:
+    start_ts = int(time.time()) - days * 24 * 60 * 60
+    group = db.mysql.query("""
+        SELECT round((t_proxy_ips.modified_on - t_proxy_ips.created_on) / 60) AS sec, COUNT(1) AS num FROM t_proxy_ips 
+        LEFT JOIN t_proxy_machines ON t_proxy_ips.pm_id = t_proxy_machines.id 
+        LEFT JOIN t_proxy_suppliers ON t_proxy_machines.ps_id = t_proxy_suppliers.id 
+        WHERE t_proxy_suppliers.name = '911' AND (t_proxy_ips.online = 0 OR t_proxy_ips.health = 0) 
+        AND t_proxy_ips.status = 1 AND t_proxy_ips.deleted_on = 0 AND t_proxy_ips.created_on >= %s
+        GROUP BY round((t_proxy_ips.modified_on - t_proxy_ips.created_on) / 60)
+    """, start_ts)
+    temp_dict = {
+        "5 minute": 300,    # 60 * 5,
+        "15 minute": 900,   # 60 * 15,
+        "30 minute": 1800,  # 60 * 30,
+        "45 minute": 2700,  # 60 * 45,
+        "1 hour": 3600,     # 60 * 60,
+        "1.5 hour": 4600,   # 60 * 60 + 60 * 30,
+        "2 hour": 7200,     # 60 * 60 * 2,
+        "2.5 hour": 5400,   # 60 * 60 * 2 + 60 * 30,
+        "3 hour": 10800,    # 60 * 60 * 3,
+        "3.5 hour": 12600,  # 60 * 60 * 3 + 60 * 30,
+        "4 hour": 14400,    # 60 * 60 * 4,
+        "5 hour": 18000,    # 60 * 60 * 5,
+        "6 hour": 21600,    # 60 * 60 * 6,
+        "7 hour": 25200,    # 60 * 60 * 7,
+        "8 hour": 28800,    # 60 * 60 * 8,
+        "9 hour": 32400,    # 60 * 60 * 9,
+        "10 hour": 36000,   # 60 * 60 * 10,
+        "24 hour": 86400 + 100,   # 60 * 60 * 24 + n,
+    }
+    temp_key, idx = tuple(temp_dict.keys()), 0
+    _min, _max, total_max = 0, temp_dict[temp_key[idx]], temp_dict[temp_key[-1]]
+    results = {}
+    for i in group:
+        if _min <= i['sec'] < _max:
+            results[temp_key[idx]] += i['num']
+        elif i['sec'] >= total_max:
+            break
+        elif i['sec'] >= _max:
+            idx += 1
+            results[temp_key[idx]] += i['num']
+    return results
 
 
 def get_all_sell_settings() -> list:

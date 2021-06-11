@@ -48,6 +48,20 @@
             </div>
         </div>
 
+        <div>
+            <div class="col-12">
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <i class="fas fa-chart-bar mr-1"></i>
+                        代理失效时间统计
+                    </div>
+                    <div class="card-body">
+                        <div id="echartUnhealthyTimeData" class="chart-div"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
     </div>
 </main>
 
@@ -57,10 +71,12 @@
     var echart24hData = echarts.init(document.getElementById("echart24hData"));
     var echart30dData = echarts.init(document.getElementById("echart30dData"));
     var echartCountryData = echarts.init(document.getElementById("echartCountryData"));
+    var echartUnhealthyTimeData = echarts.init(document.getElementById("echartUnhealthyTimeData"));
 
     load24hData();
     load30dData();
     loadCountryData();
+    loadUnhealthyTimeData();
 
     function loadCountryData() {
         axios.get("/api/911/summary/country", {
@@ -122,6 +138,23 @@
                     refund_values.push(res in refund ? refund[res] : 0)
                 })
                 draw30dData(labels.reverse(), normal_values.reverse(), refund_values.reverse())
+            } else {
+                console.log(res.data.msg);
+            }
+        }).catch( err => {
+            console.log(err);
+        })
+    }
+
+    function loadUnhealthyTimeData(){
+        axios.get("/api/911/summary/unhealthy_time", {
+            headers: {token: login_token}
+        }).then(res => {
+            console.log(res);
+            if(res.data.code === 0) {
+                let labels = Object.keys(res.data.summary);
+                let values = Object.values(res.data.summary);
+                drawUnhealthyTimeData(labels, values);
             } else {
                 console.log(res.data.msg);
             }
@@ -422,6 +455,51 @@
             echartCountryData.resize()
         })
         echartCountryData.resize();
+    }
+
+    function drawUnhealthyTimeData(labels, values) {
+        let option = {
+            tooltip: {
+                trigger: 'axis',
+                axisPointer: {
+                    type: 'cross',
+                    crossStyle: {
+                        color: '#BBB'
+                    }
+                }
+            },
+            legend: {
+                data: ['数量']
+            },
+            xAxis: [{
+                type: 'category',
+                data: labels
+            }],
+            yAxis: [{
+                type: "value",
+                name: "数量",
+                min: 0,
+                axisLabel: {
+                    show: true,
+                    interval: 'auto',
+                    formatter: '{value}'
+                },
+                show: true
+            }],
+            series: [{
+                name: '数量',
+                type: 'bar',
+                itemStyle: {
+                    normal: {color: '#73c0de'}
+                },
+                data: values
+            }]
+        }
+        echartUnhealthyTimeData.setOption(option)
+        window.addEventListener("resize", () => {
+            echartUnhealthyTimeData.resize()
+        })
+        echartUnhealthyTimeData.resize();
     }
 
 </script>
