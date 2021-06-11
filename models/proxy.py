@@ -245,36 +245,43 @@ def get_911_proxies_unhealthy_time_summary(days=30) -> dict:
         GROUP BY round((t_proxy_ips.modified_on - t_proxy_ips.created_on) / 60)
     """, start_ts)
     temp_dict = {
-        "5 minute": 300,    # 60 * 5,
-        "15 minute": 900,   # 60 * 15,
-        "30 minute": 1800,  # 60 * 30,
-        "45 minute": 2700,  # 60 * 45,
-        "1 hour": 3600,     # 60 * 60,
-        "1.5 hour": 4600,   # 60 * 60 + 60 * 30,
-        "2 hour": 7200,     # 60 * 60 * 2,
-        "2.5 hour": 5400,   # 60 * 60 * 2 + 60 * 30,
-        "3 hour": 10800,    # 60 * 60 * 3,
-        "3.5 hour": 12600,  # 60 * 60 * 3 + 60 * 30,
-        "4 hour": 14400,    # 60 * 60 * 4,
-        "5 hour": 18000,    # 60 * 60 * 5,
-        "6 hour": 21600,    # 60 * 60 * 6,
-        "7 hour": 25200,    # 60 * 60 * 7,
-        "8 hour": 28800,    # 60 * 60 * 8,
-        "9 hour": 32400,    # 60 * 60 * 9,
-        "10 hour": 36000,   # 60 * 60 * 10,
-        "24 hour": 86400 + 100,   # 60 * 60 * 24 + n,
+        "5 minute": 5,
+        "15 minute": 15,
+        "30 minute": 30,
+        "45 minute": 45,
+        "1 hour": 60,
+        "1.5 hour": 90,   # 60 + 30,
+        "2 hour": 120,     # 60 * 2,
+        "2.5 hour": 150,   # 60 * 2 + 30,
+        "3 hour": 180,    # 60 * 3,
+        "3.5 hour": 210,  # 60 * 3 + 30,
+        "4 hour": 240,    # 60 * 4,
+        "5 hour": 300,    # 60 * 5,
+        "6 hour": 360,    # 60 * 6,
+        "7 hour": 420,    # 60 * 7,
+        "8 hour": 480,    # 60 * 8,
+        "9 hour": 540,    # 60 * 9,
+        "10 hour": 600,   # 60 * 10,
+        "24 hour": 1400 + 10,   # 60 * 24 + n,
     }
     temp_key, idx = tuple(temp_dict.keys()), 0
     _min, _max, total_max = 0, temp_dict[temp_key[idx]], temp_dict[temp_key[-1]]
-    results = {}
+    results = {temp_key[idx]: 0}
     for i in group:
         if _min <= i['sec'] < _max:
             results[temp_key[idx]] += i['num']
         elif i['sec'] >= total_max:
             break
         elif i['sec'] >= _max:
-            idx += 1
-            results[temp_key[idx]] += i['num']
+            while idx < len(temp_key):
+                idx += 1
+                results[temp_key[idx]] = 0
+                _min, _max = _max, temp_dict[temp_key[idx]]
+                if _min <= i['sec'] < _max:
+                    results[temp_key[idx]] += i['num']
+                    break
+        if idx >= len(temp_key):
+            break
     return results
 
 

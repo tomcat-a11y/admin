@@ -152,8 +152,8 @@
         }).then(res => {
             console.log(res);
             if(res.data.code === 0) {
-                let labels = Object.keys(res.data.summary);
-                let values = Object.values(res.data.summary);
+                let labels = Object.keys(res.data.data.summary);
+                let values = Object.values(res.data.data.summary);
                 drawUnhealthyTimeData(labels, values);
             } else {
                 console.log(res.data.msg);
