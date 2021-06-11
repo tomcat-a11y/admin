@@ -135,7 +135,15 @@ class Refund911ProxySummaryApiHandler(WebBaseHandler):
                 normal_data, refund_data = get_911_proxy_error_by_country()
                 self.return_success({'normal': normal_data, 'refund': refund_data})
             elif _url == "unhealthy_time":
-                summary = get_911_proxies_unhealthy_time_summary()
+                try:
+                    after_ts = int(self.get_argument("after", None))
+                except:
+                    after_ts = None
+                try:
+                    before_ts = int(self.get_argument("before", None))
+                except:
+                    before_ts = None
+                summary = get_911_proxies_unhealthy_time_summary(after_ts=after_ts, before_ts=before_ts)
                 self.return_success({'summary': summary})
             else:
                 self.send_error(404)

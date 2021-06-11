@@ -234,16 +234,18 @@ def get_30day_summary(time_zone_offset:int=0) -> dict:
     return before_30day_dict
 
 
-def get_911_proxies_unhealthy_time_summary(days=30) -> dict:
-    start_ts = int(time.time()) - days * 24 * 60 * 60
+def get_911_proxies_unhealthy_time_summary(after_ts:int=None, before_ts:int=None) -> dict:
+    after_ts = after_ts or int(time.time()) - 30 * 24 * 60 * 60
+    before_ts = before_ts or int(time.time())
     group = db.mysql.query("""
         SELECT round((t_proxy_ips.modified_on - t_proxy_ips.created_on) / 60) AS sec, COUNT(1) AS num FROM t_proxy_ips 
         LEFT JOIN t_proxy_machines ON t_proxy_ips.pm_id = t_proxy_machines.id 
         LEFT JOIN t_proxy_suppliers ON t_proxy_machines.ps_id = t_proxy_suppliers.id 
         WHERE t_proxy_suppliers.name = '911' AND (t_proxy_ips.online = 0 OR t_proxy_ips.health = 0) 
-        AND t_proxy_ips.status = 1 AND t_proxy_ips.deleted_on = 0 AND t_proxy_ips.created_on >= %s
+        AND t_proxy_ips.status = 1 AND t_proxy_ips.deleted_on = 0 
+        AND t_proxy_ips.created_on >= %s AND t_proxy_ips.created_on <= %s
         GROUP BY round((t_proxy_ips.modified_on - t_proxy_ips.created_on) / 60)
-    """, start_ts)
+    """, after_ts, before_ts)
     temp_dict = {
         "5 minute": 5,
         "15 minute": 15,
