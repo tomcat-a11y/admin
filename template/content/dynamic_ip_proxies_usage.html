@@ -44,6 +44,7 @@
                             <th>机器:端口</th>
                             <th>国家 - 州/省 - 城市</th>
                             <th width="80">网络类型</th>
+                            <th width="100">流量用量</th>
                             <th>创建时间</th>
                             <th width="140">状态</th>
                         </tr>
@@ -60,9 +61,9 @@
     let login_token = getCookie("admin_login_token")    //在cookie中得到 login_token
     let data_table = $('#_dataTable').DataTable({
         "columns": [
-            null, {"orderable": false}, {"orderable": false}, {"orderable": false}, null, null, null, null, {"orderable": false}
+            null, {"orderable": false}, {"orderable": false}, {"orderable": false}, null, null, null, null, null, {"orderable": false}
         ],
-        "order": [[7, 'desc']],
+        "order": [[8, 'desc']],
         "language": {
             "sProcessing": "处理中...",
             "sLengthMenu": "显示 _MENU_ 项结果",
@@ -122,8 +123,7 @@
             if (res.data.code === 0) {
                 let machines = res.data.data.machines;
                 data_table.clear();
-                let rows_data = [];
-                res.data.data.usages.forEach(item => {
+                let rows_data = res.data.data.usages.map(item => {
                     let machine = machines[item.pm_id];
                     let machine_port = " (" + item.pm_id + ") : " + item.forward_port;
                     if (typeof machine !== "undefined") {
@@ -135,7 +135,7 @@
                     let copy_btn = "<div class='col-1'><button type='button' class='copy_btn' onclick='copyToClip(\"" + token_str + "\")'></button></div>";
                     let url_port_username_password = "<div class='row'><div class='col-11'><span>" + token_str + "</span></div>" + copy_btn + "</div>"
                     // let create_date = new Date(item.created_on * 1000).toLocaleString().replace(/:\d{1,2}$/,' ');
-                    let create_date = formatDate(item.created_on * 1000)
+                    let create_date = "<div style='font-size: small;'>" + formatDate(item.created_on * 1000) + "</div>"
                     let area_str = "";
                     if (item.country_name != null) {
                         area_str += item.country_name + "(" + item.country_code + ")";
@@ -146,34 +146,46 @@
                             }
                         }
                     }
-                    let state_str = "正常";
+                    let usage_data = "<div>" + formatTraffic(item.req_usage_amount + item.resp_usage_amount) + "</div>" +
+                        "<div class='d-flex justify-content-between' style='font-size: small'>" +
+                        "<div style='color: #005cbf;'><i class='fas fa-arrow-up'></i><span>" + formatTraffic(item.req_usage_amount) + "</span></div>" +
+                        "<div style='color: #1c7430;'><i class='fas fa-arrow-down'></i><span>" + formatTraffic(item.resp_usage_amount) + "</span></div></div>"
+                    let status_str = "正常";
                     let state_color = "green";
                     if (item.expired === 1) {
-                        state_str = "已过期";
+                        status_str = "已过期";
                         state_color = "red"
                     } else if (item.status === 0) {
-                        state_str = "不支持该地区";
+                        status_str = "不支持该地区";
                         state_color = "red";
                     } else if (item.health === 0 || item.online === 0) {
-                        state_str = "不健康";
+                        status_str = "不健康";
                         state_color = "orange";
                     }
                     let stop_time = Number(item.proxy_modified_on);
-                    if (state_str === "正常") {
+                    if (status_str === "正常") {
                         stop_time = parseInt(new Date().getTime() / 1000);
                     }
                     let health_elapsed_str = formatSecond(stop_time - Number(item.proxy_created_on))
                     if (item.refund) {
                         health_elapsed_str += " <span style='color: gray; font-size: small;'>(已退款)</span>"
                     }
-                    let state_data = "expired=" + item.expired + ";status=" + item.status + ";health=" + item.health + ";online=" + item.online
-                    rows_data.push([
-                        item.id,
-                        item.email, item.ip_addr, url_port_username_password, machine_port, area_str, item.network.toUpperCase(), create_date,
-                        "<span style='color: " + state_color + "'>" + state_str + "</span>" +
+                    let status_data = "expired=" + item.expired + ";status=" + item.status + ";health=" + item.health + ";online=" + item.online
+                    let status = "<span style='color: " + state_color + "'>" + status_str + "</span>" +
                         "<span style='margin-left: 5px; font-size: small'>存活:" + health_elapsed_str + "</span>" +
-                        "</br><span style='font-size: small'>" + state_data + "</span>"
-                    ]);
+                        "</br><span style='font-size: small'>" + status_data + "</span>"
+                    return [
+                        item.id,
+                        item.email,
+                        item.ip_addr,
+                        url_port_username_password,
+                        machine_port,
+                        area_str,
+                        item.network.toUpperCase(),
+                        usage_data,
+                        create_date,
+                        status
+                    ];
 
                 })
                 data_table.rows.add(rows_data).draw();
