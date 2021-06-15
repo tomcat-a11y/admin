@@ -511,7 +511,7 @@
 
     function drawUnhealthyTimeData(labels, values) {
         let sum = values.reduce((prev, next, index, array) => prev + next);
-        let _values = values.map(item => (item / sum * 100).toFixed(2));
+        let rate_values = values.map(item => sum > 0 ? (item / sum * 100).toFixed(2) : 0);
         let option = {
             tooltip: {
                 trigger: 'axis',
@@ -523,7 +523,7 @@
                 }
             },
             legend: {
-                data: ['数量']
+                data: ['数量', '比例(%)']
             },
             xAxis: [{
                 type: 'category',
@@ -539,6 +539,19 @@
                     formatter: '{value}'
                 },
                 show: true
+            }, {
+                type: "value",
+                name: "比例(%)",
+                min: 0,
+                splitLine: {
+                    show: false
+                },
+                axisLabel: {
+                    show: true,
+                    interval: 'auto',
+                    formatter: '{value}%'
+                },
+                show: true
             }],
             series: [{
                 name: '数量',
@@ -546,7 +559,16 @@
                 itemStyle: {
                     normal: {color: '#73c0de'}
                 },
-                data: _values
+                data: values
+            },{
+                name: '比例(%)',
+                smooth: true,
+                type: 'line',
+                yAxisIndex: 1,
+                itemStyle: {
+                    normal: {color: '#ee6666'}
+                },
+                data: rate_values,
             }]
         }
         echartUnhealthyTimeData.setOption(option)
