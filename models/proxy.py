@@ -247,7 +247,8 @@ def get_911_proxies_unhealthy_time_summary(after_ts:int=None, before_ts:int=None
         GROUP BY round((t_proxy_ips.modified_on - t_proxy_ips.created_on) / 60)
     """, after_ts, before_ts)
     temp_dict = {
-        "0~5 minute": 5,
+        "0~3 minutes": 3,
+        "3~5 minute": 5,
         "5~15 minute": 15,
         "15~30 minute": 30,
         "30~45 minute": 45,

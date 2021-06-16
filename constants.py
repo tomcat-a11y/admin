@@ -87,4 +87,9 @@ ERR_MACHINE_EXIT = (10002, "机器没有在线", "none machine online")
 ERR_REQUEST_ERROR = (10003, "请求目标机器失败 ", "request machine error")
 ERR_MACHINE_NOT_ALLOW_TO_CONNECT = (1004, "机器不允许连入服务器", "machine not allow connect to server")
 
+""" win虚拟机相关 """
+ERR_VM_CREATE_FAILED = (20001, "远程云虚拟机创建失败", "Failed to create remote cloud virtual machine")
+ERR_CREATED_VM_SUSPENDED = (20002, "远程创建云虚拟机功能暂停使用", "The remote virtual machine creation function is suspended")
+ERR_VM_CREATE_LIMIT = (20003, "创建远程云虚拟机数量达到个人上限", "The number of remote cloud virtual machines created reaches the personal limit")
+ERR_VM_CREATING_WAIT = (20004, "另外一台远程云虚拟机正在创建中，请稍后。", "Another remote cloud virtual machine is being created, please wait.")
 
