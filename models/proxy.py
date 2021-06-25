@@ -322,6 +322,23 @@ def set_one_sell_setting_value(_type:str, key:str, value) -> bool:
         return False
 
 
+def get_sell_setting(setting_type) -> dict:
+    setting = db.redis.hgetall('sell_setting_' + setting_type)
+    if setting:
+        return {'how_many': int(setting[b'how_many']),
+                'how_long':int(setting[b'how_long']),
+                'probability': float(setting[b'probability'])}
+    setting = db.mysql.get(""" SELECT * FROM t_sell_settings WHERE deleted_on = 0 AND type = %s """, setting_type)
+    if not setting:
+        return {}
+    setting = {'how_many': setting['how_many'],
+               'how_long': setting['how_long'],
+               'probability': float(setting['probability'])}
+    db.redis.hset('sell_setting_' + setting_type, mapping=setting)
+    db.redis.expire('sell_setting_' + setting_type, 60 * 60)
+    return setting
+
+
 def get_24h_911_proxy_error_summary(time_zone_offset:int=0):
     hour, now = 24, datetime.now(pytz.timezone('Etc/GMT+0')) - relativedelta(minutes=time_zone_offset)
     before_24h_dict = {(now + relativedelta(hours=-i)).strftime('%Y-%m-%d %H'): 0 for i in range(hour + 1)}

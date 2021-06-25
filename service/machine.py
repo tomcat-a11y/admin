@@ -1,9 +1,13 @@
 import os
+import time
+
 import constants
 import ipaddress
 import requests
 import json
 import traceback
+
+import db
 from models.machine import *
 from models.ip_order import *
 from models.proxy import *
@@ -159,9 +163,22 @@ class HealthReportApiHandler(WebBaseHandler):
                     machine_ip = self.request.remote_ip
                     proxy_ip = str(ipaddress.ip_address(p_ip.get('ip_addr', 0)))
                     ## 发送飞书
-                    self.feishu.sendText(f"{machine_ip}机器 代理IP:{proxy_ip} \n"
-                                         f"存活时间{alive_time}秒 低于{constants.PROXY_ALIVE}秒 \n"
-                                         f"用户: {', '.join(using_this_proxy_users)}")
+                    msg = f"{machine_ip}机器 代理IP:{proxy_ip} \n" \
+                          f"存活时间{alive_time}秒 低于{constants.PROXY_ALIVE}秒 \n" \
+                          f"用户: {', '.join(using_this_proxy_users)}"
+                    setting = get_sell_setting("unhealthy_911_report")
+                    if setting and setting['on_off']:
+                        _key, now_ts = f"machine_unhealthy_reports_{machine_ip}", int(time.time())
+                        ex_ts = now_ts - setting['how_long'] * 60
+                        db.redis.zadd(_key, msg, now_ts)
+                        db.redis.zremrangebyscore(_key, 0,  ex_ts -1)
+                        if db.redis.zcount(_key, ex_ts, now_ts + 1) >= setting['how_many']:
+                            msg_lit = [msg.decode("utf-8") for msg in db.redis.zrangebyscore(_key, ex_ts, now_ts + 1)]
+                            msg_connect = f"机器: {machine_ip} 在{setting['how_long']}分钟内" \
+                                          f"有 {len(msg_lit)} 条不健康报警：\n\n" + '\n\n'.join(msg_lit)
+                            self.feishu.sendText(msg_connect)
+                    else:
+                        self.feishu.sendText(msg)
 
 
 class MachinePortApiHandler(WebBaseHandler):
