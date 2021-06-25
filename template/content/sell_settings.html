@@ -19,6 +19,10 @@
                     <div class="col-12">911代理不健康状态持续 <span  class="num_text" id="unhealthyTooLongHowLong" ondblclick="editNumber('unhealthyTooLongHowLong')"></span> 小时自动释放机器端口</div>
                 </div>
                 <div class="row super_sell_item">
+                    <div class="col-12">同一台911机器在 <span  class="num_text" id="unhealthy911ReportHowLong" ondblclick="editNumber('unhealthy911ReportHowLong')"></span>
+                        分钟内收到 <span class="num_text" id="unhealthy911ReportHowMany" ondblclick="editNumber('unhealthy911ReportHowMany')"></span> 条退款后报警</div>
+                </div>
+                <div class="row super_sell_item">
                     <div class="col-12">机器端口不足 <span  class="num_text" id="machinePortLimitHowMany" ondblclick="editNumber('machinePortLimitHowMany')"></span> 个的时候发送警报到飞书</div>
                 </div>
                 <div class="row super_sell_item">
@@ -166,6 +170,8 @@
                 document.getElementById("machinePortLimitHowMany").innerText = setting.machine_port_limit.how_many;
                 document.getElementById("coverHowLong").innerText = setting.cover.how_long;
                 // document.getElementById("staticProxyHowLong").innerText = setting.static_proxy.how_long;
+                document.getElementById("unhealthy911ReportHowLong").innerText = setting.unhealthy_911_report.how_long;
+                document.getElementById("unhealthy911ReportHowMany").innerText = setting.unhealthy_911_report.how_many;
                 document.getElementById("searchStaticProxyByIpHowLong").innerText = setting.search_static_proxy_by_ip.how_long;
                 document.getElementById("searchStaticProxyByIpHowMany").innerText = setting.search_static_proxy_by_ip.how_many;
                 document.getElementById("searchStaticProxyByAreaHowLong").innerText = setting.search_static_proxy_by_area.how_long;
@@ -262,6 +268,10 @@
                         changeSellSetting("cover", "how_long", value); break
                     // case "staticProxyHowLong":
                     //     changeSellSetting("static_proxy", "how_long", value); break
+                    case "unhealthy911ReportHowLong":
+                        changeSellSetting("unhealthy_911_report", "how_long", value); break
+                    case "unhealthy911ReportHowMany":
+                        changeSellSetting("unhealthy_911_report", "how_many", value); break
                     case "searchStaticProxyByIpHowLong":
                         changeSellSetting("search_static_proxy_by_ip", "how_long", value); break
                     case "searchStaticProxyByIpHowMany":
