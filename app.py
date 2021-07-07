@@ -7,6 +7,7 @@
 
 
 import tornado.web
+from celery import Celery
 
 import constants
 from libs import torndb
@@ -46,7 +47,7 @@ class Application(server.Application):
         # db.redis_cluster = self.redis_cluster
 
         # celery 配置
-        # self.celery = Celery('startup', broker=self.config['celery']['broker'])
+        self.celery = constants.celery = Celery('proxy302', **self.config['celery'])
         # mongo 配置
         # self.mongo = pymongo.MongoClient(**self.config['mongo'])
 

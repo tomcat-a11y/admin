@@ -5,6 +5,7 @@ from service.proxy import *
 from service.machine import *
 from service.user import *
 from service.content import *
+from service.vm import *
 from protocols import WebBaseHandler
 
 
@@ -37,6 +38,7 @@ route_pattern = [
     ("/proxy/static/ip/data", StaticProxiesUsageDataPageHandler),
     ("/proxy/dynamic/traffic/data", DynamicTrafficProxiesUsageDataPageHandler),
     ("/proxy/static/traffic/data", StaticTrafficProxiesUsageDataPageHandler),
+    ("/vm/usage", RemoteVMUsagePageHandler),
     ("/machines/list", MachinesListPageHandler),
     ("/information/admin", InformationPageHandler),
     ("/settings/sell", SellSettingsPageHandler),
@@ -55,6 +57,7 @@ route_pattern = [
     ("/api/911/summary/(.*)", Refund911ProxySummaryApiHandler),
     ("/api/test_proxy", TestProxyToolApiHandler),
     ("/api/transform_ip", IPAddressTransformToolApiHandler),
+    ("/api/vm", VirtualMachineAPIHandler),
 
     # other
     ("/index", ClientsListPageHandler),

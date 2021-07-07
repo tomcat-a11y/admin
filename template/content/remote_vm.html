@@ -1,0 +1,195 @@
+<main>
+    <div class="container-fluid">
+        <h1 class="mt-4">远程服务</h1>
+        <ol class="breadcrumb mb-4">
+            <li class="breadcrumb-item"><a href="/index">proxy302</a></li>
+            <li class="breadcrumb-item active">远程服务<li>
+            <li class="breadcrumb-item active">用量<li>
+        </ol>
+
+        <div class="card mb-4">
+            <div class="card-header">
+                <i class="fas fa-table mr-1"></i>
+                远程服务
+                <button type="button" class="ml-2 float-right" onclick="loadVMTokens()">{{ _("刷新") }} <i class="fa">&#xf021</i></button>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-bordered" id="_dataTable" width="100%" cellspacing="0">
+                        <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>用户邮箱</th>
+                            <th width="160">IP</th>
+                            <th width="300">{{ _("用户名") }} / {{ _("密码") }}</th>
+                            <th width="150">{{ _("创建时间") }} / {{ _("到期时间") }}</th>
+                            <th width="180">操作</th>
+                            <th>状态</th>
+                            <th>剩余时间</th>
+                        </tr>
+                        </thead>
+                        <tbody id="tbodyTokenAndPwd"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<script>
+    let login_token = getCookie("admin_login_token")    //在cookie中得到 login_token
+    let data_table = $('#_dataTable').DataTable({
+        "columns": [
+            null, {"orderable": false}, {"orderable": false}, {"orderable": false}, null, {"orderable": false}, {"orderable": false}, {"orderable": false}
+        ],
+        "order": [[4, 'desc']],
+        "language": {
+            "sProcessing": "处理中...",
+            "sLengthMenu": "显示 _MENU_ 项结果",
+            "sSearch": "搜索:",
+            "sInfo": "显示  第 _START_ 至 _END_ 项结果，共 _TOTAL_ 项",
+            "sInfoEmpty": "显示  第 0 至 0 项结果，共 0 项",
+            "sZeroRecords": "没有匹配结果",
+            "oPaginate": {
+                "sFirst": "首页",
+                "sPrevious": "上一页",
+                "sNext": "下一页",
+                "sLast": "末页"
+            },
+        }
+    });
+
+    loadVMTokens()
+
+
+    function loadVMTokens() {
+        axios.get("/api/vm", {headers: {token: login_token},}).then(res => {
+            console.log(res)
+            if (res.data.code === 0) {
+                data_table.clear();
+                let rows_data = res.data.data.vm_tokens.map(item => {
+                    let username = "<div><span>用户名: </span><span>" + item.username + "</span><button type='button' class='copy_btn ml-3' onclick='copyToClip(\"" + item.username + "\", \"用户名复制成功\");'></button></div>"
+                    let password = "<div><span>密码: </span><span>" + item.password + "</span><button type='button' class='copy_btn ml-3' onclick='copyToClip(\"" + item.password + "\", \"密码复制成功\");'></button></div>"
+                    let create_date = formatDate(item.created_on * 1000)
+                    let expired_ts = item.created_on + item.life_time * 60 * 60 * 24
+                    let expired_date = formatDate((expired_ts) * 1000);
+                    let date = "<div class='form-time' style='font-size: small;'>创建: " + create_date + "<br>到期: " + expired_date + "</div>";
+                    let control_btn = ""
+                    let show_remaining_time = true
+                    let status_str = "正在运行"
+                    switch (item['status']) {
+                        case "creating":
+                            status_str = "正在创建"
+                            show_remaining_time = false
+                            break
+                        case "failed":
+                            status_str = "创建失败"
+                            show_remaining_time = false
+                            break
+                        case "expired":
+                            status_str = "已过期释放"
+                            show_remaining_time = false
+                            break
+                        case "outline":
+                            status_str = "已释放"
+                            show_remaining_time = false
+                            break
+                        case "stopping":
+                            status_str = "正在停止"
+                            break
+                        case "starting":
+                            status_str = "正在启动"
+                            break
+                        case "restarting":
+                            status_str = "正在重启"
+                            break
+                        // case "stop":
+                        //     status_str = "已停止"
+                        //     control_btn = "<div><button type='button' class='btn btn-sm btn-outline-primary' style='min-width: 80px;' onclick='ActionVM(" + item.id + ", \"start\")'>启动机器</button></div>"
+                        //     break
+                        default:
+                            control_btn = "<div class='mb-2'><button type='button' class='btn btn-sm btn-outline-primary' style='min-width: 80px;' onclick='ActionVM(" + item.id + ", \"stop\")'>停止机器</button></div>" +
+                                "<div><button type='button' class='btn btn-sm btn-outline-primary' style='min-width: 80px;' onclick='ActionVM(" + item.id + ", \"restart\")'>重启机器</button></div>"
+                    }
+                    control_btn = "<div class='d-flex flex-wrap'><div class='mb-2 ml-2'><button type='button' class='btn btn-sm btn-outline-primary' style='min-width: 80px;' onclick='ActionVM(" + item.id + ", \"start\")'>启动机器</button></div>" +
+                        "<div class='mb-2 ml-2'><button type='button' class='btn btn-sm btn-outline-primary' style='min-width: 80px;' onclick='ActionVM(" + item.id + ", \"stop\")'>停止机器</button></div></div>" +
+                        "<div class='d-flex flex-wrap'><div class=' mb-2 ml-2'><button type='button' class='btn btn-sm btn-outline-primary' style='min-width:80px;' onclick='ActionVM(" + item.id + ", \"restart\")'>重启机器</button></div>" +
+                        "<div class='ml-2'><button hidden type='button' class='btn btn-sm btn-outline-primary' style='min-width:80px;' onclick='RemoteVM(\"" + item.ip_address + "\", \"" + item.username + "\", \"" + item.password + "\")'>远程控制</button></div></div>"
+
+                    let time_remaining = ""
+                    if (show_remaining_time) {
+                        let t_str = calculateRemainingTime(expired_ts - new Date().getTime() / 1000)
+                        if (item['is_auto_renew']) {
+                            time_remaining = "<div><span class='mr-2'>" + t_str + "</span><span style='font-size: small; color: grey;'>(自动续费)</span></div>" +
+                                "<div class='mt-2'><button type='button' class='btn btn-sm btn-outline-primary' style='min-width: 110px;' onclick='turnOffAutoRenew(" + item.id + ", \"" + item.ip_address + "\")'>关闭自动续费</button></div>"
+                        } else {
+                            time_remaining = "<div><span class='mr-2'>" + t_str + "</span></div>" +
+                                "<div class='mt-2'><button type='button' class='btn btn-sm btn-outline-primary' style='min-width: 110px; font-size: small;' onclick='showAutoRenew(" + item.id + ", \"" + item.ip_address + "\" ," + item.vm_level_id + ")'>开启自动续费</button></div>"
+                        }
+                    }
+                    return [
+                        item.pi_id,
+                        item.email,
+                        item.ip_address ? "<div><span>" + item.ip_address + "</span><button type='button' class='copy_btn ml-3' onclick='copyToClip(\"" + item.ip_address + "\", \"IP复制成功\");'></button></div>" : "",
+                        username + password,
+                        date,
+                        control_btn,
+                        status_str,
+                        time_remaining
+                    ]
+                })
+                // console.log(rows_data)
+                data_table.rows.add(rows_data).draw();
+            } else {
+                console.log(res)
+                showErrorTip(res.data.msg)
+            }
+        }).catch(err => {
+            showErrorTip("网络连接失败 ")
+            console.log(err);
+        })
+    }
+
+    function calculateRemainingTime(ts){
+        if (ts <= 0)  return "0 天"
+        let days = parseInt(ts / 60 / 60 / 24)
+        if (days === 0){
+            let hours = parseInt(ts / 60 / 60)
+            return hours > 0 ? (hours + " 小时") : "0 天"
+        }
+        return days + " 天"
+    }
+
+    function ActionVM(id, act){
+        let yes = false
+        if (act === "start") {
+            yes = confirm("确定要开启机器吗？")
+            suc_tip = "正在开启机器"
+        } else if (act === "stop") {
+            yes = confirm("确定要停止机器吗？")
+            suc_tip = "正在停止机器"
+        } else if (act === "restart") {
+            yes = confirm("确定要重启机器吗？")
+            suc_tip = "机器正在重启"
+        }
+        if(!yes) return;
+        let post_data = new URLSearchParams();
+        post_data.append("id", id);
+        post_data.append("action", act);
+        axios.put("/api/vm", post_data,{ headers: {token: login_token},}).then(res => {
+            // console.log(res)
+            if (res.data.code === 0) {
+                showSucceedTip(suc_tip)
+                loadVMTokens();
+            } else {
+                console.log(res)
+                showErrorTip(res.data.msg)
+            }
+        }).catch(err => {
+            showErrorTip("网络连接失败 ")
+            console.log(err);
+        })
+    }
+
+
+</script>

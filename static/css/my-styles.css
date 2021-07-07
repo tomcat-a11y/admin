@@ -61,11 +61,12 @@
 
 
 .copy_btn{
-    width: 21px;
-    height: 24px;
+    width: 16px;
+    height: 18px;
     border: 0;
     border-color: transparent;
     background: url("/static/img/copy_btn.png") no-repeat;
+    background-size: 16px 18px;
     outline: none;
 }
 .copy_btn:focus{

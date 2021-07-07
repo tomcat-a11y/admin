@@ -36,7 +36,7 @@ def get_user_token_by_username_and_password(username:str, password:str) -> dict:
         LEFT JOIN t_geo_state ON t_proxy_ips.state_id = t_geo_state.id 
         LEFT JOIN t_geo_city ON t_proxy_ips.city_id = t_geo_city.id 
         WHERE t_user_tokens.username = %s AND passwd = %s AND t_proxy_ips.deleted_on = 0 
-        AND t_user_tokens.deleted_on = 0
+        AND t_user_tokens.deleted_on = 0 AND network != 'rdp'
     """, username, password)
 
 
@@ -128,7 +128,7 @@ def get_all_user_tokens(after_ts:int=None, before_ts:int=None, is_static:bool=No
         LEFT JOIN t_geo_city ON t_proxy_ips.city_id = t_geo_city.id
         LEFT JOIN t_users ON t_users.uid = t_user_tokens.uid
         WHERE t_proxy_ips.deleted_on = 0 AND (%s OR t_user_tokens.is_static = %s) 
-        AND (%s OR ((%s AND la_id = 0) OR (%s AND la_id > 0)))
+        AND (%s OR ((%s AND la_id = 0) OR (%s AND la_id > 0))) AND network != 'rdp'
         AND t_user_tokens.created_on BETWEEN %s AND %s ORDER BY t_user_tokens.created_on DESC
     """, is_static is None, int(is_static), is_traffic is None, not is_traffic, is_traffic, after_ts, before_ts)
 
@@ -225,7 +225,7 @@ def get_30day_summary(time_zone_offset:int=0) -> dict:
     before_30day_dict = {date.isoformat(today + relativedelta(days=-i)): 0 for i in range(day + 1)}
     group = db.mysql.query("""
         SELECT FROM_UNIXTIME(created_on - %s,'%%Y-%%m-%%d') AS date, COUNT(*) AS num FROM t_user_tokens
-        WHERE deleted_on = 0 AND t_user_tokens.is_static = 0 AND la_id = 0 
+        WHERE deleted_on = 0 AND t_user_tokens.is_static = 0 AND la_id = 0 AND network != 'rdp'
         AND FROM_UNIXTIME(created_on - %s,'%%Y-%%m-%%d') >= DATE(%s)
         GROUP BY FROM_UNIXTIME(created_on - %s,'%%Y-%%m-%%d');
     """, time_zone_offset * 60, time_zone_offset * 60, date.isoformat(today + relativedelta(days=-day-1)), time_zone_offset * 60)
@@ -347,7 +347,7 @@ def get_24h_911_proxy_error_summary(time_zone_offset:int=0):
     before_24h_refund_dict = deepcopy(before_24h_dict)
     group = db.mysql.query("""
         SELECT FROM_UNIXTIME(created_on - %s,'%%Y-%%m-%%d %%H') AS date_h, refund, COUNT(1) AS num FROM t_user_tokens 
-        WHERE deleted_on = 0 AND t_user_tokens.is_static = 0 AND la_id = 0
+        WHERE deleted_on = 0 AND t_user_tokens.is_static = 0 AND la_id = 0 AND network != 'rdp'
         AND FROM_UNIXTIME(created_on - %s,'%%Y-%%m-%%d %%H') >= CAST(%s as datetime) 
         GROUP BY FROM_UNIXTIME(created_on - %s,'%%Y-%%m-%%d %%H'), refund;
     """, time_zone_offset * 60, time_zone_offset * 60, (now + relativedelta(hours=-hour-1)).strftime('%Y-%m-%d %H:%M:%S'), time_zone_offset * 60)
@@ -365,7 +365,7 @@ def get_30d_911_proxy_error_summary(time_zone_offset:int=0):
     before_30day_refund_dict = deepcopy(before_30day_dict)
     group = db.mysql.query("""
         SELECT FROM_UNIXTIME(created_on - %s,'%%Y-%%m-%%d') AS date_h, refund, COUNT(1) AS num FROM t_user_tokens 
-        WHERE deleted_on = 0 AND t_user_tokens.is_static = 0 AND la_id = 0 
+        WHERE deleted_on = 0 AND t_user_tokens.is_static = 0 AND la_id = 0 AND network != 'rdp'
         AND FROM_UNIXTIME(created_on - %s,'%%Y-%%m-%%d') >= DATE(%s)
         GROUP BY FROM_UNIXTIME(created_on - %s,'%%Y-%%m-%%d'), refund;
     """, time_zone_offset * 60, time_zone_offset * 60, date.isoformat(today + relativedelta(days=-day-1)), time_zone_offset * 60)

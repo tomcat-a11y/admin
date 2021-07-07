@@ -119,6 +119,16 @@ class StaticTrafficProxiesUsageDataPageHandler(WebBaseHandler):
                         data={})
 
 
+class RemoteVMUsagePageHandler(WebBaseHandler):
+    def get(self):
+        aid = self.check_login()
+        if aid:
+            self.render("content/base.html",
+                        page="content/remote_vm.html",
+                        title="远程服务",
+                        data={})
+
+
 class MachinesListPageHandler(WebBaseHandler):
     def get(self):
         aid = self.check_login()

@@ -7,6 +7,7 @@
 import base64
 import traceback
 
+import celery
 import redis
 from typing import Optional, Awaitable
 
@@ -16,6 +17,7 @@ import logging
 
 import tornado.web
 import ujson as json
+from celery import Celery
 from tornado import template
 
 import constants
@@ -58,6 +60,10 @@ class WebBaseHandler(tornado.web.RequestHandler):
     @property
     def feishu(self):
         return self.application.feishu
+
+    @property
+    def celery(self) -> Celery:
+        return self.application.celery
 
     def return_success(self, data=None, msg=""):
         if data is None:
@@ -152,6 +158,22 @@ class WebBaseHandler(tornado.web.RequestHandler):
             return uid
         else:
             return None
+
+    def sendTask(self, task_name, data, timeout, callback):
+        res = self.celery.send_task(task_name, kwargs=data, expires=timeout)
+        try:
+            res_data = res.get(timeout=timeout + 20)   # type: dict
+            callback(res_data)
+        except celery.exceptions.NotRegistered:
+            self.write_error(404)
+        except AttributeError:
+            self.return_error(constants.ERR_ARGUMENT_TYPE)
+        except celery.exceptions.TimeoutError:
+            self.return_error(constants.ERR_TIMEOUT_ERROR)
+        except:
+            traceback.print_exc()
+            self.return_error(constants.ERR_TIMEOUT_ERROR)
+
 
     def parse_date(self):
         from datetime import datetime, date, timedelta

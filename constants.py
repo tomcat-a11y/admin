@@ -14,6 +14,8 @@ EXPORT_HOST = ""         # 服务器的域名
 EXPORT_PORT = {'http': 2222, 'socket': 3333}    # 代理端口（http:2222， socket：3333）
 REQUEST_MACHINE_URL = "http://{machine_ip}:8080/v1/proxy"
 
+VM_TIME_LIMIT = 20
+
 SEC_911_PROXY_PORT = 3333
 
 """ 请求清除缓存 """
@@ -46,6 +48,7 @@ ADMIN_INIT_PWD = ""
 """ 协议相关 """
 ERR_PROTOCOL_ERROR = (-1001, "协议解析错误", "Protocol parsing error")
 ERR_INTERNAL_ERROR = (500, "内部错误", "Internal error")
+ERR_TIMEOUT_ERROR = (504, "操作超时", "Operation timeout")
 
 """ 接口相关 """
 ERR_ARGUMENT_MISSING = (1001, "缺少参数", "Missing parameter")
@@ -92,4 +95,10 @@ ERR_VM_CREATE_FAILED = (20001, "远程云虚拟机创建失败", "Failed to crea
 ERR_CREATED_VM_SUSPENDED = (20002, "远程创建云虚拟机功能暂停使用", "The remote virtual machine creation function is suspended")
 ERR_VM_CREATE_LIMIT = (20003, "创建远程云虚拟机数量达到个人上限", "The number of remote cloud virtual machines created reaches the personal limit")
 ERR_VM_CREATING_WAIT = (20004, "另外一台远程云虚拟机正在创建中，请稍后。", "Another remote cloud virtual machine is being created, please wait.")
+ERR_VM_NOT_EXIST = (20005, "虚拟机不存在", "This virtual machine does not exist")
+ERR_VM_STARTING = (20006, "虚拟机正处于开机状态", "The virtual machine is powering on")
+ERR_VM_SHUTDOWN = (20006, "虚拟机正处于关机状态", "The virtual machine is powering off")
+ERR_VM_FREED = (20007, "虚拟机已被释放", "The virtual machine is freed")
+ERR_VM_STATUS_NOT_CHANGE = (20008,"状态无效改变", "You don't have to change the state")
+ERR_VM_NOT_FOUND = (20009, "机器不存在", "machine not found")
 
