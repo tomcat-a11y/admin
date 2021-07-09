@@ -238,10 +238,10 @@ def get_clinet_proxies_usage(after_ts:int=None, before_ts:int=None) -> list:
         'c_0_1': "dynamic_traffic_count",
         'c_1_0': "static_ip_count",
         'c_1_1': "static_traffic_count",
-        'mc_0_0': "dynamic_ip_max_created_on",
-        'mc_0_1': "dynamic_traffic_max_created_on",
-        'mc_1_0': "static_ip_max_created_on",
-        'mc_1_1': "static_traffic_max_created_on",
+        't_0_0': "dynamic_ip_max_created_on",
+        't_0_1': "dynamic_traffic_max_created_on",
+        't_1_0': "static_ip_max_created_on",
+        't_1_1': "static_traffic_max_created_on",
         's_0_0': "dynamic_ip_usage",
         's_0_1': "dynamic_traffic_usage",
         's_1_0': "static_ip_usage",
@@ -251,7 +251,8 @@ def get_clinet_proxies_usage(after_ts:int=None, before_ts:int=None) -> list:
     before_ts = before_ts or int(time.time())
     data = db.mysql.query("""
         SELECT t_users.uid, email, is_static, la_id != 0 AS is_traffic, COUNT(1) AS c, 
-        SUM(traffic_usage) AS s ,MAX(t_user_tokens.created_on) as mc  FROM t_user_tokens 
+        SUM(req_usage_amount + resp_usage_amount) AS s,
+        MAX(t_user_tokens.created_on) AS t  FROM t_user_tokens 
         LEFT JOIN t_users ON t_user_tokens.uid = t_users.uid
         WHERE t_user_tokens.deleted_on = 0 AND network != 'rdp' 
         AND t_user_tokens.created_on BETWEEN %s AND %s 
@@ -260,6 +261,7 @@ def get_clinet_proxies_usage(after_ts:int=None, before_ts:int=None) -> list:
     if not data:
         return []
     df = pd.DataFrame(data)
-    df = df.pivot_table(values=['c', 's', 'mc'], index=['uid', 'email'], columns=['is_static', 'is_traffic'])   # 做透视
+    df['s']  = df['s'].astype(int)  # Decimal转数据类型为int
+    df = df.pivot_table(values=['c', 's', 't'], index=['uid', 'email'], columns=['is_static', 'is_traffic'])   # 做透视
     df.columns = ["_".join(map(str, i)) for i in df.columns.to_list()]  # 改列名(如上函数注释)
-    return df.fillna(0).astype(int).reset_index().to_dict(orient="records") # 缺失值填充0,转数据类型为int,修改index,转列表
+    return df.fillna(0).astype(int).reset_index().to_dict(orient="records") # 缺失值填充0,转换类型为int,修改index,转列表

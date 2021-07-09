@@ -98,8 +98,8 @@
     let clientsProxiesUsageData = []
 
     let before_date = new Date();
-    // let after_date = new Date(before_date.getFullYear(), before_date.getMonth() - 1, before_date.getDate());  // 默认显示1个月内
-    let after_date = new Date(before_date - 7 * 24 * 3600 * 1000);    // 默认显示7天内
+    let after_date = new Date(before_date.getFullYear(), before_date.getMonth() - 3, before_date.getDate());  // 默认显示3个月内
+    // let after_date = new Date(before_date - 7 * 24 * 3600 * 1000);    // 默认显示7天内
 
     console.log(before_date)
     console.log(after_date)
@@ -163,45 +163,45 @@
             unit = unit.toUpperCase()
         }
         let _rate = 1024 * 1024;    // mb
-        let _round = 2
+        let _round = 0
         switch (unit) {
             case "B":
                 _rate = 1; _round = 0; break;
             case "KB":
-                _rate = 1024; _round = 2; break;
+                _rate = 1024; _round = 0; break;
             case "GB":
-                _rate = 1024 * 1024 * 1024; _round = 2; break;
+                _rate = 1024 * 1024 * 1024; _round = 0; break;
         }
         data_table.clear();
         let rows_data = clientsProxiesUsageData.map(item => {
             s_0_1 = item.s_0_1 ? item.s_0_1 : 0
             c_0_1 = item.c_0_1 ? item.c_0_1 : 0
-            mc_0_1 = item.mc_0_1 ? formatDate(item.mc_0_1 * 1000) : ""
+            t_0_1 = item.t_0_1 ? formatDate(item.t_0_1 * 1000) : ""
             s_1_1 = item.s_1_1 ? item.s_1_1 : 0
             c_1_1 = item.c_1_1 ? item.c_1_1 : 0
-            mc_1_1 = item.mc_1_1 ? formatDate(item.mc_1_1 * 1000) : ""
+            t_1_1 = item.t_1_1 ? formatDate(item.t_1_1 * 1000) : ""
             s_0_0 = item.s_0_0 ? item.s_0_0 : 0
             c_0_0 = item.c_0_0 ? item.c_0_0 : 0
-            mc_0_0 = item.mc_0_0 ? formatDate(item.mc_0_0 * 1000) : ""
+            t_0_0 = item.t_0_0 ? formatDate(item.t_0_0 * 1000) : ""
             s_1_0 = item.s_1_0 ? item.s_1_0 : 0
             c_1_0 = item.c_1_0 ? item.c_1_0 : 0
-            mc_1_0 = item.mc_1_0 ? formatDate(item.mc_1_0 * 1000) : ""
+            t_1_0 = item.t_1_0 ? formatDate(item.t_1_0 * 1000) : ""
             s = s_0_1 + s_1_1 + s_0_0 + s_1_0
             c = c_0_1 + c_1_1 + c_0_0 + c_1_0
             return [
                 item.email,
                 (s_0_1 / _rate).toFixed(_round),
                 c_0_1,
-                mc_0_1,
+                t_0_1,
                 (s_1_1 / _rate).toFixed(_round),
                 c_1_1,
-                mc_1_1,
+                t_1_1,
                 (s_0_0 / _rate).toFixed(_round),
                 c_0_0,
-                mc_0_0,
+                t_0_0,
                 (s_1_0 / _rate).toFixed(_round),
                 c_1_0,
-                mc_1_0,
+                t_1_0,
                 (s / _rate).toFixed(_round),
                 c,
             ];
