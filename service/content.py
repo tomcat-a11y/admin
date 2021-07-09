@@ -7,6 +7,7 @@ from models.machine import get_machine_by_id
 from protocols import WebBaseHandler
 from models.ip_order import *
 from models.proxy import *
+from models.clients import get_clinet_proxies_usage
 
 
 class ClientsListPageHandler(WebBaseHandler):
@@ -16,6 +17,16 @@ class ClientsListPageHandler(WebBaseHandler):
             self.render("content/base.html",
                         page="content/clients_list.html",
                         title="用户列表",
+                        data={})
+
+
+class ClientsUsagePageHandler(WebBaseHandler):
+    def get(self):
+        aid = self.check_login()
+        if aid:
+            self.render("content/base.html",
+                        page="content/clients_usage.html",
+                        title="用户用量",
                         data={})
 
 
@@ -608,3 +619,20 @@ class IPAddressTransformToolApiHandler(WebBaseHandler):
         else:
             self.return_error(constants.ERR_ARGUMENT_TYPE, ": IP类型")
 
+
+class ClientProxiesUsageDataApiHandler(WebBaseHandler):
+    def get(self):
+        aid = self.check_header()
+        if not aid:
+            self.return_error(constants.ERR_TOKEN_ERROR)
+            return
+        try:
+            after_ts = int(self.get_argument("after", None))
+        except:
+            after_ts = None
+        try:
+            before_ts = int(self.get_argument("before", None))
+        except:
+            before_ts = None
+        res_data = get_clinet_proxies_usage(after_ts, before_ts)
+        self.return_success({"data": res_data})

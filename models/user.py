@@ -5,6 +5,8 @@ import os
 
 import time
 
+import pandas as pd
+
 import db
 from constants import BASE_DIR
 from utils import loggers

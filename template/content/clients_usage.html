@@ -1,0 +1,213 @@
+<main>
+    <div class="container-fluid">
+        <h1 class="mt-4">用户列表</h1>
+        <ol class="breadcrumb mb-4">
+            <li class="breadcrumb-item"><a href="/index">Proxy302</a></li>
+            <li class="breadcrumb-item active">用户用量</li>
+        </ol>
+
+        <div class="card mb-4">
+
+            <div class="card-header">
+                <i class="fa fa-users"></i>
+                用户用量列表
+                <button style="float:right; border-radius: 5px;" onclick="loadClientsUsage()">刷新 <i class="fa">&#xf021</i></button>
+            </div>
+            <div class="card-body">
+                <!-- 时间范围选择 -->
+                <div class="mb-3 mt-2 d-flex justify-content-center">
+                    <div class="text-center" style="width: 100px;">
+                        <label for="datepicker_after" class="align-text-bottom">时间范围: </label>
+                    </div>
+                    <div style="width: 200px;">
+                        <input id="datepicker_after" class="form-control-sm">
+                    </div>
+                    <div class="text-center" style="width: 50px;">
+                        <label for="datepicker_before"> 至 </label>
+                    </div>
+                    <div style="width: 200px;">
+                        <input id="datepicker_before" class="form-control-sm">
+                    </div>
+                    <div class="ml-3">
+                        <button type="button" class="btn btn-primary btn-sm" onclick="chooseDate()">提交</button>
+                    </div>
+                    <div class="ml-5">
+                        <label for="selectTrafficUnit"> 显示流量的单位：</label>
+                        <select id="selectTrafficUnit" class="float-right form-control-sm" onchange="changeTrafficUnit(this)">
+                            <option value="B">B</option>
+                            <option value="KB">KB</option>
+                            <option value="MB" selected>MB</option>
+                            <option value="GB">GB</option>
+                        </select>
+                    </div>
+                </div>
+                <!-- 表格 -->
+                <div class="table-responsive">
+                    <table class="table table-bordered" id="_dataTable" width="100%" cellspacing="0" style="font-size: small;">
+                        <thead>
+                            <tr>
+                                <th>用户邮箱</th>
+                                <th>动态流量代理流量</th>
+                                <th>动态流量代理个数</th>
+                                <th>动态流量代理最近生成时间</th>
+                                <th>静态流量代理流量</th>
+                                <th>静态流量代理用量</th>
+                                <th>静态流量代理最近生成时间</th>
+                                <th>动态代理流量</th>
+                                <th>动态代理用量</th>
+                                <th>动态代理最近生成时间</th>
+                                <th>静态代理流量</th>
+                                <th>静态代理用量</th>
+                                <th>静态代理最近生成时间</th>
+                                <th>总流量</th>
+                                <th>总个数</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+
+<script>
+    let login_token = getCookie("admin_login_token")    //在cookie中得到 login_token
+    let data_table =  $('#_dataTable').DataTable({
+        "columns": [
+            {"orderable":false}, null, null, null, null, null, null, null, null, null, null, null, null, null, null,
+        ],
+        "order": [[ 13, 'desc' ]],
+        "language":{
+            "sProcessing": "处理中...",
+            "sLengthMenu": "显示 _MENU_ 项结果",
+            "sSearch": "搜索:",
+            "sInfo": "显示  第 _START_ 至 _END_ 项结果，共 _TOTAL_ 项",
+            "sInfoEmpty": "显示  第 0 至 0 项结果，共 0 项",
+            "sZeroRecords": "没有匹配结果",
+            "oPaginate": {
+                "sFirst": "首页",
+                "sPrevious": "上一页",
+                "sNext": "下一页",
+                "sLast": "末页"
+            },
+        }
+    });
+
+    let clientsProxiesUsageData = []
+
+    let before_date = new Date();
+    // let after_date = new Date(before_date.getFullYear(), before_date.getMonth() - 1, before_date.getDate());  // 默认显示1个月内
+    let after_date = new Date(before_date - 7 * 24 * 3600 * 1000);    // 默认显示7天内
+
+    console.log(before_date)
+    console.log(after_date)
+
+    const datepicker_after = $("#datepicker_after").datepicker({
+        uiLibrary: 'bootstrap4',
+        // footer: true,
+        locale: 'zh-cn',
+        format: 'yyyy-mm-dd',
+        weekStartDay: 0,
+        value: formatDate(after_date).split(" ")[0]
+    });
+
+    const datepicker_before = $("#datepicker_before").datepicker({
+        uiLibrary: 'bootstrap4',
+        // footer: true,
+        locale: 'zh-cn',
+        format: 'yyyy-mm-dd',
+        weekStartDay: 0,
+        value: formatDate(before_date).split(" ")[0]
+    });
+
+    loadClientsUsage();
+
+    function chooseDate() {
+        after_date = new Date(datepicker_after.value())
+        before_date = new Date(datepicker_before.value())
+        loadClientsUsage()
+    }
+
+    function changeTrafficUnit(e) {
+        sessionStorage.setItem('client_proxy_usage_traffic_unit', e.value);
+        drawClientsProxiesUsageData();
+    }
+
+    function loadClientsUsage() {
+        let after_ts = new Date(after_date.getFullYear(), after_date.getMonth(), after_date.getDate(), 0, 0, 0).getTime()
+        let before_ts = new Date(before_date.getFullYear(), before_date.getMonth(), before_date.getDate(), 24, 0, 0).getTime()
+        axios.get("/api/clients_proxies_usage?after=" + parseInt(after_ts / 1000) + "&before=" + parseInt(before_ts / 1000),
+            {headers: {token: login_token}}).then(res => {
+            console.log(res)
+            if (res.data.code === 0) {
+                clientsProxiesUsageData = res.data.data.data;
+                drawClientsProxiesUsageData()
+            } else {
+                console.log(res.data.msg)
+                // alertMsg(document.getElementById('errorAlert'), 3000, res.data.msg)
+            }
+        }).catch(err => {
+            // alertMsg(document.getElementById('errorAlert'), 3000, err)
+            console.log(err)
+        })
+    }
+
+    function drawClientsProxiesUsageData(){
+        let unit = sessionStorage.getItem("client_proxy_usage_traffic_unit")
+        if (unit === null) {
+            unit = "MB"
+            sessionStorage.setItem("client_proxy_usage_traffic_unit", unit)
+        } else {
+            unit = unit.toUpperCase()
+        }
+        let _rate = 1024 * 1024;    // mb
+        let _round = 2
+        switch (unit) {
+            case "B":
+                _rate = 1; _round = 0; break;
+            case "KB":
+                _rate = 1024; _round = 2; break;
+            case "GB":
+                _rate = 1024 * 1024 * 1024; _round = 2; break;
+        }
+        data_table.clear();
+        let rows_data = clientsProxiesUsageData.map(item => {
+            s_0_1 = item.s_0_1 ? item.s_0_1 : 0
+            c_0_1 = item.c_0_1 ? item.c_0_1 : 0
+            mc_0_1 = item.mc_0_1 ? formatDate(item.mc_0_1 * 1000) : ""
+            s_1_1 = item.s_1_1 ? item.s_1_1 : 0
+            c_1_1 = item.c_1_1 ? item.c_1_1 : 0
+            mc_1_1 = item.mc_1_1 ? formatDate(item.mc_1_1 * 1000) : ""
+            s_0_0 = item.s_0_0 ? item.s_0_0 : 0
+            c_0_0 = item.c_0_0 ? item.c_0_0 : 0
+            mc_0_0 = item.mc_0_0 ? formatDate(item.mc_0_0 * 1000) : ""
+            s_1_0 = item.s_1_0 ? item.s_1_0 : 0
+            c_1_0 = item.c_1_0 ? item.c_1_0 : 0
+            mc_1_0 = item.mc_1_0 ? formatDate(item.mc_1_0 * 1000) : ""
+            s = s_0_1 + s_1_1 + s_0_0 + s_1_0
+            c = c_0_1 + c_1_1 + c_0_0 + c_1_0
+            return [
+                item.email,
+                (s_0_1 / _rate).toFixed(_round),
+                c_0_1,
+                mc_0_1,
+                (s_1_1 / _rate).toFixed(_round),
+                c_1_1,
+                mc_1_1,
+                (s_0_0 / _rate).toFixed(_round),
+                c_0_0,
+                mc_0_0,
+                (s_1_0 / _rate).toFixed(_round),
+                c_1_0,
+                mc_1_0,
+                (s / _rate).toFixed(_round),
+                c,
+            ];
+        })
+        data_table.rows.add(rows_data).draw();
+    }
+
+
+</script>
