@@ -182,6 +182,7 @@
     function loadClients() {
         axios.get("/api/clients/all", {headers: {token: login_token}}).then(res => {
             if (res.data.code === 0) {
+                console.log(res)
                 data_table.clear();
                 let rows_data = res.data.data.clients.map(item => {
                     let client_status = "<div class='client-status'>多卖: " + (item.super_sell ? "<span style='color: limegreen'>开</span>" : "<span style='color: orange'>关</span>") + "</div>" +
@@ -200,7 +201,7 @@
                     return [
                         "<input type='checkbox' name='ChooseClients' value='" + item.uid + "_" + item.email + "'/>",
                         item.name,
-                        item.email,
+                        "<div>" + item.email + "</div><div style='font-size: small; color: gray;'>" + (item.inv_e ? "邀请人:" + item.inv_e : "" ) + "</div>",
                         item.last_login_time ? formatDate(item.last_login_time * 1000) : "",
                         formatDate(item.created_on * 1000),
                         item.ip_address,

@@ -1,6 +1,6 @@
 <main>
     <div class="container-fluid">
-        <h1 class="mt-4">用户列表</h1>
+        <h1 class="mt-4">用户用量</h1>
         <ol class="breadcrumb mb-4">
             <li class="breadcrumb-item"><a href="/index">Proxy302</a></li>
             <li class="breadcrumb-item active">用户用量</li>
@@ -46,19 +46,26 @@
                     <table class="table table-bordered" id="_dataTable" width="100%" cellspacing="0" style="font-size: small;">
                         <thead>
                             <tr>
-                                <th>用户邮箱</th>
-                                <th>动态流量代理流量</th>
-                                <th>动态流量代理个数</th>
-                                <th>动态流量代理最近生成时间</th>
-                                <th>静态流量代理流量</th>
-                                <th>静态流量代理个数</th>
-                                <th>静态流量代理最近生成时间</th>
-                                <th>动态代理流量</th>
-                                <th>动态代理个数</th>
-                                <th>动态代理最近生成时间</th>
-                                <th>静态代理流量</th>
-                                <th>静态代理个数</th>
-                                <th>静态代理最近生成时间</th>
+                                <th colspan="1" rowspan="2">邮箱</th>
+                                <th colspan="3">动态流量代理</th>
+                                <th colspan="3">静态流量代理</th>
+                                <th colspan="3">动态IP代理</th>
+                                <th colspan="3">静态IP代理</th>
+                                <th colspan="2">统计</th>
+                            </tr>
+                            <tr>
+                                <th>流量</th>
+                                <th>个数</th>
+                                <th>最后生成时间</th>
+                                <th>流量</th>
+                                <th>个数</th>
+                                <th>最后生成时间</th>
+                                <th>流量</th>
+                                <th>个数</th>
+                                <th>最后生成时间</th>
+                                <th>流量</th>
+                                <th>个数</th>
+                                <th>最后生成时间</th>
                                 <th>总流量</th>
                                 <th>总个数</th>
                             </tr>
@@ -163,14 +170,14 @@
             unit = unit.toUpperCase()
         }
         let _rate = 1024 * 1024;    // mb
-        let _round = 0
+        let _round = 1
         switch (unit) {
             case "B":
                 _rate = 1; _round = 0; break;
             case "KB":
                 _rate = 1024; _round = 0; break;
             case "GB":
-                _rate = 1024 * 1024 * 1024; _round = 0; break;
+                _rate = 1024 * 1024 * 1024; _round = 2; break;
         }
         data_table.clear();
         let rows_data = clientsProxiesUsageData.map(item => {
