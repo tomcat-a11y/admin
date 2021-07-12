@@ -635,5 +635,5 @@ class ClientProxiesUsageDataApiHandler(WebBaseHandler):
         except:
             before_ts = None
         res_data = get_clinet_proxies_usage(after_ts, before_ts)
-        print(res_data)
+        # print(res_data)
         self.return_success({"data": res_data})
