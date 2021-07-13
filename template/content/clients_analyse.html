@@ -14,7 +14,7 @@
                         用户渠道统计
                     </div>
                     <div class="card-body">
-                        <table class="table table-bordered" id="dataTable_subid" width="100%" cellspacing="0">
+                        <table class="table table-bordered" id="dataTableSubid" width="100%" cellspacing="0">
                         <thead>
                             <tr>
                                 <th>渠道</th>
@@ -36,7 +36,7 @@
                         用户来源统计
                     </div>
                     <div class="card-body">
-                        <table class="table table-bordered" id="dataTable_ref" width="100%" cellspacing="0">
+                        <table class="table table-bordered" id="dataTableRef" width="100%" cellspacing="0">
                         <thead>
                             <tr>
                                 <th>来源</th>
@@ -60,7 +60,7 @@
                         用户7天留存率
                     </div>
                     <div class="card-body">
-                        <table class="table table-bordered" id="dataTable2" width="100%" cellspacing="0">
+                        <table class="table table-bordered" id="dataTableDayRate" width="100%" cellspacing="0">
                         <thead>
                             <tr>
                                 <th>日期</th>
@@ -88,7 +88,7 @@
                         用户5月留存率
                     </div>
                     <div class="card-body">
-                        <table class="table table-bordered" id="dataTable3" width="100%" cellspacing="0">
+                        <table class="table table-bordered" id="dataTableMonthRate" width="100%" cellspacing="0">
                         <thead>
                             <tr>
                                 <th>月份</th>
@@ -223,7 +223,7 @@
             {headers: {token: login_token}}).then(res => {
             console.log(res)
             if (res.data.code === 0) {
-                data_table1.clear();
+                data_table_subid.clear();
                 data = res.data.data;
                 let rows_data = data['collect'].map(item => {
                     return [
@@ -250,7 +250,7 @@
             {headers: {token: login_token}}).then(res => {
             console.log(res)
             if (res.data.code === 0) {
-                data_table1.clear();
+                data_table_ref.clear();
                 data = res.data.data;
                 let rows_data = data['collect'].map(item => {
                     return [

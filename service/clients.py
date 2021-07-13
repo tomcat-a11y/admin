@@ -200,7 +200,7 @@ class ClientsSourceApiHandler(WebBaseHandler):
             return
         if _url == "subid_collect":
             self.return_success({'collect': get_client_subid_collect()})
-        if _url == "ref_collect":
+        elif _url == "ref_collect":
             self.return_success({'collect': get_client_ref_collect()})
         else:
             self.send_error(404)
