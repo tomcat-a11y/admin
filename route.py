@@ -56,6 +56,7 @@ route_pattern = [
     ("/api/usage/proxies/(.*)", ProxiesUsageApiHandler),
     ("/api/machines/(.*)", MachinesListApiHandler),
     ("/api/setting/sell", SellSettingsApiHandler),
+    ("/api/setting/other/(.*)", OtherSettingsApiHandler),
     ("/api/911/summary/(.*)", Refund911ProxySummaryApiHandler),
     ("/api/test_proxy", TestProxyToolApiHandler),
     ("/api/transform_ip", IPAddressTransformToolApiHandler),

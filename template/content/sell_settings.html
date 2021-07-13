@@ -133,7 +133,7 @@
                     <div class="col-1">
                         <div>状态: <span class="num_text" id="createWinServerLimitStatus" ondblclick="editNumber('createWinServerLimitStatus')"></span></div>
                     </div>
-                    <div class="col-4">
+                    <div class="col-9">
                         <div>剩余端口(机器空闲的端口+可覆盖端口)小于 <span class="num_text" id="createWinServerLimitHowMany" ondblclick="editNumber('createWinServerLimitHowMany')"></span> 时自动创建</div>
                     </div>
                 </div>
@@ -142,8 +142,16 @@
                     <div class="col-1">
                         <div>状态: <span class="num_text" id="deleteWinServerLimitStatus" ondblclick="editNumber('deleteWinServerLimitStatus')"></span></div>
                     </div>
-                    <div class="col-4">
+                    <div class="col-9">
                         <div>剩余端口(机器空闲的端口+可覆盖端口)大于 <span class="num_text" id="deleteWinServerLimitHowMany" ondblclick="editNumber('deleteWinServerLimitHowMany')"></span> 时自动删除</div>
+                    </div>
+                </div>
+                <div class="row super_sell_item">
+                    <div class="col-md-3">
+                        <label for="selectChoose911MachineMode">分配动态IP生成代理时选择机器的规则:</label>
+                    </div>
+                    <div class="col-md-9">
+                        <select id="selectChoose911MachineMode" onchange="changeChoose911MachineModeSubmit(this)"></select>
                     </div>
                 </div>
             </div>
@@ -155,8 +163,9 @@
 
     let login_token = getCookie("admin_login_token")    //在cookie中得到 login_token
 
-    loadSellSettings();
+    let choose_911_machine_modes = {}
 
+    loadSellSettings()
 
     function loadSellSettings() {
         axios.get("/api/setting/sell", {
@@ -210,6 +219,7 @@
         }).catch(err => {
             console.log(err)
         })
+        loadChoose911MachineMode()
     }
 
 
@@ -370,6 +380,60 @@
             console.log(err);
         })
     }
+
+    function loadChoose911MachineMode(){
+        axios.get("/api/setting/other/select_911_machine_mode", {
+            headers: {token: login_token}
+        }).then(res => {
+            if (res.data.code === 0) {
+                console.log(res)
+                choose_911_machine_modes = res.data.data
+                showChoose911MachineMode()
+            } else {
+                console.log(res.data.msg);
+                showErrorTip("更改失败: 网络连接失败");
+            }
+        }).catch(err => {
+            showErrorTip("更改失败: 网络连接失败");
+            console.log(err);
+        })
+    }
+
+    function showChoose911MachineMode(){
+        let options = Object.keys(choose_911_machine_modes.modes).map(key => {
+            return "<option " + ( key === choose_911_machine_modes.enable_mode ? "selected" : "" ) + " value='" + key + "'>" + choose_911_machine_modes.modes[key] + "</option>"
+        })
+        document.getElementById("selectChoose911MachineMode").innerHTML = options.join("\n")
+    }
+
+    function changeChoose911MachineModeSubmit(self){
+        let yes = confirm("确定要更改机器分配的规则吗？")
+        if (!yes){
+            showChoose911MachineMode()
+            return
+        }
+        let post_data = new URLSearchParams();
+        post_data.append("mode", self.value);
+        axios.put("/api/setting/other/select_911_machine_mode", post_data, {
+            headers: {token: login_token}
+        }).then(res => {
+            console.log(res)
+            if (res.data.code === 0) {
+                showSucceedTip("修改成功")
+                loadSellSettings();
+            } else {
+                loadSellSettings();
+                console.log(res.data.msg);
+                showErrorTip("更改失败: 网络连接失败");
+            }
+        }).catch(err => {
+            loadSellSettings();
+            showErrorTip("更改失败: 网络连接失败");
+            console.log(err);
+        })
+    }
+
+
 
 
 

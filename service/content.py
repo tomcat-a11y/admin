@@ -3,6 +3,8 @@ import re
 import constants
 import ipaddress
 import requests
+
+import db
 from models.machine import get_machine_by_id
 from protocols import WebBaseHandler
 from models.ip_order import *
@@ -524,6 +526,45 @@ class SellSettingsApiHandler(WebBaseHandler):
         else:
             err = constants.ERR_TOKEN_ERROR
             self.return_error(err)
+
+
+class OtherSettingsApiHandler(WebBaseHandler):
+
+    select_911_machine_modes = {
+        'RANDOM_MACHINE_MODE': "随机机器模式",
+        'MIN_PORT_MACHINE_BLOCKING_MODE':  "最少端口阻塞模式",
+        'MAX_PORT_MACHINE_BLOCKING_MODE': "最多端口塞模式",
+        'MIN_PORT_MACHINE_NON_BLOCKING_MODE': "最少端口非阻塞模式",
+        'MAX_PORT_MACHINE_NON_BLOCKING_MODE': "最大端口非阻塞模式",
+    }
+
+    def get(self, _url:str):
+        aid = self.check_header()
+        if not aid:
+            self.return_error(constants.ERR_TOKEN_ERROR)
+            return
+        if _url == "select_911_machine_mode":
+            default_mode = 'MIN_PORT_MACHINE_BLOCKING_MODE'
+            enable_mode = db.redis.get("choose_911_machine_mode").decode('utf-8')
+            self.return_success({'modes': self.select_911_machine_modes,
+                                 'enable_mode': enable_mode if enable_mode else default_mode})
+        else:
+            self.write_error(404)
+
+    def put(self, _url:str):
+        aid = self.check_header()
+        if not aid:
+            self.return_error(constants.ERR_TOKEN_ERROR)
+            return
+        if _url == "select_911_machine_mode":
+            mode = self.get_argument("mode", "").upper()
+            if mode not in self.select_911_machine_modes.keys():
+                self.return_error(constants.ERR_ARGUMENT_TYPE)
+                return
+            db.redis.set("choose_911_machine_mode", mode)
+            self.return_success()
+        else:
+            self.write_error(404)
 
 
 class TestProxyToolApiHandler(WebBaseHandler):
