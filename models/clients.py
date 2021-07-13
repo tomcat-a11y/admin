@@ -19,7 +19,7 @@ log = loggers.use("mysql", os.path.join(BASE_DIR, "log/clients.log"))
 def get_all_users() -> list:
     return db.mysql.query("""
         SELECT t_users.uid, t_users.name, t_users.email, t_users.created_on, t_users_info.balance, 
-        t_users.super_sell, t_users.apply_use_api, t_users.use_api, t_users.free_911, t_users.subid, 
+        t_users.super_sell, t_users.apply_use_api, t_users.use_api, t_users.free_911, t_users.subid, ref,
         t_users.register_ip as ip_address, t_inv.email as inv_e FROM t_users 
         LEFT JOIN t_users_info ON t_users.uid = t_users_info.uid 
         LEFT JOIN t_users t_inv ON t_inv.uid = invite_for
@@ -224,15 +224,28 @@ def get_month_retention_rate_by_login(month:int=5, time_zone_offset:int=0) -> di
 def get_client_subid_collect():
     now = int(time.time())
     before_7d = now - 86400 * 7
-    now = int(time.time())
     before_30d = now - 86400 * 30
+    before_60d = now - 86400 * 60
     return db.mysql.query("""
         SELECT subid, COUNT(1) AS collect, COUNT(case WHEN created_on >= %s then 1 end) AS collect_7d, 
-        COUNT(case WHEN created_on >= %s then 1 end) AS collect_30d FROM t_users 
+        COUNT(case WHEN created_on >= %s then 1 end) AS collect_30d, 
+        COUNT(case WHEN created_on >= %s then 1 end) AS collect_60d FROM t_users 
         WHERE deleted_on = 0 GROUP BY subid ORDER BY collect DESC 
-    """, before_7d, before_30d)
+    """, before_7d, before_30d, before_60d)
 
 
+def get_client_ref_collect():
+    now = int(time.time())
+    before_7d = now - 86400 * 7
+    before_30d = now - 86400 * 30
+    before_60d = now - 86400 * 60
+    return db.mysql.query("""
+        SELECT ref, COUNT(1) AS collect, COUNT(case WHEN tu.created_on >= %s then 1 end) AS collect_7d, 
+        COUNT(case WHEN tu.created_on >= %s then 1 end) AS collect_30d, 
+        COUNT(case WHEN tu.created_on >= %s then 1 end) AS collect_60d FROM t_users AS tu 
+        LEFT JOIN t_users_info AS tui on tu.uid = tui.uid
+        WHERE tu.deleted_on = 0 GROUP BY subid ORDER BY collect DESC 
+    """, before_7d, before_30d, before_60d)
 
 def get_clinet_proxies_usage(after_ts:int=None, before_ts:int=None) -> list:
     """  列名对应

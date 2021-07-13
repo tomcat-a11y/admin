@@ -78,12 +78,12 @@
                         <thead>
                             <tr>
                                 <th width="8"></th>
-                                <th>用户名称</th>
-                                <th>用户邮箱</th>
+                                <th>用户邮箱 / 用户名</th>
                                 <th>最后登录时间</th>
                                 <th>注册时间</th>
                                 <th width="120">注册IP</th>
                                 <th width="50">渠道</th>
+                                <th width="50">来源</th>
                                 <th width="100">充值总额</th>
                                 <th width="100">余额</th>
                                 <th width="70">状态</th>
@@ -200,12 +200,13 @@
                         "</div>"
                     return [
                         "<input type='checkbox' name='ChooseClients' value='" + item.uid + "_" + item.email + "'/>",
-                        item.name,
-                        "<div>" + item.email + "</div><div style='font-size: small; color: gray;'>" + (item.inv_e ? "邀请人:" + item.inv_e : "" ) + "</div>",
-                        item.last_login_time ? formatDate(item.last_login_time * 1000) : "",
-                        formatDate(item.created_on * 1000),
-                        item.ip_address,
-                        item.subid,
+                        "<div>" + item.email + "<span class='ml-1'>(" + item.name + ")</span></div>" +
+                        "<div style='font-size: small; color: gray;'>" + (item.inv_e ? "邀请人:" + item.inv_e : "" ) + "</div>",
+                        "<span style='font-size: small;'>" + (item.last_login_time ? formatDate(item.last_login_time * 1000) : "") + "</span>",
+                        "<span style='font-size: small;'>" + formatDate(item.created_on * 1000) + "</span>",
+                        "<span style='font-size: small;'>" + item.ip_address + "</span>",
+                        "<span style='font-size: small;'>" + item.subid + "</span>",
+                        "<span style='font-size: small;'>" + item.ref + "</span>",
                         "$ " + item.currency_sum,
                         (item.balance / 1000).toFixed(3),
                         client_status,

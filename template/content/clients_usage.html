@@ -45,7 +45,7 @@
                 <div class="table-responsive">
                     <table class="table table-bordered" id="_dataTable" width="100%" cellspacing="0" style="font-size: small;">
                         <thead>
-                            <tr>
+                            <tr style="text-align: center">
                                 <th colspan="1" rowspan="2">邮箱</th>
                                 <th colspan="3">动态流量代理</th>
                                 <th colspan="3">静态流量代理</th>
@@ -54,20 +54,20 @@
                                 <th colspan="2">统计</th>
                             </tr>
                             <tr>
-                                <th>流量</th>
                                 <th>个数</th>
-                                <th>最后生成时间</th>
                                 <th>流量</th>
-                                <th>个数</th>
                                 <th>最后生成时间</th>
+                                <th>个数</th>
                                 <th>流量</th>
-                                <th>个数</th>
                                 <th>最后生成时间</th>
+                                <th>个数</th>
                                 <th>流量</th>
-                                <th>个数</th>
                                 <th>最后生成时间</th>
-                                <th>总流量</th>
+                                <th>个数</th>
+                                <th>流量</th>
+                                <th>最后生成时间</th>
                                 <th>总个数</th>
+                                <th>总流量</th>
                             </tr>
                         </thead>
                         <tbody></tbody>
@@ -197,20 +197,20 @@
             c = c_0_1 + c_1_1 + c_0_0 + c_1_0
             return [
                 item.email,
-                (s_0_1 / _rate).toFixed(_round),
                 c_0_1,
+                (s_0_1 / _rate).toFixed(_round),
                 t_0_1,
-                (s_1_1 / _rate).toFixed(_round),
                 c_1_1,
+                (s_1_1 / _rate).toFixed(_round),
                 t_1_1,
-                (s_0_0 / _rate).toFixed(_round),
                 c_0_0,
+                (s_0_0 / _rate).toFixed(_round),
                 t_0_0,
-                (s_1_0 / _rate).toFixed(_round),
                 c_1_0,
+                (s_1_0 / _rate).toFixed(_round),
                 t_1_0,
-                (s / _rate).toFixed(_round),
                 c,
+                (s / _rate).toFixed(_round),
             ];
         })
         data_table.rows.add(rows_data).draw();

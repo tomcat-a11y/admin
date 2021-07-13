@@ -24,6 +24,8 @@ class ClientsApiHandler(WebBaseHandler):
                                      '24h_account': get_24h_register_account(),
                                      '7d_account': get_7d_register_account(),
                                      '30d_account': get_30d_register_account(),})
+            else:
+                self.write_error(404)
 
     def post(self, _url:str):
         aid = self.check_header()
@@ -198,6 +200,8 @@ class ClientsSourceApiHandler(WebBaseHandler):
             return
         if _url == "subid_collect":
             self.return_success({'collect': get_client_subid_collect()})
+        if _url == "ref_collect":
+            self.return_success({'collect': get_client_ref_collect()})
         else:
             self.send_error(404)
 
