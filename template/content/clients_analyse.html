@@ -116,7 +116,7 @@
     let login_token = getCookie("admin_login_token")   //在cookie中得到 login_token
 
     let data_table_subid =  $('#dataTableSubid').DataTable({
-        "order": [[ 0, 'desc' ]],
+        "order": [[ 1, 'desc' ]],
         "aLengthMenu": [5, 10, 25, 50],
         "iDisplayLength": 5,
         "language":{
@@ -136,7 +136,7 @@
     });
 
     let data_table_ref =  $('#dataTableRef').DataTable({
-        "order": [[ 0, 'desc' ]],
+        "order": [[ 1, 'desc' ]],
         "aLengthMenu": [5, 10, 25, 50],
         "iDisplayLength": 5,
         "language":{

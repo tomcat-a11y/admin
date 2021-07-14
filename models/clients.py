@@ -244,7 +244,7 @@ def get_client_ref_collect():
         COUNT(case WHEN tu.created_on >= %s then 1 end) AS collect_30d, 
         COUNT(case WHEN tu.created_on >= %s then 1 end) AS collect_60d FROM t_users AS tu 
         LEFT JOIN t_users_info AS tui on tu.uid = tui.uid
-        WHERE tu.deleted_on = 0 GROUP BY subid ORDER BY collect DESC 
+        WHERE tu.deleted_on = 0 GROUP BY ref ORDER BY collect DESC 
     """, before_7d, before_30d, before_60d)
 
 def get_clinet_proxies_usage(after_ts:int=None, before_ts:int=None) -> list:
