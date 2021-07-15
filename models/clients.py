@@ -260,11 +260,15 @@ def get_clinet_proxies_usage(after_ts:int=None, before_ts:int=None) -> list:
         's_0_0': "dynamic_ip_usage",
         's_0_1': "dynamic_traffic_usage",
         's_1_0': "static_ip_usage",
-        's_1_1': "static_traffic_usage"
+        's_1_1': "static_traffic_usage",
+        'v_0_0': "dynamic_ip_value",
+        'v_0_1': "dynamic_traffic_value",
+        'v_1_0': "static_ip_value",
+        'v_1_1': "static_traffic_value",
     """
     after_ts = after_ts or int(time.time()) - 30 * 24 * 60 * 60     # 默认显示30d
     before_ts = before_ts or int(time.time())
-    data = db.mysql.query("""
+    usage_data = db.mysql.query("""
         SELECT t_users.uid, email, is_static, la_id != 0 AS is_traffic, COUNT(1) AS c, 
         SUM(req_usage_amount + resp_usage_amount) AS s,
         MAX(t_user_tokens.created_on) AS t  FROM t_user_tokens 
@@ -273,10 +277,32 @@ def get_clinet_proxies_usage(after_ts:int=None, before_ts:int=None) -> list:
         AND t_user_tokens.created_on BETWEEN %s AND %s 
         GROUP BY t_users.uid, email, is_static, la_id != 0
     """, after_ts, before_ts)
-    if not data:
+    if not usage_data:
         return []
-    df = pd.DataFrame(data)
-    df['s']  = df['s'].astype(int)  # Decimal转数据类型为int
-    df = df.pivot_table(values=['c', 's', 't'], index=['uid', 'email'], columns=['is_static', 'is_traffic'])   # 做透视
-    df.columns = ["_".join(map(str, i)) for i in df.columns.to_list()]  # 改列名(如上函数注释)
-    return df.fillna(0).astype(int).reset_index().to_dict(orient="records") # 缺失值填充0,转换类型为int,修改index,转列表
+    usage_df = pd.DataFrame(usage_data)
+    usage_df['s']  = usage_df['s'].astype(int)  # Decimal转数据类型为int
+    usage_df = usage_df.pivot_table(values=['c', 's', 't'], index=['uid', 'email'], columns=['is_static', 'is_traffic'])   # 做透视
+    usage_df.columns = ["_".join(map(str, i)) for i in usage_df.columns.to_list()]  # 改列名(如上函数注释)
+    value_data = db.mysql.query("""
+        SELECT uid, 
+               SUM(CASE WHEN payway = 'buy' OR payway = 'buy_a_dynamic' THEN value ELSE 0 END )           -- +动态IP创建金额
+               - SUM(CASE WHEN payway = 'refund' OR payway = 'refund_a_dynamic' THEN value ELSE 0 END )   -- -动态IP退款金额
+               + SUM(CASE WHEN payway = 'repay' OR payway = 'repay_dynamic' THEN value ELSE 0 END )       -- +动态IP重新扣款金额
+               AS v_0_0,     -- 动态IP消耗金额
+               SUM(CASE WHEN payway = 'buy_a_static' THEN value ELSE 0 END )          -- +静态IP创建金额
+               - SUM(CASE WHEN payway = 'refund_a_static' THEN value ELSE 0 END )     -- -动态IP退款金额
+               + SUM(CASE WHEN payway = 'repay_a_static' THEN value ELSE 0 END )      -- +动态IP重新扣款金额
+               AS v_1_0,      -- 静态IP消耗金额
+               SUM(CASE WHEN payway = 'buy_1g_dynamic' THEN value ELSE 0 END ) AS v_0_1,      -- 动态流量消耗金额  
+               SUM(CASE WHEN payway = 'refund_a_static' THEN value ELSE 0 END ) AS v_1_1       -- 静态流量消耗金额
+        FROM t_ip_orders WHERE deleted_on = 0 AND status > 0 AND valid = 1
+        AND payway IN ('buy', 'refund', 'repay',                                -- 旧版动态IP代理的 创建、退款、重新扣款
+                       'buy_a_dynamic', 'refund_a_dynamic', 'repay_a_dynamic',  -- 动态IP代理的 创建、退款、重新扣款
+                       'buy_a_static', 'refund_a_static', 'repay_a_static',     -- 静态IP代理的 创建、退款、重新扣款
+                       'buy_1g_dynamic_traffic', 'buy_1g_static_traffic')       -- 动态流量代理的扣款    -- 静态流量代理的扣款
+        AND created_on BETWEEN %s AND %s GROUP BY uid
+    """, after_ts, before_ts)
+    value_df = pd.DataFrame(value_data).fillna(0).astype(int)
+    result_df = usage_df.join(other=value_df.set_index("uid"), on="uid")
+    return result_df.fillna(0).astype(int).reset_index().to_dict(orient="records")  # 缺失值填充0,转换类型为int,修改index,转列表
+

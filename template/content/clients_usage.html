@@ -47,27 +47,32 @@
                         <thead>
                             <tr style="text-align: center">
                                 <th colspan="1" rowspan="2">邮箱</th>
-                                <th colspan="3">动态流量代理</th>
-                                <th colspan="3">静态流量代理</th>
-                                <th colspan="3">动态IP代理</th>
-                                <th colspan="3">静态IP代理</th>
-                                <th colspan="2">统计</th>
+                                <th colspan="4">动态流量代理</th>
+                                <th colspan="4">静态流量代理</th>
+                                <th colspan="4">动态IP代理</th>
+                                <th colspan="4">静态IP代理</th>
+                                <th colspan="3">统计</th>
                             </tr>
                             <tr>
                                 <th>个数</th>
                                 <th>流量</th>
+                                <th>PTC</th>
                                 <th>最后生成时间</th>
                                 <th>个数</th>
                                 <th>流量</th>
+                                <th>PTC</th>
                                 <th>最后生成时间</th>
                                 <th>个数</th>
                                 <th>流量</th>
+                                <th>PTC</th>
                                 <th>最后生成时间</th>
                                 <th>个数</th>
                                 <th>流量</th>
+                                <th>PTC</th>
                                 <th>最后生成时间</th>
                                 <th>总个数</th>
                                 <th>总流量</th>
+                                <th>PTC</th>
                             </tr>
                         </thead>
                         <tbody></tbody>
@@ -83,7 +88,7 @@
     let login_token = getCookie("admin_login_token")    //在cookie中得到 login_token
     let data_table =  $('#_dataTable').DataTable({
         "columns": [
-            {"orderable":false}, null, null, null, null, null, null, null, null, null, null, null, null, null, null,
+            {"orderable":false}, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null,
         ],
         "order": [[ 13, 'desc' ]],
         "language":{
@@ -183,34 +188,44 @@
         let rows_data = clientsProxiesUsageData.map(item => {
             s_0_1 = item.s_0_1 ? item.s_0_1 : 0
             c_0_1 = item.c_0_1 ? item.c_0_1 : 0
+            v_0_1 = item.v_0_1 ? item.v_0_1 : 0
             t_0_1 = item.t_0_1 ? formatDate(item.t_0_1 * 1000) : ""
             s_1_1 = item.s_1_1 ? item.s_1_1 : 0
             c_1_1 = item.c_1_1 ? item.c_1_1 : 0
+            v_1_1 = item.v_1_1 ? item.v_1_1 : 0
             t_1_1 = item.t_1_1 ? formatDate(item.t_1_1 * 1000) : ""
             s_0_0 = item.s_0_0 ? item.s_0_0 : 0
             c_0_0 = item.c_0_0 ? item.c_0_0 : 0
+            v_0_0 = item.v_0_0 ? item.v_0_0 : 0
             t_0_0 = item.t_0_0 ? formatDate(item.t_0_0 * 1000) : ""
             s_1_0 = item.s_1_0 ? item.s_1_0 : 0
             c_1_0 = item.c_1_0 ? item.c_1_0 : 0
+            v_1_0 = item.v_0_1 ? item.v_1_0 : 0
             t_1_0 = item.t_1_0 ? formatDate(item.t_1_0 * 1000) : ""
             s = s_0_1 + s_1_1 + s_0_0 + s_1_0
             c = c_0_1 + c_1_1 + c_0_0 + c_1_0
+            v = v_0_1 + v_1_1 + v_0_0 + v_1_0
             return [
                 item.email,
                 c_0_1,
                 (s_0_1 / _rate).toFixed(_round),
+                (v_0_1 / 1000).toFixed(3),
                 t_0_1,
                 c_1_1,
                 (s_1_1 / _rate).toFixed(_round),
+                (v_1_1 / 1000).toFixed(3),
                 t_1_1,
                 c_0_0,
                 (s_0_0 / _rate).toFixed(_round),
+                (v_0_0 / 1000).toFixed(3),
                 t_0_0,
                 c_1_0,
                 (s_1_0 / _rate).toFixed(_round),
+                (v_1_0 / 1000).toFixed(3),
                 t_1_0,
                 c,
                 (s / _rate).toFixed(_round),
+                (v / 1000).toFixed(3),
             ];
         })
         data_table.rows.add(rows_data).draw();
