@@ -274,6 +274,7 @@ def get_clinet_proxies_usage(after_ts:int=None, before_ts:int=None) -> list:
         MAX(t_user_tokens.created_on) AS t  FROM t_user_tokens 
         LEFT JOIN t_users ON t_user_tokens.uid = t_users.uid
         WHERE t_user_tokens.deleted_on = 0 AND network != 'rdp' 
+        AND NOT (is_static = 0 AND la_id = 0 AND refund = 1)
         AND t_user_tokens.created_on BETWEEN %s AND %s 
         GROUP BY t_users.uid, email, is_static, la_id != 0
     """, after_ts, before_ts)
@@ -293,8 +294,8 @@ def get_clinet_proxies_usage(after_ts:int=None, before_ts:int=None) -> list:
                - SUM(CASE WHEN payway = 'refund_a_static' THEN value ELSE 0 END )     -- -动态IP退款金额
                + SUM(CASE WHEN payway = 'repay_a_static' THEN value ELSE 0 END )      -- +动态IP重新扣款金额
                AS v_1_0,      -- 静态IP消耗金额
-               SUM(CASE WHEN payway = 'buy_1g_dynamic' THEN value ELSE 0 END ) AS v_0_1,      -- 动态流量消耗金额  
-               SUM(CASE WHEN payway = 'refund_a_static' THEN value ELSE 0 END ) AS v_1_1       -- 静态流量消耗金额
+               SUM(CASE WHEN payway = 'buy_1g_dynamic_traffic' THEN value ELSE 0 END ) AS v_0_1,      -- 动态流量消耗金额  
+               SUM(CASE WHEN payway = 'buy_1g_static_traffic' THEN value ELSE 0 END ) AS v_1_1       -- 静态流量消耗金额
         FROM t_ip_orders WHERE deleted_on = 0 AND status > 0 AND valid = 1
         AND payway IN ('buy', 'refund', 'repay',                                -- 旧版动态IP代理的 创建、退款、重新扣款
                        'buy_a_dynamic', 'refund_a_dynamic', 'repay_a_dynamic',  -- 动态IP代理的 创建、退款、重新扣款
