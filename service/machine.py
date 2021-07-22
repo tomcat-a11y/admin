@@ -163,9 +163,13 @@ class HealthReportApiHandler(WebBaseHandler):
                     machine_ip = self.request.remote_ip
                     proxy_ip = str(ipaddress.ip_address(p_ip.get('ip_addr', 0)))
                     ## 发送飞书
+                    tz = datetime.timezone(datetime.timedelta(hours=8))  # UTC+8
+                    dt = datetime.datetime.fromtimestamp(time.time(), tz)
+                    dt_str = dt.strftime("%Y-%m-%d %H:%M:%S")
                     msg = f"{machine_ip}机器 代理IP:{proxy_ip} \n" \
                           f"存活时间{alive_time}秒 低于{constants.PROXY_ALIVE}秒 \n" \
-                          f"用户: {', '.join(using_this_proxy_users)}"
+                          f"用户: {', '.join(using_this_proxy_users)} \n" \
+                          f"不健康时间: {dt_str}"
                     log.info(msg)
                     setting = get_sell_setting("unhealthy_911_report")
                     if setting and setting['on_off']:
