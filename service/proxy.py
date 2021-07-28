@@ -73,7 +73,8 @@ class UserTokensApiHandler(WebBaseHandler):
 
 class TestProxySelfApiHandler(WebBaseHandler):
     def get(self):
-        self.return_success()
+        ip_address = self.get_client_ip()
+        self.return_success({"ip": ip_address})
 
     def post(self):
         aid = self.check_header()

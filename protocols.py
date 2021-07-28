@@ -159,6 +159,10 @@ class WebBaseHandler(tornado.web.RequestHandler):
         else:
             return None
 
+    def get_client_ip(self) -> str:
+        register_ip = self.request.headers.get("X-Forwarded-For", self.request.remote_ip)
+        return register_ip.split(',')[0].strip()
+
     def sendTask(self, task_name, data, timeout, callback):
         res = self.celery.send_task(task_name, kwargs=data, expires=timeout)
         try:
