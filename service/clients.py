@@ -19,7 +19,6 @@ class ClientsApiHandler(WebBaseHandler):
                 user_last_login_time = { i['uid']: i['last_time'] for i in get_user_last_type_time("login")}
                 def dule_clinet_data(x):
                     currency = user_currency_sum.get(x['uid'], {})
-                    print(currency)
                     x['currency_sum'] = int(currency.get('currency_sum', 0))
                     x['value_sum'] = int(currency.get('value_sum', 0))
                     x['last_login_time'] = user_last_login_time.get(x['uid'], 0)
