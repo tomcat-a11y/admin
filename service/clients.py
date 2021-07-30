@@ -11,10 +11,17 @@ class ClientsApiHandler(WebBaseHandler):
         aid = self.check_header()
         if aid:
             if _url.lower() == "all":
-                user_currency_sum = { currency_sum['uid']: currency_sum['currency_sum'] for currency_sum in  get_user_currency_sum()}
+                user_currency_sum = {
+                    currency['uid']: {
+                        'currency_sum': currency['currency_sum'],
+                        'value_sum': currency['value_sum']
+                    } for currency in  get_user_currency_sum()}
                 user_last_login_time = { i['uid']: i['last_time'] for i in get_user_last_type_time("login")}
                 def dule_clinet_data(x):
-                    x['currency_sum'] = int(user_currency_sum.get(x['uid'], 0))
+                    currency = user_currency_sum.get(x['uid'], {})
+                    print(currency)
+                    x['currency_sum'] = int(currency.get('currency_sum', 0))
+                    x['value_sum'] = int(currency.get('value_sum', 0))
                     x['last_login_time'] = user_last_login_time.get(x['uid'], 0)
                     return x
                 users_list = [dule_clinet_data(i) for i in get_all_users()]

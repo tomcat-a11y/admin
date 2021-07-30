@@ -28,8 +28,11 @@ def get_all_users() -> list:
 
 
 def get_user_currency_sum() -> list:
-    return db.mysql.query("SELECT uid, SUM(receive_currency) AS currency_sum FROM t_ip_orders "
-                          "WHERE deleted_on = 0 AND status = 1 AND valid = 1 AND is_inner = 0 GROUP BY uid")
+    return db.mysql.query("""
+        SELECT uid, SUM(receive_currency) AS currency_sum, 
+        SUM(CASE type WHEN '+' THEN amount ELSE -amount END) AS value_sum FROM t_ip_orders 
+        WHERE deleted_on = 0 AND status = 1 AND valid = 1 AND is_inner = 0 AND currency_type != '' GROUP BY uid
+    """)
 
 
 def get_user_last_type_time(type:str) -> list:
