@@ -180,23 +180,60 @@
     loadAccount();
     loadBlacklist();
 
+    function statusBtnTemplate(data){
+        return data['set_txt'] ? ("<div class='btn-group'>" +
+            "<button type=\"button\" class=\"btn btn-sm dropdown-toggle\" data-toggle=\"dropdown\" aria-expanded=\"false\">\n" +
+            data['label'] + ": <span style='color: " + data['color'] + "'>" + data['now_txt'] + "</span><span>" +
+            "</button>" +
+            "   <div class=\"dropdown-menu dropdown-menu-right\" style='min-width: 2rem; padding: 0'>\n" +
+            "       <a class=\"dropdown-item btn-sm\" href=\"javascript:void(0)\" onclick='" + (data['fun'] ? data['fun'] : "") + "'>" + data['set_txt'] + "</a>\n" +
+            "   </div>" +
+            "</div>") : ("<div class='btn-group'>" +
+            "<button type=\"button\" class=\"btn btn-sm\">\n" +
+            data['label'] + ": <span style='color: " + data['color'] + "'>" + data['now_txt'] + "</span><span>" +
+            "</button>" +
+            "</div>")
+    }
+
     function loadClients() {
         axios.get("/api/clients/all", {headers: {token: login_token}}).then(res => {
             if (res.data.code === 0) {
                 console.log(res)
                 data_table.clear();
                 let rows_data = res.data.data.clients.map(item => {
-                    let client_status = "<div class='client-status'>多卖: " + (item.super_sell ? "<span style='color: limegreen'>开</span>" : "<span style='color: orange'>关</span>") + "</div>" +
-                            "<div class='client-status'>接口: " + (item.use_api ? "<span style='color: limegreen'>开</span>" : (item.apply_use_api ? "<span style='color: red'>申请中</span>" : "<span style='color: orange'>关</span>")) + "</div>" +
-                            "<div class='client-status'>免费911: " + (item.free_911 ? "<span style='color: limegreen'>开</span>" : "<span style='color: orange'>关</span>") + "</div>"
+                    let btn_super_sell = statusBtnTemplate(item.super_sell ? {
+                        label: "911多卖", color: "limegreen", now_txt: "开", set_txt: "关",
+                        fun: "changeSuperSellSubmit([\"" + item.uid + "\"], 0, \"" + item.email + "\")"
+                    } : {
+                        label: "911多卖", color: "orange", now_txt: "关", set_txt: "开",
+                        fun: "changeSuperSellSubmit([\"" + item.uid + "\"], 1, \"" + item.email + "\")"
+                    })
+                    let btn_free_911 = statusBtnTemplate(item.free_911 ? {
+                        label: "免费911", color: "limegreen", now_txt: "开", set_txt: "关",
+                        fun: "changeFree911Submit([\"" + item.uid + "\"], 0, \"" + item.email + "\")"
+                    } : {
+                        label: "免费911", color: "orange", now_txt: "关", set_txt: "开",
+                        fun: "changeFree911Submit([\"" + item.uid + "\"], 1, \"" + item.email + "\")"
+                    })
+                    let btn_use_api = statusBtnTemplate(item.use_api ? {
+                        label: "开放接口", color: "limegreen", now_txt: "开", set_txt: "关",
+                        fun: "changeUseApi([\"" + item.uid + "\"], 0, \"" + item.email + "\")"
+                    } : item.apply_use_api ? {
+                        label: "开放接口", color: "red", now_txt: "申请中", set_txt: "开",
+                        fun: "changeUseApi([\"" + item.uid + "\"], 1, \"" + item.email + "\")"
+                    } : {label: "开放接口", color: "orange", now_txt: "关"})
+                    let btn_use_vm = statusBtnTemplate(item.apply_win_vm === 1 ? {
+                        label: "远程服务", color: "limegreen", now_txt: "开", set_txt: "关",
+                        fun: "changeUseWinVM([\"" + item.uid + "\"], 0, \"" + item.email + "\")"
+                    } : item.apply_win_vm === 2 ? {
+                        label: "远程服务", color: "red", now_txt: "申请中", set_txt: "开",
+                        fun: "changeUseWinVM([\"" + item.uid + "\"], 1, \"" + item.email + "\")"
+                    } : {label: "远程服务", color: "orange", now_txt: "关"})
+                    let client_status =   btn_super_sell + btn_use_api + btn_use_vm + btn_free_911
                     let control_data = "<div>" +
                         "<button type='button' onclick='showChargeModal(" + item.uid + ", \"" + item.email + "\"," + item.balance + ")' class='control-btn'>改变余额</button>" +
-                        "<button type='button' onclick='changeSuperSellSubmit([" + item.uid + "], " + (item.super_sell ? "0" : "1") + ", [\"" + item.email + "\"])' class='control-btn'>" + (item.super_sell ? "关闭" : "开启") + "多卖</button>" +
-                        "<button type='button' onclick='changeFree911Submit([" + item.uid + "], " + (item.free_911 ? "0" : "1") + ", [\"" + item.email + "\"])' class='control-btn'>" + (item.free_911 ? "关闭" : "开启") + "免费911</button>" +
-                        // "<button type='button' onclick='deleteClientsSubmit([" + item.uid + "], [\"" + item.email + "\"])' class='control-btn'>注销用户</button>" +
-                        "<button type='button' onclick='oneClickInsertBlacklist(\"" + item.email +"\")' class='control-btn'>一键拉黑</button>" +
-                        (item.use_api ? ("<button type='button' class='control-btn' onclick='changeUseApi(" + item.uid + ", 0, \"" + item.email + "\")'>关闭接口</button>") : "") +
-                        (item.apply_use_api ? ("<button type='button' class='control-btn' style='color: red;' onclick='changeUseApi(" + item.uid + ", 1, \"" + item.email + "\")'>允许使用接口</button>") : "") +
+                        "<button type='button' onclick='oneClickInsertBlacklist(\"" + item.email +"\")' class='control-btn'>拉黑此用户</button>" +
+                        "<button type='button' onclick='oneClickInsertBlacklist(\"" + item.email.split("@")[item.email.split("@").length - 1] +"\")' class='control-btn'>拉黑此邮箱</button>" +
                         "</div>"
                     return [
                         "<input type='checkbox' name='ChooseClients' value='" + item.uid + "_" + item.email + "'/>",
@@ -383,6 +420,29 @@
             post_data.append('uid', uid)
             post_data.append('use_api', use_api);
             axios.post("/api/clients/set_use_api", post_data, {
+                headers: {token: login_token},
+            }).then(res => {
+                console.log(res)
+                if (res.data.code === 0) {
+                    showSucceedTip("修改成功")
+                    loadClients(); loadAccount();
+                } else {
+                    showErrorTip(res.data.msg)
+                }
+            }).catch(err => {
+                console.log(err);
+                showErrorTip("网络连接失败")
+            })
+        }
+    }
+
+    function changeUseWinVM(uid, value, email) {
+        let yes = confirm("确定要允许 邮箱为：" + email + " 的用户使用远程服务吗？")
+        if (yes){
+            let post_data = new URLSearchParams();
+            post_data.append('uid', uid)
+            post_data.append('value', value);
+            axios.post("/api/clients/use_win_vm", post_data, {
                 headers: {token: login_token},
             }).then(res => {
                 console.log(res)
