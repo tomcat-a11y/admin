@@ -108,29 +108,34 @@ def get_machines_by_ps_id(ps_id:int) -> list:
     """, ps_id)
 
 
-def get_all_user_tokens(after_ts:int=None, before_ts:int=None, is_static:bool=None, is_traffic:bool=None) -> list:
+def get_all_user_tokens(after_ts: int = None, before_ts: int = None, is_static: bool = None, is_traffic: bool = None,
+                        is_api: bool = None) -> list:
     before_ts = int(time.time()) if before_ts is None else int(before_ts)                   # 默认 当前时间
     after_ts = int(time.time() - 60 * 60 * 24 * 30) if after_ts is None else int(after_ts)  # 默认 30天前
     print(is_static is None, int(is_static), is_traffic is None, not is_traffic, is_traffic, after_ts, before_ts)
     return db.mysql.query(f"""
-        SELECT t_proxy_ips.id, email, t_user_tokens.created_on, t_user_tokens.modified_on, 
+        SELECT t_proxy_ips.id, email, t_user_tokens.created_on, t_user_tokens.modified_on, is_api, 
         t_user_tokens.username, t_user_tokens.passwd, url, t_proxy_ips.forward_port, t_user_tokens.is_static, life_time,
         network, INET6_NTOA(UNHEX(ip_address)) AS ip_addr, pm_id, expired, online, status, health, refund, pm_id,
         req_usage_amount, resp_usage_amount, traffic_usage, cost,
         t_proxy_ips.created_on as proxy_created_on, t_proxy_ips.modified_on as proxy_modified_on,
-        t_geo_country.name as country_name, t_geo_country.code as country_code,
-        t_geo_state.name as state_name, t_geo_state.code as state_code,
-        t_geo_city.name as city_name  FROM t_user_tokens
+        t_proxy_ips.country_id, t_geo_country.name as country_name, t_geo_country.code as country_code,
+        t_proxy_ips.state_id, t_geo_state.name as state_name, t_geo_state.code as state_code,
+        t_proxy_ips.city_id, t_geo_city.name as city_name  FROM t_user_tokens
         LEFT JOIN t_proxy_ips ON t_proxy_ips.id = t_user_tokens.pi_id
         LEFT JOIN t_ips ON t_ips.id = t_proxy_ips.ip_id
         LEFT JOIN t_geo_country ON t_proxy_ips.country_id = t_geo_country.id
         LEFT JOIN t_geo_state ON t_proxy_ips.state_id = t_geo_state.id
         LEFT JOIN t_geo_city ON t_proxy_ips.city_id = t_geo_city.id
         LEFT JOIN t_users ON t_users.uid = t_user_tokens.uid
-        WHERE t_proxy_ips.deleted_on = 0 AND (%s OR t_user_tokens.is_static = %s) 
-        AND (%s OR ((%s AND la_id = 0) OR (%s AND la_id > 0))) AND network != 'rdp'
+        WHERE t_proxy_ips.deleted_on = 0 
+        AND (%s OR t_user_tokens.is_static = %s)  -- is static  
+        AND (%s OR ((%s AND la_id = 0) OR (%s AND la_id > 0)))  -- is traffic
+        AND (%s OR is_api = %s )  -- is api
+        AND network != 'rdp'
         AND t_user_tokens.created_on BETWEEN %s AND %s ORDER BY t_user_tokens.created_on DESC
-    """, is_static is None, int(is_static), is_traffic is None, not is_traffic, is_traffic, after_ts, before_ts)
+    """, is_static is None, bool(is_static), is_traffic is None, is_traffic is None, bool(is_traffic),
+    is_api is None , bool(is_api), after_ts, before_ts)
 
 
 def get_911_machines_condition() -> dict:

@@ -138,12 +138,21 @@
                     // let create_date = new Date(item.created_on * 1000).toLocaleString().replace(/:\d{1,2}$/,' ');
                     let create_date = formatDate(item.created_on * 1000)
                     let area_str = "";
-                    if (item.country_name != null) {
-                        area_str += item.country_name + "(" + item.country_code + ")";
-                        if (item.state_name != null) {
-                            area_str += "-" + item.state_name + "(" + item.state_code + ")";
-                            if (item.city_name != null) {
-                                area_str += "-" + item.city_name;
+                    if (item.is_api) {
+                        area_str = "通用代理"
+                        if (item['country_id'] === -2 && (item['state_id'] === -2 || item['city'] === -2)) {
+                            area_str += "<br\>(精确到州/省、城市)"
+                        } else if (item['country_id'] === -2) {
+                            area_str += "<br\>(精确到国家)"
+                        }
+                    } else {
+                        if (item.country_name != null) {
+                            area_str += item.country_name + "(" + item.country_code + ")";
+                            if (item.state_name != null) {
+                                area_str += "-" + item.state_name + "(" + item.state_code + ")";
+                                if (item.city_name != null) {
+                                    area_str += "-" + item.city_name;
+                                }
                             }
                         }
                     }
