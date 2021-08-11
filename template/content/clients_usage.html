@@ -186,11 +186,13 @@
         }
         data_table.clear();
         let rows_data = clientsProxiesUsageData.map(item => {
-            s_0_1 = item.s_0_1 ? item.s_0_1 : 0
+            // s_0_1 = item.s_0_1 ? item.s_0_1 : 0
+            s_0_1 = item.ss_0_1 ? item.ss_0_1 : 0
             c_0_1 = item.c_0_1 ? item.c_0_1 : 0
             v_0_1 = item.v_0_1 ? item.v_0_1 : 0
             t_0_1 = item.t_0_1 ? formatDate(item.t_0_1 * 1000) : ""
-            s_1_1 = item.s_1_1 ? item.s_1_1 : 0
+            // s_1_1 = item.s_1_1 ? item.s_1_1 : 0
+            s_1_1 = item.ss_1_1 ? item.ss_1_1 : 0
             c_1_1 = item.c_1_1 ? item.c_1_1 : 0
             v_1_1 = item.v_1_1 ? item.v_1_1 : 0
             t_1_1 = item.t_1_1 ? formatDate(item.t_1_1 * 1000) : ""

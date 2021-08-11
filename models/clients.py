@@ -262,8 +262,10 @@ def get_clinet_proxies_usage(after_ts:int=None, before_ts:int=None) -> list:
         't_1_1': "static_traffic_max_created_on",
         's_0_0': "dynamic_ip_usage",
         's_0_1': "dynamic_traffic_usage",
+        'ss_0_1': "dynamic_traffic_usage",
         's_1_0': "static_ip_usage",
         's_1_1': "static_traffic_usage",
+        'ss_1_1': "static_traffic_usage",
         'v_0_0': "dynamic_ip_value",
         'v_0_1': "dynamic_traffic_value",
         'v_1_0': "static_ip_value",
@@ -293,12 +295,14 @@ def get_clinet_proxies_usage(after_ts:int=None, before_ts:int=None) -> list:
                - SUM(CASE WHEN payway = 'refund' OR payway = 'refund_a_dynamic' THEN amount ELSE 0 END )   -- -动态IP退款金额
                + SUM(CASE WHEN payway = 'repay' OR payway = 'repay_dynamic' THEN amount ELSE 0 END )       -- +动态IP重新扣款金额
                AS v_0_0,     -- 动态IP消耗金额
-               SUM(CASE WHEN payway = 'buy_a_static' OR payway = 'buy_static' THEN amount ELSE 0 END )          -- +静态IP创建金额
-               - SUM(CASE WHEN payway = 'refund_a_static' OR payway = 'refund_static' THEN amount ELSE 0 END )     -- -动态IP退款金额
-               + SUM(CASE WHEN payway = 'repay_a_static' OR payway = 'repay_static' THEN amount ELSE 0 END )      -- +动态IP重新扣款金额
+               SUM(CASE WHEN payway = 'buy_a_static' OR payway = 'buy_static' THEN amount ELSE 0 END )              -- +静态IP创建金额
+               - SUM(CASE WHEN payway = 'refund_a_static' OR payway = 'refund_static' THEN amount ELSE 0 END )      -- -动态IP退款金额
+               + SUM(CASE WHEN payway = 'repay_a_static' OR payway = 'repay_static' THEN amount ELSE 0 END )        -- +动态IP重新扣款金额
                AS v_1_0,      -- 静态IP消耗金额
-               SUM(CASE WHEN payway = 'buy_1g_dynamic_traffic' THEN amount ELSE 0 END ) AS v_0_1,      -- 动态流量消耗金额  
-               SUM(CASE WHEN payway = 'buy_1g_static_traffic' THEN amount ELSE 0 END ) AS v_1_1       -- 静态流量消耗金额
+               SUM(CASE WHEN payway = 'buy_1g_dynamic_traffic' THEN amount ELSE 0 END ) AS v_0_1,           -- 动态流量消耗金额  
+               SUM(CASE WHEN payway = 'buy_1g_dynamic_traffic' THEN traffic_usage ELSE 0 END ) AS ss_0_1,   -- 动态流量消耗金额  
+               SUM(CASE WHEN payway = 'buy_1g_static_traffic' THEN amount ELSE 0 END ) AS v_1_1,            -- 静态流量消耗金额
+               SUM(CASE WHEN payway = 'buy_1g_static_traffic' THEN traffic_usage ELSE 0 END ) AS ss_1_1     -- 静态流量消耗金额
         FROM t_ip_orders WHERE deleted_on = 0 AND status > 0 AND valid = 1
         AND payway IN ('buy', 'refund', 'repay',                                -- 旧版动态IP代理的 创建、退款、重新扣款
                        'buy_a_dynamic', 'refund_a_dynamic', 'repay_a_dynamic',  -- 动态IP代理的 创建、退款、重新扣款
