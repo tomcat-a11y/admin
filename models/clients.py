@@ -16,15 +16,26 @@ from utils import loggers
 log = loggers.use("mysql", os.path.join(BASE_DIR, "log/clients.log"))
 
 
-def get_all_users() -> list:
+def get_all_users(sort:str=None, after_ts: int = None, before_ts: int = None):
+    before_ts = int(time.time()) if before_ts is None else int(before_ts)  # 默认 当前时间
+    after_ts = int(time.time() - 60 * 60 * 24 * 30 * 30) if after_ts is None else int(after_ts)  # 默认 900天前
+    if sort not in ('applying_api', 'applied_api', 'applying_vm', 'applied_vm'):
+        sort = "all"
     return db.mysql.query("""
         SELECT t_users.uid, t_users.name, t_users.email, t_users.created_on, t_users_info.balance, 
         t_users.super_sell, t_users.apply_use_api, t_users.use_api, t_users.free_911, t_users.subid, ref,
         t_users.register_ip as ip_address, t_inv.email as inv_e, apply_win_vm FROM t_users 
         LEFT JOIN t_users_info ON t_users.uid = t_users_info.uid 
         LEFT JOIN t_users t_inv ON t_inv.uid = invite_for
-        WHERE t_users.deleted_on = 0 ORDER BY t_users.created_on DESC 
-    """)
+        WHERE t_users.deleted_on = 0
+        AND ( %s OR (                                                                       -- 全部
+        (%s AND apply_win_vm = 1) OR                                                     -- 已经申请远程机器
+        (%s AND apply_win_vm = 2) OR                                                        -- 正在申请远程机器    
+        (%s AND (t_users.apply_use_api = 1 AND t_users.use_api = 0 )) OR                   -- 正在申请api
+        (%s AND t_users.use_api = 1) ))                                                     -- 已经申请api
+        AND t_users.created_on BETWEEN %s AND %s ORDER BY t_users.created_on DESC 
+    """,sort == "all", sort == "applied_vm", sort == "applying_vm", sort == "applying_api", sort == "applied_api",
+    after_ts, before_ts)
 
 
 def get_user_currency_sum() -> list:

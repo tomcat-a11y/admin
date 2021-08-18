@@ -73,6 +73,35 @@
                 <button style="float:right; border-radius: 5px;" onclick="loadClients()">刷新 <i class="fa">&#xf021</i></button>
             </div>
             <div class="card-body">
+                <!-- 时间范围选择 -->
+                <div class="mb-3 mt-2 d-flex justify-content-center">
+                    <div class="text-center" style="width: 200px;">
+                        <label for="datepicker_after" class="align-text-bottom">用户注册时间范围: </label>
+                    </div>
+                    <div style="width: 200px;">
+                        <input id="datepicker_after" class="form-control-sm">
+                    </div>
+                    <div class="text-center" style="width: 50px;">
+                        <label for="datepicker_before"> 至 </label>
+                    </div>
+                    <div style="width: 200px;">
+                        <input id="datepicker_before" class="form-control-sm">
+                    </div>
+                    <div class="ml-3">
+                        <button type="button" class="btn btn-primary btn-sm" onclick="chooseDate()">提交</button>
+                    </div>
+                    <div class="ml-5">
+                        <label for="sortSelect" style="width: 100px; text-align: end;"> 筛选：</label>
+                        <select id="sortSelect" class="float-right form-control-sm" onchange="onSortChange(this)">
+                            <option value="">全部</option>
+                            <option value="applying_api">正在申请使用API</option>
+                            <option value="applying_vm">正在申请使用远程服务</option>
+                            <option value="applied_api">允许使用API</option>
+                            <option value="applied_vm">允许使用远程服务</option>
+                        </select>
+                    </div>
+                </div>
+                <!-- 表格 -->
                 <div class="table-responsive">
                     <table class="table table-bordered" id="_dataTable" width="100%" cellspacing="0">
                         <thead>
@@ -176,9 +205,46 @@
     });
 
 
+    let sort = "";
+    let before_date = new Date();
+    let after_date = new Date(before_date.getFullYear(), before_date.getMonth() - 6, before_date.getDate());  // 默认显示6个月内
+    // let after_date = new Date(before_date - 7 * 24 * 3600 * 1000);    // 默认显示7天内
+
+
+    const datepicker_after = $("#datepicker_after").datepicker({
+        uiLibrary: 'bootstrap4',
+        // footer: true,
+        locale: 'zh-cn',
+        format: 'yyyy-mm-dd',
+        weekStartDay: 0,
+        value: formatDate(after_date).split(" ")[0]
+    });
+
+    const datepicker_before = $("#datepicker_before").datepicker({
+        uiLibrary: 'bootstrap4',
+        // footer: true,
+        locale: 'zh-cn',
+        format: 'yyyy-mm-dd',
+        weekStartDay: 0,
+        value: formatDate(before_date).split(" ")[0]
+    });
+
     loadClients();
     loadAccount();
     loadBlacklist();
+
+
+    function chooseDate() {
+        after_date = new Date(datepicker_after.value())
+        before_date = new Date(datepicker_before.value())
+        loadClients()
+    }
+
+    function onSortChange(_this){
+        sort = _this.value;
+        loadClients();
+    }
+
 
     function statusBtnTemplate(data){
         return data['set_txt'] ? ("<div class='btn-group'>" +
@@ -196,7 +262,10 @@
     }
 
     function loadClients() {
-        axios.get("/api/clients/all", {headers: {token: login_token}}).then(res => {
+        let after_ts = new Date(after_date.getFullYear(), after_date.getMonth(), after_date.getDate(), 0, 0, 0).getTime()
+        let before_ts = new Date(before_date.getFullYear(), before_date.getMonth(), before_date.getDate(), 24, 0, 0).getTime()
+        axios.get("/api/clients/all?after=" + parseInt(after_ts / 1000) + "&before=" + parseInt(before_ts / 1000) + "&sort=" + sort,
+            {headers: {token: login_token}}).then(res => {
             if (res.data.code === 0) {
                 console.log(res)
                 data_table.clear();

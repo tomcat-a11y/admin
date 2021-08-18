@@ -134,7 +134,7 @@ def get_all_user_tokens(after_ts: int = None, before_ts: int = None, is_static: 
         AND (%s OR is_api = %s )  -- is api
         AND network != 'rdp'
         AND t_user_tokens.created_on BETWEEN %s AND %s ORDER BY t_user_tokens.created_on DESC
-    """, is_static is None, bool(is_static), is_traffic is None, is_traffic is None, bool(is_traffic),
+    """, is_static is None, bool(is_static), is_traffic is None, not bool(is_traffic), bool(is_traffic),
     is_api is None , bool(is_api), after_ts, before_ts)
 
 

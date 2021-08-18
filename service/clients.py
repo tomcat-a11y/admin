@@ -23,7 +23,16 @@ class ClientsApiHandler(WebBaseHandler):
                     x['value_sum'] = int(currency.get('value_sum', 0))
                     x['last_login_time'] = user_last_login_time.get(x['uid'], 0)
                     return x
-                users_list = [dule_clinet_data(i) for i in get_all_users()]
+                try:
+                    after_ts = int(self.get_argument("after", None))
+                except:
+                    after_ts = None
+                try:
+                    before_ts = int(self.get_argument("before", None))
+                except:
+                    before_ts = None
+                sort = self.get_argument("sort", "").lower()
+                users_list = [dule_clinet_data(i) for i in get_all_users(sort, after_ts, before_ts)]
                 self.return_success({'clients': users_list})
             elif _url.lower() == "account":
                 self.return_success({'account': get_user_account(),
