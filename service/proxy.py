@@ -206,6 +206,8 @@ class TrafficProxiesUsageApiHandler(WebBaseHandler):
                 time_zone_offset = int(self.get_argument("time_zone_offset", '0'))
             except:
                 time_zone_offset = 0
+            days = self.get_argument('days', "")
+            days = int(days) if days.isdigit() else 30
             traffic_summary = get_24h_traffic_summary(time_zone_offset, payway=payway)
             proxies_summary = get_24h_traffic_proxies_summary(time_zone_offset, is_static=is_static)
             self.return_success({
@@ -223,8 +225,10 @@ class TrafficProxiesUsageApiHandler(WebBaseHandler):
                 time_zone_offset = int(self.get_argument("time_zone_offset", '0'))
             except:
                 time_zone_offset = 0
-            traffic_summary = get_30day_traffic_summary(time_zone_offset, payway=payway)
-            proxies_summary = get_30day_traffic_proxies_summary(time_zone_offset, is_static=is_static)
+            days = self.get_argument('days', "")
+            days = int(days) if days.isdigit() else 30
+            traffic_summary = get_days_traffic_summary(time_zone_offset, payway=payway, days=days)
+            proxies_summary = get_days_traffic_proxies_summary(time_zone_offset, is_static=is_static, days=days)
             self.return_success({
                 'traffic': {
                     'labels': list(traffic_summary.keys())[::-1],
@@ -235,5 +239,14 @@ class TrafficProxiesUsageApiHandler(WebBaseHandler):
                     'values': list(proxies_summary.values())[::-1]
                 }
             })
+        elif _url2 == "only_country_summary":
+            try:
+                time_zone_offset = int(self.get_argument("time_zone_offset", '0'))
+            except:
+                time_zone_offset = 0
+            days = self.get_argument('days', "")
+            days = int(days) if days.isdigit() else 30
+            num = get_proxies_only_country_num(time_zone_offset, is_static=is_static, days=days)
+            self.return_success({'num': num['num'], 'only_country_num': num['only_country_num']})
         else:
             self.send_error(404)

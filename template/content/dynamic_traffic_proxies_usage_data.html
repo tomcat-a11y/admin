@@ -35,6 +35,21 @@
                 </select>
             </div>
             <div class="card-body">
+                <div class="row mb-3 ml-2">
+                    <div class="col-md-4">
+                        <label for="selectDays">汇总</label>
+                        <input id="selectDays" type="number" value="30" style="width: 50px;">
+                        <label for="selectDays">天的数据</label>
+                        <button class="btn btn-primary btn-sm ml-2" onclick="load30dSummary()">提交</button>
+                    </div>
+                    <div class="col-md-6 offset-md-1">
+                        <div class="d-flex">
+                            <div class="proxies-num">总生成代理: <span id="proxies_num"></span>个。</div>
+                            <div class="proxies-num">精确到国家代理: <span id="only_country_proxies_num"></span>个。</div>
+                            <div class="proxies-num">精确到城市代理: <span id="not_only_country_proxies_num"></span>个。</div>
+                        </div>
+                    </div>
+                </div>
                 <div id="echart30dTraffic" class="chart-div"></div>
             </div>
         </div>
@@ -87,8 +102,9 @@
     }
 
     function load30dSummary() {
+        let days = document.getElementById("selectDays").value
         let time_zone_offset = new Date().getTimezoneOffset().toString();
-        axios.get("/api/record/proxy/traffic/dynamic/30d_summary?time_zone_offset=" + time_zone_offset, {
+        axios.get("/api/record/proxy/traffic/dynamic/30d_summary?days=" + days + "&time_zone_offset=" + time_zone_offset, {
             headers: {token: login_token}
         }).then(res => {
             console.log(res);
@@ -98,6 +114,20 @@
                 trafficDataOf30d['proxies']["labels"] = res.data.data.proxies.labels;
                 trafficDataOf30d['proxies']["values"] = res.data.data.proxies.values;
                 draw30dTrafficEChart();
+            } else {
+                console.log(res.data.msg);
+            }
+        }).catch( err => {
+            console.log(err);
+        })
+        axios.get("/api/record/proxy/traffic/dynamic/only_country_summary?days=" + days + "&time_zone_offset=" + time_zone_offset, {
+            headers: {token: login_token}
+        }).then(res => {
+            console.log(res);
+            if(res.data.code === 0) {
+                document.getElementById("proxies_num").innerText = res.data.data.num
+                document.getElementById("only_country_proxies_num").innerText = res.data.data.only_country_num
+                document.getElementById("not_only_country_proxies_num").innerText = res.data.data.num - res.data.data.only_country_num
             } else {
                 console.log(res.data.msg);
             }
@@ -272,5 +302,15 @@
         width: 100%;
         height: 350px;
         transform: scale(1.13);
+    }
+
+    .proxies-num {
+        margin: 0 5px;
+    }
+
+    .proxies-num span{
+        font-weight: bolder;
+        color: orange;
+        margin: 0 1px;
     }
 </style>
