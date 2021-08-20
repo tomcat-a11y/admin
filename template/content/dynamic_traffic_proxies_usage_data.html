@@ -26,7 +26,7 @@
         <div class="card mb-4">
             <div class="card-header">
                 <i class="fas fa-chart-bar mr-1"></i>
-                30天流量用量汇总
+                N天流量用量汇总
                 <select id="selectTrafficUnitOf30d" class="float-right" onchange="change30dTrafficUnit(this)">
                     <option value="B">B</option>
                     <option value="KB">KB</option>
@@ -38,15 +38,15 @@
                 <div class="row mb-3 ml-2">
                     <div class="col-md-4">
                         <label for="selectDays">汇总</label>
-                        <input id="selectDays" type="number" value="30" style="width: 50px;">
+                        <input id="selectDays" type="number" value="7" style="width: 50px;">
                         <label for="selectDays">天的数据</label>
                         <button class="btn btn-primary btn-sm ml-2" onclick="load30dSummary()">提交</button>
                     </div>
-                    <div class="col-md-6 offset-md-1">
-                        <div class="d-flex">
-                            <div class="proxies-num">总生成代理: <span id="proxies_num"></span>个。</div>
-                            <div class="proxies-num">精确到国家代理: <span id="only_country_proxies_num"></span>个。</div>
-                            <div class="proxies-num">精确到城市代理: <span id="not_only_country_proxies_num"></span>个。</div>
+                    <div class="col-md-7 offset-md-1">
+                        <div class="d-flex flex-wrap">
+                            <div class="proxies-num">总生成代理: <span id="proxies_num"></span>个， <span id="proxies_traffic"></span>流量。</div>
+                            <div class="proxies-num">精确到国家代理: <span id="only_country_proxies_num"></span>个， <span id="only_country_proxies_traffic"></span>流量。</div>
+                            <div class="proxies-num">精确到城市代理: <span id="not_only_country_proxies_num"></span>个， <span id="not_only_country_proxies_traffic"></span>流量</div>
                         </div>
                     </div>
                 </div>
@@ -128,6 +128,9 @@
                 document.getElementById("proxies_num").innerText = res.data.data.num
                 document.getElementById("only_country_proxies_num").innerText = res.data.data.only_country_num
                 document.getElementById("not_only_country_proxies_num").innerText = res.data.data.num - res.data.data.only_country_num
+                document.getElementById("proxies_traffic").innerText = formatTraffic(res.data.data.traffic)
+                document.getElementById("only_country_proxies_traffic").innerText = formatTraffic(res.data.data.only_country_traffic)
+                document.getElementById("not_only_country_proxies_traffic").innerText = formatTraffic(res.data.data.traffic - res.data.data.only_country_traffic)
             } else {
                 console.log(res.data.msg);
             }

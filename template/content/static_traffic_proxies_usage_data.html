@@ -1,4 +1,4 @@
-<main>
+1<main>
     <div class="container-fluid">
         <h1 class="mt-4">流量代理 - 数据</h1>
         <ol class="breadcrumb mb-4">
@@ -26,7 +26,7 @@
         <div class="card mb-4">
             <div class="card-header">
                 <i class="fas fa-chart-bar mr-1"></i>
-                30天流量用量汇总
+                N天流量用量汇总
                 <select id="selectTrafficUnitOf30d" class="float-right" onchange="change30dTrafficUnit(this)">
                     <option value="B">B</option>
                     <option value="KB">KB</option>
@@ -35,6 +35,21 @@
                 </select>
             </div>
             <div class="card-body">
+                <div class="row mb-3 ml-2">
+                    <div class="col-md-4">
+                        <label for="selectDays">汇总</label>
+                        <input id="selectDays" type="number" value="7" style="width: 50px;">
+                        <label for="selectDays">天的数据</label>
+                        <button class="btn btn-primary btn-sm ml-2" onclick="load30dSummary()">提交</button>
+                    </div>
+<!--                    <div class="col-md-7 offset-md-1">-->
+<!--                        <div class="d-flex flex-wrap">-->
+<!--                            <div class="proxies-num">总生成代理: <span id="proxies_num"></span>个， <span id="proxies_traffic"></span>流量。</div>-->
+<!--                            <div class="proxies-num">精确到国家代理: <span id="only_country_proxies_num"></span>个， <span id="only_country_proxies_traffic"></span>流量。</div>-->
+<!--                            <div class="proxies-num">精确到城市代理: <span id="not_only_country_proxies_num"></span>个， <span id="not_only_country_proxies_traffic"></span>流量</div>-->
+<!--                        </div>-->
+<!--                    </div>-->
+                </div>
                 <div id="echart30dTraffic" class="chart-div"></div>
             </div>
         </div>
@@ -87,8 +102,9 @@
     }
 
     function load30dSummary() {
+        let days = document.getElementById("selectDays").value
         let time_zone_offset = new Date().getTimezoneOffset().toString();
-        axios.get("/api/record/proxy/traffic/static/30d_summary?time_zone_offset=" + time_zone_offset, {
+        axios.get("/api/record/proxy/traffic/static/30d_summary?days=" + days + "&time_zone_offset=" + time_zone_offset, {
             headers: {token: login_token}
         }).then(res => {
             console.log(res);
@@ -104,6 +120,23 @@
         }).catch( err => {
             console.log(err);
         })
+        // axios.get("/api/record/proxy/traffic/static/only_country_summary?days=" + days + "&time_zone_offset=" + time_zone_offset, {
+        //     headers: {token: login_token}
+        // }).then(res => {
+        //     console.log(res);
+        //     if(res.data.code === 0) {
+        //         document.getElementById("proxies_num").innerText = res.data.data.num
+        //         document.getElementById("only_country_proxies_num").innerText = res.data.data.only_country_num
+        //         document.getElementById("not_only_country_proxies_num").innerText = res.data.data.num - res.data.data.only_country_num
+        //         document.getElementById("proxies_traffic").innerText = formatTraffic(res.data.data.traffic)
+        //         document.getElementById("only_country_proxies_traffic").innerText = formatTraffic(res.data.data.only_country_traffic)
+        //         document.getElementById("not_only_country_proxies_traffic").innerText = formatTraffic(res.data.data.traffic - res.data.data.only_country_traffic)
+        //     } else {
+        //         console.log(res.data.msg);
+        //     }
+        // }).catch( err => {
+        //     console.log(err);
+        // })
     }
 
 
@@ -272,5 +305,16 @@
         width: 100%;
         height: 350px;
         transform: scale(1.13);
+    }
+
+
+    .proxies-num {
+        margin: 0 5px;
+    }
+
+    .proxies-num span{
+        font-weight: bolder;
+        color: orange;
+        margin: 0 1px;
     }
 </style>

@@ -247,6 +247,9 @@ class TrafficProxiesUsageApiHandler(WebBaseHandler):
             days = self.get_argument('days', "")
             days = int(days) if days.isdigit() else 30
             num = get_proxies_only_country_num(time_zone_offset, is_static=is_static, days=days)
-            self.return_success({'num': num['num'], 'only_country_num': num['only_country_num']})
+            self.return_success({'num': num['num'],
+                                 'only_country_num': num['only_country_num'],
+                                 'traffic': int(num['traffic']),
+                                 'only_country_traffic': int(num['only_country_traffic'])})
         else:
             self.send_error(404)

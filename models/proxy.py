@@ -525,12 +525,12 @@ def get_days_traffic_proxies_summary(time_zone_offset:int=0, is_static:bool=None
 def get_proxies_only_country_num(time_zone_offset:int=0, is_static: bool=None, days:int=30):
     today = (datetime.now(pytz.timezone('Etc/GMT+0')) - relativedelta(minutes=time_zone_offset)).date()  # date.today()
     return db.mysql.get("""
-        SELECT count(1) AS num, COUNT(if(only_country, 1, null)) AS only_country_num FROM t_user_tokens tut 
+        SELECT SUM(traffic_usage) AS traffic, SUM(if(only_country, traffic_usage, 0)) AS only_country_traffic, 
+        count(1) AS num, COUNT(if(only_country, 1, null)) AS only_country_num FROM t_user_tokens tut 
         LEFT JOIN t_luminati_accounts tla ON tut.la_id = tla.id 
         WHERE tut.deleted_on = 0 AND la_id > 0 AND (%s OR tut.is_static = %s)  -- AND is_api = 0
         AND FROM_UNIXTIME(tut.created_on - %s,'%%Y-%%m-%%d') >= DATE(%s)
-    """, is_static is None, is_static, time_zone_offset * 60,
-         date.isoformat(today + relativedelta(days=-days - 1)))
+    """, is_static is None, is_static, time_zone_offset * 60, date.isoformat(today + relativedelta(days=-days - 1)))
 
 
 ##### 流量代理相关 end ######
