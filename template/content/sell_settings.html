@@ -41,6 +41,9 @@
                     <span class="num_text" id="searchStaticProxyByAreaHowLong" ondblclick="editNumber('searchStaticProxyByAreaHowLong')"></span> 小时恢复。</div>
                 </div>
                 <div class="row super_sell_item">
+                    <div class="col-12">静态IP不健康 <span class="num_text" id="staticIpRefundWaitingTimesHowLong" ondblclick="editNumber('staticIpRefundWaitingTimesHowLong')"></span> 分钟后代理失效并退款。</div>
+                </div>
+                <div class="row super_sell_item">
                     <div class="col-12">动态流量代理  按真实值的
                         精确到国家<span class="num_text" id="dynamicTrafficProxyDeductionProb" ondblclick="editNumber('dynamicTrafficProxyDeductionProb')"></span> 倍计算流量，
                         精确到城市<span class="num_text" id="dynamicCityTrafficProxyDeductionProb" ondblclick="editNumber('dynamicCityTrafficProxyDeductionProb')"></span> 倍计算流量，
@@ -193,6 +196,7 @@
                 document.getElementById("searchStaticProxyByIpHowMany").innerText = setting.search_static_proxy_by_ip.how_many;
                 document.getElementById("searchStaticProxyByAreaHowLong").innerText = setting.search_static_proxy_by_area.how_long;
                 document.getElementById("searchStaticProxyByAreaHowMany").innerText = setting.search_static_proxy_by_area.how_many;
+                document.getElementById("staticIpRefundWaitingTimesHowLong").innerText = setting.static_ip_refund_waiting_times.how_long;
                 document.getElementById("dynamicTrafficProxyDeductionProb").innerText = setting.dynamic_traffic_proxy_deduction.probability;
                 document.getElementById("dynamicCityTrafficProxyDeductionProb").innerText = setting.dynamic_city_traffic_proxy_deduction.probability;
                 document.getElementById("dynamicTrafficProxyDeductionHowLong").innerText = setting.dynamic_traffic_proxy_deduction.how_long;
@@ -303,6 +307,8 @@
                         changeSellSetting("search_static_proxy_by_area", "how_long", value); break
                     case "searchStaticProxyByAreaHowMany":
                         changeSellSetting("search_static_proxy_by_area", "how_many", value); break
+                    case "staticIpRefundWaitingTimesHowLong":
+                        changeSellSetting("static_ip_refund_waiting_times", "how_long", value); break
                     case "dynamicTrafficProxyDeductionProb":
                         changeSellSetting("dynamic_traffic_proxy_deduction", "probability", value); break
                     case "dynamicCityTrafficProxyDeductionProb":

@@ -240,13 +240,13 @@
              series: [{
                  name: '代理个数',
                  type: 'bar',
-                 data: values.map(i => i === 0 ? 0 : i['sum']),
+                 data: values.map(i => i === 0 ? 0 : i['num']),
              },{
                  name: '代理天数',
                  type: 'bar',
                  // smooth: true,
                  // yAxisIndex: 1,
-                 data: values.map(i => i === 0 ? 0 : i['num']),
+                 data: values.map(i => i === 0 ? 0 : i['sum']),
              }]
          }
          echart30d.setOption(option)
