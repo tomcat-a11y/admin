@@ -10,28 +10,61 @@
             <div class="col-12">
                 <div class="card mb-4">
                     <div class="card-header">
-                        <i class="fa fa-calculator mr-1"></i>
-                        静态代理数量
+                        <i class="fas fa-chart-bar mr-1"></i>
+                        静态代理N天购买量
                     </div>
-                    <div class="card-body">
-                        <div class="d-flex flex-wrap">
-                            <div class="mr-5">静态代理总数: <span id="staticProxiesTotal"></span></div>
-                            <div class="mr-5">可用静态代理数: <span id="staticProxiesHealthyTotal"></span></div>
+                    <div class="card-body" style="height: 500px;">
+                        <div class="row mb-3 ml-2">
+                            <div class="col-md-4">
+                                <label for="selectDays">汇总</label>
+                                <input id="selectDays" type="number" value="7" style="width: 50px;">
+                                <label for="selectDays">天的数据</label>
+                                <button class="btn btn-primary btn-sm ml-2" onclick="loadDaysSummary()">提交</button>
+                            </div>
+                            <!--                    <div class="col-md-7 offset-md-1">-->
+                            <!--                        <div class="d-flex flex-wrap">-->
+                            <!--                            <div class="proxies-num">总生成代理: <span id="proxies_num"></span>个， <span id="proxies_traffic"></span>流量。</div>-->
+                            <!--                            <div class="proxies-num">精确到国家代理: <span id="only_country_proxies_num"></span>个， <span id="only_country_proxies_traffic"></span>流量。</div>-->
+                            <!--                            <div class="proxies-num">精确到城市代理: <span id="not_only_country_proxies_num"></span>个， <span id="not_only_country_proxies_traffic"></span>流量</div>-->
+                            <!--                        </div>-->
+                            <!--                    </div>-->
                         </div>
+
+                        <div id="echartDays" style="height: 95%; margin-top: 20px; transform: scale(1.1)"></div>
                     </div>
                 </div>
             </div>
         </div>
+
+
 
         <div class="row">
             <div class="col-lg-6 mb-4">
                 <div class="card">
                     <div class="card-header">
                         <i class="fas fa-chart-bar mr-1"></i>
-                        静态代理30天购买量
+                        客户购买代理国家统计
                     </div>
                     <div class="card-body" style="height: 500px;">
-                        <div id="echart30d" style="height: 100%; margin-top: 20px; transform: scale(1.1)"></div>
+                        <!-- 时间范围选择 -->
+                        <div class="mb-3 mt-2 d-flex justify-content-center">
+                            <div class="text-center" style="width: 100px;">
+                                <label for="datepicker_after" class="align-text-bottom">时间范围: </label>
+                            </div>
+                            <div style="width: 200px;">
+                                <input id="datepicker_after" class="form-control-sm">
+                            </div>
+                            <div class="text-center" style="width: 50px;">
+                                <label for="datepicker_before"> 至 </label>
+                            </div>
+                            <div style="width: 200px;">
+                                <input id="datepicker_before" class="form-control-sm">
+                            </div>
+                            <div class="ml-3">
+                                <button type="button" class="btn btn-primary btn-sm" onclick="chooseDate()">提交</button>
+                            </div>
+                        </div>
+                        <div id="echartCountrySummary" style="height: 95%; margin-top: 20px; transform: scale(1.1)"></div>
                     </div>
                 </div>
             </div>
@@ -39,9 +72,13 @@
                 <div class="card">
                     <div class="card-header">
                         <i class="fa fa-table mr-1"></i>
-                        每个国家静态代理数量统计
+                        每个国家静态库存代理数量统计
                     </div>
                     <div class="card-body" style="height: 500px;">
+                        <div class="d-flex justify-content-md-around mb-5 text-center">
+                            <div class="mr-5 font-weight-bold">静态代理总数: <span id="staticProxiesTotal" style="color: orangered;"></span></div>
+                            <div class="mr-5 font-weight-bold">可用静态代理数: <span id="staticProxiesHealthyTotal" style="color: orangered;"></span></div>
+                        </div>
                         <table id="groupStaticProxiesByCountriesTable" class="table table-bordered" style="width: 100%;">
                             <thead>
                             <tr>
@@ -169,14 +206,48 @@
         }
     })
 
-    let echart30d = echarts.init(document.getElementById("echart30d"));
+    let echartDays = echarts.init(document.getElementById("echartDays"));
+    let echartCountrySummary = echarts.init(document.getElementById("echartCountrySummary"));
+
+    let before_date = new Date();
+    // let after_date = new Date(before_date.getFullYear(), before_date.getMonth() - 1, before_date.getDate());  // 默认显示1个月内
+    let after_date = new Date(before_date - 30 * 24 * 3600 * 1000);    // 默认显示30天内
+
+    console.log(before_date)
+    console.log(after_date)
+
+    const datepicker_after = $("#datepicker_after").datepicker({
+        uiLibrary: 'bootstrap4',
+        // footer: true,
+        locale: 'zh-cn',
+        format: 'yyyy-mm-dd',
+        weekStartDay: 0,
+        value: formatDate(after_date).split(" ")[0]
+    });
+
+    const datepicker_before = $("#datepicker_before").datepicker({
+        uiLibrary: 'bootstrap4',
+        // footer: true,
+        locale: 'zh-cn',
+        format: 'yyyy-mm-dd',
+        weekStartDay: 0,
+        value: formatDate(before_date).split(" ")[0]
+    });
 
 
-    load30dSummary();
+    loadDaysSummary();
+    loadCountrySummary();
     loadScanStaticProxiesRecordData();
     loadGroupStaticProxiesData();
     loadUploadStaticProxiesRecordData();
     loadStaticProxiesSummary();
+
+
+    function chooseDate() {
+        after_date = new Date(datepicker_after.value())
+        before_date = new Date(datepicker_before.value())
+        loadCountrySummary();
+    }
 
     function loadStaticProxiesSummary() {
         axios.get("/api/record/proxy/static/summary", {headers: {token: login_token}}).then( res => {
@@ -191,14 +262,15 @@
         })
     }
 
-    function load30dSummary() {
+    function loadDaysSummary() {
         let time_zone_offset = new Date().getTimezoneOffset().toString();
-        axios.get("/api/record/proxy/static/30d_summary?time_zone_offset=" + time_zone_offset, {
+        let days = document.getElementById("selectDays").value
+        axios.get("/api/record/proxy/static/days_summary?days=" + days + "&time_zone_offset=" + time_zone_offset, {
             headers: {token: login_token}
         }).then(res => {
             console.log(res);
             if(res.data.code === 0) {
-                draw30dEChart(res.data.data.labels, res.data.data.values)
+                drawDaysEChart(res.data.data.labels, res.data.data.values)
             } else {
                 console.log(res.data.msg);
             }
@@ -207,7 +279,29 @@
         })
     }
 
-    function draw30dEChart(labels, values) {
+    function loadCountrySummary() {
+        let after_ts = new Date(after_date.getFullYear(), after_date.getMonth(), after_date.getDate(), 0, 0, 0).getTime()
+        let before_ts = new Date(before_date.getFullYear(), before_date.getMonth(), before_date.getDate(), 24, 0, 0).getTime()
+        axios.get("/api/record/proxy/static/country_summary?after=" + parseInt(after_ts / 1000) + "&before=" + parseInt(before_ts / 1000), {
+            headers: {token: login_token}
+        }).then(res => {
+            console.log(res);
+            if(res.data.code === 0) {
+                let labels = [], values = [];
+                res.data.data.summary.forEach(item => {
+                    labels.push(item.country_code);
+                    values.push(item.num);
+                })
+                drawCountrySummaryEChart(labels, values);
+            } else {
+                console.log(res.data.msg);
+            }
+        }).catch( err => {
+            console.log(err);
+        })
+    }
+
+    function drawDaysEChart(labels, values) {
         console.log(values)
         let option = {
              tooltip: {
@@ -249,11 +343,59 @@
                  data: values.map(i => i === 0 ? 0 : i['sum']),
              }]
          }
-         echart30d.setOption(option)
+         echartDays.setOption(option)
          window.addEventListener("resize", () => {
-             echart30d.resize()
+             echartDays.resize()
          })
-         echart30d.resize();
+         echartDays.resize();
+    }
+
+
+    function drawCountrySummaryEChart(labels, values) {
+        console.log(values)
+        let option = {
+             tooltip: {
+                 trigger: 'axis',
+                 axisPointer: {
+                     type: 'cross',
+                     crossStyle: {
+                         color: '#BBB'
+                     }
+                 }
+             },
+             legend: {
+                 data: ['国家']
+             },
+             xAxis: [{
+                 type: 'category',
+                 data: labels,
+             }],
+             yAxis: [{
+                 type: "value",
+                 name: "数量",
+                 min: 0,
+                 axisLabel: {
+                     show: true,
+                     interval: 'auto',
+                     formatter: '{value}'
+                 },
+                 show: true
+             }],
+             series: [{
+                 name: '国家',
+                 type: 'bar',
+                 data: values,
+                 label: {
+                     show: true,
+                     position: 'top'
+                 },
+             }]
+         }
+         echartCountrySummary.setOption(option)
+         window.addEventListener("resize", () => {
+             echartCountrySummary.resize()
+         })
+         echartCountrySummary.resize();
     }
 
     function loadGroupStaticProxiesData() {

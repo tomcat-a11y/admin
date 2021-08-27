@@ -27,6 +27,7 @@ route_pattern = [
     ("/api/user", UserApiHandler),
 
     #content page
+    ("/summary", SummaryPageHandler),
     ("/clients/list", ClientsListPageHandler),
     ("/clients/usage", ClientsUsagePageHandler),
     ("/clients/analyse", ClientsAnalysePageHandler),

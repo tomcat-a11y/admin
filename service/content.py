@@ -12,6 +12,16 @@ from models.proxy import *
 from models.clients import get_clinet_proxies_usage
 
 
+class SummaryPageHandler(WebBaseHandler):
+    def get(self):
+        aid = self.check_login()
+        if aid:
+            self.render("content/base.html",
+                        page="content/summary.html",
+                        title="汇总",
+                        data={})
+
+
 class ClientsListPageHandler(WebBaseHandler):
     def get(self):
         aid = self.check_login()

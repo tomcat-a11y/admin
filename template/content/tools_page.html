@@ -13,7 +13,7 @@
             </div>
             <div class="card-body">
                 <div class="row mr-2 ml-2">
-                    <div class="col-6">
+                    <div class="col-md-6">
                         <div class="row mb-2">
                             <div class="col-1">
                                 <label for="inputUrl">Url:</label>
@@ -86,7 +86,7 @@
                             </div>
                         </div>
                     </div>
-                    <div class="col-6">
+                    <div class="col-md-6">
                         <div class="row">Result: &nbsp;&nbsp;&nbsp;<span id="showResultCode"></span></div>
                         <div class="row">
                             <textarea id="showResult" style="width: 100%; height: 120px;"></textarea>
@@ -112,31 +112,31 @@
             </div>
             <div class="card-body">
                 <div class="row mr-2 ml-2 mb-3">
-                    <div class="col-2">
+                    <div class="col-md-2 mb-2">
                         <input type="text" id="inputIP" style="width: 100%">
                     </div>
-                    <div class="col-2 text-right">选择输入的IP的格式：</div>
-                    <div class="col-8">
-                        <button type="button" style="width: 200px" onclick="transformIP(1)">整形IP</button>
-                        <button type="button" style="width: 200px" onclick="transformIP(2)">一般IP地址</button>
-                        <button type="button" style="width: 200px" onclick="transformIP(3)">16进制IP</button>
-                        <button type="button" style="width: 200px" onclick="transformIP(4)">数据库IP表ID</button>
+                    <div class="col-md-2 text-md-right">选择输入的IP的格式：</div>
+                    <div class="col-md-8">
+                        <button type="button" style="width: 200px; margin: 2px;" onclick="transformIP(1)">整形IP</button>
+                        <button type="button" style="width: 200px; margin: 2px;" onclick="transformIP(2)">一般IP地址</button>
+                        <button type="button" style="width: 200px; margin: 2px;" onclick="transformIP(3)">16进制IP</button>
+                        <button type="button" style="width: 200px; margin: 2px;" onclick="transformIP(4)">数据库IP表ID</button>
                     </div>
                 </div>
                 <div class="row mr-2 ml-2">
-                    <div class="col-3">
+                    <div class="col-md-3 mb-2">
                         <label for="inputStrIP">一般IP地址:</label>
                         <input type="text" id="inputStrIP">
                     </div>
-                    <div class="col-3">
+                    <div class="col-md-3 mb-2">
                         <label for="inputIntIP">整形IP地址:</label>
                         <input type="text" id="inputIntIP">
                     </div>
-                    <div class="col-3">
+                    <div class="col-md-3 mb-2">
                         <label for="inputHexIP">16进制IP地址:</label>
                         <input type="text" id="inputHexIP">
                     </div>
-                    <div class="col-3">
+                    <div class="col-md-3 mb-2">
                         <label for="inputDBIPID">数据库IP表ID:</label>
                         <input type="text" id="inputDBIPID">
                     </div>

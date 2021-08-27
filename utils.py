@@ -4,6 +4,8 @@
 # Copyright 2020
 
 # @author: JerryMoo
+from logging.handlers import RotatingFileHandler
+
 import string
 import random
 
@@ -45,7 +47,8 @@ class Loggers(object):
             logger = logging.getLogger(log_name)
             logger.setLevel(logging.INFO)
             if not logger.handlers:
-                fh = logging.FileHandler(log_path)
+                # fh = logging.FileHandler(log_path)
+                fh = RotatingFileHandler(log_path, maxBytes=5*1024*1024, backupCount=2, delay=False)
                 fh.setLevel(logging.INFO)
                 formatter = logging.Formatter('[%(asctime)s] - %(message)s')
                 fh.setFormatter(formatter)

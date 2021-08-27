@@ -112,7 +112,6 @@ def get_all_user_tokens(after_ts: int = None, before_ts: int = None, is_static: 
                         is_api: bool = None) -> list:
     before_ts = int(time.time()) if before_ts is None else int(before_ts)                   # 默认 当前时间
     after_ts = int(time.time() - 60 * 60 * 24 * 30) if after_ts is None else int(after_ts)  # 默认 30天前
-    print(is_static is None, int(is_static), is_traffic is None, not is_traffic, is_traffic, after_ts, before_ts)
     return db.mysql.query(f"""
         SELECT t_proxy_ips.id, email, t_user_tokens.created_on, t_user_tokens.modified_on, is_api, 
         t_user_tokens.username, t_user_tokens.passwd, url, t_proxy_ips.forward_port, t_user_tokens.is_static, life_time,
@@ -313,7 +312,6 @@ def get_all_sell_settings() -> list:
 def set_one_sell_setting_value(_type:str, key:str, value) -> bool:
     t = int(time.time())
     try:
-        print(t, key, value, _type)
         effect = db.mysql.execute_rowcount(f"""
             UPDATE t_sell_settings SET modified_on = %s,  {key} = %s 
             WHERE deleted_on = 0 AND `type` = %s
@@ -447,17 +445,36 @@ def get_static_proxies_summary() -> dict:
     return summary
 
 
-def get_30day_static_summary(time_zone_offset:int=0) -> dict:
-    day, today = 30,  (datetime.now(pytz.timezone('Etc/GMT+0')) - relativedelta(minutes=time_zone_offset)).date()   #date.today()
-    before_30day_dict = {date.isoformat(today + relativedelta(days=-i)): 0 for i in range(day + 1)}
+def get_days_static_summary(time_zone_offset:int=0, days:int=30) -> dict:
+    today = (datetime.now(pytz.timezone('Etc/GMT+0')) - relativedelta(minutes=time_zone_offset)).date()   #date.today()
+    before_days_dict = {date.isoformat(today + relativedelta(days=-i)): 0 for i in range(days + 1)}
     group = db.mysql.query("""
-        SELECT FROM_UNIXTIME(created_on - %s,'%%Y-%%m-%%d') AS date, COUNT(*) AS num, SUM(life_time) AS sum FROM t_user_tokens 
-        WHERE deleted_on = 0 AND t_user_tokens.is_static = 1 AND FROM_UNIXTIME(created_on - %s,'%%Y-%%m-%%d') >= DATE(%s) 
+        SELECT FROM_UNIXTIME(created_on - %s,'%%Y-%%m-%%d') AS date, 
+        COUNT(*) AS num, SUM(life_time) AS sum FROM t_user_tokens 
+        WHERE deleted_on = 0 AND t_user_tokens.is_static = 1 AND  la_id = 0
+        AND FROM_UNIXTIME(created_on - %s,'%%Y-%%m-%%d') >= DATE(%s) 
         GROUP BY FROM_UNIXTIME(created_on - %s,'%%Y-%%m-%%d');
-    """, time_zone_offset * 60, time_zone_offset * 60, date.isoformat(today + relativedelta(days=-day-1)), time_zone_offset * 60)
+    """, time_zone_offset * 60, time_zone_offset * 60, date.isoformat(today + relativedelta(days=-days-1)), time_zone_offset * 60)
     for g in group:
-        before_30day_dict[g['date']] = {'num': g['num'],'sum': int(g['sum'])}
-    return before_30day_dict
+        before_days_dict[g['date']] = {'num': g['num'],'sum': int(g['sum'])}
+    return before_days_dict
+
+
+def get_token_country_summary(after_ts: int = None, before_ts: int = None,
+                              is_static: bool = None, is_traffic: bool = None) -> list:
+    before_ts = int(time.time()) if before_ts is None else int(before_ts)  # 默认 当前时间
+    after_ts = int(time.time() - 60 * 60 * 24 * 30) if after_ts is None else int(after_ts)  # 默认 30天前
+    return db.mysql.query(f"""
+        SELECT t_geo_country.code AS country_code ,COUNT(1) AS num FROM t_user_tokens
+        LEFT JOIN t_proxy_ips ON t_proxy_ips.id = t_user_tokens.pi_id
+        LEFT JOIN t_geo_country ON t_proxy_ips.country_id = t_geo_country.id
+        WHERE t_user_tokens.deleted_on = 0 AND network != 'rdp'
+        AND (%s OR t_user_tokens.is_static = %s)  -- is static  
+        AND (%s OR ((%s AND la_id = 0) OR (%s AND la_id > 0)))  -- is traffic
+        AND t_user_tokens.created_on BETWEEN %s AND %s GROUP BY t_geo_country.code ORDER BY num DESC 
+    """, is_static is None, bool(is_static), is_traffic is None, not bool(is_traffic), bool(is_traffic),
+    after_ts, before_ts)
+
 
 ###### 静态代理相关 end ######
 

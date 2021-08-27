@@ -170,13 +170,26 @@ class StaticProxiesRecordApiHandler(WebBaseHandler):
             self.return_success({'recode': recode_data, 'total': len(recode_data)})
         elif _url == "summary":
             self.return_success({'total': get_static_proxies_total(), 'healthy': get_healthy_static_proxies_total()})
-        elif _url == "30d_summary":
+        elif _url == "days_summary" or _url == "30d_summary":
             try:
                 time_zone_offset = int(self.get_argument("time_zone_offset", '0'))
             except:
                 time_zone_offset = 0
-            summary = get_30day_static_summary(time_zone_offset)
+            days = self.get_argument('days', "")
+            days = int(days) if days.isdigit() else 30
+            summary = get_days_static_summary(time_zone_offset, days=days)
             self.return_success({'labels': list(summary.keys())[::-1], 'values': list(summary.values())[::-1]})
+        elif _url == "country_summary":
+            try:
+                after_ts = int(self.get_argument("after", None))
+            except:
+                after_ts = None
+            try:
+                before_ts = int(self.get_argument("before", None))
+            except:
+                before_ts = None
+            summary = get_token_country_summary(after_ts=after_ts, before_ts=before_ts, is_static=True, is_traffic=False)
+            self.return_success({'summary': summary})
         elif _url == "group":
             summary = get_static_proxies_summary()
             self.return_success({'total': len(summary), 'summary': summary})
@@ -206,8 +219,6 @@ class TrafficProxiesUsageApiHandler(WebBaseHandler):
                 time_zone_offset = int(self.get_argument("time_zone_offset", '0'))
             except:
                 time_zone_offset = 0
-            days = self.get_argument('days', "")
-            days = int(days) if days.isdigit() else 30
             traffic_summary = get_24h_traffic_summary(time_zone_offset, payway=payway)
             proxies_summary = get_24h_traffic_proxies_summary(time_zone_offset, is_static=is_static)
             self.return_success({
