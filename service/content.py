@@ -12,6 +12,10 @@ from models.proxy import *
 from models.clients import get_clinet_proxies_usage
 
 
+class IndexPageHandler(WebBaseHandler):
+    def get(self):
+        self.redirect("/summary")
+
 class SummaryPageHandler(WebBaseHandler):
     def get(self):
         aid = self.check_login()
