@@ -6,29 +6,66 @@
             <li class="breadcrumb-item active">汇总</li>
         </ol>
 
-        <div class="row">
-            <div class="col-xl-6 mb-5">
-                <div class="card">
+        <div class="row" style="height: 600px;">
+            <div class="col-xl-6 mb-5" style="height: 100%">
+                <div class="card" style="height: 100%">
                     <div class="card-header">
-                        <i class="fas fa-chart-bar"></i>
-                        N
+                        <i class="fas fa-chart-bar mr-1"></i>
+                        <strong>动态流量代理</strong> N天用量汇总
                     </div>
                     <div class="card-body">
+                        <div class="row mb-3 ml-2">
+                            <div class="col-md-8">
+                                <label for="selectDaysOfDynamicTraffic">汇总</label>
+                                <input id="selectDaysOfDynamicTraffic" type="number" value="7" style="width: 50px;">
+                                <label for="selectDaysOfDynamicTraffic">天的数据</label>
+                                <button class="btn btn-primary btn-sm ml-2" onclick="loadTrafficProxyDaysSummary(false);">提交</button>
+                            </div>
+                            <div class="col-md-4 text-md-right mt-2 mb-2 mt-md-0 mb-md-0">
+                                <label for="selectDynamicTrafficUnit">流量单位:</label>
+                                <select id="selectDynamicTrafficUnit" onchange="changeTrafficUnit(this, 'dynamic_traffic_data_unit_of_days', drawDynamicTrafficProxySummaryEChart)">
+                                    <option value="B">B</option>
+                                    <option value="KB">KB</option>
+                                    <option value="MB" selected>MB</option>
+                                    <option value="GB">GB</option>
+                                </select>
+                            </div>
 
+                        </div>
+                        <div id="echartDynamicTraffic" class="chart-div"></div>
                     </div>
                 </div>
             </div>
-            <div class="col-xl-6 mb-5">
-                <div class="card">
+            <div class="col-xl-6 mb-5" style="height: 100%">
+                <div class="card" style="height: 100%">
                     <div class="card-header">
-                        <i class="fas fa-chart-bar"></i>
-                        N
+                        <i class="fas fa-chart-bar mr-1"></i>
+                        <strong>静态流量代理</strong> N天用量汇总
                     </div>
                     <div class="card-body">
+                        <div class="row mb-3 ml-2">
+                            <div class="col-md-8">
+                                <label for="selectDaysOfStaticTraffic">汇总</label>
+                                <input id="selectDaysOfStaticTraffic" type="number" value="7" style="width: 50px;">
+                                <label for="selectDaysOfStaticTraffic">天的数据</label>
+                                <button class="btn btn-primary btn-sm ml-2" onclick="loadTrafficProxyDaysSummary(true);">提交</button>
+                            </div>
+                            <div class="col-md-4 text-md-right mt-2 mb-2 mt-md-0 mb-md-0">
+                                <label for="selectDynamicTrafficUnit">流量单位:</label>
+                                <select id="selectStaticTrafficUnit" onchange="changeTrafficUnit(this, 'static_traffic_data_unit_of_days', drawStaticTrafficProxySummaryEChart)">
+                                    <option value="B">B</option>
+                                    <option value="KB">KB</option>
+                                    <option value="MB" selected>MB</option>
+                                    <option value="GB">GB</option>
+                                </select>
+                            </div>
 
+                        </div>
+                        <div id="echartStaticTraffic" class="chart-div"></div>
                     </div>
                 </div>
             </div>
+
         </div>
 
 
@@ -39,9 +76,231 @@
 
     let login_token = getCookie("admin_login_token")    //在cookie中得到 login_token
 
+    var echartDynamicTraffic = echarts.init(document.getElementById("echartDynamicTraffic"));
+    var echartStaticTraffic = echarts.init(document.getElementById("echartStaticTraffic"));
+
+    let DynamicTrafficData = {'traffic': {'labels': [], 'values': []}, 'proxies':  {'labels': [], 'values': []}}
+    let StaticTrafficData = {'traffic': {'labels': [], 'values': []}, 'proxies':  {'labels': [], 'values': []}}
+
+    document.getElementById("selectDynamicTrafficUnit").value = (sessionStorage.getItem("dynamic_traffic_data_unit_of_days") ? sessionStorage.getItem("dynamic_traffic_data_unit_of_days") : "MB")
+    document.getElementById("selectStaticTrafficUnit").value = (sessionStorage.getItem("static_traffic_data_unit_of_days") ? sessionStorage.getItem("static_traffic_data_unit_of_days") : "MB")
+
+
+    loadTrafficProxyDaysSummary(false);
+    loadTrafficProxyDaysSummary(true);
+
+
+    function changeTrafficUnit(_this, session_key, callback) {
+        sessionStorage.setItem(session_key, _this.value);
+        if (callback) callback();
+    }
+
+    function loadTrafficProxyDaysSummary(is_static) {
+        let days = document.getElementById("selectDaysOf" + (is_static ? "Static" : "Dynamic") + "Traffic").value
+        let time_zone_offset = new Date().getTimezoneOffset().toString();
+        axios.get("/api/record/proxy/traffic/" + (is_static ? "static" : "dynamic") + "/days_summary?days=" + days + "&time_zone_offset=" + time_zone_offset, {
+            headers: {token: login_token}
+        }).then(res => {
+            console.log(res);
+            if(res.data.code === 0) {
+                let _data = {'traffic': {'labels': [], 'values': []}, 'proxies':  {'labels': [], 'values': []}}
+                _data['traffic']["labels"] = res.data.data.traffic.labels;
+                _data['traffic']["values"] = res.data.data.traffic.values;
+                _data['proxies']["labels"] = res.data.data.proxies.labels;
+                _data['proxies']["values"] = res.data.data.proxies.values;
+                if (is_static){
+                    StaticTrafficData = _data
+                    drawStaticTrafficProxySummaryEChart();
+                } else {
+                    DynamicTrafficData = _data
+                    drawDynamicTrafficProxySummaryEChart();
+                }
+            } else {
+                console.log(res.data.msg);
+            }
+        }).catch( err => {
+            console.log(err);
+        })
+    }
+
+    function drawDynamicTrafficProxySummaryEChart() {
+        console.log(DynamicTrafficData)
+         let unit = sessionStorage.getItem("dynamic_traffic_data_unit_of_days")
+         if (unit === null) {
+             unit = "MB"
+             sessionStorage.setItem("dynamic_traffic_data_unit_of_days", unit)
+         } else {
+             unit = unit.toUpperCase()
+         }
+         var _rate = 1024 * 1024;    // mb
+         var _round = 4
+         switch (unit) {
+             case "B":
+                 _rate = 1; _round = 0; break;
+             case "KB":
+                 _rate = 1024; _round = 2; break;
+             case "GB":
+                 _rate = 1024 * 1024 * 1024; _round = 6; break;
+         }
+         let option = {
+             tooltip: {
+                 trigger: 'axis',
+                 axisPointer: {
+                     type: 'cross',
+                     crossStyle: {
+                         color: '#BBB'
+                     }
+                 }
+             },
+             legend: {
+                 data: ['流量(' + unit + ")", '代理数量']
+             },
+             xAxis: [{
+                 type: 'category',
+                 data: DynamicTrafficData['traffic']['labels']
+             }],
+             yAxis: [{
+                 type: "value",
+                 name: "Traffic",
+                 min: 0,
+                 axisLabel: {
+                     show: true,
+                     interval: 'auto',
+                     formatter: '{value}' + unit
+                 },
+                 show: true
+             }, {
+                 type: "value",
+                 name: "Proxies",
+                 min: 0,
+                 splitLine: {
+                     show: false
+                 },
+                 axisLabel: {
+                     show: true,
+                     interval: 'auto',
+                     formatter: '{value}'
+                 },
+                 show: true
+             }],
+             series: [{
+                 name: '流量(' + unit + ")",
+                 smooth: true,
+                 type: 'line',
+                 data: DynamicTrafficData['traffic']['values'].map(res => (res / _rate).toFixed(_round)),
+             },{
+                 name: '代理数量',
+                 type: 'bar',
+                 yAxisIndex: 1,
+                 data: DynamicTrafficData['proxies']['values'],
+             }]
+         }
+         echartDynamicTraffic.setOption(option)
+         window.addEventListener("resize", () => {
+             echartDynamicTraffic.resize()
+         })
+         echartDynamicTraffic.resize();
+    }
+
+    function drawStaticTrafficProxySummaryEChart() {
+        console.log(StaticTrafficData)
+         let unit = sessionStorage.getItem("static_traffic_data_unit_of_days")
+         if (unit === null) {
+             unit = "MB"
+             sessionStorage.setItem("static_traffic_data_unit_of_days", unit)
+         } else {
+             unit = unit.toUpperCase()
+         }
+         var _rate = 1024 * 1024;    // mb
+         var _round = 4
+         switch (unit) {
+             case "B":
+                 _rate = 1; _round = 0; break;
+             case "KB":
+                 _rate = 1024; _round = 2; break;
+             case "GB":
+                 _rate = 1024 * 1024 * 1024; _round = 6; break;
+         }
+         let option = {
+             tooltip: {
+                 trigger: 'axis',
+                 axisPointer: {
+                     type: 'cross',
+                     crossStyle: {
+                         color: '#BBB'
+                     }
+                 }
+             },
+             legend: {
+                 data: ['流量(' + unit + ")", '代理数量']
+             },
+             xAxis: [{
+                 type: 'category',
+                 data: StaticTrafficData['traffic']['labels']
+             }],
+             yAxis: [{
+                 type: "value",
+                 name: "Traffic",
+                 min: 0,
+                 axisLabel: {
+                     show: true,
+                     interval: 'auto',
+                     formatter: '{value}' + unit
+                 },
+                 show: true
+             }, {
+                 type: "value",
+                 name: "Proxies",
+                 min: 0,
+                 splitLine: {
+                     show: false
+                 },
+                 axisLabel: {
+                     show: true,
+                     interval: 'auto',
+                     formatter: '{value}'
+                 },
+                 show: true
+             }],
+             series: [{
+                 name: '流量(' + unit + ")",
+                 smooth: true,
+                 type: 'line',
+                 data: StaticTrafficData['traffic']['values'].map(res => (res / _rate).toFixed(_round)),
+             },{
+                 name: '代理数量',
+                 type: 'bar',
+                 yAxisIndex: 1,
+                 data: StaticTrafficData['proxies']['values'],
+             }]
+         }
+         echartStaticTraffic.setOption(option)
+         window.addEventListener("resize", () => {
+             echartStaticTraffic.resize()
+         })
+         echartStaticTraffic.resize();
+    }
+
 </script>
 
 <style>
+    .chart-div {
+        /*padding-top: 20px;*/
+        /*margin-left: -20px;*/
+        width: 100%;
+        height: 100%;
+        transform: scale(1);
+    }
 
+
+    .proxies-num {
+        margin: 0 5px;
+    }
+
+    .proxies-num span{
+        font-weight: bolder;
+        color: orange;
+        margin: 0 1px;
+    }
 
 </style>

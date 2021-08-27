@@ -4,6 +4,10 @@
 # Copyright 2020
 
 # @author: JerryMoo
+import json
+
+from functools import wraps
+
 from logging.handlers import RotatingFileHandler
 
 import string
@@ -12,6 +16,8 @@ import random
 import yaml
 import os.path
 import logging
+
+import db
 
 
 class YamlLoader(yaml.Loader):
@@ -97,3 +103,28 @@ def randomString(length: int, number: bool = True, uppercase: bool = True, lower
         return ''.join(random.choice(scope) for _ in range(length))
     else:
         raise ValueError("number / uppercase / lowercase not all False")
+
+def cache(timeout:int):
+    """
+    缓存装饰器
+    :param timeout: 缓存到期时间
+    :return:
+    """
+    def inner(func):
+        @wraps(func)
+        def wrapper(*args, **kwargs):
+            key = ("func_" + func.__name__.upper()                                                          # 函数名
+                   + (("_" + "_".join([str(arg) for arg in args])) if args else "")                         # 参数
+                   + (("_" + "_".join(f"{str(k).upper()}_{str(v)}" for k, v in kwargs.items())) if kwargs else "")) # 指定参数
+            value = db.redis.get(key)
+            if value:
+                # print(f"use cache {key}")
+                if isinstance(value, bytes):
+                    value = value.decode("utf-8")
+                return json.loads(value)
+            res = func(*args, **kwargs)
+            # print(f"no cache, set cache {key}")
+            db.redis.setex(key, timeout, json.dumps(res))
+            return res
+        return wrapper
+    return inner

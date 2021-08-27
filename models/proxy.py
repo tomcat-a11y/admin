@@ -9,7 +9,7 @@ import traceback
 import constants
 import db
 from copy import deepcopy
-from utils import loggers
+from utils import loggers, cache
 
 log = loggers.use("service_proxy.log", os.path.join(constants.BASE_DIR, "log/service_proxy.log"))
 
@@ -494,7 +494,7 @@ def get_24h_traffic_summary(time_zone_offset:int=0, payway:str="buy_1g_traffic")
         before_24h_dict[g['date_h']] = int(g['num'])
     return before_24h_dict
 
-
+@cache(160)
 def get_days_traffic_summary(time_zone_offset:int=0, payway:str= "buy_1g_traffic", days:int=30) -> dict:
     today = (datetime.now(pytz.timezone('Etc/GMT+0')) - relativedelta(minutes=time_zone_offset)).date()   #date.today()
     before_days_dict = {date.isoformat(today + relativedelta(days=-i)): 0 for i in range(days + 1)}

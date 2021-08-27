@@ -231,7 +231,7 @@ class TrafficProxiesUsageApiHandler(WebBaseHandler):
                     'values': list(proxies_summary.values())[::-1]
                 }
             })
-        elif _url2 == "30d_summary":
+        elif _url2 == "days_summary" or _url2 == "30d_summary":
             try:
                 time_zone_offset = int(self.get_argument("time_zone_offset", '0'))
             except:
