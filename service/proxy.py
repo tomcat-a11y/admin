@@ -125,12 +125,14 @@ class Refund911ProxySummaryApiHandler(WebBaseHandler):
                     time_zone_offset = 0
                 normal_data, refund_data = get_24h_911_proxy_error_summary(time_zone_offset)
                 self.return_success({'normal': normal_data, 'refund': refund_data})
-            elif _url == "30d":
+            elif _url == "days" or _url == "30d":
                 try:
                     time_zone_offset = int(self.get_argument("time_zone_offset", '0'))
                 except:
                     time_zone_offset = 0
-                normal_data, refund_data = get_30d_911_proxy_error_summary(time_zone_offset)
+                days = self.get_argument('days', "")
+                days = int(days) if days.isdigit() else 30
+                normal_data, refund_data = get_days_911_proxy_error_summary(time_zone_offset, days=days)
                 self.return_success({'normal': normal_data, 'refund': refund_data})
             elif _url == "country":
                 normal_data, refund_data = get_911_proxy_error_by_country()

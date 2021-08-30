@@ -362,22 +362,23 @@ def get_24h_911_proxy_error_summary(time_zone_offset:int=0):
     return before_24h_dict, before_24h_refund_dict
 
 
-def get_30d_911_proxy_error_summary(time_zone_offset:int=0):
-    day, today = 30, (datetime.now(pytz.timezone('Etc/GMT+0')) - relativedelta(minutes=time_zone_offset)).date()  # date.today()
-    before_30day_dict = {date.isoformat(today + relativedelta(days=-i)): 0 for i in range(day + 1)}
-    before_30day_refund_dict = deepcopy(before_30day_dict)
+@cache(120)
+def get_days_911_proxy_error_summary(time_zone_offset:int=0, days:int=30):
+    today = (datetime.now(pytz.timezone('Etc/GMT+0')) - relativedelta(minutes=time_zone_offset)).date()  # date.today()
+    before_days_dict = {date.isoformat(today + relativedelta(days=-i)): 0 for i in range(days + 1)}
+    before_days_refund_dict = deepcopy(before_days_dict)
     group = db.mysql.query("""
         SELECT FROM_UNIXTIME(created_on - %s,'%%Y-%%m-%%d') AS date_h, refund, COUNT(1) AS num FROM t_user_tokens 
         WHERE deleted_on = 0 AND t_user_tokens.is_static = 0 AND la_id = 0 AND network != 'rdp'
         AND FROM_UNIXTIME(created_on - %s,'%%Y-%%m-%%d') >= DATE(%s)
         GROUP BY FROM_UNIXTIME(created_on - %s,'%%Y-%%m-%%d'), refund;
-    """, time_zone_offset * 60, time_zone_offset * 60, date.isoformat(today + relativedelta(days=-day-1)), time_zone_offset * 60)
+    """, time_zone_offset * 60, time_zone_offset * 60, date.isoformat(today + relativedelta(days=-days-1)), time_zone_offset * 60)
     for g in group:
         if g['refund']:
-            before_30day_refund_dict[g['date_h']] = g['num']
+            before_days_refund_dict[g['date_h']] = g['num']
         else:
-            before_30day_dict[g['date_h']] = g['num']
-    return before_30day_dict, before_30day_refund_dict
+            before_days_dict[g['date_h']] = g['num']
+    return before_days_dict, before_days_refund_dict
 
 
 def get_911_proxy_error_by_country():

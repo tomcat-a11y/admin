@@ -25,7 +25,24 @@
                 <div class="card mb-4">
                     <div class="card-header">
                         <i class="fas fa-chart-bar mr-1"></i>
-                        30天动态IP申请数据
+                        N天动态IP申请数据
+                    </div>
+                    <div class="row mb-3 ml-2 mt-2">
+                        <div class="col-md-8">
+                            <label for="selectDaysOfDynamicIP">汇总</label>
+                            <input id="selectDaysOfDynamicIP" type="number" value="7" style="width: 50px;">
+                            <label for="selectDaysOfDynamicIP">天的数据</label>
+                            <button class="btn btn-primary btn-sm ml-2" onclick="loadDaysData()">提交</button>
+                        </div>
+                        <div class="col-md-4 text-md-right mt-2 mb-2 mt-md-0 mb-md-0">
+<!--                                <label for="selectDynamicTrafficUnit">流量单位:</label>-->
+<!--                                <select id="selectStaticIPUnit" onchange="">-->
+<!--                                    <option value="B">B</option>-->
+<!--                                    <option value="KB">KB</option>-->
+<!--                                    <option value="MB" selected>MB</option>-->
+<!--                                    <option value="GB">GB</option>-->
+<!--                                </select>-->
+                        </div>
                     </div>
                     <div class="card-body">
                         <div id="echart30dData" class="chart-div"></div>
@@ -124,7 +141,7 @@
     }
 
     load24hData();
-    load30dData();
+    loadDaysData();
     loadCountryData();
     loadUnhealthyTimeData();
 
@@ -173,9 +190,10 @@
         })
     }
 
-    function load30dData() {
+    function loadDaysData() {
         let time_zone_offset = new Date().getTimezoneOffset().toString();
-        axios.get("/api/911/summary/30d?time_zone_offset=" + time_zone_offset, {
+        let days = document.getElementById("selectDaysOfDynamicIP").value
+        axios.get("/api/911/summary/days?days=" + days + "&time_zone_offset=" + time_zone_offset, {
             headers: {token: login_token}
         }).then(res => {
             console.log(res);
@@ -187,7 +205,7 @@
                     normal_values.push(res in normal ? normal[res] : 0)
                     refund_values.push(res in refund ? refund[res] : 0)
                 })
-                draw30dData(labels.reverse(), normal_values.reverse(), refund_values.reverse())
+                drawDaysData(labels.reverse(), normal_values.reverse(), refund_values.reverse())
             } else {
                 console.log(res.data.msg);
             }
@@ -313,7 +331,7 @@
         echart24hData.resize();
     }
 
-    function draw30dData(labels, normal_values, refund_values) {
+    function drawDaysData(labels, normal_values, refund_values) {
         let sum_values = new Array(labels.length), rate_values = new Array(labels.length);
         for (let i = 0; i < labels.length; i++) {
             sum_values[i] = normal_values[i] + refund_values[i];

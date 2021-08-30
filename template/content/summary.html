@@ -6,8 +6,8 @@
             <li class="breadcrumb-item active">汇总</li>
         </ol>
 
-        <div class="row" style="height: 600px;">
-            <div class="col-xl-6 mb-5" style="height: 100%">
+        <div class="row" >
+            <div class="col-xl-6 mb-4" style="height: 600px;">
                 <div class="card" style="height: 100%">
                     <div class="card-header">
                         <i class="fas fa-chart-bar mr-1"></i>
@@ -36,7 +36,8 @@
                     </div>
                 </div>
             </div>
-            <div class="col-xl-6 mb-5" style="height: 100%">
+
+            <div class="col-xl-6 mb-4" style="height: 600px;">
                 <div class="card" style="height: 100%">
                     <div class="card-header">
                         <i class="fas fa-chart-bar mr-1"></i>
@@ -65,9 +66,69 @@
                     </div>
                 </div>
             </div>
-
         </div>
 
+        <div class="row">
+            <div class="col-xl-6 mb-4" style="height: 600px;">
+                <div class="card" style="height: 100%">
+                    <div class="card-header">
+                        <i class="fas fa-chart-bar mr-1"></i>
+                        <strong>动态IP代理</strong> N天用量汇总
+                    </div>
+                    <div class="card-body">
+                        <div class="row mb-3 ml-2">
+                            <div class="col-md-8">
+                                <label for="selectDaysOfDynamicIP">汇总</label>
+                                <input id="selectDaysOfDynamicIP" type="number" value="7" style="width: 50px;">
+                                <label for="selectDaysOfDynamicIP">天的数据</label>
+                                <button class="btn btn-primary btn-sm ml-2" onclick="loadDynamicIPDaysData()">提交</button>
+                            </div>
+<!--                            <div class="col-md-4 text-md-right mt-2 mb-2 mt-md-0 mb-md-0">-->
+<!--                                <label for="selectDynamicIPUnit">流量单位:</label>-->
+<!--                                <select id="selectDynamicIPUnit" onchange="">-->
+<!--                                    <option value="B">B</option>-->
+<!--                                    <option value="KB">KB</option>-->
+<!--                                    <option value="MB" selected>MB</option>-->
+<!--                                    <option value="GB">GB</option>-->
+<!--                                </select>-->
+<!--                            </div>-->
+
+                        </div>
+                        <div id="echartDynamicIP" class="chart-div"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-xl-6 mb-4" style="height: 600px;">
+                <div class="card" style="height: 100%">
+                    <div class="card-header">
+                        <i class="fas fa-chart-bar mr-1"></i>
+                        <strong>静态IP代理</strong> N天用量汇总
+                    </div>
+                    <div class="card-body">
+                        <div class="row mb-3 ml-2">
+                            <div class="col-md-8">
+                                <label for="selectDaysOfStaticIP">汇总</label>
+                                <input id="selectDaysOfStaticIP" type="number" value="7" style="width: 50px;">
+                                <label for="selectDaysOfStaticIP">天的数据</label>
+                                <button class="btn btn-primary btn-sm ml-2" onclick="loadStaticIPDaysSummary()">提交</button>
+                            </div>
+                            <div class="col-md-4 text-md-right mt-2 mb-2 mt-md-0 mb-md-0">
+<!--                                <label for="selectDynamicTrafficUnit">流量单位:</label>-->
+<!--                                <select id="selectStaticIPUnit" onchange="">-->
+<!--                                    <option value="B">B</option>-->
+<!--                                    <option value="KB">KB</option>-->
+<!--                                    <option value="MB" selected>MB</option>-->
+<!--                                    <option value="GB">GB</option>-->
+<!--                                </select>-->
+                            </div>
+
+                        </div>
+                        <div id="echartStaticIP" class="chart-div"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
 
     </div>
 </main>
@@ -79,6 +140,9 @@
     var echartDynamicTraffic = echarts.init(document.getElementById("echartDynamicTraffic"));
     var echartStaticTraffic = echarts.init(document.getElementById("echartStaticTraffic"));
 
+    var echartDynamicIP = echarts.init(document.getElementById("echartDynamicIP"));
+    var echartStaticIP = echarts.init(document.getElementById("echartStaticIP"));
+
     let DynamicTrafficData = {'traffic': {'labels': [], 'values': []}, 'proxies':  {'labels': [], 'values': []}}
     let StaticTrafficData = {'traffic': {'labels': [], 'values': []}, 'proxies':  {'labels': [], 'values': []}}
 
@@ -88,6 +152,8 @@
 
     loadTrafficProxyDaysSummary(false);
     loadTrafficProxyDaysSummary(true);
+    loadDynamicIPDaysData();
+    loadStaticIPDaysSummary();
 
 
     function changeTrafficUnit(_this, session_key, callback) {
@@ -122,6 +188,50 @@
             console.log(err);
         })
     }
+
+
+    function loadDynamicIPDaysData() {
+        let time_zone_offset = new Date().getTimezoneOffset().toString();
+        let days = document.getElementById("selectDaysOfDynamicIP").value
+        axios.get("/api/911/summary/days?days=" + days + "&time_zone_offset=" + time_zone_offset, {
+            headers: {token: login_token}
+        }).then(res => {
+            console.log(res);
+            if(res.data.code === 0) {
+                const normal = res.data.data.normal, refund = res.data.data.refund;
+                let labels = [], normal_values = [], refund_values = [];
+                Object.keys(normal).forEach(res => {
+                    labels.push(res.split(" ")[0]);
+                    normal_values.push(res in normal ? normal[res] : 0)
+                    refund_values.push(res in refund ? refund[res] : 0)
+                })
+                drawDynamicIPSummaryEchart(labels.reverse(), normal_values.reverse(), refund_values.reverse())
+            } else {
+                console.log(res.data.msg);
+            }
+        }).catch( err => {
+            console.log(err);
+        })
+    }
+
+
+    function loadStaticIPDaysSummary() {
+        let time_zone_offset = new Date().getTimezoneOffset().toString();
+        let days = document.getElementById("selectDaysOfStaticIP").value
+        axios.get("/api/record/proxy/static/days_summary?days=" + days + "&time_zone_offset=" + time_zone_offset, {
+            headers: {token: login_token}
+        }).then(res => {
+            console.log(res);
+            if(res.data.code === 0) {
+                drawStaticIPDaysEChart(res.data.data.labels, res.data.data.values)
+            } else {
+                console.log(res.data.msg);
+            }
+        }).catch( err => {
+            console.log(err);
+        })
+    }
+
 
     function drawDynamicTrafficProxySummaryEChart() {
         console.log(DynamicTrafficData)
@@ -279,6 +389,154 @@
              echartStaticTraffic.resize()
          })
          echartStaticTraffic.resize();
+    }
+
+    function drawDynamicIPSummaryEchart(labels, normal_values, refund_values) {
+        let sum_values = new Array(labels.length), rate_values = new Array(labels.length);
+        for (let i = 0; i < labels.length; i++) {
+            sum_values[i] = normal_values[i] + refund_values[i];
+            rate_values[i] = sum_values[i] === 0 ? 0 : (refund_values[i] / sum_values[i] * 100).toFixed(2);
+        }
+        let option = {
+            tooltip: {
+                trigger: 'axis',
+                axisPointer: {
+                    type: 'cross',
+                    crossStyle: {
+                        color: '#BBB'
+                    }
+                }
+            },
+            legend: {
+                data: ['总量', '正常', '退款', '退款率(%)']
+            },
+            xAxis: [{
+                type: 'category',
+                data: labels
+            }],
+            yAxis: [{
+                type: "value",
+                name: "代理数量",
+                min: 0,
+                axisLabel: {
+                    show: true,
+                    interval: 'auto',
+                    formatter: '{value}'
+                },
+                show: true
+            }, {
+                type: "value",
+                name: "退款率",
+                min: 0,
+                splitLine: {
+                    show: false
+                },
+                axisLabel: {
+                    show: true,
+                    interval: 'auto',
+                    formatter: '{value}%'
+                },
+                show: true
+            }],
+            series: [{
+                name: '总量',
+                type: 'bar',
+                barWidth: 3,
+                itemStyle: {
+                    normal: {color: '#73c0de'}
+                },
+                data: sum_values
+            }, {
+                name: "退款",
+                type: "bar",
+                stack: "总量",
+                // barWidth: 10,
+                itemStyle: {
+                    normal: {color: '#fac858'}
+                },
+                emphasis: {
+                    focus: 'series'
+                },
+                data: refund_values
+
+            }, {
+                name: "正常",
+                type: "bar",
+                stack: "总量",
+                // barWidth: 10,
+                itemStyle: {
+                    normal: {color: '#91cc75'}
+                },
+                emphasis: {
+                    focus: 'series'
+                },
+                data: normal_values
+            }, {
+                name: '退款率(%)',
+                smooth: true,
+                type: 'line',
+                yAxisIndex: 1,
+                itemStyle: {
+                    normal: {color: '#ee6666'}
+                },
+                data: rate_values,
+            }]
+        }
+        echartDynamicIP.setOption(option)
+        window.addEventListener("resize", () => {
+            echartDynamicIP.resize()
+        })
+        echartDynamicIP.resize();
+    }
+
+
+    function drawStaticIPDaysEChart(labels, values) {
+        console.log(values)
+        let option = {
+             tooltip: {
+                 trigger: 'axis',
+                 axisPointer: {
+                     type: 'cross',
+                     crossStyle: {
+                         color: '#BBB'
+                     }
+                 }
+             },
+             legend: {
+                 data: ['代理个数', '代理天数']
+             },
+             xAxis: [{
+                 type: 'category',
+                 data: labels,
+             }],
+             yAxis: [{
+                 type: "value",
+                 name: "数量、天数",
+                 min: 0,
+                 axisLabel: {
+                     show: true,
+                     interval: 'auto',
+                     formatter: '{value}'
+                 },
+                 show: true
+             }],
+             series: [{
+                 name: '代理个数',
+                 type: 'bar',
+                 data: values.map(i => i === 0 ? 0 : i['num']),
+             },{
+                 name: '代理天数',
+                 type: 'bar',
+                 // smooth: true,
+                 // yAxisIndex: 1,
+                 data: values.map(i => i === 0 ? 0 : i['sum']),
+             }]
+         }
+         echartStaticIP.setOption(option)
+         window.addEventListener("resize", () => {
+             echartStaticIP.resize()
+         })
+         echartStaticIP.resize();
     }
 
 </script>
