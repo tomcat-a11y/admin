@@ -210,6 +210,7 @@ def get_machine_using_forward_port(machine_id: int) -> list:
     return [using_port_dict['forward_port'] for using_port_dict in using_port_dicts]
 
 
+@cache(120)
 def get_24h_summary(time_zone_offset:int=0) -> dict:
     hour, now = 24, datetime.now(pytz.timezone('Etc/GMT+0')) - relativedelta(minutes=time_zone_offset)
     before_24h_dict = {(now + relativedelta(hours=-i)).strftime('%Y-%m-%d %H'): 0 for i in range(hour + 1)}
@@ -224,6 +225,7 @@ def get_24h_summary(time_zone_offset:int=0) -> dict:
     return before_24h_dict
 
 
+@cache(120)
 def get_30day_summary(time_zone_offset:int=0) -> dict:
     day, today = 30,  (datetime.now(pytz.timezone('Etc/GMT+0')) - relativedelta(minutes=time_zone_offset)).date()   #date.today()
     before_30day_dict = {date.isoformat(today + relativedelta(days=-i)): 0 for i in range(day + 1)}
@@ -238,6 +240,7 @@ def get_30day_summary(time_zone_offset:int=0) -> dict:
     return before_30day_dict
 
 
+@cache(120)
 def get_911_proxies_unhealthy_time_summary(after_ts:int=None, before_ts:int=None) -> dict:
     after_ts = after_ts or int(time.time()) - 30 * 24 * 60 * 60
     before_ts = before_ts or int(time.time())
@@ -344,6 +347,7 @@ def get_sell_setting(setting_type) -> dict:
     return setting
 
 
+@cache(120)
 def get_24h_911_proxy_error_summary(time_zone_offset:int=0):
     hour, now = 24, datetime.now(pytz.timezone('Etc/GMT+0')) - relativedelta(minutes=time_zone_offset)
     before_24h_dict = {(now + relativedelta(hours=-i)).strftime('%Y-%m-%d %H'): 0 for i in range(hour + 1)}
@@ -381,6 +385,7 @@ def get_days_911_proxy_error_summary(time_zone_offset:int=0, days:int=30):
     return before_days_dict, before_days_refund_dict
 
 
+@cache(120)
 def get_911_proxy_error_by_country():
     t = int(time.time()) - 60 * 60 * 24 * 7
     group = db.mysql.query("""
@@ -427,6 +432,7 @@ def get_healthy_static_proxies_total() -> int:
     """)['COUNT(1)']
 
 
+@cache(120)
 def get_static_proxies_summary() -> dict:
     data = db.mysql.query("""
         SELECT t_geo_country.code, health, COUNT(1) FROM t_proxy_ips 
@@ -446,6 +452,7 @@ def get_static_proxies_summary() -> dict:
     return summary
 
 
+@cache(120)
 def get_days_static_summary(time_zone_offset:int=0, days:int=30) -> dict:
     today = (datetime.now(pytz.timezone('Etc/GMT+0')) - relativedelta(minutes=time_zone_offset)).date()   #date.today()
     before_days_dict = {date.isoformat(today + relativedelta(days=-i)): 0 for i in range(days + 1)}
@@ -461,6 +468,7 @@ def get_days_static_summary(time_zone_offset:int=0, days:int=30) -> dict:
     return before_days_dict
 
 
+@cache(120)
 def get_token_country_summary(after_ts: int = None, before_ts: int = None,
                               is_static: bool = None, is_traffic: bool = None) -> list:
     before_ts = int(time.time()) if before_ts is None else int(before_ts)  # 默认 当前时间
@@ -481,6 +489,7 @@ def get_token_country_summary(after_ts: int = None, before_ts: int = None,
 
 ##### 流量代理相关 start #####
 
+@cache(120)
 def get_24h_traffic_summary(time_zone_offset:int=0, payway:str="buy_1g_traffic") -> dict:
     hour, now = 24, datetime.now(pytz.timezone('Etc/GMT+0')) - relativedelta(minutes=time_zone_offset)
     before_24h_dict = {(now + relativedelta(hours=-i)).strftime('%Y-%m-%d %H'): 0 for i in range(hour + 1)}
@@ -495,7 +504,8 @@ def get_24h_traffic_summary(time_zone_offset:int=0, payway:str="buy_1g_traffic")
         before_24h_dict[g['date_h']] = int(g['num'])
     return before_24h_dict
 
-@cache(160)
+
+@cache(120)
 def get_days_traffic_summary(time_zone_offset:int=0, payway:str= "buy_1g_traffic", days:int=30) -> dict:
     today = (datetime.now(pytz.timezone('Etc/GMT+0')) - relativedelta(minutes=time_zone_offset)).date()   #date.today()
     before_days_dict = {date.isoformat(today + relativedelta(days=-i)): 0 for i in range(days + 1)}
@@ -510,6 +520,8 @@ def get_days_traffic_summary(time_zone_offset:int=0, payway:str= "buy_1g_traffic
         before_days_dict[g['date']] = int(g['num'])
     return before_days_dict
 
+
+@cache(120)
 def get_24h_traffic_proxies_summary(time_zone_offset:int=0, is_static:bool=None) -> dict:
     hour, now = 24, datetime.now(pytz.timezone('Etc/GMT+0')) - relativedelta(minutes=time_zone_offset)
     before_24h_dict = {(now + relativedelta(hours=-i)).strftime('%Y-%m-%d %H'): 0 for i in range(hour + 1)}
@@ -525,6 +537,7 @@ def get_24h_traffic_proxies_summary(time_zone_offset:int=0, is_static:bool=None)
     return before_24h_dict
 
 
+@cache(120)
 def get_days_traffic_proxies_summary(time_zone_offset:int=0, is_static:bool=None, days:int=30) -> dict:
     today = (datetime.now(pytz.timezone('Etc/GMT+0')) - relativedelta(minutes=time_zone_offset)).date()   #date.today()
     before_days_dict = {date.isoformat(today + relativedelta(days=-i)): 0 for i in range(days + 1)}
@@ -540,15 +553,16 @@ def get_days_traffic_proxies_summary(time_zone_offset:int=0, is_static:bool=None
     return before_days_dict
 
 
+@cache(120)
 def get_proxies_only_country_num(time_zone_offset:int=0, is_static: bool=None, days:int=30):
     today = (datetime.now(pytz.timezone('Etc/GMT+0')) - relativedelta(minutes=time_zone_offset)).date()  # date.today()
     return db.mysql.get("""
-        SELECT SUM(traffic_usage) AS traffic, SUM(if(only_country, traffic_usage, 0)) AS only_country_traffic, 
+        SELECT CAST(SUM(traffic_usage) AS SIGNED) AS traffic, 
+        CAST(SUM(if(only_country, traffic_usage, 0)) AS SIGNED) AS only_country_traffic, 
         count(1) AS num, COUNT(if(only_country, 1, null)) AS only_country_num FROM t_user_tokens tut 
         LEFT JOIN t_luminati_accounts tla ON tut.la_id = tla.id 
         WHERE tut.deleted_on = 0 AND la_id > 0 AND (%s OR tut.is_static = %s)  -- AND is_api = 0
         AND FROM_UNIXTIME(tut.created_on - %s,'%%Y-%%m-%%d') >= DATE(%s)
     """, is_static is None, is_static, time_zone_offset * 60, date.isoformat(today + relativedelta(days=-days - 1)))
-
 
 ##### 流量代理相关 end ######
