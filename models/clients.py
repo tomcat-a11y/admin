@@ -119,7 +119,7 @@ def change_user_use_api(uid:int, apply:int=0, use:int=0) -> bool:
 
 
 def get_email_blacklists():
-    return db.mysql.query(""" SELECT * FROM t_email_blacklists WHERE deleted_on = 0""")
+    return db.mysql.query(""" SELECT * FROM t_email_blacklists WHERE deleted_on = 0 ORDER BY modified_on DESC """)
 
 
 def get_email_blacklist_by_email(email):
