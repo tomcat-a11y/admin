@@ -27,34 +27,6 @@
             </div>
         </div>
 
-        <div class="row">
-            <div class="col-12">
-                <div class="card mb-4">
-                    <div class="card-header">
-                        <i class="fas fa-chart-bar mr-1"></i>
-                        30天收入汇总
-                    </div>
-                    <div class="card-body">
-                        <div id="echart30d" class="chart-div"></div>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <div class="row">
-            <div class="col-12">
-                <div class="card mb-4">
-                    <div class="card-header">
-                        <i class="fas fa-chart-bar mr-1"></i>
-                        12月收入汇总
-                    </div>
-                    <div class="card-body">
-                        <div id="echart12m" class="chart-div"></div>
-                    </div>
-                </div>
-            </div>
-        </div>
-
         <div class="card mb-4">
             <div class="card-header">
                 <i class="fas fa-table mr-1"></i>
@@ -110,14 +82,10 @@
         }
     });
 
-    var echart30d = echarts.init(document.getElementById("echart30d"));
-    var echart12m = echarts.init(document.getElementById("echart12m"));
 
     loadChargeRecord();
     loadCurrency();
     loadAmount();
-    load30dSummary();
-    load12mSummary();
 
     function loadChargeRecord() {
         axios.get("/api/record/charge/all", {headers: {token: login_token}}).then(res => {
@@ -177,138 +145,6 @@
         })
     }
 
-
-    function load30dSummary() {
-        let time_zone_offset = new Date().getTimezoneOffset().toString();
-        axios.get("/api/record/charge/30d_currency_summary?time_zone_offset=" + time_zone_offset, {
-            headers: {token: login_token}
-        }).then(res => {
-            console.log(res);
-            if(res.data.code === 0) {
-                draw30dEChart(res.data.data.labels, res.data.data.values);
-            } else {
-                console.log(res.data.msg);
-            }
-        }).catch( err => {
-            console.log(err);
-        })
-    }
-
-    function load12mSummary() {
-        let time_zone_offset = new Date().getTimezoneOffset().toString();
-        axios.get("/api/record/charge/12m_currency_summary?time_zone_offset=" + time_zone_offset, {
-            headers: {token: login_token}
-        }).then(res => {
-            console.log(res);
-            if(res.data.code === 0) {
-                draw12mEChart(res.data.data.labels, res.data.data.values);
-            } else {
-                console.log(res.data.msg);
-            }
-        }).catch( err => {
-            console.log(err);
-        })
-    }
-
-    function draw30dEChart(labels, values) {
-        let option = {
-            tooltip: {
-                trigger: 'axis',
-                axisPointer: {
-                    type: 'cross',
-                    crossStyle: {
-                        color: '#BBB'
-                    }
-                },
-                formatter: function (args) {
-                    let result = [];
-                    result.push("<div>" + args[0].name + "</div>")
-                    result.push("<div><i style='display: inline-block;width: 10px;height: 10px;background:" + args[0].color +
-                    ";margin-right: 5px;border-radius: 50%;}'></i><span style='width:70px; display:inline-block;'>" +
-                    args[0].seriesName + "</span><span style='font-weight: bolder;'>$" + args[0].value + "</span></div>")
-                    return result.join("")
-                }
-            },
-            legend: {
-                data: ['充值金额']
-            },
-            xAxis: [{
-                type: 'category',
-                data: labels
-            }],
-            yAxis: [{
-                type: "value",
-                name: "金额",
-                min: 0,
-                axisLabel: {
-                    show: true,
-                    interval: 'auto',
-                    formatter: '${value}'
-                },
-                show: true
-            }],
-            series: [{
-                name: '充值金额',
-                type: 'bar',
-                data: values,
-            }]
-        }
-        echart30d.setOption(option)
-        window.addEventListener("resize", () => {
-            echart30d.resize()
-        })
-        echart30d.resize();
-    }
-
-    function draw12mEChart(labels, values) {
-        let option = {
-            tooltip: {
-                trigger: 'axis',
-                axisPointer: {
-                    type: 'cross',
-                    crossStyle: {
-                        color: '#BBB'
-                    }
-                },
-                formatter: function (args) {
-                    let result = [];
-                    result.push("<div>" + args[0].name + "</div>")
-                    result.push("<div><i style='display: inline-block;width: 10px;height: 10px;background:" + args[0].color +
-                    ";margin-right: 5px;border-radius: 50%;}'></i><span style='width:70px; display:inline-block;'>" +
-                    args[0].seriesName + "</span><span style='font-weight: bolder;'>$" + args[0].value + "</span></div>")
-                    return result.join("")
-                }
-            },
-            legend: {
-                data: ['充值金额']
-            },
-            xAxis: [{
-                type: 'category',
-                data: labels
-            }],
-            yAxis: [{
-                type: "value",
-                name: "金额",
-                min: 0,
-                axisLabel: {
-                    show: true,
-                    interval: 'auto',
-                    formatter: '${value}'
-                },
-                show: true
-            }],
-            series: [{
-                name: '充值金额',
-                type: 'bar',
-                data: values,
-            }]
-        }
-        echart12m.setOption(option)
-        window.addEventListener("resize", () => {
-            echart12m.resize()
-        })
-        echart12m.resize();
-    }
 
 </script>
 

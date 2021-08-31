@@ -1,0 +1,253 @@
+<main>
+    <div class="container-fluid">
+        <h1 class="mt-4">充值记录</h1>
+        <ol class="breadcrumb mb-4">
+            <li class="breadcrumb-item"><a href="/index">Proxy302</a></li>
+            <li class="breadcrumb-item active">充值记录</li>
+        </ol>
+
+        <div class="row">
+            <div class="col-lg-12">
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <i class="fa fa-calculator"></i>
+                        充值记录汇总
+                    </div>
+                    <div class="card-body">
+                        <div class="d-flex flex-wrap">
+                            <div class="mr-5 summary-text-key">总收入: <span id="currencyTotal" class="summary-text-value" ></span></div>
+<!--                             <div class="col-3 summary-text-key">总充值：<span id="amountTotal" class="summary-text-value" ></span></div>-->
+                             <div class="mr-5 summary-text-key">总充值: <span id="amountValue" class="summary-text-value"></span></div>
+                             <div class="mr-5 summary-text-key">赠送: <span id="amountExtraValue" class="summary-text-value"></span></div>
+                             <div class="mr-5 summary-text-key">内部充值: <span id="amountIsInner" class="summary-text-value"></span></div>
+                             <div class="mr-5 summary-text-key">非内部充值: <span id="amountNotInner" class="summary-text-value"></span></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-12">
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <i class="fas fa-chart-bar mr-1"></i>
+                        30天收入汇总
+                    </div>
+                    <div class="card-body">
+                        <div id="echart30d" class="chart-div"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-12">
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <i class="fas fa-chart-bar mr-1"></i>
+                        12月收入汇总
+                    </div>
+                    <div class="card-body">
+                        <div id="echart12m" class="chart-div"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</main>
+
+<script>
+    let login_token = getCookie("admin_login_token")   //在cookie中得到 login_token
+
+    var echart30d = echarts.init(document.getElementById("echart30d"));
+    var echart12m = echarts.init(document.getElementById("echart12m"));
+
+    loadCurrency();
+    loadAmount();
+    load30dSummary();
+    load12mSummary();
+
+
+    function loadCurrency() {
+        axios.get("/api/record/charge/currency", {headers: {token: login_token}}).then(res => {
+            if (res.data.code === 0) {
+                document.getElementById("currencyTotal").innerText = "$" + res.data.data.total;
+            } else {
+                console.log(err.data.msg)
+            }
+        }).catch(err => {
+            console.log(err)
+        })
+    }
+
+    function loadAmount() {
+        axios.get("/api/record/charge/amount", {headers: {token: login_token}}).then(res => {
+            if (res.data.code === 0) {
+                console.log(res)
+                // document.getElementById("amountTotal").innerText = (res.data.data.total / 100).toFixed(2) + "PTC";
+                document.getElementById("amountValue").innerText = (res.data.data.value / 1000).toFixed(3) + "PTC";
+                document.getElementById("amountExtraValue").innerText = (res.data.data.extra_value / 1000).toFixed(3) + "PTC";
+                document.getElementById("amountIsInner").innerText = (res.data.data.is_inner / 1000).toFixed(3) + "PTC";
+                document.getElementById("amountNotInner").innerText = (res.data.data.not_inner / 1000).toFixed(3) + "PTC";
+            } else {
+                console.log(err.data.msg)
+            }
+        }).catch(err => {
+            console.log(err)
+        })
+    }
+
+
+    function load30dSummary() {
+        let time_zone_offset = new Date().getTimezoneOffset().toString();
+        axios.get("/api/record/charge/30d_currency_summary?time_zone_offset=" + time_zone_offset, {
+            headers: {token: login_token}
+        }).then(res => {
+            console.log(res);
+            if(res.data.code === 0) {
+                draw30dEChart(res.data.data.labels, res.data.data.values);
+            } else {
+                console.log(res.data.msg);
+            }
+        }).catch( err => {
+            console.log(err);
+        })
+    }
+
+    function load12mSummary() {
+        let time_zone_offset = new Date().getTimezoneOffset().toString();
+        axios.get("/api/record/charge/12m_currency_summary?time_zone_offset=" + time_zone_offset, {
+            headers: {token: login_token}
+        }).then(res => {
+            console.log(res);
+            if(res.data.code === 0) {
+                draw12mEChart(res.data.data.labels, res.data.data.values);
+            } else {
+                console.log(res.data.msg);
+            }
+        }).catch( err => {
+            console.log(err);
+        })
+    }
+
+    function draw30dEChart(labels, values) {
+        let option = {
+            tooltip: {
+                trigger: 'axis',
+                axisPointer: {
+                    type: 'cross',
+                    crossStyle: {
+                        color: '#BBB'
+                    }
+                },
+                formatter: function (args) {
+                    let result = [];
+                    result.push("<div>" + args[0].name + "</div>")
+                    result.push("<div><i style='display: inline-block;width: 10px;height: 10px;background:" + args[0].color +
+                    ";margin-right: 5px;border-radius: 50%;}'></i><span style='width:70px; display:inline-block;'>" +
+                    args[0].seriesName + "</span><span style='font-weight: bolder;'>$" + args[0].value + "</span></div>")
+                    return result.join("")
+                }
+            },
+            legend: {
+                data: ['充值金额']
+            },
+            xAxis: [{
+                type: 'category',
+                data: labels
+            }],
+            yAxis: [{
+                type: "value",
+                name: "金额",
+                min: 0,
+                axisLabel: {
+                    show: true,
+                    interval: 'auto',
+                    formatter: '${value}'
+                },
+                show: true
+            }],
+            series: [{
+                name: '充值金额',
+                type: 'bar',
+                data: values,
+            }]
+        }
+        echart30d.setOption(option)
+        window.addEventListener("resize", () => {
+            echart30d.resize()
+        })
+        echart30d.resize();
+    }
+
+    function draw12mEChart(labels, values) {
+        let option = {
+            tooltip: {
+                trigger: 'axis',
+                axisPointer: {
+                    type: 'cross',
+                    crossStyle: {
+                        color: '#BBB'
+                    }
+                },
+                formatter: function (args) {
+                    let result = [];
+                    result.push("<div>" + args[0].name + "</div>")
+                    result.push("<div><i style='display: inline-block;width: 10px;height: 10px;background:" + args[0].color +
+                    ";margin-right: 5px;border-radius: 50%;}'></i><span style='width:70px; display:inline-block;'>" +
+                    args[0].seriesName + "</span><span style='font-weight: bolder;'>$" + args[0].value + "</span></div>")
+                    return result.join("")
+                }
+            },
+            legend: {
+                data: ['充值金额']
+            },
+            xAxis: [{
+                type: 'category',
+                data: labels
+            }],
+            yAxis: [{
+                type: "value",
+                name: "金额",
+                min: 0,
+                axisLabel: {
+                    show: true,
+                    interval: 'auto',
+                    formatter: '${value}'
+                },
+                show: true
+            }],
+            series: [{
+                name: '充值金额',
+                type: 'bar',
+                data: values,
+            }]
+        }
+        echart12m.setOption(option)
+        window.addEventListener("resize", () => {
+            echart12m.resize()
+        })
+        echart12m.resize();
+    }
+
+</script>
+
+<style>
+    .summary-text-key {
+        font-size: 16px;
+    }
+
+    .summary-text-value {
+        font-size: 26px;
+    }
+
+    .chart-div {
+        padding-top: 20px;
+        margin-left: -20px;
+        width: 100%;
+        height: 350px;
+        transform: scale(1.13);
+    }
+</style>

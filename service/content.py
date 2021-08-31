@@ -66,6 +66,16 @@ class ChargeRecordPageHandler(WebBaseHandler):
                         data={})
 
 
+class ChargeAnalysePageHandler(WebBaseHandler):
+    def get(self):
+        aid = self.check_login()
+        if aid:
+            self.render("content/base.html",
+                        page="content/charge_analyse.html",
+                        title="充值分析",
+                        data={})
+
+
 class DynamicProxiesUsagePageHandler(WebBaseHandler):
     def get(self):
         aid = self.check_login()
