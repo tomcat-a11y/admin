@@ -9,7 +9,7 @@ from models.machine import get_machine_by_id
 from protocols import WebBaseHandler
 from models.ip_order import *
 from models.proxy import *
-from models.clients import get_clinet_proxies_usage
+from models.clients import get_client_proxies_usage
 
 
 class IndexPageHandler(WebBaseHandler):
@@ -699,6 +699,6 @@ class ClientProxiesUsageDataApiHandler(WebBaseHandler):
             before_ts = int(self.get_argument("before", None))
         except:
             before_ts = None
-        res_data = get_clinet_proxies_usage(after_ts, before_ts)
+        res_data = get_client_proxies_usage(after_ts, before_ts)
         # print(res_data)
         self.return_success({"data": res_data})

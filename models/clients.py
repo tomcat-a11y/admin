@@ -119,11 +119,18 @@ def change_user_use_api(uid:int, apply:int=0, use:int=0) -> bool:
 
 
 def get_email_blacklists():
-    return db.mysql.query(""" SELECT * FROM t_email_blacklists WHERE deleted_on = 0 ORDER BY modified_on DESC """)
+    return db.mysql.query(""" 
+        SELECT id, modified_on, email FROM t_email_blacklists 
+        WHERE deleted_on = 0 ORDER BY modified_on DESC 
+    """)
 
 
 def get_email_blacklist_by_email(email):
     return db.mysql.get(""" SELECT * FROM t_email_blacklists WHERE deleted_on = 0 AND email = %s """, email)
+
+
+def get_email_blacklist_by_id(_id):
+    return db.mysql.get(""" SELECT * FROM t_email_blacklists WHERE deleted_on = 0 AND id = %s """, _id)
 
 
 def add_email_blacklist(email):
@@ -132,7 +139,7 @@ def add_email_blacklist(email):
         eb_obj = db.mysql.get(""" SELECT * FROM t_email_blacklists WHERE email = %s """, email)
         if eb_obj:
             effect = db.mysql.execute_rowcount(""" 
-                UPDATE t_email_blacklists SET modified_on = %s, deleted_on = 0 WHERE id = %s
+                UPDATE t_email_blacklists SET modified_on = %s, deleted_on = 0, note = '', en_note = '' WHERE id = %s
             """, t, eb_obj['id'])
         else:
             effect = db.mysql.execute_rowcount("""
@@ -154,6 +161,18 @@ def del_email_blacklist(id):
     except:
         traceback.print_exc()
         return False
+
+
+def change_email_blacklist_note(id, note="", en_note=""):
+    try:
+        effect = db.mysql.execute_rowcount("""
+            UPDATE t_email_blacklists SET note = %s, en_note = %s WHERE id = %s AND deleted_on = 0
+        """, note, en_note, id)
+        return effect > 0
+    except:
+        traceback.print_exc()
+        return False
+
 
 def get_24h_register_account() -> int:
     now = int(time.time())
@@ -235,6 +254,7 @@ def get_month_retention_rate_by_login(month:int=5, time_zone_offset:int=0) -> di
     res_df = res_df.append(sum_df).fillna(-1)[::-1]  # type: pd.DataFrame
     return res_df.to_dict("index")
 
+
 def get_client_subid_collect():
     now = int(time.time())
     before_7d = now - 86400 * 7
@@ -261,7 +281,8 @@ def get_client_ref_collect():
         WHERE tu.deleted_on = 0 GROUP BY ref ORDER BY collect DESC 
     """, before_7d, before_30d, before_60d)
 
-def get_clinet_proxies_usage(after_ts:int=None, before_ts:int=None) -> list:
+
+def get_client_proxies_usage(after_ts:int=None, before_ts:int=None) -> list:
     """  列名对应
         'c_0_0': "dynamic_ip_count",
         'c_0_1': "dynamic_traffic_count",

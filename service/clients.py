@@ -253,6 +253,20 @@ class BlacklistApiHandler(WebBaseHandler):
             self.return_error(constants.ERR_TOKEN_ERROR)
         if _url == "email":
             self.return_success({'emails': get_email_blacklists()})
+        elif _url == "email_detail":
+            try:
+                _id = int(self.get_argument("id", None))
+            except ValueError:
+                self.return_error(constants.ERR_ARGUMENT_TYPE, ":id")
+                return
+            except TypeError:
+                self.return_error(constants.ERR_ARGUMENT_MISSING, ":id")
+                return
+            blacklist = get_email_blacklist_by_id(_id)
+            if blacklist:
+                self.return_success(blacklist)
+            else:
+                self.return_error(constants.ERR_BLACKLIST_NOT_HAVING)
         else:
             self.send_error(404)
 
@@ -296,4 +310,27 @@ class BlacklistApiHandler(WebBaseHandler):
                 self.return_error(constants.ERR_BLACKLIST_HAVING)
         else:
             self.send_error(404)
+
+    def put(self, _url):
+        aid = self.check_header()
+        if not aid:
+            self.return_error(constants.ERR_TOKEN_ERROR)
+            return
+        if _url == "email_note":
+            try:
+                id = int(self.get_argument("id", None))
+            except ValueError:
+                self.return_error(constants.ERR_ARGUMENT_TYPE, ":id")
+                return
+            except TypeError:
+                self.return_error(constants.ERR_ARGUMENT_MISSING, ":id")
+                return
+            note, en_note = self.get_argument('note', ""), self.get_argument('en_note', "")
+            if change_email_blacklist_note(id, note, en_note):
+                self.return_success()
+            else:
+                self.return_error(constants.ERR_BLACKLIST_NOT_HAVING)
+        else:
+            self.send_error(404)
+
 
