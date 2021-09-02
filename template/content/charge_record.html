@@ -98,7 +98,9 @@
                 </table>
                 <div class="collapse mt-2" id="collapseChangeBalance">
                     <div class="card card-body">
-                        <div class="text-center font-weight-bold mt-2 mb-2">改变用户余额</div>
+                        <div class="row">
+                            <div class="col-12 mb-2" style="font-weight: bold; font-size: larger;">改变用户余额</div>
+                        </div>
                         <input type="number" id="originBalance" hidden disabled>
                         <div class="row">
                             <div class="col-2">选择类型：</div>
@@ -121,9 +123,9 @@
                             <div class="col-2">改变后余额：</div>
                             <div class="col-2" id="resultBalance"></div>
                         </div>
-                        <div class="text-right">
-                            <button type="button" class="btn btn-secondary"  data-toggle="collapse" data-target="#collapseChangeBalance" aria-expanded="false" aria-controls="collapseChangeBalance">关闭</button>
-                            <button type="button" class="btn btn-primary" id="chargeUid" onclick="chargeSubmit()">提交</button>
+                        <div class="mt-2 text-right">
+                            <button type="button" class="btn btn-secondary" style="width: 100px;" data-toggle="collapse" data-target="#collapseChangeBalance" aria-expanded="false" aria-controls="collapseChangeBalance">关闭</button>
+                            <button type="button" class="btn btn-primary" style="width: 100px;" id="chargeUid" onclick="chargeSubmit()">提交</button>
                         </div>
                     </div>
                 </div>
