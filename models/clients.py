@@ -38,12 +38,29 @@ def get_all_users(sort:str=None, after_ts: int = None, before_ts: int = None):
     after_ts, before_ts)
 
 
+def get_user_by_uid(uid:int):
+    return db.mysql.query("""
+        SELECT t_users.uid, t_users.name, t_users.email, t_users_info.balance FROM t_users 
+        LEFT JOIN t_users_info ON t_users.uid = t_users_info.uid 
+        WHERE t_users.uid = %s AND t_users.deleted_on = 0
+    """, uid)
+
+
 def get_user_currency_sum() -> list:
     return db.mysql.query("""
         SELECT uid, SUM(receive_currency) AS currency_sum, 
         SUM(CASE type WHEN '+' THEN amount ELSE -amount END) AS value_sum FROM t_ip_orders 
         WHERE deleted_on = 0 AND status = 1 AND valid = 1 AND is_inner = 0 AND currency_type != '' GROUP BY uid
     """)
+
+
+def get_user_currency_sum_by_uid(uid):
+    return db.mysql.get("""
+        SELECT uid, SUM(receive_currency) AS currency_sum, 
+        SUM(CASE type WHEN '+' THEN amount ELSE -amount END) AS value_sum FROM t_ip_orders 
+        WHERE deleted_on = 0 AND status = 1 AND valid = 1 AND is_inner = 0 
+        AND currency_type != '' AND uid = %s GROUP BY uid 
+    """, uid)
 
 
 def get_user_last_type_time(type:str) -> list:

@@ -34,6 +34,24 @@
                 充值记录
             </div>
             <div class="card-body">
+                <!-- 时间范围选择 -->
+                <div class="mb-3 mt-2 d-flex justify-content-center">
+                    <div class="text-center" style="width: 100px;">
+                        <label for="datepicker_after" class="align-text-bottom">时间范围: </label>
+                    </div>
+                    <div style="width: 200px;">
+                        <input id="datepicker_after" class="form-control-sm">
+                    </div>
+                    <div class="text-center" style="width: 50px;">
+                        <label for="datepicker_before"> 至 </label>
+                    </div>
+                    <div style="width: 200px;">
+                        <input id="datepicker_before" class="form-control-sm">
+                    </div>
+                    <div class="ml-3">
+                        <button type="button" class="btn btn-primary btn-sm" onclick="chooseDate()">提交</button>
+                    </div>
+                </div>
                 <div class="table-responsive">
                     <table class="table table-bordered" id="_dataTable" width="100%" cellspacing="0">
                         <thead>
@@ -60,6 +78,62 @@
     </div>
 </main>
 
+
+<!-- user detail modal -->
+<div class="modal fade" id="userDetailModal" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-xl">
+        <div class="modal-content">
+            <div class="modal-body">
+                <table class="table table-bordered" id="userDetailDataTable" width="100%">
+                    <thead>
+                    <tr>
+                        <th>用户邮箱 / 用户名</th>
+                        <th>充值金额($)</th>
+                        <th>充值总额(PTC)</th>
+                        <th>余额</th>
+                        <th width="400">操作</th>
+                    </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+                <div class="collapse mt-2" id="collapseChangeBalance">
+                    <div class="card card-body">
+                        <div class="text-center font-weight-bold mt-2 mb-2">改变用户余额</div>
+                        <input type="number" id="originBalance" hidden disabled>
+                        <div class="row">
+                            <div class="col-2">选择类型：</div>
+                            <div class="col-1">
+                                <input type="radio" name="chooseValue" id="chooseValueAdd" onchange="balanceOnChange()" checked>
+                                <label for="chooseValueAdd">充值</label>
+                            </div>
+                            <div class="col-2">
+                                <input type="radio" name="chooseValue" id="chooseValueSub" onchange="balanceOnChange()">
+                                <label for="chooseValueSub">减少</label>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-2"><label for="changeValue">输入金额：</label></div>
+                            <div class="col-2">
+                                <input type="number" step=0.125 id="changeValue" min=0.000 onchange="balanceOnChange()" onkeyup="value=value.replace(/^\D*(\d*(?:\.\d{0,3})?).*$/g, '$1')">
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-2">改变后余额：</div>
+                            <div class="col-2" id="resultBalance"></div>
+                        </div>
+                        <div class="text-right">
+                            <button type="button" class="btn btn-secondary"  data-toggle="collapse" data-target="#collapseChangeBalance" aria-expanded="false" aria-controls="collapseChangeBalance">关闭</button>
+                            <button type="button" class="btn btn-primary" id="chargeUid" onclick="chargeSubmit()">提交</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+
 <script>
     let login_token = getCookie("admin_login_token")   //在cookie中得到 login_token
     let data_table =  $('#_dataTable').DataTable({
@@ -84,18 +158,76 @@
     });
 
 
+    let user_detail_data_table =  $('#userDetailDataTable').DataTable({
+        "ordering": false,
+        "paging":false,
+        "bFilter": false,
+        "bLengthChange": false,
+        "language":{
+            "sProcessing": "处理中...",
+            "sLengthMenu": "显示 _MENU_ 项结果",
+            "sSearch": "搜索:",
+            "sInfo": "显示  第 _START_ 至 _END_ 项结果，共 _TOTAL_ 项",
+            "sInfoEmpty": "显示  第 0 至 0 项结果，共 0 项",
+            "sZeroRecords": "没有匹配结果",
+            "oPaginate": {
+                "sFirst": "首页",
+                "sPrevious": "上一页",
+                "sNext": "下一页",
+                "sLast": "末页"
+            },
+        }
+    });
+
+
+    var value = 0;
+    let before_date = new Date();
+    // let after_date = new Date(before_date.getFullYear(), before_date.getMonth() - 1, before_date.getDate());  // 默认显示1个月内
+    let after_date = new Date(before_date - 7 * 24 * 3600 * 1000);    // 默认显示7天内
+
+    console.log(before_date)
+    console.log(after_date)
+
+    const datepicker_after = $("#datepicker_after").datepicker({
+        uiLibrary: 'bootstrap4',
+        // footer: true,
+        locale: 'zh-cn',
+        format: 'yyyy-mm-dd',
+        weekStartDay: 0,
+        value: formatDate(after_date).split(" ")[0]
+    });
+
+    const datepicker_before = $("#datepicker_before").datepicker({
+        uiLibrary: 'bootstrap4',
+        // footer: true,
+        locale: 'zh-cn',
+        format: 'yyyy-mm-dd',
+        weekStartDay: 0,
+        value: formatDate(before_date).split(" ")[0]
+    });
+
     loadChargeRecord();
     loadCurrency();
     loadAmount();
 
+    function chooseDate() {
+        after_date = new Date(datepicker_after.value())
+        before_date = new Date(datepicker_before.value())
+        loadChargeRecord()
+    }
+
     function loadChargeRecord() {
-        axios.get("/api/record/charge/all", {headers: {token: login_token}}).then(res => {
+        let after_ts = new Date(after_date.getFullYear(), after_date.getMonth(), after_date.getDate(), 0, 0, 0).getTime()
+        let before_ts = new Date(before_date.getFullYear(), before_date.getMonth(), before_date.getDate(), 24, 0, 0).getTime()
+        axios.get("/api/record/charge/all?after=" + parseInt(after_ts / 1000) + "&before=" + parseInt(before_ts / 1000),
+            {headers: {token: login_token}}).then(res => {
             if (res.data.code === 0) {
                 data_table.clear();
                 let rows_data = res.data.data.ip_orders.map(item => {
+                    let email = "<button class='btn btn-link' style='padding: 0' onclick='showUserDetail(" + item.uid + ")'>" + item.email + "</button>"
                     return [
                         item.orderid,
-                        item.email,
+                        email,
                         formatDate(item.created_on * 1000),
                         item.currency,
                         item.currency_type,
@@ -147,6 +279,106 @@
     }
 
 
+    function showUserDetail(uid){
+        axios.get("/api/clients/uid?uid=" + uid,
+            {headers: {token: login_token}}).then(res => {
+            if (res.data.code === 0) {
+                console.log(res)
+                user_detail_data_table.clear();
+                let rows_data = res.data.data.clients.map(item => {
+                    let control_data = "<div>" +
+                        "<button type='button' class='control-btn' onclick='showChangeBalance(" + item.uid + ", " + item.balance  + ")'>改变余额</button>" +
+                        "<button type='button' onclick='oneClickInsertBlacklist(\"" + item.email +"\")' class='control-btn'>拉黑此用户</button>" +
+                        "<button type='button' onclick='oneClickInsertBlacklist(\"" + item.email.split("@")[item.email.split("@").length - 1] +"\")' class='control-btn'>拉黑此邮箱</button>" +
+                        "</div>"
+                    return [
+                        "<div>" + item.email + "<span class='ml-1'>(" + item.name + ")</span></div>",
+                        item.currency_sum,
+                        (item.value_sum / 1000).toFixed(3),
+                        (item.balance / 1000).toFixed(3),
+                        control_data
+                    ];
+                })
+                $("#collapseChangeBalance").collapse('hide');
+                user_detail_data_table.rows.add(rows_data).draw();
+            } else {
+                console.log(err.data.msg)
+                // alertMsg(document.getElementById('errorAlert'), 3000, res.data.msg)
+            }
+        }).catch(err => {
+            // alertMsg(document.getElementById('errorAlert'), 3000, err)
+            console.log(err)
+        })
+        $("#userDetailModal").modal('show');
+    }
+
+    function oneClickInsertBlacklist(email) {
+        let post_data = new URLSearchParams();
+        post_data.append('email', email)
+        axios.post("/api/blacklist/email", post_data, {
+            headers: {token: login_token},
+        }).then(res => {
+            console.log(res)
+            if (res.data.code === 0) {
+                showSucceedTip("添加成功")
+            } else {
+                showErrorTip(res.data.msg)
+            }
+        }).catch(err => {
+            console.log(err);
+            showErrorTip("网络连接失败")
+        })
+    }
+
+    function showChangeBalance(uid, originBalanceValue){
+        document.getElementById("originBalance").value = originBalanceValue;
+        document.getElementById("chargeUid").value = uid;
+        document.getElementById("changeValue").value = 0;
+        document.getElementById("chooseValueAdd").checked = true;
+        $("#collapseChangeBalance").collapse('show');
+    }
+
+    function balanceOnChange() {
+        let origin_val = document.getElementById("originBalance").value;
+        let charge_value = document.getElementById("changeValue").value;
+        if (document.getElementById("chooseValueSub").checked){
+            charge_value *= -1;
+        }
+       let result_value = (Number(origin_val) / 1000 + Number(charge_value)).toFixed(3)
+        document.getElementById("resultBalance").innerText = result_value > 0 ? result_value : 0;
+    }
+
+    function chargeSubmit() {
+        let uid = document.getElementById("chargeUid").value;
+        let charge_value = document.getElementById("changeValue").value * 1000;
+        if (charge_value < 1){
+            alert("输入金额有误")
+            return
+        }
+        if (document.getElementById("chooseValueSub").checked){
+            charge_value *= -1;
+        }
+        let post_data = new URLSearchParams();
+        post_data.append("uid", uid);
+        post_data.append("value", charge_value);
+        axios.post("/api/clients/charge", post_data, {
+            headers: {token: login_token},
+        }).then(res => {
+            // console.log(res)
+             if (res.data.code === 0){
+                 showSucceedTip("充值成功")
+                 showUserDetail(uid);
+            } else {
+                 showErrorTip(res.data.msg)
+            }
+        }).catch(err => {
+            console.log(err);
+            showErrorTip("网络连接失败")
+        })
+        $('#chargeBackdrop').modal('hide')
+    }
+
+
 </script>
 
 <style>
@@ -165,4 +397,21 @@
         height: 350px;
         transform: scale(1.13);
     }
+
+        .control-btn{
+        width: 120px;
+        margin: 3px 5px;
+        /*background-color: white;*/
+        /*border: 2px solid skyblue;*/
+        border-radius: 5px;
+    }
+
+    .bottom-control-btn {
+        margin: 0 3px;
+        width: 140px;
+        /*background-color: white;*/
+        /*border: 2px solid skyblue;*/
+        border-radius: 5px;
+    }
+
 </style>

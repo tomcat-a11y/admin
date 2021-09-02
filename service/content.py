@@ -211,7 +211,15 @@ class ChargeRecordApiHandler(WebBaseHandler):
         aid = self.check_header()
         if aid:
             if _url.lower() == "all":
-                ip_orders = get_all_ip_order()
+                try:
+                    after_ts = int(self.get_argument("after", None))
+                except:
+                    after_ts = None
+                try:
+                    before_ts = int(self.get_argument("before", None))
+                except:
+                    before_ts = None
+                ip_orders = get_all_ip_order(after_ts=after_ts, before_ts=before_ts)
                 self.return_success({'ip_orders': ip_orders, 'total': len(ip_orders)})
             elif _url.lower() == "currency":
                 currency = get_currency_record()

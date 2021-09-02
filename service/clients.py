@@ -15,7 +15,7 @@ class ClientsApiHandler(WebBaseHandler):
                     currency['uid']: {
                         'currency_sum': currency['currency_sum'],
                         'value_sum': currency['value_sum']
-                    } for currency in  get_user_currency_sum()}
+                    } for currency in get_user_currency_sum()}
                 user_last_login_time = { i['uid']: i['last_time'] for i in get_user_last_type_time("login")}
                 def dule_clinet_data(x):
                     currency = user_currency_sum.get(x['uid'], {})
@@ -34,6 +34,20 @@ class ClientsApiHandler(WebBaseHandler):
                 sort = self.get_argument("sort", "").lower()
                 users_list = [dule_clinet_data(i) for i in get_all_users(sort, after_ts, before_ts)]
                 self.return_success({'clients': users_list})
+            elif _url.lower() == "uid":
+                uid = self.get_argument("uid", "")
+                if not uid.isdigit():
+                    self.return_error(constants.ERR_NO_USER)
+                    return
+                u = get_user_by_uid(int(uid))
+                if not u:
+                    self.return_error(constants.ERR_NO_USER)
+                    return
+                currency = get_user_currency_sum_by_uid(uid)
+                self.return_success({'clients': [{**i, **{
+                    'currency_sum': int((currency or {}).get('currency_sum', 0)),
+                    'value_sum': int((currency or {}).get('value_sum', 0))}
+                                                  } for i in u]})
             elif _url.lower() == "account":
                 self.return_success({'account': get_user_account(),
                                      '24h_account': get_24h_register_account(),
