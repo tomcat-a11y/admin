@@ -174,70 +174,6 @@
     </div>
 </div>
 
-<!-- change blacklist note Modal -->
-<div class="modal fade" id="changeBlacklistNoteModal" data-backdrop="static" data-keyboard="false" tabindex="-1" role="dialog"
-     aria-labelledby="staticBackdropLabel" aria-hidden="true">
-    <div class="modal-dialog">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h5 class="modal-title" id="changeBlacklistNoteLabel">修改 <span></span> 的黑名单理由</h5>
-                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                    <span aria-hidden="true">&times;</span>
-                </button>
-            </div>
-            <div class="modal-body">
-                <div class="row">
-                    <div class="col-12">常用模板:</div>
-                </div>
-                <div class="row mt-1">
-                    <div class="col-12">
-                        <span tabindex="0" data-toggle="tooltip" data-placement="bottom" data-html="true"  title="
-                            <span> 因涉嫌非法盗刷信用卡，您的账号在Proxy302已被禁用。如果有任何问题请点击&quot;Message us&quot;或者发邮件 support@proxy302.com联系客服进行申诉。</span>
-                            <hr>
-                            <span> Your account has been blocked on Proxy302 due to suspected illegal credit card fraud. If you have any questions, please click &quot;Message us&quot; or email support@proxy302.com to contact customer service for appeal.</span>
-                         ">
-                            <button class="btn btn-sm btn-outline-primary" type="button" onclick="useBlacklistModeText('因涉嫌非法盗刷信用卡，您的账号在Proxy302已被禁用。如果有任何问题请点击&quot;Message us&quot;或者发邮件 support@proxy302.com联系客服进行申诉。', 'Your account has been blocked on Proxy302 due to suspected illegal credit card fraud. If you have any questions, please click &quot;Message us&quot; or email support@proxy302.com to contact customer service for appeal.')">
-                                信用卡盗刷
-                            </button>
-                        </span>
-                        <span tabindex="0" data-toggle="tooltip" data-placement="bottom" data-html="true"  title="
-                            <span> 您的账号存在异常。请点击&quot;Message us&quot;或者发邮件 support@proxy302.com联系我们。</span>
-                            <hr>
-                            <span> There is an abnormality in your account. Please click &quot;Message us&quot; or email support@proxy302.com to contact us.</span>
-                         ">
-                            <button class="btn btn-sm btn-outline-primary" type="button" onclick="useBlacklistModeText('您的账号存在异常。请点击&quot;Message us&quot;或者发邮件 support@proxy302.com联系我们。', 'There is an abnormality in your account. Please click &quot;Message us&quot; or email support@proxy302.com to contact us.')">
-                                账号异常
-                            </button>
-                        </span>
-                    </div>
-                </div>
-                <div class="row mt-3">
-                    <div class="col-12"><label for="blacklistNote">中文提示:</label></div>
-                </div>
-                <div class="row">
-                    <div class="col-12">
-                        <textarea id="blacklistNote" style="width: 100%; min-height: 100px;"></textarea>
-                    </div>
-                </div>
-                <div class="row mt-3">
-                    <div class="col-12"><label for="blacklistEnNote">英文提示提示:</label></div>
-                </div>
-                <div class="row">
-                    <div class="col-12">
-                        <textarea id="blacklistEnNote" style="width: 100%; min-height: 100px;"></textarea>
-                    </div>
-                </div>
-            </div>
-            <div class="modal-footer">
-                <button type="button" class="btn btn-secondary" data-dismiss="modal">关闭</button>
-                <button type="button" id="changeNoteBtn" class="btn btn-primary" onclick="submitBlacklistNote()">提交</button>
-            </div>
-        </div>
-    </div>
-</div>
-
-
-
 
 <script>
     let _cookies_str = document.cookie;   // 获取cookie
@@ -269,13 +205,6 @@
         "scrollCollapse": "true",
         "paging": "false"
     });
-
-
-    $(function () {
-        $('[data-toggle="tooltip"]').tooltip({
-            trigger: "hover"
-        })
-    })
 
     let sort = "";
     var value = 0;
@@ -683,6 +612,11 @@
             if (res.data.code === 0) {
                 showSucceedTip("添加成功")
                 loadBlacklist()
+                setTimeout(() => {
+                    if(confirm("已把" + email + "拉进黑名单，是否马上填写理由。(可在用户列表黑名单列表里面选中修改)")){
+                        showBlacklistModal(res.data.data.id, email)
+                    }
+                }, 1000)
             } else {
                 showErrorTip(res.data.msg)
             }
@@ -703,6 +637,12 @@
             if (res.data.code === 0) {
                 showSucceedTip("添加成功")
                 loadBlacklist()
+                setTimeout(() => {
+                    if(confirm("已把" + email + "拉进黑名单，是否马上填写理由。(可在用户列表黑名单列表里面选中修改)")){
+
+                        showBlacklistModal(res.data.data.id, email)
+                    }
+                }, 1000)
             } else {
                 showErrorTip(res.data.msg)
             }
@@ -736,58 +676,12 @@
     }
 
 
-    function useBlacklistModeText(note, en_note){
-        document.getElementById("blacklistNote").innerText = note;
-        document.getElementById("blacklistEnNote").innerText = en_note;
-    }
-
-
     function showBlacklist() {
         let email = document.getElementById("inputSelectBlacklist").value
         let id = document.getElementById("selectedBlacklist").value
-        axios.get("/api/blacklist/email_detail?id=" + id, {
-            headers: {token: login_token},
-        }).then(res => {
-            console.log(res)
-            if (res.data.code === 0) {
-                $('#changeBlacklistNoteLabel>span').text(email);
-                document.getElementById("changeNoteBtn").value = id;
-                document.getElementById("blacklistNote").innerText = res.data.data.note;
-                document.getElementById("blacklistEnNote").innerText = res.data.data.en_note;
-                $('#changeBlacklistNoteModal').modal('show')
-            } else {
-                showErrorTip(res.data.msg)
-            }
-        }).catch(err => {
-            console.log(err);
-            showErrorTip("网络连接失败")
-        })
+        showBlacklistModal(id, email)
     }
 
-
-    function submitBlacklistNote(){
-        let id = document.getElementById("changeNoteBtn").value;
-        let note = document.getElementById("blacklistNote").value;
-        let en_note = document.getElementById("blacklistEnNote").value;
-        let post_data = new URLSearchParams();
-        post_data.append('id', id)
-        post_data.append('note', note)
-        post_data.append('en_note', en_note)
-        axios.put("/api/blacklist/email_note", post_data, {
-            headers: {token: login_token},
-        }).then(res => {
-            console.log(res)
-            if (res.data.code === 0) {
-                showSucceedTip("拉黑理由提交成功")
-                $('#changeBlacklistNoteModal').modal('hide')
-            } else {
-                showErrorTip(res.data.msg)
-            }
-        }).catch(err => {
-            console.log(err);
-            showErrorTip("网络连接失败")
-        })
-    }
 
 </script>
 

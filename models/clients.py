@@ -150,7 +150,7 @@ def get_email_blacklist_by_id(_id):
     return db.mysql.get(""" SELECT * FROM t_email_blacklists WHERE deleted_on = 0 AND id = %s """, _id)
 
 
-def add_email_blacklist(email):
+def add_email_blacklist(email) -> int:
     t = int(time.time())
     try:
         eb_obj = db.mysql.get(""" SELECT * FROM t_email_blacklists WHERE email = %s """, email)
@@ -158,14 +158,15 @@ def add_email_blacklist(email):
             effect = db.mysql.execute_rowcount(""" 
                 UPDATE t_email_blacklists SET modified_on = %s, deleted_on = 0, note = '', en_note = '' WHERE id = %s
             """, t, eb_obj['id'])
+            eb_id = eb_obj['id'] if effect > 0 else 0
         else:
-            effect = db.mysql.execute_rowcount("""
+            eb_id = db.mysql.execute("""
                 INSERT INTO t_email_blacklists (created_on, modified_on, deleted_on, email) VALUE (%s, %s, %s, %s)
             """, t, t, 0, email)
-        return effect > 0
+        return eb_id
     except:
         traceback.print_exc()
-        return False
+        return 0
 
 
 def del_email_blacklist(id):

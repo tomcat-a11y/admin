@@ -322,7 +322,13 @@
         }).then(res => {
             console.log(res)
             if (res.data.code === 0) {
+                $('#userDetailModal').modal('hide')
                 showSucceedTip("添加成功")
+                setTimeout(() => {
+                    if(confirm("已把" + email + "拉进黑名单，是否马上填写理由。(可在用户列表黑名单列表里面选中修改)")){
+                        showBlacklistModal(res.data.data.id, email)
+                    }
+                }, 1000)
             } else {
                 showErrorTip(res.data.msg)
             }
@@ -330,6 +336,7 @@
             console.log(err);
             showErrorTip("网络连接失败")
         })
+
     }
 
     function showChangeBalance(uid, originBalanceValue){
