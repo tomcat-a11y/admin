@@ -195,6 +195,7 @@
                         "<span>" + remaining_day + "</span> / <span class='form-time'>" + item.life_time + "</span> 天" ,
                         "<span style='color: " + state_color + "'>" + state_str + "</span>" +
                             "<span style='margin-left: 5px; font-size: small'>存活:" + health_elapsed_str + "</span>" +
+                            "</br><span style='font-size: small; color: grey;'>失效时间:" + formatDate(item.modified_on * 1000) + "</span>" +
                             "</br><span style='font-size: small'>" + state_data + "</span>"
                     ];
 

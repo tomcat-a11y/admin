@@ -174,6 +174,7 @@
                     let status_data = "expired=" + item.expired + ";status=" + item.status + ";health=" + item.health + ";online=" + item.online
                     let status = "<span style='color: " + state_color + "'>" + status_str + "</span>" +
                         "<span style='margin-left: 5px; font-size: small'>存活:" + health_elapsed_str + "</span>" +
+                        "</br><span style='font-size: small; color: grey;'>失效时间:" + formatDate(item.modified_on * 1000) + "</span>" +
                         "</br><span style='font-size: small'>" + status_data + "</span>"
                     return [
                         item.id,
