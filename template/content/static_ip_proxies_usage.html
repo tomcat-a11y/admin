@@ -153,20 +153,20 @@
                             }
                         }
                     }
-                    let state_str = "正常";
+                    let status_str = "正常";
                     let state_color = "green";
                     if (item.expired === 1){
-                        state_str = "已过期";
+                        status_str = "已过期";
                         state_color = "red"
                     } else if (item.status === 0) {
-                        state_str = "不支持该地区";
+                        status_str = "不支持该地区";
                         state_color = "red";
                     } else if (item.health === 0 || item.online === 0){
-                        state_str = "不健康";
+                        status_str = "不健康";
                         state_color = "orange";
                     }
                     let stop_time = Number(item.proxy_modified_on);
-                    if(state_str === "正常"){
+                    if(status_str === "正常"){
                         stop_time = parseInt(new Date().getTime() / 1000);
                     }
                     let health_elapsed_str = formatSecond(stop_time - Number(item.proxy_created_on));
@@ -193,9 +193,9 @@
                         item.req_usage_amount + item.resp_usage_amount,
                         "<div class='form-time'>购买时间: " + create_date + "<br>到期时间: " + expired_date + "</div>",
                         "<span>" + remaining_day + "</span> / <span class='form-time'>" + item.life_time + "</span> 天" ,
-                        "<span style='color: " + state_color + "'>" + state_str + "</span>" +
+                        "<span style='color: " + state_color + "'>" + status_str + "</span>" +
                             "<span style='margin-left: 5px; font-size: small'>存活:" + health_elapsed_str + "</span>" +
-                            "</br><span style='font-size: small; color: grey;'>失效时间:" + formatDate(item.modified_on * 1000) + "</span>" +
+                        ( status_str === "正常" ? "" : "</br><span style='font-size: small; color: grey;'>失效时间:" + formatDate(item.proxy_modified_on * 1000) + "</span>" )+
                             "</br><span style='font-size: small'>" + state_data + "</span>"
                     ];
 

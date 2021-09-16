@@ -116,7 +116,7 @@ def get_all_user_tokens(after_ts: int = None, before_ts: int = None, is_static: 
         SELECT t_proxy_ips.id, email, t_user_tokens.created_on, t_user_tokens.modified_on, is_api, 
         t_user_tokens.username, t_user_tokens.passwd, url, t_proxy_ips.forward_port, t_user_tokens.is_static, life_time,
         network, INET6_NTOA(UNHEX(ip_address)) AS ip_addr, pm_id, expired, online, status, health, refund, pm_id,
-        req_usage_amount, resp_usage_amount, traffic_usage, cost,
+        req_usage_amount, resp_usage_amount, traffic_usage, cost, 
         t_proxy_ips.created_on as proxy_created_on, t_proxy_ips.modified_on as proxy_modified_on,
         t_proxy_ips.country_id, t_geo_country.name as country_name, t_geo_country.code as country_code,
         t_proxy_ips.state_id, t_geo_state.name as state_name, t_geo_state.code as state_code,
