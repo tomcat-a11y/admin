@@ -266,3 +266,32 @@ class TrafficProxiesUsageApiHandler(WebBaseHandler):
                                  'only_country_traffic': num['only_country_traffic'] or 0})
         else:
             self.send_error(404)
+
+
+class SearchProxyApiHandler(WebBaseHandler):
+    def get(self):
+        aid = self.check_header()
+        if not aid:
+            self.return_error(constants.ERR_TOKEN_ERROR)
+            return
+        try:
+            after_ts = int(self.get_argument("after_ts", None))
+        except:
+            after_ts = None
+        try:
+            before_ts = int(self.get_argument("before_ts", None))
+        except:
+            before_ts = None
+        email, ip_address = self.get_argument('email', ""), self.get_argument('ip_address', None)
+        ip_address = int(ip_address) if str(ip_address).isdigit() else ip_address
+        token_username, token_password = self.get_argument('token_username', ""), self.get_argument('token_password', "")
+        token_port = self.get_argument('token_port', None)
+        token_is_http = (token_port == "2222") if token_port else None
+        result = search_proxy(
+            email=email, ip_address=ip_address, token_username=token_username, token_password=token_password,
+            token_is_http=token_is_http, after_ts=after_ts, before_ts=before_ts, status=self.get_argument('status', None),
+            is_static=self.get_bool_argument('is_static', None), is_traffic=self.get_bool_argument('is_traffic', None),
+        )
+        # print(result)
+        self.return_success({'tokens': result})
+        

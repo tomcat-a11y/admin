@@ -9,7 +9,7 @@ import traceback
 
 import celery
 import redis
-from typing import Optional, Awaitable
+from typing import Optional, Awaitable, Union
 
 import os
 
@@ -162,6 +162,23 @@ class WebBaseHandler(tornado.web.RequestHandler):
     def get_client_ip(self) -> str:
         register_ip = self.request.headers.get("X-Forwarded-For", self.request.remote_ip)
         return register_ip.split(',')[0].strip()
+
+    def get_bool_argument(self, name: str, default:Union[bool, str, None] = 'error', strip: bool = True) -> Optional[bool]:
+        value = self.get_argument(name, "", strip)
+        if value in ('1', 'true'):
+            return True
+        elif value in ('0', 'false'):
+            return False
+        else:
+            default = str(default).strip().lower()
+            if default == "none":
+                return None
+            elif default == "true":
+                return True
+            elif default == "false":
+                return False
+            else:
+                raise ValueError(f'The parameter {name} is not boolean')
 
     def sendTask(self, task_name, data, timeout, callback):
         res = self.celery.send_task(task_name, kwargs=data, expires=timeout)

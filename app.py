@@ -1,11 +1,3 @@
-#!/usr/bin/env python
-# -*- coding:utf-8 -*-
-
-# Copyright 2020
-
-# @author: JerryMoo
-
-
 import tornado.web
 from celery import Celery
 

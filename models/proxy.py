@@ -2,7 +2,7 @@ import os
 import time
 import pytz
 import ipaddress
-from typing import Union
+from typing import Union, Optional
 from datetime import datetime, date
 from dateutil.relativedelta import relativedelta
 import traceback
@@ -566,3 +566,48 @@ def get_proxies_only_country_num(time_zone_offset:int=0, is_static: bool=None, d
     """, is_static is None, is_static, time_zone_offset * 60, date.isoformat(today + relativedelta(days=-days - 1)))
 
 ##### 流量代理相关 end ######
+
+
+def search_proxy(email:str = "", ip_address: Optional[Union[int, str]] = None,
+                 token_username: str = "", token_password:str = "", token_is_http: bool = None,
+                 after_ts: int = None, before_ts: int = None, is_static: bool = None, is_traffic: bool = None,
+                 status: str = "") -> list:
+    before_ts = int(time.time()) if before_ts is None else int(before_ts)  # 默认 当前时间
+    after_ts = int(time.time() - 60 * 60 * 24 * 30) if after_ts is None else int(after_ts)  # 默认 30天前
+    status = status.lower() if status.lower() in ("unsupported", "expired", "normal", "unhealthy") else "all"
+    try:
+        ip_address = f"{int(ipaddress.ip_address(ip_address)):X}"
+    except:
+        ip_address = None
+    print(token_password)
+    return db.mysql.query("""
+        SELECT tut.id AS token_id, tpi.id AS proxy_id, email, tut.created_on, tut.is_static, la_id, is_api, tut.username, 
+        tut.passwd, url, network, INET6_NTOA(UNHEX(ip_address)) AS ip_addr, expired, online, status, health, refund,
+        tpi.country_id, tcountry.name as country_name, tcountry.code as country_code,
+        tpi.state_id, tstate.name as state_name, tstate.code as state_code,
+        tpi.city_id, tcity.name as city_name FROM t_user_tokens tut 
+        LEFT JOIN t_users tu ON tut.uid = tu.uid
+        LEFT JOIN t_proxy_ips tpi ON tut.pi_id = tpi.id
+        LEFT JOIN t_ips ti ON tpi.ip_id = ti.id
+        LEFT JOIN t_geo_country tcountry on tpi.country_id = tcountry.id
+        LEFT JOIN t_geo_state tstate on tpi.state_id = tstate.id
+        LEFT JOIN t_geo_city tcity on tpi.state_id = tcity.id
+        WHERE network != 'rdp' AND tut.deleted_on = 0
+        AND tut.created_on BETWEEN %s AND %s   
+        AND (%s OR email = %s)
+        AND (%s OR ip_address = %s)
+        AND (%s OR tut.is_static = %s)
+        AND (%s OR (%s AND la_id > 0) OR (%s AND la_id = 0))
+        AND ((%s AND (status = 1))  -- all
+        OR (%s AND (status = 0))     -- unsupported
+        OR (%s AND (status = 1 AND expired = 1))    -- expired
+        OR (%s AND (status = 1 AND expired = 0 AND health = 1))     -- normal
+        OR (%s AND (status = 1 AND expired = 0 AND (online = 0 OR health = 0))))    -- unhealthy
+        AND (%s OR (%s AND network IN ('http')))
+        AND (%s OR tut.username LIKE %s)
+        AND (%s OR tut.passwd LIKE %s)
+        ORDER BY tut.created_on DESC 
+    """, after_ts, before_ts, not bool(email), email, not bool(ip_address), ip_address, is_static is None, is_static,
+        is_traffic is None, is_traffic, not is_traffic, status == "all", status == "unsupported", status == "expired",
+        status == 'normal', status == "unhealthy", token_is_http is None, token_is_http,
+        not bool(token_username), f"%%{token_username}%%", not bool(token_password), f"%%{token_password}%%")

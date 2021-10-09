@@ -196,6 +196,16 @@ class InformationPageHandler(WebBaseHandler):
                         data={})
 
 
+class SearchProxyPageHandler(WebBaseHandler):
+    def get(self):
+        aid = self.check_login()
+        if aid:
+            self.render("content/base.html",
+                        page="content/search_proxy.html",
+                        title="代理搜索",
+                        data={})
+
+
 class ToolsPageHandler(WebBaseHandler):
     def get(self):
         aid = self.check_login()

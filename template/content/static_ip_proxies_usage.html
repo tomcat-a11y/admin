@@ -106,7 +106,19 @@
         value: formatDate(before_date).split(" ")[0]
     });
 
-    loadUsage();
+    let p_token = getQueryVariable('token');
+    if (p_token) {
+        data_table.search(p_token);
+    }
+    let p_after = getQueryVariable('after'), p_before = getQueryVariable('before');
+    if (p_after) {
+        datepicker_after.val(p_after);
+    }
+    if (p_before) {
+        datepicker_before.val(p_before);
+    }
+    chooseDate();
+    // loadUsage();
 
     function chooseDate() {
         after_date = new Date(datepicker_after.value())
