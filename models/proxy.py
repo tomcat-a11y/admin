@@ -581,8 +581,9 @@ def search_proxy(email:str = "", ip_address: Optional[Union[int, str]] = None,
         ip_address = None
     print(token_password)
     return db.mysql.query("""
-        SELECT tut.id AS token_id, tpi.id AS proxy_id, email, tut.created_on, tut.is_static, la_id, is_api, tut.username, 
-        tut.passwd, url, network, INET6_NTOA(UNHEX(ip_address)) AS ip_addr, expired, online, status, health, refund,
+        SELECT tut.id AS token_id, tpi.id AS proxy_id, email, tut.created_on, tut.is_static, la_id, is_api, 
+        tut.username, tut.passwd, url, network, INET6_NTOA(UNHEX(ip_address)) AS ip_addr, life_time,
+        cost, traffic_usage, req_usage_amount, resp_usage_amount, expired, online, status, health, refund,
         tpi.country_id, tcountry.name as country_name, tcountry.code as country_code,
         tpi.state_id, tstate.name as state_name, tstate.code as state_code,
         tpi.city_id, tcity.name as city_name FROM t_user_tokens tut 

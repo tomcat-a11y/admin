@@ -109,6 +109,7 @@
                                 <th>代理地址:端口:用户名:密码</th>
                                 <th width="180">国家 - 州/省 - 城市</th>
                                 <th width="120">创建时间</th>
+                                <th width="">用量</th>
                                 <th width="">代理类型</th>
                                 <th width="70">状态</th>
                             </tr>
@@ -125,7 +126,7 @@
     let login_token = getCookie("admin_login_token")
     let data_table =  $('#_dataTable').DataTable({
         "columns": [
-            null, {"orderable":false}, {"orderable":false}, null, {"orderable":false}, null, {"orderable":false}, {"orderable":false}
+            null, {"orderable":false}, {"orderable":false}, null, {"orderable":false}, null, {"orderable":false},{"orderable":false}, {"orderable":false}
         ],
         "order": [[ 0, 'desc' ]],
         "language":{
@@ -145,8 +146,8 @@
     });
 
     let before_date = new Date();
-    // let after_date = new Date(before_date.getFullYear(), before_date.getMonth() - 1, before_date.getDate());  // 默认显示1个月内
-    let after_date = new Date(before_date - 30 * 24 * 3600 * 1000);    // 默认显示30天内
+    let after_date = new Date(before_date.getFullYear(), before_date.getMonth() - 3, before_date.getDate());  // 默认显示3个月内
+    // let after_date = new Date(before_date - 30 * 24 * 3600 * 1000);    // 默认显示30天内
 
 
     const datepicker_after = $("#datepicker_after").datepicker({
@@ -285,21 +286,29 @@
                             }
                         }
                     }
-                    let proxy_type = "", redirect_url = "/proxy";
+                    let proxy_type = "", redirect_url = "/proxy", cost = 0;
                     if (item.is_static){
                         proxy_type += "静态";
                         redirect_url += "/static";
+                        cost = (item.life_time * 0.125).toFixed(3)
                     } else {
                         proxy_type += "动态";
                         redirect_url += "/dynamic";
+                        cost = 0.125
                     }
                     if (item.la_id > 0){
                         proxy_type += "流量";
                         redirect_url += "/traffic";
+                        cost = (item.cost / 1000).toFixed(3)
                     } else {
                         proxy_type += "IP";
                         redirect_url += "/ip";
                     }
+                    let usage = "<div class='d-flex justify-content-between'><div style='margin: 0 3px;'><span>" + formatTraffic(item.traffic_usage) + "</span></div>" +
+                        "<div style='margin: 0 1px;'><span style='font-weight: bold'>" + cost + "PTC</span></div></div>" +
+                        "<div class='d-flex justify-content-between' style='font-size: small'>" +
+                        "<div style='color: #005cbf;'><i class='fas fa-arrow-up'></i><span>" + formatTraffic(item.req_usage_amount) + "</span></div>" +
+                        "<div style='color: #1c7430;'><i class='fas fa-arrow-down'></i><span>" + formatTraffic(item.resp_usage_amount) + "</span></div></div>"
                     redirect_url += "/usage?before=" + datepicker_before.value() +
                         "&after=" + datepicker_after.value() +
                         "&token=" + token_str
@@ -326,7 +335,8 @@
                         url_port_username_password,
                         "<span style='font-size: small;'>" + area_str + "</span>",
                         "<span style='font-size: small;'>" + create_date + "</span>",
-                        "<button class='btn btn-link' onclick='window.open(\"" + redirect_url + "\", \"_blank\")'>" + proxy_type + "</button>",
+                        usage,
+                        "<button class='btn btn-link btn-sm' onclick='window.open(\"" + redirect_url + "\", \"_blank\")'>" + proxy_type + "</button>",
                         state_data,
                     ];
                 });
