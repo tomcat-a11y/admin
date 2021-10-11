@@ -286,7 +286,7 @@
                             }
                         }
                     }
-                    let proxy_type = "", redirect_url = "/proxy", cost = 0;
+                    let proxy_type = "", redirect_url = "/proxy", cost = 0, traffic_usage = 0;
                     if (item.is_static){
                         proxy_type += "静态";
                         redirect_url += "/static";
@@ -300,11 +300,13 @@
                         proxy_type += "流量";
                         redirect_url += "/traffic";
                         cost = (item.cost / 1000).toFixed(3)
+                        traffic_usage = item.traffic_usage;
                     } else {
                         proxy_type += "IP";
                         redirect_url += "/ip";
+                        traffic_usage = item.req_usage_amount + item.resp_usage_amount;
                     }
-                    let usage = "<div class='d-flex justify-content-between'><div style='margin: 0 3px;'><span>" + formatTraffic(item.traffic_usage) + "</span></div>" +
+                    let usage = "<div class='d-flex justify-content-between'><div style='margin: 0 3px;'><span>" + formatTraffic(traffic_usage) + "</span></div>" +
                         "<div style='margin: 0 1px;'><span style='font-weight: bold'>" + cost + "PTC</span></div></div>" +
                         "<div class='d-flex justify-content-between' style='font-size: small'>" +
                         "<div style='color: #005cbf;'><i class='fas fa-arrow-up'></i><span>" + formatTraffic(item.req_usage_amount) + "</span></div>" +
