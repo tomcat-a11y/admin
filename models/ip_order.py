@@ -133,22 +133,22 @@ def get_days_currency_record(time_zone_offset:int=0, days:int = 30) -> dict:
         GROUP BY FROM_UNIXTIME(created_on - %s,'%%Y-%%m-%%d');
     """, time_zone_offset * 60, time_zone_offset * 60, datetime.date.isoformat(today + relativedelta(days=-days-1)), time_zone_offset * 60)
     for g in group:
-        before_days_dict[g['date']] = g['num']
+        before_days_dict[g['date']] = int(g['num'])
     return before_days_dict
 
 
 @cache(120)
 def get_months_currency_record(time_zone_offset:int=0, months:int = 12) -> dict:
     today = (datetime.datetime.now(pytz.timezone('Etc/GMT+0')) - relativedelta(minutes=time_zone_offset)).date()   #date.today()
-    before_12month_dict = {"-".join(datetime.date.isoformat(today + relativedelta(months=-i)).split("-")[:2]): 0 for i in range(months + 1)}
+    before_months_dict = {"-".join(datetime.date.isoformat(today + relativedelta(months=-i)).split("-")[:2]): 0 for i in range(months + 1)}
     group = db.mysql.query("""
         SELECT FROM_UNIXTIME(created_on - %s,'%%Y-%%m') AS date, SUM(receive_currency) AS num FROM t_ip_orders 
         WHERE deleted_on = 0 AND status = 1 AND valid = 1 AND FROM_UNIXTIME(created_on - %s,'%%Y-%%m-%%d') >= DATE(%s) 
         GROUP BY FROM_UNIXTIME(created_on - %s,'%%Y-%%m');
     """, time_zone_offset * 60, time_zone_offset * 60, datetime.date.isoformat(today + relativedelta(months=-months-1)), time_zone_offset * 60)
     for g in group:
-        before_12month_dict[g['date']] = int(g['num'])
-    return before_12month_dict
+        before_months_dict[g['date']] = int(g['num'])
+    return before_months_dict
 
 def set_user_traffic_proxy_expired(uid, expired=True):
     t = int(time.time())
