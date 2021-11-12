@@ -5,6 +5,46 @@
             <li class="breadcrumb-item"><a href="/index">Proxy302</a></li>
             <li class="breadcrumb-item active">汇总</li>
         </ol>
+        <div class="row">
+            <div class="col-xl-6 mb-4" style="height: 600px;">
+                <div class="card" style="height: 100%">
+                    <div class="card-header">
+                        <i class="fas fa-chart-bar mr-1"></i>
+                        N天收入汇总
+                    </div>
+                    <div class="card-body">
+                        <div class="row mb-3 ml-2">
+                            <div class="col-md-8">
+                                <label for="selectDaysOfCharge">汇总</label>
+                                <input id="selectDaysOfCharge" type="number" value="7" style="width: 50px;">
+                                <label for="selectDaysOfCharge">天的数据</label>
+                                <button class="btn btn-primary btn-sm ml-2" onclick="loadDaysChargeSummary();">提交</button>
+                            </div>
+                        </div>
+                        <div id="echartDaysCharge"  class="chart-div"></div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-xl-6 mb-4" style="height: 600px;">
+                <div class="card" style="height: 100%">
+                    <div class="card-header">
+                        <i class="fas fa-chart-bar mr-1"></i>
+                        N月收入汇总
+                    </div>
+                    <div class="card-body">
+                        <div class="row mb-3 ml-2">
+                            <div class="col-md-8">
+                                <label for="selectMonthsOfCharge">汇总</label>
+                                <input id="selectMonthsOfCharge" type="number" value="6" style="width: 50px;">
+                                <label for="selectMonthsOfCharge">月的数据</label>
+                                <button class="btn btn-primary btn-sm ml-2" onclick="loadMonthsChargeSummary();">提交</button>
+                            </div>
+                        </div>
+                        <div id="echartMonthsCharge"  class="chart-div"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
 
         <div class="row" >
             <div class="col-xl-6 mb-4" style="height: 600px;">
@@ -137,6 +177,9 @@
 
     let login_token = getCookie("admin_login_token")    //在cookie中得到 login_token
 
+    var echartDaysCharge = echarts.init(document.getElementById("echartDaysCharge"));
+    var echartMonthsCharge = echarts.init(document.getElementById("echartMonthsCharge"));
+
     var echartDynamicTraffic = echarts.init(document.getElementById("echartDynamicTraffic"));
     var echartStaticTraffic = echarts.init(document.getElementById("echartStaticTraffic"));
 
@@ -150,6 +193,8 @@
     document.getElementById("selectStaticTrafficUnit").value = (sessionStorage.getItem("static_traffic_data_unit_of_days") ? sessionStorage.getItem("static_traffic_data_unit_of_days") : "MB")
 
 
+    loadDaysChargeSummary();
+    loadMonthsChargeSummary();
     loadTrafficProxyDaysSummary(false);
     loadTrafficProxyDaysSummary(true);
     loadDynamicIPDaysData();
@@ -160,6 +205,42 @@
         sessionStorage.setItem(session_key, _this.value);
         if (callback) callback();
     }
+
+
+    function loadDaysChargeSummary() {
+        let time_zone_offset = new Date().getTimezoneOffset().toString();
+        let days = document.getElementById("selectDaysOfCharge").value
+        axios.get("/api/record/charge/days_currency_summary?time_zone_offset=" + time_zone_offset + "&days=" + days, {
+            headers: {token: login_token}
+        }).then(res => {
+            console.log(res);
+            if(res.data.code === 0) {
+                drawDaysChargeEChart(res.data.data.labels, res.data.data.values);
+            } else {
+                console.log(res.data.msg);
+            }
+        }).catch( err => {
+            console.log(err);
+        })
+    }
+
+    function loadMonthsChargeSummary() {
+        let time_zone_offset = new Date().getTimezoneOffset().toString();
+        let months = document.getElementById("selectMonthsOfCharge").value
+        axios.get("/api/record/charge/months_currency_summary?time_zone_offset=" + time_zone_offset + "&months=" + months, {
+            headers: {token: login_token}
+        }).then(res => {
+            console.log(res);
+            if (res.data.code === 0) {
+                drawMonthsChargeEChart(res.data.data.labels, res.data.data.values);
+            } else {
+                console.log(res.data.msg);
+            }
+        }).catch(err => {
+            console.log(err);
+        })
+    }
+
 
     function loadTrafficProxyDaysSummary(is_static) {
         let days = document.getElementById("selectDaysOf" + (is_static ? "Static" : "Dynamic") + "Traffic").value
@@ -230,6 +311,108 @@
         }).catch( err => {
             console.log(err);
         })
+    }
+
+
+     function drawDaysChargeEChart(labels, values) {
+        let option = {
+            tooltip: {
+                trigger: 'axis',
+                axisPointer: {
+                    type: 'cross',
+                    crossStyle: {
+                        color: '#BBB'
+                    }
+                },
+                formatter: function (args) {
+                    let result = [];
+                    result.push("<div>" + args[0].name + "</div>")
+                    result.push("<div><i style='display: inline-block;width: 10px;height: 10px;background:" + args[0].color +
+                    ";margin-right: 5px;border-radius: 50%;}'></i><span style='width:70px; display:inline-block;'>" +
+                    args[0].seriesName + "</span><span style='font-weight: bolder;'>$" + args[0].value + "</span></div>")
+                    return result.join("")
+                }
+            },
+            legend: {
+                data: ['充值金额']
+            },
+            xAxis: [{
+                type: 'category',
+                data: labels
+            }],
+            yAxis: [{
+                type: "value",
+                name: "金额",
+                min: 0,
+                axisLabel: {
+                    show: true,
+                    interval: 'auto',
+                    formatter: '${value}'
+                },
+                show: true
+            }],
+            series: [{
+                name: '充值金额',
+                type: 'bar',
+                data: values,
+            }]
+        }
+        echartDaysCharge.setOption(option)
+        window.addEventListener("resize", () => {
+            echartDaysCharge.resize()
+        })
+        echartDaysCharge.resize();
+    }
+
+
+    function drawMonthsChargeEChart(labels, values) {
+        let option = {
+            tooltip: {
+                trigger: 'axis',
+                axisPointer: {
+                    type: 'cross',
+                    crossStyle: {
+                        color: '#BBB'
+                    }
+                },
+                formatter: function (args) {
+                    let result = [];
+                    result.push("<div>" + args[0].name + "</div>")
+                    result.push("<div><i style='display: inline-block;width: 10px;height: 10px;background:" + args[0].color +
+                    ";margin-right: 5px;border-radius: 50%;}'></i><span style='width:70px; display:inline-block;'>" +
+                    args[0].seriesName + "</span><span style='font-weight: bolder;'>$" + args[0].value + "</span></div>")
+                    return result.join("")
+                }
+            },
+            legend: {
+                data: ['充值金额']
+            },
+            xAxis: [{
+                type: 'category',
+                data: labels
+            }],
+            yAxis: [{
+                type: "value",
+                name: "金额",
+                min: 0,
+                axisLabel: {
+                    show: true,
+                    interval: 'auto',
+                    formatter: '${value}'
+                },
+                show: true
+            }],
+            series: [{
+                name: '充值金额',
+                type: 'bar',
+                data: values,
+            }]
+        }
+        echartMonthsCharge.setOption(option)
+        window.addEventListener("resize", () => {
+            echartMonthsCharge.resize()
+        })
+        echartMonthsCharge.resize();
     }
 
 

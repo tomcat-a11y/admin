@@ -33,10 +33,18 @@
                 <div class="card mb-4">
                     <div class="card-header">
                         <i class="fas fa-chart-bar mr-1"></i>
-                        30天收入汇总
+                        N天收入汇总
                     </div>
                     <div class="card-body">
-                        <div id="echart30d" class="chart-div"></div>
+                        <div class="row mb-3 ml-2">
+                            <div class="col-md-8">
+                                <label for="selectDaysOfCharge">汇总</label>
+                                <input id="selectDaysOfCharge" type="number" value="7" style="width: 50px;">
+                                <label for="selectDaysOfCharge">天的数据</label>
+                                <button class="btn btn-primary btn-sm ml-2" onclick="loadDaysSummary();">提交</button>
+                            </div>
+                        </div>
+                        <div id="echartDays" class="chart-div"></div>
                     </div>
                 </div>
             </div>
@@ -47,10 +55,18 @@
                 <div class="card mb-4">
                     <div class="card-header">
                         <i class="fas fa-chart-bar mr-1"></i>
-                        12月收入汇总
+                        N月收入汇总
                     </div>
                     <div class="card-body">
-                        <div id="echart12m" class="chart-div"></div>
+                        <div class="row mb-3 ml-2">
+                            <div class="col-md-8">
+                                <label for="selectMonthsOfCharge">汇总</label>
+                                <input id="selectMonthsOfCharge" type="number" value="6" style="width: 50px;">
+                                <label for="selectMonthsOfCharge">月的数据</label>
+                                <button class="btn btn-primary btn-sm ml-2" onclick="loadMonthSummary();">提交</button>
+                            </div>
+                        </div>
+                        <div id="echartMonths" class="chart-div"></div>
                     </div>
                 </div>
             </div>
@@ -62,13 +78,13 @@
 <script>
     let login_token = getCookie("admin_login_token")   //在cookie中得到 login_token
 
-    var echart30d = echarts.init(document.getElementById("echart30d"));
-    var echart12m = echarts.init(document.getElementById("echart12m"));
+    var echartDays = echarts.init(document.getElementById("echartDays"));
+    var echartMonths = echarts.init(document.getElementById("echartMonths"));
 
     loadCurrency();
     loadAmount();
-    load30dSummary();
-    load12mSummary();
+    loadDaysSummary();
+    loadMonthSummary();
 
 
     function loadCurrency() {
@@ -101,14 +117,15 @@
     }
 
 
-    function load30dSummary() {
+    function loadDaysSummary() {
         let time_zone_offset = new Date().getTimezoneOffset().toString();
-        axios.get("/api/record/charge/30d_currency_summary?time_zone_offset=" + time_zone_offset, {
+        let days = document.getElementById("selectDaysOfCharge").value
+        axios.get("/api/record/charge/days_currency_summary?time_zone_offset=" + time_zone_offset + "&days=" + days, {
             headers: {token: login_token}
         }).then(res => {
             console.log(res);
             if(res.data.code === 0) {
-                draw30dEChart(res.data.data.labels, res.data.data.values);
+                drawDaysEChart(res.data.data.labels, res.data.data.values);
             } else {
                 console.log(res.data.msg);
             }
@@ -117,14 +134,15 @@
         })
     }
 
-    function load12mSummary() {
+    function loadMonthSummary() {
         let time_zone_offset = new Date().getTimezoneOffset().toString();
-        axios.get("/api/record/charge/12m_currency_summary?time_zone_offset=" + time_zone_offset, {
+        let months = document.getElementById("selectMonthsOfCharge").value
+        axios.get("/api/record/charge/months_currency_summary?time_zone_offset=" + time_zone_offset + "&months=" + months, {
             headers: {token: login_token}
         }).then(res => {
             console.log(res);
             if(res.data.code === 0) {
-                draw12mEChart(res.data.data.labels, res.data.data.values);
+                drawMonthsEChart(res.data.data.labels, res.data.data.values);
             } else {
                 console.log(res.data.msg);
             }
@@ -133,7 +151,7 @@
         })
     }
 
-    function draw30dEChart(labels, values) {
+    function drawDaysEChart(labels, values) {
         let option = {
             tooltip: {
                 trigger: 'axis',
@@ -176,14 +194,14 @@
                 data: values,
             }]
         }
-        echart30d.setOption(option)
+        echartDays.setOption(option)
         window.addEventListener("resize", () => {
-            echart30d.resize()
+            echartDays.resize()
         })
-        echart30d.resize();
+        echartDays.resize();
     }
 
-    function draw12mEChart(labels, values) {
+    function drawMonthsEChart(labels, values) {
         let option = {
             tooltip: {
                 trigger: 'axis',
@@ -226,11 +244,11 @@
                 data: values,
             }]
         }
-        echart12m.setOption(option)
+        echartMonths.setOption(option)
         window.addEventListener("resize", () => {
-            echart12m.resize()
+            echartMonths.resize()
         })
-        echart12m.resize();
+        echartMonths.resize();
     }
 
 </script>

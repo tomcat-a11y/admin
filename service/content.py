@@ -234,19 +234,27 @@ class ChargeRecordApiHandler(WebBaseHandler):
             elif _url.lower() == "currency":
                 currency = get_currency_record()
                 self.return_success(currency)
-            elif _url.lower() == "30d_currency_summary":
+            elif _url.lower() in  ("30d_currency_summary", "days_currency_summary") :
                 try:
                     time_zone_offset = int(self.get_argument("time_zone_offset", '0'))
                 except:
                     time_zone_offset = 0
-                summary = get_30d_currency_record(time_zone_offset)
+                try:
+                    days = int(self.get_argument('days', ""))
+                except:
+                    days = 30
+                summary = get_days_currency_record(time_zone_offset, days)
                 self.return_success({'labels': list(summary.keys())[::-1], 'values': list([int(i) for i in summary.values()])[::-1]})
-            elif _url.lower() == "12m_currency_summary":
+            elif _url.lower() in ("12m_currency_summary", "months_currency_summary"):
                 try:
                     time_zone_offset = int(self.get_argument("time_zone_offset", '0'))
                 except:
                     time_zone_offset = 0
-                summary = get_12m_currency_record(time_zone_offset)
+                try:
+                    months = int(self.get_argument('months', ""))
+                except:
+                    months = 12
+                summary = get_months_currency_record(time_zone_offset, months)
                 self.return_success({'labels': list(summary.keys())[::-1], 'values': list([int(i) for i in summary.values()])[::-1]})
             elif _url.lower() == "amount":
                 amount = get_amount_record()

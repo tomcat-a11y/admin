@@ -9,7 +9,7 @@ from dateutil.relativedelta import relativedelta
 
 import db
 from constants import BASE_DIR
-from utils import loggers
+from utils import loggers, cache
 
 log = loggers.use("mysql", os.path.join(BASE_DIR, "log/ip_order.log"))
 
@@ -123,27 +123,29 @@ def get_currency_record() -> dict:
     return {'total': int(total)}
 
 
-def get_30d_currency_record(time_zone_offset:int=0) -> dict:
-    day, today = 30,  (datetime.datetime.now(pytz.timezone('Etc/GMT+0')) - relativedelta(minutes=time_zone_offset)).date()   #date.today()
-    before_30day_dict = {datetime.date.isoformat(today + relativedelta(days=-i)): 0 for i in range(day + 1)}
+@cache(120)
+def get_days_currency_record(time_zone_offset:int=0, days:int = 30) -> dict:
+    today = (datetime.datetime.now(pytz.timezone('Etc/GMT+0')) - relativedelta(minutes=time_zone_offset)).date()   #date.today()
+    before_days_dict = {datetime.date.isoformat(today + relativedelta(days=-i)): 0 for i in range(days + 1)}
     group = db.mysql.query("""
         SELECT FROM_UNIXTIME(created_on - %s,'%%Y-%%m-%%d') AS date, SUM(receive_currency) AS num FROM t_ip_orders 
         WHERE deleted_on = 0 AND status = 1 AND valid = 1 AND FROM_UNIXTIME(created_on - %s,'%%Y-%%m-%%d') >= DATE(%s) 
         GROUP BY FROM_UNIXTIME(created_on - %s,'%%Y-%%m-%%d');
-    """, time_zone_offset * 60, time_zone_offset * 60, datetime.date.isoformat(today + relativedelta(days=-day-1)), time_zone_offset * 60)
+    """, time_zone_offset * 60, time_zone_offset * 60, datetime.date.isoformat(today + relativedelta(days=-days-1)), time_zone_offset * 60)
     for g in group:
-        before_30day_dict[g['date']] = g['num']
-    return before_30day_dict
+        before_days_dict[g['date']] = g['num']
+    return before_days_dict
 
 
-def get_12m_currency_record(time_zone_offset:int=0) -> dict:
-    month, today = 12,  (datetime.datetime.now(pytz.timezone('Etc/GMT+0')) - relativedelta(minutes=time_zone_offset)).date()   #date.today()
-    before_12month_dict = {"-".join(datetime.date.isoformat(today + relativedelta(months=-i)).split("-")[:2]): 0 for i in range(month + 1)}
+@cache(120)
+def get_months_currency_record(time_zone_offset:int=0, months:int = 12) -> dict:
+    today = (datetime.datetime.now(pytz.timezone('Etc/GMT+0')) - relativedelta(minutes=time_zone_offset)).date()   #date.today()
+    before_12month_dict = {"-".join(datetime.date.isoformat(today + relativedelta(months=-i)).split("-")[:2]): 0 for i in range(months + 1)}
     group = db.mysql.query("""
         SELECT FROM_UNIXTIME(created_on - %s,'%%Y-%%m') AS date, SUM(receive_currency) AS num FROM t_ip_orders 
         WHERE deleted_on = 0 AND status = 1 AND valid = 1 AND FROM_UNIXTIME(created_on - %s,'%%Y-%%m-%%d') >= DATE(%s) 
         GROUP BY FROM_UNIXTIME(created_on - %s,'%%Y-%%m');
-    """, time_zone_offset * 60, time_zone_offset * 60, datetime.date.isoformat(today + relativedelta(months=-month-1)), time_zone_offset * 60)
+    """, time_zone_offset * 60, time_zone_offset * 60, datetime.date.isoformat(today + relativedelta(months=-months-1)), time_zone_offset * 60)
     for g in group:
         before_12month_dict[g['date']] = int(g['num'])
     return before_12month_dict
