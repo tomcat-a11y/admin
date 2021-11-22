@@ -6,20 +6,11 @@
         <title>proxy302 - {{ title }}</title>
         <link href="{{ static_url('css/styles.css') }}" rel="stylesheet" />
         <link href="{{ static_url('css/my-styles.css')}}" rel="stylesheet" />
-        <link href="{{ static_url('css/dataTables.bootstrap4.min.css') }}" rel="stylesheet" crossorigin="anonymous" />
-<!--        <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.3.0/font/bootstrap-icons.css" rel="stylesheet" />-->
-        <link href="{{ static_url('css/bootstrap-table.min.css') }}" rel="stylesheet" />
-        <link href="{{ static_url('css/select2.min.css')}}" rel="stylesheet" />
         <link href="{{ static_url('css/bootoast.css') }}" rel="stylesheet">
         <script src="{{ static_url('js/all.min.js') }}" crossorigin="anonymous"></script>
         <script src="{{ static_url('js/axios.min.js') }}"></script>
         <script src="{{ static_url('js/jquery-3.5.1.min.js') }}" crossorigin="anonymous"></script>
-        <script src="{{ static_url('js/jquery.dataTables.min.js') }}" crossorigin="anonymous"></script>
-        <script src="{{ static_url('js/dataTables.bootstrap4.min.js') }}" crossorigin="anonymous"></script>
-<!--        <script src="{{ static_url('js/Chart.min.js') }}" crossorigin="anonymous"></script>-->
         <script src="{{ static_url('js/my-scripts.js') }}"></script>
-        <script src="{{ static_url('js/bootstrap-table.min.js') }}"></script>
-        <script src="{{ static_url('js/bootstrap-table-locale-all.min.js') }}"></script>
         <script src="{{ static_url('js/bootoast.js') }}"></script>
 </head>
 <style>
@@ -92,7 +83,7 @@
                         <sup><span class="badge ml-1" style="font-size: 10px; color: white; background-color: #47B96D;">{{ _('complete') }}</span></sup>
                     </div>
                     <div style="margin-top: 30px;">
-                        {{ _('User') }}:
+                        {{ _('User Details') }}:
                     </div>
                     <div style="margin: 10px 0  10px 10px;">
                         <span id="user_name"></span>
@@ -209,7 +200,7 @@
 </div>
 
 <script>
-    let login_token = getCookie("login_token")   //在cookie中得到 login_token
+    let login_token = getCookie("admin_login_token")   //在cookie中得到 login_token
 
     let lang = getQueryVariable('lang');
 
@@ -239,7 +230,7 @@
                 document.getElementById("pay_name").innerText = data.pay_name ? data.pay_name : "";
                 document.getElementById("pay_email").innerText = data.pay_email ? data.pay_email : "";
                 document.getElementById("pay_method").innerText = data.pay_method ? data.pay_method : "";
-                document.getElementById("order_note").innerText = data.note ? data.note : "";
+                document.getElementById("order_note").innerText = data.en_note ? data.en_note.toUpperCase() : "";
                 document.getElementById("order_price").innerText = data.price ? ("$" + data.price) : "$0.00";
                 document.getElementById("order_service_fee").innerText = data.service_fee ? ("$" + data.service_fee) : "$0.00";
                 if (data.extra_value) {

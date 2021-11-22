@@ -731,7 +731,6 @@ class TestProxyToolApiHandler(WebBaseHandler):
 
 
 
-
 class IPAddressTransformToolApiHandler(WebBaseHandler):
     def get(self):
         aid = self.check_header()
