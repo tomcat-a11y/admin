@@ -61,6 +61,11 @@
         font-size: small;
         color: orange;
     }
+
+    .total {
+        font-size: 22px;
+        font-weight: bold;
+    }
 </style>
 <body>
 <div class="page-body">
@@ -158,7 +163,7 @@
                                 <td>
                                     <div style="font-weight: bold;">{{ _('Total') }}</div>
                                 </td>
-                                <td id="order_total" style="font-weight: bold;"></td>
+                                <td id="order_total" class="total"></td>
                             </tr>
                         </tbody>
                     </table>
@@ -171,7 +176,7 @@
                         <thead>
                             <tr>
                                 <th style="width: 25%;">{{ _('Date') }}</th>
-                                <th style="width: 20%;">{{ _('Gateway') }}</th>
+                                <th style="width: 20%;">{{ _('Payment Method') }}</th>
                                 <th style="width: 35%;">{{ _('Transaction Number') }}</th>
                                 <th style="width: 20%;">{{ _('Amount') }}</th>
                             </tr>
@@ -189,7 +194,7 @@
                                 <td>
                                     <div style="font-weight: bold;">{{ _('Total') }}</div>
                                 </td>
-                                <td id="pay_total" style="font-weight: bold;"></td>
+                                <td id="pay_total" class="total"></td>
                             </tr>
                         </tbody>
                     </table>
