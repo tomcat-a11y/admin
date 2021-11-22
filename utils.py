@@ -4,6 +4,7 @@
 # Copyright 2020
 
 # @author: JerryMoo
+import decimal
 import json
 
 from functools import wraps
@@ -104,6 +105,7 @@ def randomString(length: int, number: bool = True, uppercase: bool = True, lower
     else:
         raise ValueError("number / uppercase / lowercase not all False")
 
+
 def cache(timeout:int):
     """
     缓存装饰器
@@ -124,7 +126,15 @@ def cache(timeout:int):
                 return json.loads(value)
             res = func(*args, **kwargs)
             # print(f"no cache, set cache {key}")
-            db.redis.setex(key, timeout, json.dumps(res))
+            db.redis.setex(key, timeout, json.dumps(res, cls=DecimalEncoder))
             return res
         return wrapper
     return inner
+
+
+class DecimalEncoder(json.JSONEncoder):
+    def default(self, o):
+        if isinstance(o, decimal.Decimal):
+            return float(o)
+        return super(DecimalEncoder, self).default(o)
+

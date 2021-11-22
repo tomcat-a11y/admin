@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0,maximum-scale=1.0,minimum-scale=1.0, user-scale=no">
+        <title>proxy302 - {{ title }}</title>
+        <link href="{{ static_url('css/styles.css') }}" rel="stylesheet" />
+        <link href="{{ static_url('css/my-styles.css')}}" rel="stylesheet" />
+        <link href="{{ static_url('css/dataTables.bootstrap4.min.css') }}" rel="stylesheet" crossorigin="anonymous" />
+<!--        <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.3.0/font/bootstrap-icons.css" rel="stylesheet" />-->
+        <link href="{{ static_url('css/bootstrap-table.min.css') }}" rel="stylesheet" />
+        <link href="{{ static_url('css/select2.min.css')}}" rel="stylesheet" />
+        <link href="{{ static_url('css/bootoast.css') }}" rel="stylesheet">
+        <script src="{{ static_url('js/all.min.js') }}" crossorigin="anonymous"></script>
+        <script src="{{ static_url('js/axios.min.js') }}"></script>
+        <script src="{{ static_url('js/jquery-3.5.1.min.js') }}" crossorigin="anonymous"></script>
+        <script src="{{ static_url('js/jquery.dataTables.min.js') }}" crossorigin="anonymous"></script>
+        <script src="{{ static_url('js/dataTables.bootstrap4.min.js') }}" crossorigin="anonymous"></script>
+<!--        <script src="{{ static_url('js/Chart.min.js') }}" crossorigin="anonymous"></script>-->
+        <script src="{{ static_url('js/my-scripts.js') }}"></script>
+        <script src="{{ static_url('js/bootstrap-table.min.js') }}"></script>
+        <script src="{{ static_url('js/bootstrap-table-locale-all.min.js') }}"></script>
+        <script src="{{ static_url('js/bootoast.js') }}"></script>
+</head>
+<style>
+    .page-body {
+        padding: 30px;
+    }
+
+    .receipt-title {
+
+    }
+
+    .bill-table {
+        margin: 80px 0 20px 0;
+    }
+
+    .bill-table .table-title {
+        margin: 0 0 20px 5px;
+        font-size: 25px;
+        /*color: #8d8d8d;*/
+        /*font-weight: bolder;*/
+    }
+
+    .bill-table tr {
+        border-bottom: 1px solid #eaeaea;
+        padding: 20px 0;
+    }
+
+    .bill-table .table-table thead tr {
+        height: 50px;
+        color: #9c9c9c;
+    }
+
+    .bill-table .table-table tbody tr {
+        height: 70px;
+    }
+
+    .bill-table .table-table tbody tr:last-child {
+        background-color: #f6f7f8;
+    }
+
+    .email {
+        color: gray;
+        margin-left: 5px;
+        font-size: small;
+    }
+
+    .addr {
+        font-size: small;
+        color: orange;
+    }
+</style>
+<body>
+<div class="page-body">
+
+    <div class="receipt-title mb-5">
+        <h2>{{ _('查看账单') }}</h2>
+    </div>
+
+    <h1 id="no_bill" style="color: orange;">
+        {{ _('没有此账单') }}
+    </h1>
+
+    <div id="card" class="card" style="max-width: 1200px; padding: 20px 15px;" hidden>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-6 mb-4 mb-md-0">
+                    <div style="font-size: 25px;">{{ _('账单编号') }}:</div>
+                    <div style="margin: 5px 0 0 10px;">
+                        <span id="order_id" style="font-size: 20px;"></span>
+                        <sup><span class="badge ml-1" style="font-size: 10px; color: white; background-color: #47B96D;">{{ _('已付款') }}</span></sup>
+                    </div>
+                    <div style="margin-top: 30px;">
+                        {{ _('用户') }}:
+                    </div>
+                    <div style="margin: 10px 0  10px 10px;">
+                        <span id="user_name"></span>
+                        <span id="user_email" class="email"></span>
+                    </div>
+                    <div style="margin-top: 10px;">
+                        {{ _('支付给') }}:
+                    </div>
+                    <div style="margin: 10px 0  10px 10px;">
+                        Proxy302
+                    </div>
+                </div>
+                <div class="col-md-6 mb-4 mb-md-0">
+                    <div class="row" style="margin-bottom: 10px;">
+                        <div class="col-4">{{ _('账单日期') }}:</div>
+                        <div id="order_created_on" class="col-6" style="color: gray;"></div>
+                    </div>
+                    <div class="row" style="margin-bottom: 10px;">
+                        <div class="col-4">{{ _('付款方式') }}:</div>
+                        <div id="funding" class="col-6" style="color: gray;"></div>
+                    </div>
+                    <div style="margin-top: 20px;">
+                        <div style="margin-bottom: 5px;">{{ _('开票给') }}：</div>
+                        <div style="margin-bottom: 5px;"><span id="pay_name"></span> <span id="pay_email" class="email"></span></div>
+                        <div>Address1: <span id="address1" class="addr"></span>, Address2: <span id="address2" class="addr"></span></div>
+                        <div>State: <span id="state" class="addr"></span>, City: <span id="city" class="addr"></span></div>
+                        <div>Country: <span id="country" class="addr"></span></div>
+                    </div>
+
+                </div>
+            </div>
+
+            <div class="bill-table">
+                <div class="table-title">{{ _('账单项目') }}</div>
+                <div class="table-table">
+                    <table style="width: 100%">
+                        <thead>
+                            <tr>
+                                <th style="width: 55%;">{{ _('描述') }}</th>
+                                <th style="width: 15%;"></th>
+                                <th style="width: 30%;">{{ _('金额') }}</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>
+                                    <div id="order_note"></div>
+                                    <div style="color: gray;">{{ _('手续费') }}</div>
+                                </td>
+                                <td></td>
+                                <td>
+                                    <div id="order_price"></div>
+                                    <div id="order_service_fee" style="color: gray;"></div>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td></td>
+                                <td>
+                                    <div style="font-weight: bold;">{{ _('小计') }}</div>
+                                </td>
+                                <td>
+                                    <div id="order_subtotal" style="font-weight: bold"></div>
+                                </td>
+                            </tr>
+                            <tr id="order_free" hidden>
+                                <td id="order_free_note"></td>
+                                <td></td>
+                                <td>$ 0.00</td>
+                            </tr>
+                            <tr>
+                                <td></td>
+                                <td>
+                                    <div style="font-weight: bold;">{{ _('总计') }}</div>
+                                </td>
+                                <td id="order_total" style="font-weight: bold;"></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="bill-table">
+                <div class="table-title">{{ _('交易') }}</div>
+                <div class="table-table">
+                    <table style="width: 100%">
+                        <thead>
+                            <tr>
+                                <th style="width: 25%;">{{ _('交易日期') }}</th>
+                                <th style="width: 20%;">{{ _('付款方式') }}</th>
+                                <th style="width: 35%;">{{ _('交易编号') }}</th>
+                                <th style="width: 20%;">{{ _('金额') }}</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td id="pay_date"></td>
+                                <td id="pay_method"></td>
+                                <td id="pay_order"></td>
+                                <td id="pay_price"></td>
+                            </tr>
+                            <tr>
+                                <td></td>
+                                <td></td>
+                                <td>
+                                    <div style="font-weight: bold;">{{ _('总计') }}</div>
+                                </td>
+                                <td id="pay_total" style="font-weight: bold;"></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    let login_token = getCookie("login_token")   //在cookie中得到 login_token
+
+    let lang = getQueryVariable('lang');
+
+    loadBill();
+
+    function loadBill(){
+        let order_id = getQueryVariable('order_id');
+        let post_data = new URLSearchParams();
+        post_data.append('order_id', order_id);
+        post_data.append('lang', lang)
+        axios.post(`/api/receipt`, post_data, {headers: {token: login_token}}).then( res => {
+            console.log(res)
+            if (res.data.code === 0) {
+                document.getElementById("no_bill").hidden = true;
+                document.getElementById("card").hidden = false;
+                let data = res.data.data;
+                document.getElementById("order_id").innerText = data.order_id ? "#" + data.order_id : "";
+                document.getElementById("funding").innerText = data.funding ? data.funding : "";
+                document.getElementById("order_created_on").innerText = data.order_created_on ? formatDate(data.order_created_on * 1000) : "";
+                document.getElementById("user_name").innerText = data.user_name ? data.user_name : "";
+                document.getElementById("user_email").innerText = data.user_email ? data.user_email : "";
+                document.getElementById("address1").innerText = data.address1 ? data.address1 : "-";
+                document.getElementById("address2").innerText = data.address2 ? data.address2 : "-";
+                document.getElementById("country").innerText = data.country ? data.country : "-";
+                document.getElementById("state").innerText = data.state ? data.state : "-";
+                document.getElementById("city").innerText = data.city ? data.city : "-";
+                document.getElementById("pay_name").innerText = data.pay_name ? data.pay_name : "";
+                document.getElementById("pay_email").innerText = data.pay_email ? data.pay_email : "";
+                document.getElementById("pay_method").innerText = data.pay_method ? data.pay_method : "";
+                document.getElementById("order_note").innerText = data.note ? data.note : "";
+                document.getElementById("order_price").innerText = data.price ? ("$" + data.price) : "$0.00";
+                document.getElementById("order_service_fee").innerText = data.service_fee ? ("$" + data.service_fee) : "$0.00";
+                if (data.extra_value) {
+                    document.getElementById("order_free").hidden = false;
+                    document.getElementById("order_free_note").innerText = "{{ _('赠送') }} " + (data.extra_value / 1000) + " PTC";
+                }
+                document.getElementById("order_subtotal").innerText = data.currency ? ("$" + data.currency) : "$0.00";
+                document.getElementById("order_total").innerText = data.currency ? ("$" + data.currency) : "$0.00";
+                document.getElementById('pay_date').innerText = data.pay_date ? formatDate(data.pay_date * 1000) : "";
+                document.getElementById('pay_order').innerText = data.pay_order ? data.pay_order : "";
+                document.getElementById("pay_price").innerText = data.pay_price ? ("$" + data.pay_price) : "$0.00";
+                document.getElementById("pay_total").innerText = data.pay_price ? ("$" + data.pay_price) : "$0.00";
+            }
+        }).catch( err => {
+            throw err
+        })
+    }
+</script>
+
+</body>
+</html>

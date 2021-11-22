@@ -54,9 +54,10 @@
                 </div>
                 <div class="table-responsive">
                     <table class="table table-bordered" id="_dataTable" width="100%" cellspacing="0">
-                        <thead>
+                        <thead style="font-size: small;">
                             <tr>
                                 <th>订单号</th>
+                                <th>详情</th>
                                 <th>用户邮箱</th>
                                 <th>时间</th>
                                 <th width="80">金额</th>
@@ -67,7 +68,7 @@
                                 <th>总额</th>
                                 <th>备注</th>
                                 <th width="80">用户余额</th>
-                                <th width="70">内部充值</th>
+                                <th width="70">充值方式</th>
                             </tr>
                         </thead>
                         <tbody></tbody>
@@ -192,7 +193,7 @@
     let login_token = getCookie("admin_login_token")   //在cookie中得到 login_token
     let data_table =  $('#_dataTable').DataTable({
         "columns": [
-            null, null, null, null, null, null, null, null, null, null, null, {"orderable":false}
+            null, {"orderable":false}, null, null, null, null, null, null, null, null, null, null, null
         ],
         "order": [[ 0, 'desc' ]],
         "language":{
@@ -287,6 +288,8 @@
                     let email = "<button class='btn btn-link' style='padding: 0' onclick='showUserDetail(" + item.uid + ")'>" + item.email + "</button>"
                     return [
                         item.orderid,
+                        "<a class='mr-2' target='_blank' href='/receipt?lang=zh&order_id=" + item.orderid + "'>zh</a>" +
+                        "<a class='ml-2' target='_blank' href='/receipt?lang=en&order_id=" + item.orderid + "'>en</a>",
                         email,
                         formatDate(item.created_on * 1000),
                         item.currency,
@@ -297,7 +300,7 @@
                         item.type + (item.amount / 1000).toFixed(3),
                         item.note,
                         (item.balance / 1000).toFixed(3),
-                        item.is_inner ? "是" : ""
+                        item.is_inner ? "内部充值" : ((res.data.data.pay_methods && res.data.data.pay_methods[item.pay_method]) ? res.data.data.pay_methods[item.pay_method] : "")
                     ];
                 })
                 data_table.rows.add(rows_data).draw();

@@ -22,7 +22,6 @@ def get_payway(payway: str) -> dict:
     return db.mysql.get("SELECT * FROM t_payways WHERE payway = %s AND deleted_on = 0", payway)
 
 
-
 def set_ip_order(uid: int, type: str, currency_type: str, currency: int, payway: str, pay_order: str, value:int,
                  extra_value:int = 0, receive_currency: int = 0, status: int = 0, checksum: bool = True,
                  valid: bool = False, is_inner: bool = False) -> int:
@@ -83,8 +82,8 @@ def get_all_ip_order(after_ts: int = None, before_ts: int = None) -> list:
     before_ts = int(time.time()) if before_ts is None else int(before_ts)  # 默认 当前时间
     after_ts = int(time.time() - 60 * 60 * 24 * 30) if after_ts is None else int(after_ts)  # 默认 30天前
     return db.mysql.query("""
-        SELECT orderid, t_ip_orders.created_on, t_users.uid, email, t_ip_orders.type, currency_type, t_ip_orders.currency, 
-        pay_order, value, t_ip_orders.extra_value, amount, balance, is_inner, note, en_note, text FROM t_ip_orders 
+        SELECT CAST(orderid AS CHAR) as orderid, t_ip_orders.created_on, t_users.uid, email, t_ip_orders.type, currency_type, t_ip_orders.currency, 
+        pay_order, value, t_ip_orders.extra_value, amount, balance, is_inner, note, en_note, text, pay_method FROM t_ip_orders 
         LEFT JOIN t_users ON t_users.uid = t_ip_orders.uid 
         LEFT JOIN t_payways ON t_payways.payway = t_ip_orders.payway 
         WHERE t_ip_orders.deleted_on = 0 AND status > 0 AND valid = 1 AND t_ip_orders.currency_type != '' 
@@ -150,6 +149,7 @@ def get_months_currency_record(time_zone_offset:int=0, months:int = 12) -> dict:
         before_months_dict[g['date']] = int(g['num'])
     return before_months_dict
 
+
 def set_user_traffic_proxy_expired(uid, expired=True):
     t = int(time.time())
     try:
@@ -162,3 +162,20 @@ def set_user_traffic_proxy_expired(uid, expired=True):
         traceback.print_exc()
         return False
 
+
+@cache(120)
+def get_order_data(order_id):
+    return db.mysql.get("""
+        SELECT tu.uid, CAST(orderid AS CHAR) as orderid, tio.created_on, tu.name as user_name, tu.email as user_email, text,
+        tio.currency, pay_order, pay_method, value, tio.extra_value, note, en_note, price, service_fee, receive_currency FROM t_ip_orders tio 
+        LEFT JOIN t_users tu on tio.uid = tu.uid 
+        LEFT JOIN t_payways tp on tio.payway = tp.payway
+        WHERE orderid = %s AND status = 1 AND valid = 1 AND tio.deleted_on = 0
+    """, order_id)
+
+
+@cache(120)
+def get_order_info_by_py_order(pay_order:str):
+    return db.mysql.get("""
+        SELECT * FROM t_orders_info WHERE deleted_on = 0 AND pay_order = %s
+    """, pay_order)

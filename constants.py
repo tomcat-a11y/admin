@@ -45,6 +45,30 @@ SETTINGS_FILE = "settings.yaml"
 
 ADMIN_INIT_PWD = ""
 
+
+""" 支付方式常量 """
+PAY_METHODS = {
+    100: "Stripe",
+    101: "Stripe(credit card)",
+    102: "Stripe(alipay)",
+    103: "Stripe(wechat)",
+    200: "Paypal",
+    201: "Paypal(webhook)",
+    202: "Paypal(self-check)",
+    300: "Braintree",
+    301: "Braintree(credit card)",
+    302: "Braintree(paypal)",
+    400: "Payssion",
+    401: "Payssion(credit card)",
+    402: "Payssion(bitcoin)",
+    403: "Payssion(alipay)",
+    500: "CoinPayments",
+    501: "CoinPayments(LTCT)",
+    502: "CoinPayments(BTC)",
+    503: "CoinPayments(USDT)",
+}
+
+
 """ 协议相关 """
 ERR_PROTOCOL_ERROR = (-1001, "协议解析错误", "Protocol parsing error")
 ERR_INTERNAL_ERROR = (500, "内部错误", "Internal error")

@@ -1,3 +1,5 @@
+from decimal import Decimal
+
 import requests
 import re
 import constants
@@ -230,7 +232,7 @@ class ChargeRecordApiHandler(WebBaseHandler):
                 except:
                     before_ts = None
                 ip_orders = get_all_ip_order(after_ts=after_ts, before_ts=before_ts)
-                self.return_success({'ip_orders': ip_orders, 'total': len(ip_orders)})
+                self.return_success({'ip_orders': ip_orders, 'total': len(ip_orders), 'pay_methods': constants.PAY_METHODS})
             elif _url.lower() == "currency":
                 currency = get_currency_record()
                 self.return_success(currency)
@@ -264,6 +266,66 @@ class ChargeRecordApiHandler(WebBaseHandler):
         else:
             err = constants.ERR_TOKEN_ERROR
             self.return_error(err)
+
+
+
+class ReceiptPageHandler(WebBaseHandler):
+    def get(self):
+        aid = self.check_login()
+        if aid:
+            lang = self.get_argument('lang', "")
+            if lang.startswith(('zh', 'cn')):
+                self.render("receipt.html", title="查看账单")
+            else:
+                self.render("receipt_en.html", title="View Bill")
+
+
+class ReceiptApiHandler(WebBaseHandler):
+    def post(self):
+        aid = self.check_header()
+        if aid:
+            try:
+                order_id = int(self.get_argument('order_id', ""))
+            except:
+                self.return_error(constants.ERR_ARGUMENT_TYPE)
+                return
+            order = get_order_data(order_id)
+            data = {
+                'order_id': order['orderid'],
+                'order_created_on': order['created_on'],
+                'pay_date': order['created_on'],
+                'user_name': order['user_name'],
+                'user_email': order['user_email'],
+                'pay_user_name': order['user_name'],
+                'pay_user_email': order['user_email'],
+                'pay_order': order['pay_order'],
+                'note': order['note'],
+                'en_note': order['en_note'],
+                'price': "{:.2f}".format(order['price']),
+                'service_fee': "{:.2f}".format(order['service_fee']),
+                'currency': "{:.2f}".format(Decimal(order['price']) + Decimal(order['service_fee'])),  # "{:.2f}".format(order['currency']),
+                'extra_value': order['extra_value'],
+                'pay_price': "{:.2f}".format(Decimal(order['price']) + Decimal(order['service_fee'])), # "{:.2f}".format(order['receive_currency']),
+                'pay_method': constants.PAY_METHODS.get(order['pay_method'], "-"),
+                'funding': constants.PAY_METHODS.get(order['pay_method'], "")
+            }
+            if order['text']:
+                data['pay_order'] += f"({order['text']})"
+            order_info = get_order_info_by_py_order(order['pay_order'])
+            if order_info :
+                data.update({
+                    'pay_date': order_info['created_on'],
+                    'pay_user_name': order_info['name'],
+                    'pay_user_email': order_info['email'],
+                    'pay_price': "{:.2f}".format(order_info['amount']),
+                    'funding': order_info['funding'],
+                    'address1': order_info['address1'],
+                    'address2': order_info['address2'],
+                    'country': order_info['country'],
+                    'state': order_info['state'],
+                    'city': order_info['city']
+                })
+            self.return_success(data)
 
 
 class ProxiesUsageApiHandler(WebBaseHandler):
