@@ -296,8 +296,8 @@ class ReceiptApiHandler(WebBaseHandler):
                 'pay_date': order['created_on'],
                 'user_name': order['user_name'],
                 'user_email': order['user_email'],
-                'pay_user_name': order['user_name'],
-                'pay_user_email': order['user_email'],
+                'pay_name': order['user_name'],
+                'pay_email': order['user_email'],
                 'pay_order': order['pay_order'],
                 'note': order['note'],
                 'en_note': order['en_note'],
@@ -315,8 +315,8 @@ class ReceiptApiHandler(WebBaseHandler):
             if order_info :
                 data.update({
                     'pay_date': order_info['created_on'],
-                    'pay_user_name': order_info['name'],
-                    'pay_user_email': order_info['email'],
+                    'pay_name': order_info['name'],
+                    'pay_email': order_info['email'],
                     'pay_price': "{:.2f}".format(order_info['amount']),
                     'funding': order_info['funding'],
                     'address1': order_info['address1'],
