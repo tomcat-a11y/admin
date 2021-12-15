@@ -420,7 +420,7 @@
         console.log(DynamicTrafficData)
          let unit = sessionStorage.getItem("dynamic_traffic_data_unit_of_days")
          if (unit === null) {
-             unit = "MB"
+             unit = "GB"
              sessionStorage.setItem("dynamic_traffic_data_unit_of_days", unit)
          } else {
              unit = unit.toUpperCase()
@@ -499,7 +499,7 @@
         console.log(StaticTrafficData)
          let unit = sessionStorage.getItem("static_traffic_data_unit_of_days")
          if (unit === null) {
-             unit = "MB"
+             unit = "GB"
              sessionStorage.setItem("static_traffic_data_unit_of_days", unit)
          } else {
              unit = unit.toUpperCase()

@@ -143,7 +143,7 @@
     function draw24hTrafficEChart() {
          let unit = sessionStorage.getItem("traffic_data_unit_of_24h")
          if (unit === null) {
-             unit = "MB"
+             unit = "GB"
              sessionStorage.setItem("traffic_data_unit_of_24h", unit)
          } else {
              unit = unit.toUpperCase()
@@ -221,7 +221,7 @@
     function draw30dTrafficEChart() {
          let unit = sessionStorage.getItem("traffic_data_unit_of_30d")
          if (unit === null) {
-             unit = "MB"
+             unit = "GB"
              sessionStorage.setItem("traffic_data_unit_of_30d", unit)
          } else {
              unit = unit.toUpperCase()
