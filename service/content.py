@@ -805,12 +805,11 @@ class UseValueDataApiHandler(WebBaseHandler):
             days = self.get_argument('days', "")
             days = int(days) if days.isdigit() else 30
             res_data = get_days_use_value(time_zone_offset,days)
-            print(res_data)
             self.return_success(res_data)
         elif _url == "months":
             months = self.get_argument('months', "")
             months = int(months) if months.isdigit() else 30
-            pass   # TODO
-
+            res_data = get_months_use_value(time_zone_offset, months)
+            self.return_success(res_data)
         else:
             self.write_error(404)
