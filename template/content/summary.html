@@ -263,19 +263,19 @@
                 let labels = [], sum_data = [], dynamic_ip_data = [], static_ip_data = [], dynamic_traffic_data = [], static_traffic_data = [], dynamic_data = [], static_data = [], traffic_data = [], ip_data = [];
                 Object.keys(res.data.data).forEach(key => {
                     labels.push(key);
-                    let dynamic_ip_value = res.data.data[key].dynamic_ip ? res.data.data[key].dynamic_ip / 1000 : 0;
+                    let dynamic_ip_value = res.data.data[key].dynamic_ip ? (res.data.data[key].dynamic_ip).toFixed(3) / 1000 : 0;
                     dynamic_ip_data.push(dynamic_ip_value);
-                    let static_ip_value = res.data.data[key].static_ip ? res.data.data[key].static_ip / 1000 : 0;
+                    let static_ip_value = res.data.data[key].static_ip ? (res.data.data[key].static_ip).toFixed(3) / 1000 : 0;
                     static_ip_data.push(static_ip_value);
-                    let dynamic_traffic_value = res.data.data[key].dynamic_traffic ? res.data.data[key].dynamic_traffic / 1000 : 0;
+                    let dynamic_traffic_value = res.data.data[key].dynamic_traffic ? (res.data.data[key].dynamic_traffic).toFixed(3) / 1000 : 0;
                     dynamic_traffic_data.push(dynamic_traffic_value);
-                    let static_traffic_value = res.data.data[key].static_traffic ? res.data.data[key].static_traffic / 1000 : 0
+                    let static_traffic_value = res.data.data[key].static_traffic ? (res.data.data[key].static_traffic).toFixed(3) / 1000 : 0
                     static_traffic_data.push(static_traffic_value);
-                    sum_data.push(dynamic_ip_value + static_ip_value + dynamic_traffic_value + static_traffic_value);
-                    dynamic_data.push(dynamic_ip_value + dynamic_traffic_value);
-                    static_data.push(static_ip_value + static_ip_value);
-                    traffic_data.push(dynamic_traffic_value + static_traffic_value);
-                    ip_data.push(dynamic_ip_value + static_ip_value);
+                    sum_data.push((dynamic_ip_value + static_ip_value + dynamic_traffic_value + static_traffic_value).toFixed(3));
+                    dynamic_data.push((dynamic_ip_value + dynamic_traffic_value).toFixed(3));
+                    static_data.push((static_ip_value + static_ip_value).toFixed(3));
+                    traffic_data.push((dynamic_traffic_value + static_traffic_value).toFixed(3));
+                    ip_data.push((dynamic_ip_value + static_ip_value).toFixed(3));
                 })
                 drawDaysUseValueEChart(labels, sum_data, dynamic_ip_data, static_ip_data, dynamic_traffic_data, static_traffic_data, dynamic_data, static_data, traffic_data, ip_data);
             } else {
@@ -288,7 +288,7 @@
 
     function loadMonthsUseValueSummary(){
         let time_zone_offset = new Date().getTimezoneOffset().toString();
-        let months = document.getElementById("selectDaysOfUseValue").value
+        let months = document.getElementById("selectMonthsOfUseValue").value
         axios.get("/api/use_value/months?time_zone_offset=" + time_zone_offset + "&months=" + months, {
             headers: {token: login_token}
         }).then(res => {
@@ -297,19 +297,19 @@
                 let labels = [], sum_data = [], dynamic_ip_data = [], static_ip_data = [], dynamic_traffic_data = [], static_traffic_data = [], dynamic_data = [], static_data = [], traffic_data = [], ip_data = [];
                 Object.keys(res.data.data).forEach(key => {
                     labels.push(key);
-                    let dynamic_ip_value = res.data.data[key].dynamic_ip ? res.data.data[key].dynamic_ip / 1000 : 0;
+                    let dynamic_ip_value = res.data.data[key].dynamic_ip ? (res.data.data[key].dynamic_ip).toFixed(3) / 1000 : 0;
                     dynamic_ip_data.push(dynamic_ip_value);
-                    let static_ip_value = res.data.data[key].static_ip ? res.data.data[key].static_ip / 1000 : 0;
+                    let static_ip_value = res.data.data[key].static_ip ? (res.data.data[key].static_ip).toFixed(3) / 1000 : 0;
                     static_ip_data.push(static_ip_value);
-                    let dynamic_traffic_value = res.data.data[key].dynamic_traffic ? res.data.data[key].dynamic_traffic / 1000 : 0;
+                    let dynamic_traffic_value = res.data.data[key].dynamic_traffic ? (res.data.data[key].dynamic_traffic).toFixed(3) / 1000 : 0;
                     dynamic_traffic_data.push(dynamic_traffic_value);
-                    let static_traffic_value = res.data.data[key].static_traffic ? res.data.data[key].static_traffic / 1000 : 0
+                    let static_traffic_value = res.data.data[key].static_traffic ? (res.data.data[key].static_traffic).toFixed(3) / 1000 : 0
                     static_traffic_data.push(static_traffic_value);
-                    sum_data.push(dynamic_ip_value + static_ip_value + dynamic_traffic_value + static_traffic_value);
-                    dynamic_data.push(dynamic_ip_value + dynamic_traffic_value);
-                    static_data.push(static_ip_value + static_ip_value);
-                    traffic_data.push(dynamic_traffic_value + static_traffic_value);
-                    ip_data.push(dynamic_ip_value + static_ip_value);
+                    sum_data.push((dynamic_ip_value + static_ip_value + dynamic_traffic_value + static_traffic_value).toFixed(3));
+                    dynamic_data.push((dynamic_ip_value + dynamic_traffic_value).toFixed(3));
+                    static_data.push((static_ip_value + static_ip_value).toFixed(3));
+                    traffic_data.push((dynamic_traffic_value + static_traffic_value).toFixed(3));
+                    ip_data.push((dynamic_ip_value + static_ip_value).toFixed(3));
                 })
                 drawMonthsUseValueEChart(labels, sum_data, dynamic_ip_data, static_ip_data, dynamic_traffic_data, static_traffic_data, dynamic_data, static_data, traffic_data, ip_data);
             } else {
