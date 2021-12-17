@@ -201,6 +201,9 @@ def get_days_use_value(time_zone_offset:int=0, days:int=30) -> dict:
             SUM(CASE WHEN payway = 'buy_1g_static_traffic' THEN amount ELSE 0 END ) AS static_traffic            -- 静态流量消耗金额
         FROM t_ip_orders
         WHERE deleted_on = 0  AND status > 0 AND valid = 1 { exclude_uids_sql }
+        
+        AND NOT (traffic_usage > 0 AND created_on BETWEEN 1639072800 AND 1639198800)  -- 排除redis 出错那天
+        
         AND payway IN ('buy', 'refund', 'repay',                                -- 旧版动态IP代理的 创建、退款、重新扣款
                        'buy_a_dynamic', 'refund_a_dynamic', 'repay_a_dynamic',  -- 动态IP代理的 创建、退款、重新扣款
                        'buy_static', 'refund_static', 'repay_static',           -- 旧版静态IP代理的 创建、退款、重新扣款
@@ -242,6 +245,9 @@ def get_months_use_value(time_zone_offset:int=0, months:int=6) -> dict:
             SUM(CASE WHEN payway = 'buy_1g_static_traffic' THEN amount ELSE 0 END ) AS static_traffic            -- 静态流量消耗金额
         FROM t_ip_orders
         WHERE deleted_on = 0  AND status > 0 AND valid = 1 { exclude_uids_sql }
+        
+        AND NOT (traffic_usage > 0 AND created_on BETWEEN 1639072800 AND 1639198800)  -- 排除redis 出错那天
+        
         AND payway IN ('buy', 'refund', 'repay',                                -- 旧版动态IP代理的 创建、退款、重新扣款
                        'buy_a_dynamic', 'refund_a_dynamic', 'repay_a_dynamic',  -- 动态IP代理的 创建、退款、重新扣款
                        'buy_static', 'refund_static', 'repay_static',           -- 旧版静态IP代理的 创建、退款、重新扣款
