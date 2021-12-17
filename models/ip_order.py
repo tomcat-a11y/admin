@@ -210,7 +210,7 @@ def get_days_use_value(time_zone_offset:int=0, days:int=30) -> dict:
         GROUP BY FROM_UNIXTIME(created_on - %s,'%%Y-%%m-%%d');
     """, time_zone_offset * 60, time_zone_offset * 60,
              datetime.date.isoformat(today + relativedelta(days=-days - 1)), time_zone_offset * 60)
-    for g in group[::-1]:
+    for g in group:
         before_days_dict[g['date']] = {
             'dynamic_ip': int(g['dynamic_ip']),
             'static_ip': int(g['static_ip']),
@@ -250,7 +250,7 @@ def get_months_use_value(time_zone_offset:int=0, months:int=6) -> dict:
         AND FROM_UNIXTIME(created_on - %s,'%%Y-%%m-%%d') >= DATE(%s)
         GROUP BY FROM_UNIXTIME(created_on - %s,'%%Y-%%m');
     """, time_zone_offset * 60, time_zone_offset * 60, datetime.date.isoformat(months_start), time_zone_offset * 60)
-    for g in group[::-1]:
+    for g in group:
         months_dict[g['date']] = {
             'dynamic_ip': int(g['dynamic_ip']),
             'static_ip': int(g['static_ip']),
