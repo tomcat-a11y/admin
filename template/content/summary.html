@@ -10,6 +10,46 @@
                 <div class="card" style="height: 100%">
                     <div class="card-header">
                         <i class="fas fa-chart-bar mr-1"></i>
+                        N天PTC消耗汇总
+                    </div>
+                    <div class="card-body">
+                        <div class="row mb-3 ml-2">
+                            <div class="col-md-8">
+                                <label for="selectDaysOfUseValue">汇总</label>
+                                <input id="selectDaysOfUseValue" type="number" value="7" style="width: 50px;">
+                                <label for="selectDaysOfUseValue">天的数据</label>
+                                <button class="btn btn-primary btn-sm ml-2" onclick="loadDaysUseValueSummary();">提交</button>
+                            </div>
+                        </div>
+                        <div id="echartDaysUseValue"  class="chart-div"></div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-xl-6 mb-4" style="height: 600px;">
+                <div class="card" style="height: 100%">
+                    <div class="card-header">
+                        <i class="fas fa-chart-bar mr-1"></i>
+                        N月PTC消耗汇总
+                    </div>
+                    <div class="card-body">
+                        <div class="row mb-3 ml-2">
+                            <div class="col-md-8">
+                                <label for="selectMonthsOfUseValue">汇总</label>
+                                <input id="selectMonthsOfUseValue" type="number" value="6" style="width: 50px;">
+                                <label for="selectMonthsOfUseValue">月的数据</label>
+                                <button class="btn btn-primary btn-sm ml-2" onclick="loadMonthsUseValueSummary();">提交</button>
+                            </div>
+                        </div>
+                        <div id="echartMonthsUseValue"  class="chart-div"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-xl-6 mb-4" style="height: 600px;">
+                <div class="card" style="height: 100%">
+                    <div class="card-header">
+                        <i class="fas fa-chart-bar mr-1"></i>
                         N天收入汇总
                     </div>
                     <div class="card-body">
@@ -177,6 +217,9 @@
 
     let login_token = getCookie("admin_login_token")    //在cookie中得到 login_token
 
+    var echartDaysUseValue = echarts.init(document.getElementById("echartDaysUseValue"));
+    var echartMonthsUseValue = echarts.init(document.getElementById("echartMonthsUseValue"));
+
     var echartDaysCharge = echarts.init(document.getElementById("echartDaysCharge"));
     var echartMonthsCharge = echarts.init(document.getElementById("echartMonthsCharge"));
 
@@ -193,6 +236,7 @@
     document.getElementById("selectStaticTrafficUnit").value = (sessionStorage.getItem("static_traffic_data_unit_of_days") ? sessionStorage.getItem("static_traffic_data_unit_of_days") : "MB")
 
 
+    loadDaysUseValueSummary();
     loadDaysChargeSummary();
     loadMonthsChargeSummary();
     loadTrafficProxyDaysSummary(false);
@@ -204,6 +248,41 @@
     function changeTrafficUnit(_this, session_key, callback) {
         sessionStorage.setItem(session_key, _this.value);
         if (callback) callback();
+    }
+
+
+    function loadDaysUseValueSummary(){
+        let time_zone_offset = new Date().getTimezoneOffset().toString();
+        let days = document.getElementById("selectDaysOfUseValue").value
+        axios.get("/api/use_value/days?time_zone_offset=" + time_zone_offset + "&days=" + days, {
+            headers: {token: login_token}
+        }).then(res => {
+            console.log(res);
+            if(res.data.code === 0) {
+                let labels = [], sum_data = [], dynamic_ip_data = [], static_ip_data = [], dynamic_traffic_data = [], static_traffic_data = [], dynamic_data = [], static_data = [], traffic_data = [], ip_data = [];
+                Object.keys(res.data.data).forEach(key => {
+                    labels.push(key);
+                    let dynamic_ip_value = res.data.data[key].dynamic_ip ? res.data.data[key].dynamic_ip / 1000 : 0;
+                    dynamic_ip_data.push(dynamic_ip_value);
+                    let static_ip_value = res.data.data[key].static_ip ? res.data.data[key].static_ip / 1000 : 0;
+                    static_ip_data.push(static_ip_value);
+                    let dynamic_traffic_value = res.data.data[key].dynamic_traffic ? res.data.data[key].dynamic_traffic / 1000 : 0;
+                    dynamic_traffic_data.push(dynamic_traffic_value);
+                    let static_traffic_value = res.data.data[key].static_traffic ? res.data.data[key].static_traffic / 1000 : 0
+                    static_traffic_data.push(static_traffic_value);
+                    sum_data.push(dynamic_ip_value + static_ip_value + dynamic_traffic_value + static_ip_value);
+                    dynamic_data.push(dynamic_ip_value + dynamic_traffic_value);
+                    static_data.push(static_ip_value + static_ip_value);
+                    traffic_data.push(dynamic_traffic_value + static_ip_value);
+                    ip_data.push(dynamic_ip_value + static_ip_value);
+                })
+                drawDaysUseValueEChart(labels, sum_data, dynamic_ip_data, static_ip_data, dynamic_traffic_data, static_traffic_data, dynamic_data, static_data, traffic_data, ip_data);
+            } else {
+                console.log(res.data.msg);
+            }
+        }).catch( err => {
+            console.log(err);
+        })
     }
 
 
@@ -311,6 +390,152 @@
         }).catch( err => {
             console.log(err);
         })
+    }
+
+
+     function drawDaysUseValueEChart(labels, sum_values, dynamic_ip_values, static_ip_values, dynamic_traffic_values, static_traffic_values, dynamic_values, static_values, traffic_values, ip_values ) {
+        let option = {
+            tooltip: {
+                trigger: 'axis',
+                axisPointer: {
+                    type: 'cross',
+                    crossStyle: {
+                        color: '#BBB'
+                    }
+                }
+            },
+            legend: {
+                data: ['动态IP', '静态IP', '动态流量', '静态流量', '总量', '动态', '静态', '流量', 'IP' ]
+            },
+            xAxis: [{
+                type: 'category',
+                data: labels
+            }],
+            yAxis: [{
+                type: "value",
+                name: "代理数量",
+                min: 0,
+                axisLabel: {
+                    show: true,
+                    interval: 'auto',
+                    formatter: '{value}'
+                },
+                show: true
+            }, {
+                type: "value",
+                name: "退款率",
+                min: 0,
+                splitLine: {
+                    show: false
+                },
+                axisLabel: {
+                    show: true,
+                    interval: 'auto',
+                    formatter: '{value}%'
+                },
+                show: true
+            }],
+            series: [{
+                name: "动态IP",
+                type: "bar",
+                stack: "总量",
+                // barWidth: 10,
+                itemStyle: {
+                    normal: {color: '#fac858'}
+                },
+                emphasis: {
+                    focus: 'series'
+                },
+                data: dynamic_ip_values
+
+            }, {
+                name: "静态IP",
+                type: "bar",
+                stack: "总量",
+                // barWidth: 10,
+                itemStyle: {
+                    normal: {color: '#91cc75'}
+                },
+                emphasis: {
+                    focus: 'series'
+                },
+                data: static_ip_values
+            }, {
+                name: "动态流量",
+                type: "bar",
+                stack: "总量",
+                // barWidth: 10,
+                itemStyle: {
+                    normal: {color: '#de6e6a'}
+                },
+                emphasis: {
+                    focus: 'series'
+                },
+                data: dynamic_traffic_values
+
+            }, {
+                name: "静态流量",
+                type: "bar",
+                stack: "总量",
+                // barWidth: 10,
+                itemStyle: {
+                    normal: {color: '#5a6fc0'}
+                },
+                emphasis: {
+                    focus: 'series'
+                },
+                data: static_traffic_values
+            },{
+                name: '总量',
+                type: 'bar',
+                barWidth: 3,
+                itemStyle: {
+                    normal: {color: '#73c0de'}
+                },
+                data: sum_values
+            },{
+                name: '动态',
+                type: 'bar',
+                barWidth: 3,
+                stack: "动态-静态",
+                itemStyle: {
+                    normal: {color: '#58a075'}
+                },
+                data: dynamic_values
+            },{
+                name: '静态',
+                type: 'bar',
+                barWidth: 3,
+                stack: "动态-静态",
+                itemStyle: {
+                    normal: {color: '#dc82c8'}
+                },
+                data: sum_values
+            }, {
+                name: '流量',
+                type: 'bar',
+                barWidth: 3,
+                stack: "流量-IP",
+                itemStyle: {
+                    normal: {color: '#9262af'}
+                },
+                data: dynamic_values
+            },{
+                name: 'IP',
+                type: 'bar',
+                barWidth: 3,
+                stack: "流量-IP",
+                itemStyle: {
+                    normal: {color: '#f2ca6a'}
+                },
+                data: sum_values
+            }, ]
+        }
+        echartDaysUseValue.setOption(option)
+        window.addEventListener("resize", () => {
+            echartDaysUseValue.resize()
+        })
+        echartDaysUseValue.resize();
     }
 
 

@@ -65,6 +65,7 @@ route_pattern = [
     ("/api/test_proxy", TestProxyToolApiHandler),
     ("/api/transform_ip", IPAddressTransformToolApiHandler),
     ("/api/vm", VirtualMachineAPIHandler),
+    ("/api/use_value/(.*)", UseValueDataApiHandler),
 
     # other
     ("/receipt", ReceiptPageHandler),

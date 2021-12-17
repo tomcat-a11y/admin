@@ -179,3 +179,39 @@ def get_order_info_by_py_order(pay_order:str):
     return db.mysql.get("""
         SELECT * FROM t_orders_info WHERE deleted_on = 0 AND pay_order = %s
     """, pay_order)
+
+
+@cache(128)
+def get_days_use_value(time_zone_offset:int=0, days:int=30) -> dict:
+    today = (datetime.datetime.now(pytz.timezone('Etc/GMT+0')) - relativedelta(minutes=time_zone_offset)).date()   #date.today()
+    before_days_dict = {datetime.date.isoformat(today + relativedelta(days=-i)): {} for i in range(days + 1)}
+    exclude_uids = db.redis.lrange('internal_user_ids', 0, -1)
+    exclude_uids_sql = f"AND uid not in ({','.join(exclude_uids)})" if exclude_uids else ""
+    group = db.mysql.query(f"""
+    SELECT FROM_UNIXTIME(created_on - %s,'%%Y-%%m-%%d') AS date, 
+        ROUND( 
+        SUM(CASE WHEN payway = 'buy' OR payway = 'buy_a_dynamic' THEN amount ELSE 0 END )           -- +动态IP创建金额
+        - SUM(CASE WHEN payway = 'refund' OR payway = 'refund_a_dynamic' THEN amount ELSE 0 END )   -- -动态IP退款金额
+        + SUM(CASE WHEN payway = 'repay' OR payway = 'repay_dynamic' THEN amount ELSE 0 END )       -- +动态IP重新扣款金额
+        , 0 ) AS dynamic_ip,     -- 动态IP消耗金额
+        ROUND(
+        SUM(CASE WHEN payway = 'buy_a_static' OR payway = 'buy_static' THEN amount ELSE 0 END )              -- +静态IP创建金额
+        - SUM(CASE WHEN payway = 'refund_a_static' OR payway = 'refund_static' THEN amount ELSE 0 END )      -- -动态IP退款金额
+        + SUM(CASE WHEN payway = 'repay_a_static' OR payway = 'repay_static' THEN amount ELSE 0 END )        -- +动态IP重新扣款金额
+        , 0 ) AS static_ip,      -- 静态IP消耗金额
+        ROUND(SUM(CASE WHEN payway = 'buy_1g_dynamic_traffic' THEN amount ELSE 0 END ), 0 ) AS dynamic_traffic,           -- 动态流量消耗金额  
+        ROUND(SUM(CASE WHEN payway = 'buy_1g_static_traffic' THEN amount ELSE 0 END ), 0 ) AS static_traffic            -- 静态流量消耗金额
+    FROM t_ip_orders
+    WHERE deleted_on = 0  AND status > 0 AND valid = 1 { exclude_uids_sql }
+    AND payway IN ('buy', 'refund', 'repay',                                -- 旧版动态IP代理的 创建、退款、重新扣款
+               'buy_a_dynamic', 'refund_a_dynamic', 'repay_a_dynamic',  -- 动态IP代理的 创建、退款、重新扣款
+               'buy_static', 'refund_static', 'repay_static',           -- 旧版静态IP代理的 创建、退款、重新扣款
+               'buy_a_static', 'refund_a_static', 'repay_a_static',     -- 静态IP代理的 创建、退款、重新扣款
+               'buy_1g_dynamic_traffic', 'buy_1g_static_traffic')       -- 动态流量代理的扣款    -- 静态流量代理的扣款
+    AND FROM_UNIXTIME(created_on - %s,'%%Y-%%m-%%d') >= DATE(%s)
+    GROUP BY FROM_UNIXTIME(created_on - %s,'%%Y-%%m-%%d');
+        """, time_zone_offset * 60, time_zone_offset * 60,
+             datetime.date.isoformat(today + relativedelta(days=-days - 1)), time_zone_offset * 60)
+    for g in group:
+        before_days_dict[g['date']] = g
+    return before_days_dict

@@ -789,3 +789,28 @@ class ClientProxiesUsageDataApiHandler(WebBaseHandler):
         res_data = get_client_proxies_usage(after_ts, before_ts)
         # print(res_data)
         self.return_success({"data": res_data})
+
+
+class UseValueDataApiHandler(WebBaseHandler):
+    def get(self, _url):
+        aid = self.check_header()
+        if not aid:
+            self.return_error(constants.ERR_TOKEN_ERROR)
+            return
+        try:
+            time_zone_offset = int(self.get_argument("time_zone_offset", '0'))
+        except:
+            time_zone_offset = 0
+        if _url == "days":
+            days = self.get_argument('days', "")
+            days = int(days) if days.isdigit() else 30
+            res_data = get_days_use_value(time_zone_offset,days)
+            print(res_data)
+            self.return_success(res_data)
+        elif _url == "months":
+            months = self.get_argument('months', "")
+            months = int(months) if months.isdigit() else 30
+            pass   # TODO
+
+        else:
+            self.write_error(404)
