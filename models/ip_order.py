@@ -249,7 +249,7 @@ def get_months_use_value(time_zone_offset:int=0, months:int=6) -> dict:
                        'buy_1g_dynamic_traffic', 'buy_1g_static_traffic')       -- 动态流量代理的扣款    -- 静态流量代理的扣款
         AND FROM_UNIXTIME(created_on - %s,'%%Y-%%m-%%d') >= DATE(%s)
         GROUP BY FROM_UNIXTIME(created_on - %s,'%%Y-%%m');
-    """, time_zone_offset * 60, time_zone_offset * 60, time_zone_offset * 60, datetime.date.isoformat(months_start))
+    """, time_zone_offset * 60, time_zone_offset * 60, datetime.date.isoformat(months_start), time_zone_offset * 60)
     for g in group:
         months_dict[g['date']] = {
             'dynamic_ip': int(g['dynamic_ip']),
