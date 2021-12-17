@@ -271,10 +271,10 @@
                     dynamic_traffic_data.push(dynamic_traffic_value);
                     let static_traffic_value = res.data.data[key].static_traffic ? res.data.data[key].static_traffic / 1000 : 0
                     static_traffic_data.push(static_traffic_value);
-                    sum_data.push(dynamic_ip_value + static_ip_value + dynamic_traffic_value + static_ip_value);
+                    sum_data.push(dynamic_ip_value + static_ip_value + dynamic_traffic_value + static_traffic_value);
                     dynamic_data.push(dynamic_ip_value + dynamic_traffic_value);
                     static_data.push(static_ip_value + static_ip_value);
-                    traffic_data.push(dynamic_traffic_value + static_ip_value);
+                    traffic_data.push(dynamic_traffic_value + static_traffic_value);
                     ip_data.push(dynamic_ip_value + static_ip_value);
                 })
                 drawDaysUseValueEChart(labels, sum_data, dynamic_ip_data, static_ip_data, dynamic_traffic_data, static_traffic_data, dynamic_data, static_data, traffic_data, ip_data);
@@ -521,7 +521,7 @@
                 name: "动态IP",
                 type: "bar",
                 stack: "总量",
-                barWidth: 10,
+                // barWidth: 10,
                 itemStyle: {
                     normal: {color: '#fac858'}
                 },
@@ -533,7 +533,7 @@
                 name: "静态IP",
                 type: "bar",
                 stack: "总量",
-                barWidth: 10,
+                // barWidth: 10,
                 itemStyle: {
                     normal: {color: '#91cc75'}
                 },
@@ -545,7 +545,7 @@
                 name: "动态流量",
                 type: "bar",
                 stack: "总量",
-                barWidth: 10,
+                // barWidth: 10,
                 itemStyle: {
                     normal: {color: '#de6e6a'}
                 },
@@ -558,7 +558,7 @@
                 name: "静态流量",
                 type: "bar",
                 stack: "总量",
-                barWidth: 10,
+                // barWidth: 10,
                 itemStyle: {
                     normal: {color: '#5a6fc0'}
                 },
@@ -665,7 +665,7 @@
             //         normal: {color: '#f2ca6a'}
             //     },
             //     data: ip_values
-            },{
+            // },{
                 name: "动态IP",
                 type: "bar",
                 stack: "总量",
