@@ -168,9 +168,12 @@
                     } else if (item.expired === 1) {
                         state_str = "欠费中";
                         state_color = "red"
-                    } else if (item.health === 0 || item.online === 0) {
+                    } else if (item.health === 0) {
                         state_str = "已关闭";
                         state_color = "orange";
+                    } else if (item.online === 0) {
+                        state_str = '已失效';
+                        state_color = 'red';
                     }
                     if (item.refund) {
                         health_elapsed_str += " <span style='color: #535353; font-size: small;'>(已退款)</span>"
