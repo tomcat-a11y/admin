@@ -186,7 +186,7 @@ def get_days_use_value(time_zone_offset:int=0, days:int=30) -> dict:
     today = (datetime.datetime.now(pytz.timezone('Etc/GMT+0')) - relativedelta(minutes=time_zone_offset)).date()   #date.today()
     before_days_dict = {datetime.date.isoformat(today + relativedelta(days=-i)): {} for i in range(days + 1)}
     exclude_uids = db.redis.lrange('internal_user_ids', 0, -1)
-    exclude_uids_sql = f"AND uid not in ({','.join([str(uid) for uid in exclude_uids])})" if exclude_uids else ""
+    exclude_uids_sql = f"AND uid not in ({','.join([uid.decode('utf-8') for uid in exclude_uids])})" if exclude_uids else ""
     group = db.mysql.query(f"""
         SELECT FROM_UNIXTIME(created_on - %s,'%%Y-%%m-%%d') AS date, 
             SUM(CASE WHEN payway = 'buy' OR payway = 'buy_a_dynamic' THEN amount ELSE 0 END )           -- +动态IP创建金额
@@ -230,7 +230,7 @@ def get_months_use_value(time_zone_offset:int=0, months:int=6) -> dict:
     months_start = datetime.date(d.year, d.month, 1)
     months_dict = {datetime.date.isoformat(today + relativedelta(months=-i))[:-3] : {} for i in range(months)}
     exclude_uids = db.redis.lrange('internal_user_ids', 0, -1)
-    exclude_uids_sql = f"AND uid not in ({','.join([str(uid) for uid in exclude_uids])})" if exclude_uids else ""
+    exclude_uids_sql = f"AND uid not in ({','.join([uid.decode('utf-8') for uid in exclude_uids])})" if exclude_uids else ""
     group = db.mysql.query(f"""
         SELECT FROM_UNIXTIME(created_on - %s,'%%Y-%%m') AS date, 
             SUM(CASE WHEN payway = 'buy' OR payway = 'buy_a_dynamic' THEN amount ELSE 0 END )           -- +动态IP创建金额
