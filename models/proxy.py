@@ -495,7 +495,7 @@ def get_24h_traffic_summary(time_zone_offset:int=0, payway:str="buy_1g_traffic")
     before_24h_dict = {(now + relativedelta(hours=-i)).strftime('%Y-%m-%d %H'): 0 for i in range(hour + 1)}
     group = db.mysql.query(""" 
         SELECT FROM_UNIXTIME(created_on - %s,'%%Y-%%m-%%d %%H') AS date_h, SUM(traffic_usage) AS num FROM t_ip_orders
-        WHERE deleted_on = 0 AND payway = %s
+        WHERE deleted_on = 0 AND payway = %s AND status = 1 AND valid = 1 
         AND FROM_UNIXTIME(created_on - %s,'%%Y-%%m-%%d %%H') >= CAST(%s as datetime)
         GROUP BY FROM_UNIXTIME(created_on - %s,'%%Y-%%m-%%d %%H');
         """, time_zone_offset * 60, payway, time_zone_offset * 60,
@@ -511,7 +511,7 @@ def get_days_traffic_summary(time_zone_offset:int=0, payway:str= "buy_1g_traffic
     before_days_dict = {date.isoformat(today + relativedelta(days=-i)): 0 for i in range(days + 1)}
     group = db.mysql.query("""
         SELECT FROM_UNIXTIME(created_on - %s,'%%Y-%%m-%%d') AS date, SUM(traffic_usage) AS num FROM t_ip_orders 
-        WHERE deleted_on = 0 AND payway = %s 
+        WHERE deleted_on = 0 AND payway = %s AND status = 1 AND valid = 1 
         AND FROM_UNIXTIME(created_on - %s,'%%Y-%%m-%%d') >= DATE(%s) 
         GROUP BY FROM_UNIXTIME(created_on - %s,'%%Y-%%m-%%d');
     """, time_zone_offset * 60, payway, time_zone_offset * 60,
