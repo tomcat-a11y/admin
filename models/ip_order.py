@@ -200,7 +200,7 @@ def get_days_use_value(time_zone_offset:int=0, days:int=30) -> dict:
             SUM(CASE WHEN payway = 'buy_1g_dynamic_traffic' THEN amount ELSE 0 END ) AS dynamic_traffic,           -- 动态流量消耗金额  
             SUM(CASE WHEN payway = 'buy_1g_static_traffic' THEN amount ELSE 0 END ) AS static_traffic            -- 静态流量消耗金额
         FROM t_ip_orders
-        WHERE deleted_on = 0  AND status > 0 AND valid = 1 { exclude_uids_sql }
+        WHERE deleted_on = 0  AND status = 1 AND valid = 1 { exclude_uids_sql }
         
         AND NOT (traffic_usage > 0 AND created_on BETWEEN 1639072800 AND 1639198800)  -- 排除redis 出错那天
         
@@ -244,7 +244,7 @@ def get_months_use_value(time_zone_offset:int=0, months:int=6) -> dict:
             SUM(CASE WHEN payway = 'buy_1g_dynamic_traffic' THEN amount ELSE 0 END ) AS dynamic_traffic,           -- 动态流量消耗金额  
             SUM(CASE WHEN payway = 'buy_1g_static_traffic' THEN amount ELSE 0 END ) AS static_traffic            -- 静态流量消耗金额
         FROM t_ip_orders
-        WHERE deleted_on = 0  AND status > 0 AND valid = 1 { exclude_uids_sql }
+        WHERE deleted_on = 0  AND status = 1 AND valid = 1 { exclude_uids_sql }
         
         AND NOT (traffic_usage > 0 AND created_on BETWEEN 1639072800 AND 1639198800)  -- 排除redis 出错那天
         
