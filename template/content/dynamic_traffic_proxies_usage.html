@@ -16,21 +16,27 @@
             </div>
             <div class="card-body">
                 <!-- 时间范围选择 -->
-                <div class="mb-3 mt-2 d-flex justify-content-center">
-                    <div class="text-center" style="width: 100px;">
-                        <label for="datepicker_after" class="align-text-bottom">时间范围: </label>
-                    </div>
-                    <div style="width: 250px;">
-                        <input id="datepicker_after" class="form-control-sm">
-                    </div>
-                    <div class="text-center" style="width: 50px;">
-                        <label for="datepicker_before"> 至 </label>
-                    </div>
-                    <div style="width: 250px;">
-                        <input id="datepicker_before" class="form-control-sm">
-                    </div>
-                    <div class="ml-3">
-                        <button type="button" class="btn btn-primary btn-sm" onclick="chooseDate()">提交</button>
+                <div class="row search-input-row mt-2">
+                    <div class="col-md-11 col-8 d-md-flex justify-content-md-center">
+                        <div class="col-md-1 col-4 text-md-right" style="min-width: 220px;"><label class="m-1">时间筛选 : </label></div>
+                        <div class="d-flex mt-1">
+                            <div class="input-group input-group-sm date">
+                                <input id="datepicker_after" type="text" class="form-control-sm" style="width: 80%; max-width: 200px;">
+                                <div class="input-group-append" onclick="document.getElementById('datepicker_after').focus()">
+                                    <span class="input-group-text"><i class="fa fa-calendar"></i></span>
+                                </div>
+                            </div>
+                            <label for="datepicker_after" class="text-center" style="min-width: 50px; margin: 0 5px; ">至</label>
+                        </div>
+                        <div class="d-flex mt-1">
+                            <div class="input-group input-group-sm date">
+                                <input id="datepicker_before" type="text" class="form-control-sm" style="width: 80%; max-width: 200px;">
+                                <div class="input-group-append"  onclick="document.getElementById('datepicker_before').focus()">
+                                    <span class="input-group-text"><i class="fa fa-calendar"></i></span>
+                                </div>
+                            </div>
+                            <button class="btn btn-sm btn-outline-secondary" style="min-width: 50px; margin: 0 5px;" onclick="chooseDate()">提交</button>
+                        </div>
                     </div>
                 </div>
                 <!-- 表格 -->
@@ -86,26 +92,22 @@
     // let after_date = new Date(before_date.getFullYear(), before_date.getMonth() - 1, before_date.getDate());  // 默认显示1个月内
     let after_date = new Date(before_date - 30 * 24 * 3600 * 1000);    // 默认显示30天内
 
-    console.log(before_date)
-    console.log(after_date)
 
     const datepicker_after = $("#datepicker_after").datepicker({
-        uiLibrary: 'bootstrap4',
-        // footer: true,
-        locale: 'zh-cn',
+        todayHighlight: true,
+        language: 'zh-CN',
         format: 'yyyy-mm-dd',
-        weekStartDay: 0,
-        value: formatDate(after_date).split(" ")[0]
+        autoclose: true,
     });
+    datepicker_after.datepicker('setDate', after_date);
 
     const datepicker_before = $("#datepicker_before").datepicker({
-        uiLibrary: 'bootstrap4',
-        // footer: true,
-        locale: 'zh-cn',
+        todayHighlight: true,
+        language: 'zh-CN',
         format: 'yyyy-mm-dd',
-        weekStartDay: 0,
-        value: formatDate(before_date).split(" ")[0]
+        autoclose: true,
     });
+    datepicker_before.datepicker('setDate', before_date)
 
     let p_token = getQueryVariable('token');
     if (p_token) {
@@ -113,17 +115,23 @@
     }
     let p_after = getQueryVariable('after'), p_before = getQueryVariable('before');
     if (p_after) {
-        datepicker_after.val(p_after);
+        datepicker_after.datepicker('setDate', new Date(p_after.replace('-', '/')));
     }
     if (p_before) {
-        datepicker_before.val(p_before);
+        datepicker_before.datepicker('setDate', new Date(p_before.replace('-', '/')));
     }
     chooseDate();
     // loadUsage();
 
     function chooseDate() {
-        after_date = new Date(datepicker_after.value())
-        before_date = new Date(datepicker_before.value())
+        after_date = datepicker_after.datepicker('getDate')
+        before_date = datepicker_before.datepicker('getDate')
+        if(after_date > before_date){
+            datepicker_before.datepicker('setDate', after_date)
+            datepicker_after.datepicker('setDate', before_date)
+            after_date = datepicker_after.datepicker('getDate')
+            before_date = datepicker_before.datepicker('getDate')
+        }
         loadUsage()
     }
 
