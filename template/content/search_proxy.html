@@ -12,14 +12,36 @@
                 <div class="row search-input-row">
                     <div class="col-md-1 col-4"><label>创建时间:</label></div>
                     <div class="col-md-11 col-8 d-md-flex justify-content-md-center" style="max-width: 1500px;">
-                        <div class="d-flex">
-                            <label for="datepicker_after" class="text-center" style="width: 20%; max-width: 30px; margin: 0 5px;">从:</label>
-                            <input id="datepicker_after" class="form-control-sm" style="width: 80%; max-width: 200px;">
+                        <div class="row search-input-row mt-2">
+                            <div class="col-md-11 col-8 d-md-flex justify-content-md-center">
+                                <div class="d-flex">
+                                    <label for="datepicker_after" class="text-center" style="width: 20%; max-width: 30px; margin: 0 5px; ">从:</label>
+                                    <div class="input-group input-group-sm date">
+                                        <input id="datepicker_after" type="text" class="form-control-sm" style="width: 80%; max-width: 200px;">
+                                        <div class="input-group-append" onclick="document.getElementById('datepicker_after').focus()">
+                                            <span class="input-group-text"><i class="fa fa-calendar"></i></span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="d-flex">
+                                    <label for="datepicker_after" class="text-center" style="width: 20%; max-width: 30px; margin: 0 5px;">至:</label>
+                                    <div class="input-group input-group-sm date">
+                                        <input id="datepicker_before" type="text" class="form-control-sm" style="width: 80%; max-width: 200px;">
+                                        <div class="input-group-append"  onclick="document.getElementById('datepicker_before').focus()">
+                                            <span class="input-group-text"><i class="fa fa-calendar"></i></span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
                         </div>
-                        <div class="d-flex">
-                            <label for="datepicker_before" class="text-center" style="width: 20%; max-width: 30px; margin: 0 5px;">至:</label>
-                            <input id="datepicker_before" class="form-control-sm" style="width: 80%; max-width: 200px;">
-                        </div>
+<!--                        <div class="d-flex">-->
+<!--                            <label for="datepicker_after" class="text-center" style="width: 20%; max-width: 30px; margin: 0 5px;">从:</label>-->
+<!--                            <input id="datepicker_after" class="form-control-sm" style="width: 80%; max-width: 200px;">-->
+<!--                        </div>-->
+<!--                        <div class="d-flex">-->
+<!--                            <label for="datepicker_before" class="text-center" style="width: 20%; max-width: 30px; margin: 0 5px;">至:</label>-->
+<!--                            <input id="datepicker_before" class="form-control-sm" style="width: 80%; max-width: 200px;">-->
+<!--                        </div>-->
                     </div>
                 </div>
                 <div class="row search-input-row">
@@ -151,22 +173,22 @@
 
 
     const datepicker_after = $("#datepicker_after").datepicker({
-        uiLibrary: 'bootstrap4',
-        // footer: true,
-        locale: 'zh-cn',
+        todayHighlight: true,
+        orientation: "bottom left",
+        language: 'zh-CN',
         format: 'yyyy-mm-dd',
-        weekStartDay: 0,
-        value: formatDate(after_date).split(" ")[0]
+        autoclose: true,
     });
+    datepicker_after.datepicker('setDate', after_date);
 
     const datepicker_before = $("#datepicker_before").datepicker({
-        uiLibrary: 'bootstrap4',
-        // footer: true,
-        locale: 'zh-cn',
+        todayHighlight: true,
+        orientation: "bottom left",
+        language: 'zh-CN',
         format: 'yyyy-mm-dd',
-        weekStartDay: 0,
-        value: formatDate(before_date).split(" ")[0]
+        autoclose: true,
     });
+    datepicker_before.datepicker('setDate', before_date)
 
 
     function tokenPaste(e){
@@ -212,8 +234,8 @@
 
 
     function loadToken() {
-        after_date = new Date(datepicker_after.value());
-        before_date = new Date(datepicker_before.value());
+        after_date = datepicker_after.datepicker('getDate')
+        before_date = datepicker_before.datepicker('getDate')
         let data = {
             after_ts: parseInt(new Date(after_date.getFullYear(), after_date.getMonth(), after_date.getDate(), 0, 0, 0).getTime() / 1000),
             before_ts: parseInt(new Date(before_date.getFullYear(), before_date.getMonth(), before_date.getDate(), 24, 0, 0).getTime() / 1000),
@@ -311,8 +333,8 @@
                         "<div class='d-flex justify-content-between' style='font-size: small'>" +
                         "<div style='color: #005cbf;'><i class='fas fa-arrow-up'></i><span>" + formatTraffic(item.req_usage_amount) + "</span></div>" +
                         "<div style='color: #1c7430;'><i class='fas fa-arrow-down'></i><span>" + formatTraffic(item.resp_usage_amount) + "</span></div></div>"
-                    redirect_url += "/usage?before=" + datepicker_before.value() +
-                        "&after=" + datepicker_after.value() +
+                    redirect_url += "/usage?before=" + formatDate(datepicker_before.datepicker('getDate')).split(" ")[0] +
+                        "&after=" + formatDate(datepicker_after.datepicker('getDate')).split(" ")[0] +
                         "&token=" + token_str
                     let state_str = "正常";
                     let state_color = "green";
