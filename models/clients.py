@@ -24,7 +24,7 @@ def get_all_users(sort:str=None, after_ts: int = None, before_ts: int = None):
     return db.mysql.query("""
         SELECT t_users.uid, t_users.name, t_users.email, t_users.created_on, t_users_info.balance, 
         t_users.super_sell, t_users.apply_use_api, t_users.use_api, t_users.free_911, t_users.subid, ref,
-        t_users.register_ip as ip_address, t_inv.email as inv_e, apply_win_vm FROM t_users 
+        t_users.register_ip as ip_address, t_inv.email as inv_e, apply_win_vm, apply_paypal FROM t_users 
         LEFT JOIN t_users_info ON t_users.uid = t_users_info.uid 
         LEFT JOIN t_users t_inv ON t_inv.uid = invite_for
         WHERE t_users.deleted_on = 0
@@ -370,6 +370,16 @@ def change_user_apply_vm(uid:int, value:int):
     try:
         effect = db.mysql.execute_rowcount("""
             UPDATE t_users_info SET apply_win_vm = %s WHERE uid = %s AND deleted_on = 0
+        """, value, uid)
+        return effect > 0
+    except:
+        traceback.print_exc()
+        return False
+
+def change_user_apply_paypal(uid:int, value:int):
+    try:
+        effect = db.mysql.execute_rowcount("""
+            UPDATE t_users_info SET apply_paypal = %s WHERE uid = %s AND deleted_on = 0
         """, value, uid)
         return effect > 0
     except:

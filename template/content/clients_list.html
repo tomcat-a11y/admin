@@ -338,14 +338,15 @@
 
     function statusBtnTemplate(data){
         return data['set_txt'] ? ("<div class='btn-group'>" +
-            "<button type=\"button\" class=\"btn btn-sm dropdown-toggle\" data-toggle=\"dropdown\" aria-expanded=\"false\">\n" +
+            "<button type=\"button\" class=\"btn btn-sm dropdown-toggle\" style='padding: 0' " +
+            "data-toggle=\"dropdown\" aria-expanded=\"false\">\n" +
             data['label'] + ": <span style='color: " + data['color'] + "'>" + data['now_txt'] + "</span><span>" +
-            "</button>" +
+            "</button style='padding: 0' >" +
             "   <div class=\"dropdown-menu dropdown-menu-right\" style='min-width: 2rem; padding: 0'>\n" +
             "       <a class=\"dropdown-item btn-sm\" href=\"javascript:void(0)\" onclick='" + (data['fun'] ? data['fun'] : "") + "'>" + data['set_txt'] + "</a>\n" +
             "   </div>" +
             "</div>") : ("<div class='btn-group'>" +
-            "<button type=\"button\" class=\"btn btn-sm\">\n" +
+            "<button type=\"button\" class=\"btn btn-sm\" style='padding: 0' > \n" +
             data['label'] + ": <span style='color: " + data['color'] + "'>" + data['now_txt'] + "</span><span>" +
             "</button>" +
             "</div>")
@@ -388,7 +389,14 @@
                         label: "远程服务", color: "red", now_txt: "申请中", set_txt: "开",
                         fun: "changeUseWinVM([\"" + item.uid + "\"], 1, \"" + item.email + "\")"
                     } : {label: "远程服务", color: "orange", now_txt: "关"})
-                    let client_status =   btn_super_sell + btn_use_api + btn_use_vm + btn_free_911
+                    let btn_apply_paypal = statusBtnTemplate(item.apply_paypal === 1 ? {
+                        label: "PayPal", color: "limegreen", now_txt: "开", set_txt: "关",
+                        fun: "changeApplyPaypal([\"" + item.uid + "\"], 0, \"" + item.email + "\")"
+                    } : item.apply_paypal === 2 ? {
+                        label: "PayPal", color: "red", now_txt: "申请中", set_txt: "开",
+                        fun: "changeApplyPaypal([\"" + item.uid + "\"], 1, \"" + item.email + "\")"
+                    } : {label: "PayPal", color: "orange", now_txt: "关"})
+                    let client_status =   btn_super_sell + btn_use_api + btn_use_vm + btn_free_911 + btn_apply_paypal
                     let control_data = "<div>" +
                         "<button type='button' onclick='showChargeModal(" + item.uid + ", \"" + item.email + "\"," + item.balance + ")' class='control-btn'>改变余额</button>" +
                         "<button type='button' onclick='oneClickInsertBlacklist(\"" + item.email +"\")' class='control-btn'>拉黑此用户</button>" +
@@ -602,6 +610,29 @@
             post_data.append('uid', uid)
             post_data.append('value', value);
             axios.post("/api/clients/use_win_vm", post_data, {
+                headers: {token: login_token},
+            }).then(res => {
+                console.log(res)
+                if (res.data.code === 0) {
+                    showSucceedTip("修改成功")
+                    loadClients(); loadAccount();
+                } else {
+                    showErrorTip(res.data.msg)
+                }
+            }).catch(err => {
+                console.log(err);
+                showErrorTip("网络连接失败")
+            })
+        }
+    }
+
+    function changeApplyPaypal(uid, value, email) {
+        let yes = confirm("确定要允许 邮箱为：" + email + " 的用户使用PayPal支付吗？")
+        if (yes){
+            let post_data = new URLSearchParams();
+            post_data.append('uid', uid)
+            post_data.append('value', value);
+            axios.post("/api/clients/apply_paypal", post_data, {
                 headers: {token: login_token},
             }).then(res => {
                 console.log(res)

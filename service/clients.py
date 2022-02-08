@@ -188,6 +188,31 @@ class ClientsApiHandler(WebBaseHandler):
                     self.return_success()
                     return
                 self.return_error(constants.ERR_INTERNAL_ERROR)
+            elif _url == "apply_paypal":
+                try:
+                    uid = int(self.get_argument("uid", None))
+                except ValueError:
+                    err = constants.ERR_ARGUMENT_TYPE
+                    self.return_error(err, ":uid")
+                    return
+                except TypeError:
+                    err = constants.ERR_ARGUMENT_MISSING
+                    self.return_error(err, ":uid")
+                    return
+                try:
+                    value = int(self.get_argument("value", None))
+                except ValueError:
+                    err = constants.ERR_ARGUMENT_TYPE
+                    self.return_error(err, ":value")
+                    return
+                except TypeError:
+                    err = constants.ERR_ARGUMENT_MISSING
+                    self.return_error(err, ":value")
+                    return
+                if change_user_apply_paypal(uid, value):
+                    self.return_success()
+                    return
+                self.return_error(constants.ERR_INTERNAL_ERROR)
             else:
                 self.send_error(404)
         else:
