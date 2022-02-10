@@ -1,3 +1,4 @@
+import pymongo
 import tornado.web
 from celery import Celery
 
@@ -42,6 +43,8 @@ class Application(server.Application):
         self.celery = constants.celery = Celery('proxy302', **self.config['celery'])
         # mongo 配置
         # self.mongo = pymongo.MongoClient(**self.config['mongo'])
+        mongo = pymongo.MongoClient(**{k: v for k, v in self.config['db']['mongo'].items() if k != 'db'})
+        self.mongo = db.mongo = constants.mongo = mongo[self.config['db']['mongo']['db']]
 
         self.emailer = Emailer(server=self.config['email']['server'], user=self.config['email']['user'],
                                password=self.config['email']['password'], _from=self.config['email']['from'])

@@ -66,6 +66,7 @@ route_pattern = [
     ("/api/transform_ip", IPAddressTransformToolApiHandler),
     ("/api/vm", VirtualMachineAPIHandler),
     ("/api/use_value/(.*)", UseValueDataApiHandler),
+    ("/api/client_forward_usage/(.*)", ClientForwardUsageDataApiHandler),
 
     # other
     ("/receipt", ReceiptPageHandler),

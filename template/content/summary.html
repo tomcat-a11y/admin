@@ -163,16 +163,6 @@
                                 <label for="selectDaysOfDynamicIP">天的数据</label>
                                 <button class="btn btn-primary btn-sm ml-2" onclick="loadDynamicIPDaysData()">提交</button>
                             </div>
-<!--                            <div class="col-md-4 text-md-right mt-2 mb-2 mt-md-0 mb-md-0">-->
-<!--                                <label for="selectDynamicIPUnit">流量单位:</label>-->
-<!--                                <select id="selectDynamicIPUnit" onchange="">-->
-<!--                                    <option value="B">B</option>-->
-<!--                                    <option value="KB">KB</option>-->
-<!--                                    <option value="MB" selected>MB</option>-->
-<!--                                    <option value="GB">GB</option>-->
-<!--                                </select>-->
-<!--                            </div>-->
-
                         </div>
                         <div id="echartDynamicIP" class="chart-div"></div>
                     </div>
@@ -193,18 +183,50 @@
                                 <label for="selectDaysOfStaticIP">天的数据</label>
                                 <button class="btn btn-primary btn-sm ml-2" onclick="loadStaticIPDaysSummary()">提交</button>
                             </div>
-                            <div class="col-md-4 text-md-right mt-2 mb-2 mt-md-0 mb-md-0">
-<!--                                <label for="selectDynamicTrafficUnit">流量单位:</label>-->
-<!--                                <select id="selectStaticIPUnit" onchange="">-->
-<!--                                    <option value="B">B</option>-->
-<!--                                    <option value="KB">KB</option>-->
-<!--                                    <option value="MB" selected>MB</option>-->
-<!--                                    <option value="GB">GB</option>-->
-<!--                                </select>-->
-                            </div>
-
                         </div>
                         <div id="echartStaticIP" class="chart-div"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-xl-6 mb-4" style="height: 600px;">
+                <div class="card" style="height: 100%">
+                    <div class="card-header">
+                        <i class="fas fa-chart-bar mr-1"></i>
+                        <strong>辅助工具</strong> N小时用量汇总
+                    </div>
+                    <div class="card-body">
+                        <div class="row mb-3 ml-2">
+                            <div class="col-md-8">
+                                <label for="selectHoursOfClientForwardUsage">汇总</label>
+                                <input id="selectHoursOfClientForwardUsage" type="number" value="12" style="width: 50px;">
+                                <label for="selectHoursOfClientForwardUsage">小时的数据</label>
+                                <button class="btn btn-primary btn-sm ml-2" onclick="loadClientForwardUsageHoursSummary()">提交</button>
+                            </div>
+                        </div>
+                        <div id="echartClientForwardUsageHours" class="chart-div"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-xl-6 mb-4" style="height: 600px;">
+                <div class="card" style="height: 100%">
+                    <div class="card-header">
+                        <i class="fas fa-chart-bar mr-1"></i>
+                        <strong>辅助工具</strong> N天用量汇总
+                    </div>
+                    <div class="card-body">
+                        <div class="row mb-3 ml-2">
+                            <div class="col-md-8">
+                                <label for="selectDaysOfClientForwardUsage">汇总</label>
+                                <input id="selectDaysOfClientForwardUsage" type="number" value="7" style="width: 50px;">
+                                <label for="selectDaysOfClientForwardUsage">天的数据</label>
+                                <button class="btn btn-primary btn-sm ml-2" onclick="loadClientForwardUsageDaysSummary()">提交</button>
+                            </div>
+                        </div>
+                        <div id="echartClientForwardUsageDays" class="chart-div"></div>
                     </div>
                 </div>
             </div>
@@ -229,6 +251,9 @@
     var echartDynamicIP = echarts.init(document.getElementById("echartDynamicIP"));
     var echartStaticIP = echarts.init(document.getElementById("echartStaticIP"));
 
+    var echartClientForwardUsageHours = echarts.init(document.getElementById("echartClientForwardUsageHours"));
+    var echartClientForwardUsageDays = echarts.init(document.getElementById("echartClientForwardUsageDays"));
+
     let DynamicTrafficData = {'traffic': {'labels': [], 'values': []}, 'proxies':  {'labels': [], 'values': []}}
     let StaticTrafficData = {'traffic': {'labels': [], 'values': []}, 'proxies':  {'labels': [], 'values': []}}
 
@@ -244,6 +269,8 @@
     loadTrafficProxyDaysSummary(true);
     loadDynamicIPDaysData();
     loadStaticIPDaysSummary();
+    loadClientForwardUsageHoursSummary();
+    loadClientForwardUsageDaysSummary();
 
 
     function changeTrafficUnit(_this, session_key, callback) {
@@ -419,6 +446,53 @@
             console.log(res);
             if(res.data.code === 0) {
                 drawStaticIPDaysEChart(res.data.data.labels, res.data.data.values)
+            } else {
+                console.log(res.data.msg);
+            }
+        }).catch( err => {
+            console.log(err);
+        })
+    }
+
+    function loadClientForwardUsageHoursSummary() {
+        let time_zone_offset = new Date().getTimezoneOffset().toString();
+        let hours = document.getElementById("selectHoursOfClientForwardUsage").value
+        axios.get("/api/client_forward_usage/hours?hours=" + hours + "&time_zone_offset=" + time_zone_offset, {
+            headers: {token: login_token}
+        }).then(res => {
+            console.log(res);
+            if(res.data.code === 0) {
+                let labels = [], reqs = [], ips = []
+                Object.keys(res.data.data).forEach(key => {
+                    labels.push(key);
+                    reqs.push(res.data.data[key].req_num);
+                    ips.push(res.data.data[key].ip_num);
+                })
+                drawClientForwardUsageHoursEChart(labels, reqs, ips)
+            } else {
+                console.log(res.data.msg);
+            }
+        }).catch( err => {
+            console.log(err);
+        })
+    }
+
+
+    function loadClientForwardUsageDaysSummary() {
+        let time_zone_offset = new Date().getTimezoneOffset().toString();
+        let days = document.getElementById("selectDaysOfClientForwardUsage").value
+        axios.get("/api/client_forward_usage/days?days=" + days + "&time_zone_offset=" + time_zone_offset, {
+            headers: {token: login_token}
+        }).then(res => {
+            console.log(res);
+            if(res.data.code === 0) {
+                let labels = [], reqs = [], ips = []
+                Object.keys(res.data.data).forEach(key => {
+                    labels.push(key);
+                    reqs.push(res.data.data[key].req_num);
+                    ips.push(res.data.data[key].ip_num);
+                })
+                drawClientForwardUsageDaysEChart(labels, reqs, ips)
             } else {
                 console.log(res.data.msg);
             }
@@ -1105,6 +1179,104 @@
              echartStaticIP.resize()
          })
          echartStaticIP.resize();
+    }
+
+
+    function drawClientForwardUsageHoursEChart(labels, req_values, ip_values) {
+        let option = {
+             tooltip: {
+                 trigger: 'axis',
+                 axisPointer: {
+                     type: 'cross',
+                     crossStyle: {
+                         color: '#BBB'
+                     }
+                 }
+             },
+             legend: {
+                 data: ['使用频率', '使用人数']
+             },
+             xAxis: [{
+                 type: 'category',
+                 data: labels,
+             }],
+             yAxis: [{
+                 type: "value",
+                 name: "",
+                 min: 0,
+                 axisLabel: {
+                     show: true,
+                     interval: 'auto',
+                     formatter: '{value}'
+                 },
+                 show: true
+             }],
+             series: [{
+                 name: '使用频率',
+                 type: 'line',
+                 data: req_values
+             },{
+                 name: '使用人数',
+                 type: 'line',
+                 // smooth: true,
+                 // yAxisIndex: 1,
+                 data: ip_values
+             }]
+         }
+         echartClientForwardUsageHours.setOption(option)
+         window.addEventListener("resize", () => {
+             echartClientForwardUsageHours.resize()
+         })
+         echartClientForwardUsageHours.resize();
+    }
+
+
+    function drawClientForwardUsageDaysEChart(labels, req_values, ip_values) {
+        let option = {
+             tooltip: {
+                 trigger: 'axis',
+                 axisPointer: {
+                     type: 'cross',
+                     crossStyle: {
+                         color: '#BBB'
+                     }
+                 }
+             },
+             legend: {
+                 data: ['使用频率', '使用人数']
+             },
+             xAxis: [{
+                 type: 'category',
+                 data: labels,
+             }],
+             yAxis: [{
+                 type: "value",
+                 name: "",
+                 min: 0,
+                 axisLabel: {
+                     show: true,
+                     interval: 'auto',
+                     formatter: '{value}'
+                 },
+                 show: true
+             }],
+             series: [{
+                 name: '使用频率',
+                 type: 'line',
+                 data: req_values
+             },{
+                 name: '使用人数',
+                 type: 'line',
+                 // smooth: true,
+                 // yAxisIndex: 1,
+                 data: ip_values
+             }]
+         }
+         echartClientForwardUsageDays.setOption(option)
+         window.addEventListener("resize", () => {
+             echartClientForwardUsageDays.resize()
+         })
+         echartClientForwardUsageDays.resize();
     }
 
 </script>

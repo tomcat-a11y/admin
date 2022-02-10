@@ -11,7 +11,7 @@ from dateutil.relativedelta import relativedelta
 
 import db
 from constants import BASE_DIR
-from utils import loggers
+from utils import loggers, cache
 
 log = loggers.use("mysql", os.path.join(BASE_DIR, "log/clients.log"))
 
@@ -379,6 +379,7 @@ def change_user_apply_vm(uid:int, value:int):
         traceback.print_exc()
         return False
 
+
 def change_user_apply_paypal(uid:int, value:int):
     try:
         effect = db.mysql.execute_rowcount("""
@@ -388,3 +389,38 @@ def change_user_apply_paypal(uid:int, value:int):
     except:
         traceback.print_exc()
         return False
+
+
+# @cache(128)
+def get_hours_client_forward_usage_value(time_zone_offset: int = 0, hours: int = 24) -> dict:
+    now = datetime.now(pytz.timezone('Etc/GMT+0')) - relativedelta(minutes=time_zone_offset)
+    # before_hours_dict = {(now + relativedelta(hours=-i)).strftime('%Y-%m-%d %H'): {} for i in range(hours + 1)}
+    before_hours_dict = {}
+    one_hour_sec, col = 3600, "client_forward_ip_usage"
+    for i in range(hours + 1, -1, -1):
+        h = now + relativedelta(hours=-i)
+        key = h.strftime('%m/%d %H:00')
+        start_ts = (datetime(year=h.year, month=h.month, day=h.day, hour=h.hour, minute=0, second=0, microsecond=0,
+                             tzinfo=pytz.timezone('Etc/GMT+0')) + relativedelta(minutes=time_zone_offset)).timestamp()
+        ips = [i['ip_int'] for i in
+               db.mongo[col].find({'connect_ts': {'$gte': start_ts, '$lt': start_ts + one_hour_sec}})]
+        before_hours_dict[key] = {'req_num': len(ips), 'ip_num': len(set(ips))}
+    return before_hours_dict
+
+
+# @cache(128)
+def get_days_client_forward_usage_value(time_zone_offset: int = 0, days: int = 30) -> dict:
+    today = (datetime.now(pytz.timezone('Etc/GMT+0')) - relativedelta(minutes=time_zone_offset)).date()   #date.today()
+    # before_days_dict = {date.isoformat(today + relativedelta(days=-i)): {} for i in range(days + 1)}
+    before_days_dict = {}
+    one_day_sec, col = 86400, "client_forward_ip_usage"
+    for i in range(days + 1, -1, -1):
+        d = today + relativedelta(days=-i)
+        key = date.isoformat(d)
+        start_ts = (datetime(year=d.year, month=d.month, day=d.day, hour=0, minute=0, second=0, microsecond=0,
+                             tzinfo=pytz.timezone('Etc/GMT+0')) + relativedelta(minutes=time_zone_offset)).timestamp()
+        ips = [i['ip_int'] for i in
+               db.mongo[col].find({'connect_ts': {'$gte': start_ts, '$lt': start_ts + one_day_sec}})]
+        before_days_dict[key] = {'req_num': len(ips), 'ip_num': len(set(ips))}
+    return before_days_dict
+

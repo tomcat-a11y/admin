@@ -5,13 +5,15 @@
 
 # @author: JerryMoo
 
-import ujson as json
-from datetime import datetime
+from typing import Optional
+
+from pymongo.database import Database
 from redis import Redis
 
 from libs.torndb import Connection
 
-mysql = None            # type: Connection
-redis = None            # type: Redis
+mysql = None            # type: Optional[Connection]
+redis = None            # type: Optional[Redis]
 redis_cluster = None
 redis_cluster_ring = None
+mongo = None            # type: Optional[Database]
