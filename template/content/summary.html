@@ -1210,17 +1210,31 @@
                      formatter: '{value}'
                  },
                  show: true
+             },{
+                 type: "value",
+                 name: "",
+                 min: 0,
+                 splitLine: {
+                     show: false,
+                 },
+                 axisLabel: {
+                     show: true,
+                     interval: 'auto',
+                     formatter: '{value}'
+                 },
+                 show: true
              }],
              series: [{
+                 name: '使用人数',
+                 type: 'bar',
+                 // smooth: true,
+                 data: ip_values
+             }, {
                  name: '使用频率',
                  type: 'line',
+                 smooth: true,
+                 yAxisIndex: 1,
                  data: req_values
-             },{
-                 name: '使用人数',
-                 type: 'line',
-                 // smooth: true,
-                 // yAxisIndex: 1,
-                 data: ip_values
              }]
          }
          echartClientForwardUsageHours.setOption(option)
@@ -1259,17 +1273,31 @@
                      formatter: '{value}'
                  },
                  show: true
+             },{
+                 type: "value",
+                 name: "",
+                 min: 0,
+                 splitLine: {
+                     show: false,
+                 },
+                 axisLabel: {
+                     show: true,
+                     interval: 'auto',
+                     formatter: '{value}'
+                 },
+                 show: true
              }],
              series: [{
+                 name: '使用人数',
+                 type: 'bar',
+                 // smooth: true,
+                 data: ip_values
+             }, {
                  name: '使用频率',
                  type: 'line',
+                 smooth: true,
+                 yAxisIndex: 1,
                  data: req_values
-             },{
-                 name: '使用人数',
-                 type: 'line',
-                 // smooth: true,
-                 // yAxisIndex: 1,
-                 data: ip_values
              }]
          }
          echartClientForwardUsageDays.setOption(option)
