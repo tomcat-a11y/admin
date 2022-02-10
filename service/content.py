@@ -818,10 +818,10 @@ class UseValueDataApiHandler(WebBaseHandler):
 
 class ClientForwardUsageDataApiHandler(WebBaseHandler):
     def get(self, _url):
-        # aid = self.check_header()
-        # if not aid:
-        #     self.return_error(constants.ERR_TOKEN_ERROR)
-        #     return
+        aid = self.check_header()
+        if not aid:
+            self.return_error(constants.ERR_TOKEN_ERROR)
+            return
         try:
             time_zone_offset = int(self.get_argument("time_zone_offset", '0'))
         except:

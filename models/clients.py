@@ -391,7 +391,7 @@ def change_user_apply_paypal(uid:int, value:int):
         return False
 
 
-# @cache(128)
+@cache(128)
 def get_hours_client_forward_usage_value(time_zone_offset: int = 0, hours: int = 24) -> dict:
     now = datetime.now(pytz.timezone('Etc/GMT+0')) - relativedelta(minutes=time_zone_offset)
     # before_hours_dict = {(now + relativedelta(hours=-i)).strftime('%Y-%m-%d %H'): {} for i in range(hours + 1)}
@@ -408,7 +408,7 @@ def get_hours_client_forward_usage_value(time_zone_offset: int = 0, hours: int =
     return before_hours_dict
 
 
-# @cache(128)
+@cache(128)
 def get_days_client_forward_usage_value(time_zone_offset: int = 0, days: int = 30) -> dict:
     today = (datetime.now(pytz.timezone('Etc/GMT+0')) - relativedelta(minutes=time_zone_offset)).date()   #date.today()
     # before_days_dict = {date.isoformat(today + relativedelta(days=-i)): {} for i in range(days + 1)}
