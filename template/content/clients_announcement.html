@@ -186,7 +186,7 @@
                     let content = formatAnnouncementText("中文:", item.content) + formatAnnouncementText("英文:", item.en_content)
                     let status = item.expired_on && item.expired_on < now ? "<div style='color: grey; font-size: small; text-align: center;'>(已失效)</div>" : ""
                     let control = "<div class='row'>"
-                    let subtitle = formatDate(item.modified_on * 1000).split(" ")[0]
+                    let subtitle = formatDate(item.modified_on * 1000)
                     control += "<div class='dropdown'>" +
                         "<button type='button' class='btn btn-sm btn-outline-primary mr-1 ml-1 mt-1 mb-1 dropdown-toggle' id='previewDropdown' data-toggle='dropdown' aria-haspopup='true' aria-expanded='false'>预览</button>" +
                         "<div class='dropdown-menu' aria-labelledby='previewDropdown' style='min-width: 12px;'>" +
