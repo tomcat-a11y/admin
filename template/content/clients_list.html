@@ -3,7 +3,8 @@
         <h1 class="mt-4">用户列表</h1>
         <ol class="breadcrumb mb-4">
             <li class="breadcrumb-item"><a href="/index">Proxy302</a></li>
-            <li class="breadcrumb-item active">用户列表</li>
+            <li class="breadcrumb-item active">用户</li>
+            <li class="breadcrumb-item active">列表</li>
         </ol>
 
         <div class="row">
@@ -165,7 +166,7 @@
                 </div>
                 <div class="row">
                     <div class="col-3"><label for="changeValue">输入金额：</label></div>
-                    <div class="col-3"><input type="number" step=0.125 id="changeValue" min=0.001 onchange="balanceOnChange()" onkeyup="value=value.replace(/^\D*(\d*(?:\.\d{0,3})?).*$/g, '$1')"></div>
+                    <div class="col-3"><input type="number" id="changeValue" min=0.001 onchange="balanceOnChange()" ></div>
                 </div>
                 <div class="row">
                     <div class="col-3">改变后余额：</div>

@@ -15,7 +15,9 @@
     <link href="{{ static_url('css/bootstrap-table.min.css') }}" rel="stylesheet"/>
     <link href="{{ static_url('css/bootstrap-datepicker3.min.css') }}" rel="stylesheet">
     <link href="{{ static_url('css/bootstrap-datepicker3.standalone.min.css') }}" rel="stylesheet">
+    <link href="{{ static_url('css/bootstrap-datetimepicker.min.css') }}" rel="stylesheet">
     <link href="{{ static_url('css/bootoast.css') }}" rel="stylesheet">
+    <link href="{{ static_url('css/toast.css') }}" rel="stylesheet">
     <script src="{{ static_url('js/popper.min.js') }}"></script>
     <script src="{{ static_url('js/all.min.js') }}" crossorigin="anonymous"></script>
     <script src="{{ static_url('js/axios.min.js') }}"></script>
@@ -29,7 +31,10 @@
     <script src="{{ static_url('js/bootstrap-table-locale-all.min.js') }}"></script>
     <script src="{{ static_url('js/bootstrap-datepicker.min.js') }}"></script>
     <script src="{{ static_url('js/bootstrap-datepicker.zh-CN.min.js') }}"></script>
+    <script src="{{ static_url('js/bootstrap-datetimepicker.min.js') }}"></script>
+    <script src="{{ static_url('js/bootstrap-datetimepicker.zh-CN.js') }}"></script>
     <script src="{{ static_url('js/bootoast.js') }}"></script>
+    <script src="{{ static_url('js/toast.js') }}"></script>
     <style>
         .sb-sidenav-dark .sb-sidenav-menu .nav-link.active {
             color: orange;
@@ -170,7 +175,7 @@
                             <a id="collapse0" class="nav-link collapsed" href="" data-toggle="collapse"
                                data-target="#collapse0Layouts" aria-expanded="false" aria-controls="collapseLayouts">
                                 <div class="sb-nav-link-icon"> &nbsp;<i class="fa fa-address-book fa-fw"> &nbsp;</i></div>
-                                用户统计
+                                用户
                                 <div class="sb-sidenav-collapse-arrow"><i class="fas fa-angle-down"></i></div>
                             </a>
                             <div class="collapse" id="collapse0Layouts" aria-labelledby="headingOne"
@@ -179,6 +184,7 @@
                                     <a class="nav-link" href="/clients/list">列表</a>
                                     <a class="nav-link" href="/clients/usage">用量</a>
                                     <a class="nav-link" href="/clients/analyse">分析</a>
+                                    <a class="nav-link" href="/clients/announcement">公告</a>
                                 </nav>
                             </div>
 <!--                            <a class="nav-link" href="/charge/record">-->
@@ -370,7 +376,7 @@
                     message: txt,
                     type: 'success',
                     position: 'right-top',
-                    outnumbering: 1,
+                    outnumbering: 3,
                     timeout: 30,
                 })
             }
@@ -380,7 +386,7 @@
                     message: txt,
                     type: 'info',
                     position: 'right-top',
-                    outnumbering: 1,
+                    outnumbering: 3,
                     timeout: 30,
                 })
             }
@@ -390,11 +396,41 @@
                     message: txt + "",
                     type: 'danger',
                     position: 'right-top',
-                    outnumbering: 1,
+                    outnumbering: 3,
                     timeout: 30,
                 })
             }
 
+            function showAnnouncement(id, title, txt, subtitle, type) {
+                id = 'announcement-toast-' + id
+                if (sessionStorage.getItem("show_" + id) === '0'){
+                    // return
+                }
+                $.toast({
+                    id: id,
+                    type: type ? type.toLowerCase() : 'warning',
+                    title: title,
+                    subtitle: subtitle,
+                    content: txt,
+                    delay: 999999999999999,
+                    position: 'top-center',
+                    img: {
+                        src: "{{ static_url('img/logo.ico') }}",
+                        alt: 'Image',
+                        class: "announcement-icon"
+                    },
+                })
+                $(`#` + id).on('hidden.bs.toast', () => {
+                    sessionStorage.setItem("show_" + id, '0')
+                });
+                sessionStorage.setItem("show_" + id, '1')
+            }
+
         </script>
     </body>
+    <style>
+        .announcement-icon {
+            width: 20px; height: 20px;
+        }
+    </style>
 </html>

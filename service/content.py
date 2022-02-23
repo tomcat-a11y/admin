@@ -59,6 +59,16 @@ class ClientsAnalysePageHandler(WebBaseHandler):
                         data={})
 
 
+class ClientsAnnouncementPageHandler(WebBaseHandler):
+    def get(self):
+        aid = self.check_login()
+        if aid:
+            self.render("content/base.html",
+                        page="content/clients_announcement.html",
+                        title="用户公告",
+                        data={})
+
+
 class ChargeRecordPageHandler(WebBaseHandler):
     def get(self):
         aid = self.check_login()

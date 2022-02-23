@@ -1,4 +1,5 @@
 import constants
+import db
 from models.ip_order import set_ip_order, set_user_traffic_proxy_expired
 from protocols import WebBaseHandler
 from models.clients import *
@@ -373,4 +374,86 @@ class BlacklistApiHandler(WebBaseHandler):
         else:
             self.send_error(404)
 
+
+class AnnouncementApiHandler(WebBaseHandler):
+    def get(self, announcement_id=None):
+        aid = self.check_header()
+        if not aid:
+            self.return_error(constants.ERR_TOKEN_ERROR)
+            return
+        if not announcement_id:
+            announcements = list_announcements()
+            self.return_success({'announcements': announcements })
+            return
+        elif announcement_id.isdigit():
+            announcement = get_announcement(int(announcement_id))
+            if announcement:
+                self.return_success(announcement)
+            else:
+                self.return_success({})
+            return
+        else:
+            self.send_error(404)
+
+    def post(self, announcement_id=None):
+        aid = self.check_header()
+        if not aid:
+            self.return_error(constants.ERR_TOKEN_ERROR)
+            return
+        title, en_title = self.get_argument('title', ""), self.get_argument('en_title', "")
+        content, en_content = self.get_argument('content', ""), self.get_argument('en_content', "")
+        try:
+            expired_ts = int(self.get_argument('expired_ts', ""))
+        except:
+            expired_ts = 0
+        try:
+            modified_ts = int(self.get_argument('modified_ts', ""))
+        except:
+            modified_ts = 0
+        if not announcement_id:
+            if add_announcement(aid, title, en_title, content, en_content, expired_ts, modified_ts):
+                db.redis.delete('func_GET_ANNOUNCEMENT')
+                self.return_success()
+            else:
+                self.return_error(constants.ERR_INTERNAL_ERROR)
+        elif announcement_id.isdigit():
+            if update_announcement(announcement_id, title, en_title, content, en_content, expired_ts, modified_ts):
+                db.redis.delete('func_GET_ANNOUNCEMENT')
+                self.return_success()
+            else:
+                self.return_error(constants.ERR_INTERNAL_ERROR)
+        else:
+            self.send_error(404)
+
+    def put(self, announcement_id=None):
+        aid = self.check_header()
+        if not aid:
+            self.return_error(constants.ERR_TOKEN_ERROR)
+            return
+        if announcement_id.isdigit():
+            status = self.get_argument('status', None)
+            if status is None or status not in ('0', '1'):
+                self.return_error(constants.ERR_ARGUMENT_MISSING)
+                return
+            if change_announcement_status(int(announcement_id), status):
+                db.redis.delete('func_GET_ANNOUNCEMENT')
+                self.return_success()
+            else:
+                self.return_error(constants.ERR_INTERNAL_ERROR)
+        else:
+            self.send_error(404)
+
+    def delete(self, announcement_id=None):
+        aid = self.check_header()
+        if not aid:
+            self.return_error(constants.ERR_TOKEN_ERROR)
+            return
+        if announcement_id.isdigit():
+            if delete_announcement(int(announcement_id)):
+                db.redis.delete('func_GET_ANNOUNCEMENT')
+                self.return_success()
+            else:
+                self.return_error(constants.ERR_INTERNAL_ERROR)
+        else:
+            self.send_error(404)
 

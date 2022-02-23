@@ -1,0 +1,370 @@
+<main>
+    <div class="container-fluid">
+        <h1 class="mt-4">公告</h1>
+        <ol class="breadcrumb mb-4">
+            <li class="breadcrumb-item"><a href="/index">Proxy302</a></li>
+            <li class="breadcrumb-item active">用户</li>
+            <li class="breadcrumb-item active">公告</li>
+        </ol>
+        <div class="card mb-4">
+            <div class="card-body">
+
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <i class="fas fa-table mr-1"></i>
+                        公告列表
+                        <button class="btn btn-primary btn-sm float-right" onclick="addAnnouncement()" >添加公告</button>
+                    </div>
+                    <div class="card-body">
+                        <!-- 时间范围选择 -->
+<!--                        <div class="row search-input-row mt-2">-->
+<!--                            <div class="col-md-11 col-8 d-md-flex justify-content-md-center">-->
+<!--                                <div class="col-md-1 col-4 text-md-right" style="min-width: 220px;"><label class="m-1">时间筛选 : </label></div>-->
+<!--                                <div class="d-flex mt-1">-->
+<!--                                    <div class="input-group input-group-sm date">-->
+<!--                                        <input id="datepicker_after" type="text" class="form-control-sm" style="width: 80%; max-width: 200px;">-->
+<!--                                        <div class="input-group-append" onclick="document.getElementById('datepicker_after').focus()">-->
+<!--                                            <span class="input-group-text"><i class="fa fa-calendar"></i></span>-->
+<!--                                        </div>-->
+<!--                                    </div>-->
+<!--                                    <label for="datepicker_after" class="text-center" style="min-width: 50px; margin: 0 5px; ">至</label>-->
+<!--                                </div>-->
+<!--                                <div class="d-flex mt-1">-->
+<!--                                    <div class="input-group input-group-sm date">-->
+<!--                                        <input id="datepicker_before" type="text" class="form-control-sm" style="width: 80%; max-width: 200px;">-->
+<!--                                        <div class="input-group-append"  onclick="document.getElementById('datepicker_before').focus()">-->
+<!--                                            <span class="input-group-text"><i class="fa fa-calendar"></i></span>-->
+<!--                                        </div>-->
+<!--                                    </div>-->
+<!--                                    <button class="btn btn-sm btn-outline-secondary" style="min-width: 50px; margin: 0 5px;" onclick="chooseDate()">提交</button>-->
+<!--                                </div>-->
+<!--                            </div>-->
+<!--                        </div>-->
+                        <!-- 表格 -->
+                        <div class="table-responsive">
+                            <table class="table table-bordered" id="_dataTable" style="width: 100%;">
+                                <thead>
+                                    <tr>
+                                        <th style="width: 70px;">创建时间</th>
+                                        <th style="width: 70px;">发布时间</th>
+                                        <th style="width: 70px;">失效时间</th>
+                                        <th>标题</th>
+                                        <th>内容</th>
+                                        <th style="width: 40px;">状态</th>
+                                        <th style="width: 280px;">操作</th>
+                                    </tr>
+                                </thead>
+                                <tbody></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<!-- announcementModal -->
+<div class="modal fade" id="announcementModal" data-backdrop="static" data-keyboard="false" tabindex="-1"
+     aria-labelledby="announcementModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="announcementModalLabel"></h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <form>
+                    <div class="row">
+                        <div class="form-group row col-md-6">
+                            <label for="announcementTitle" class="col-md-3 col-form-label">中文标题:</label>
+                            <div class="col-md-9">
+                                <input type="text" class="form-control" id="announcementTitle">
+                            </div>
+                        </div>
+                        <div class="form-group row col-md-6">
+                            <label for="announcementEnTitle" class="col-md-3 col-form-label">英文标题:</label>
+                            <div class="col-md-9">
+                                <input type="text" class="form-control" id="announcementEnTitle">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="form-group row col-md-6">
+                            <label for="announcementModifiedTime" class="col-md-3 col-form-label">发布时间:</label>
+                            <div class="col-md-9">
+                                <input type="text" class="form-control" id="announcementModifiedTime">
+                            </div>
+                        </div>
+                        <div class="form-group row col-md-6">
+                            <label for="announcementExpiredTime" class="col-md-3 col-form-label">过期时间:</label>
+                            <div class="col-md-9">
+                                <input type="text" class="form-control" id="announcementExpiredTime" placeholder="不填代表不会过期">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="text-center"><sup style="color: red;">* 发布时间和过期时间是通过浏览器时区的时间转换成时间戳提交，时区不同时间也会不同。</sup></div>
+                    <div class="form-group">
+                        <label for="announcementContent">中文内容:</label>
+                        <textarea class="form-control" id="announcementContent" rows="3"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label for="announcementEnContent">英文内容:</label>
+                        <textarea class="form-control" id="announcementEnContent" rows="3"></textarea>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-dismiss="modal">关闭</button>
+                <button type="button" class="btn btn-primary" id="announcementSubmit" onclick="announcementSubmit()">提交</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+
+    let login_token = getCookie("admin_login_token")
+
+     let data_table =  $('#_dataTable').DataTable({
+        "columns": [
+            null, null, null, {"orderable":false}, {"orderable":false}, null, {"orderable":false}
+        ],
+        "order": [[ 0, 'asc' ]],
+        "language":{
+            "sProcessing": "处理中...",
+            "sLengthMenu": "显示 _MENU_ 项结果",
+            "sSearch": "搜索:",
+            "sInfo": "显示  第 _START_ 至 _END_ 项结果，共 _TOTAL_ 项",
+            "sInfoEmpty": "显示  第 0 至 0 项结果，共 0 项",
+            "sZeroRecords": "没有匹配结果",
+            "oPaginate": {
+                "sFirst": "首页",
+                "sPrevious": "上一页",
+                "sNext": "下一页",
+                "sLast": "末页"
+            },
+        }
+    });
+
+    const announcement_expired_time = $("#announcementExpiredTime").datetimepicker({
+        todayHighlight: true,
+        language: 'zh-CN',
+        format: 'yyyy-mm-dd hh:ii:ss',
+        autoclose: true,
+        dateFormat: 'yyyy-mm-dd',//日期显示格式
+        timeFormat: 'HH:mm:ss',//时间显示格式
+        minView: 0,  //0表示可以选择小时、分钟   1只可以选择小时
+        minuteStep: 1,//分钟间隔1分钟
+    })
+
+    const announcement_modified_time = $("#announcementModifiedTime").datetimepicker({
+        todayHighlight: true,
+        language: 'zh-CN',
+        format: 'yyyy-mm-dd hh:ii:ss',
+        autoclose: true,
+        dateFormat: 'yyyy-mm-dd',//日期显示格式
+        timeFormat: 'HH:mm:ss',//时间显示格式
+        minView: 0,  //0表示可以选择小时、分钟   1只可以选择小时
+        minuteStep: 1,//分钟间隔1分钟
+    })
+
+
+
+    loadAnnouncements();
+
+
+    function loadAnnouncements(){
+        axios.get("/api/clients_announcement/", {headers: {token: login_token}}).then(res => {
+            console.log(res);
+            let now = Math.round(new Date() / 1000);
+            if (res.data.code === 0) {
+                let rows_data = res.data.data.announcements.map(item => {
+                    let title = formatAnnouncementText("中文:", item.title) + formatAnnouncementText("英文:", item.en_title)
+                    let content = formatAnnouncementText("中文:", item.content) + formatAnnouncementText("英文:", item.en_content)
+                    let status = item.expired_on && item.expired_on < now ? "<div style='color: grey; font-size: small; text-align: center;'>(已失效)</div>" : ""
+                    let control = "<div class='row'>"
+                    let subtitle = formatDate(item.modified_on * 1000).split(" ")[0]
+                    control += "<div class='dropdown'>" +
+                        "<button type='button' class='btn btn-sm btn-outline-primary mr-1 ml-1 mt-1 mb-1 dropdown-toggle' id='previewDropdown' data-toggle='dropdown' aria-haspopup='true' aria-expanded='false'>预览</button>" +
+                        "<div class='dropdown-menu' aria-labelledby='previewDropdown' style='min-width: 12px;'>" +
+                        "<button class='dropdown-item btn-sm' type='button' onclick='showAnnouncement(" + item.id + ", \"" + item.title + "\",\"" + item.content + "\", \"" + subtitle + "\")'>中文</button>" +
+                        "<button class='dropdown-item btn-sm' type='button' onclick='showAnnouncement(" + item.id + ", \"" + item.en_title + "\",\"" + item.en_content + "\", \"" + subtitle + "\")'>英文</button>" +
+                        "</div>" +
+                        "</div>" +
+                        "<button type='button' class='btn btn-sm btn-outline-info mr-1 ml-1 mt-1 mb-1' onclick='updateAnnouncement(" + item.id + ")'>编辑</button>"
+                    if (item.status === 1) {
+                        status = "<div style='text-align: center; color: green;'>正常</div>" + status
+                        control += "<button type='button' class='btn btn-sm btn-outline-warning mr-1 ml-1 mt-1 mb-1' onclick='changeAnnouncementStatus(" + item.id + ", 0)'>停用</button>"
+                    } else if (item.status === 0) {
+                        status = "<div style='text-align: center; color: orange;'>停用</div>" + status
+                        control += "<button type='button' class='btn btn-sm btn-outline-success mr-1 ml-1 mt-1 mb-1' onclick='changeAnnouncementStatus(" + item.id + ", 1)'>启用</button>"
+                    }
+                    control += "<button type='button' class='btn btn-sm btn-outline-danger mr-1 ml-1 mt-1 mb-1' onclick='deleteAnnouncementStatus(" + item.id + ")'>删除</button></div>"
+                    return [
+                        "<span class='table-time'>" + (item.created_on ? formatDate(item.created_on * 1000) : "") + "</span>",
+                        "<span class='table-time'>" + (item.modified_on ? formatDate(item.modified_on * 1000) : "") + "</span>",
+                        "<span class='table-time'>" + (item.expired_on ? formatDate(item.expired_on * 1000) : "") + "</span>",
+                        title,
+                        content,
+                        status,
+                        control
+                    ];
+                })
+                data_table.clear();
+                data_table.rows.add(rows_data).draw();
+
+                $(function () {
+                    $('[data-toggle="tooltip"]').tooltip()
+                })
+            } else {
+                console.log(res.data.msg)
+                // alertMsg(document.getElementById('errorAlert'), 3000, res.data.msg)
+            }
+        }).catch(err => {
+            // alertMsg(document.getElementById('errorAlert'), 3000, err)
+            console.log(err)
+        })
+    }
+
+
+    function formatAnnouncementText(label, txt){
+        return "<div class='d-flex' style='font-size: small'>" +
+            "<div class='mr-1' style='min-width: 40px;'><strong>" + label + "</strong></div> " +
+            "<div><span style='max-width: 300px;' class='d-inline-block text-truncate' data-container='body' data-toggle='tooltip' data-placement='bottom' title='" + txt + "'>" + txt + "</span></div>" +
+            "</div>"
+    }
+
+    
+    function addAnnouncement(){
+        let form = {
+            label: "添加公告",
+            title: "公告",
+            en_title: "Announcement",
+            content: "",
+            en_content: "",
+            expired_date: undefined,
+            modified_date: undefined
+        }
+        showAnnouncementModal(form)
+    }
+
+    
+    function updateAnnouncement(announcement_id) {
+        axios.get("/api/clients_announcement/" + announcement_id, {headers: {token: login_token}}).then(res => {
+            console.log(res);
+            if (res.data.code === 0) {
+                let form = {
+                    id: announcement_id,
+                    label: "修改公告",
+                    title: res.data.data.title,
+                    en_title: res.data.data.en_title,
+                    content: res.data.data.content,
+                    en_content: res.data.data.en_content,
+                    expired_date: res.data.data.expired_on ? new Date(res.data.data.expired_on * 1000) : undefined,
+                    modified_date: res.data.data.modified_on ? new Date(res.data.data.modified_on * 1000) : undefined
+                }
+                showAnnouncementModal(form)
+            } else {
+                console.log(err.data.msg)
+                // alertMsg(document.getElementById('errorAlert'), 3000, res.data.msg)
+            }
+        }).catch(err => {
+            // alertMsg(document.getElementById('errorAlert'), 3000, err)
+            console.log(err)
+        })
+    }
+    
+
+    function showAnnouncementModal(form) {
+        document.getElementById('announcementModalLabel').innerText = form.label;
+        document.getElementById('announcementTitle').value = form.title;
+        document.getElementById('announcementEnTitle').value = form.en_title;
+        document.getElementById('announcementContent').value = form.content;
+        document.getElementById('announcementEnContent').value = form.en_content;
+        if (form.id) document.getElementById('announcementSubmit').value = form.id;
+        if (form.modified_date) announcement_modified_time.datetimepicker('setDate', form.modified_date);
+        else announcement_modified_time.datetimepicker('setDate', new Date());
+        if (form.expired_date) announcement_expired_time.datetimepicker('setDate', form.expired_date)
+        else document.getElementById('announcementExpiredTime').value = '';
+        $("#announcementModal").modal('show');
+    }
+
+    function announcementSubmit(){
+        let announcement_id = document.getElementById("announcementSubmit").value
+        announcement_id = announcement_id ? announcement_id : ''
+        let post_data = new URLSearchParams();
+        post_data.append('title', document.getElementById('announcementTitle').value)
+        post_data.append('en_title', document.getElementById('announcementEnTitle').value)
+        post_data.append('content', document.getElementById('announcementContent').value)
+        post_data.append('en_content', document.getElementById('announcementEnContent').value)
+        if (document.getElementById('announcementExpiredTime').value){
+            post_data.append('expired_ts', Math.round(announcement_expired_time.datetimepicker('getDate') / 1000))
+        }
+        if (document.getElementById('announcementModifiedTime').value){
+            post_data.append('modified_ts', Math.round(announcement_modified_time.datetimepicker('getDate') / 1000))
+        }
+        axios.post("/api/clients_announcement/" + announcement_id, post_data,
+            {headers: {token: login_token}}).then(res => {
+            console.log(res);
+            if (res.data.code === 0){
+                loadAnnouncements();
+                $("#announcementModal").modal('hide');
+            } else {
+                console.log(res.data.msg)
+                showErrorTip(res.data.msg)
+            }
+        }).catch(err => {
+            console.log(err)
+            showErrorTip("内部错误")
+        })
+
+    }
+
+
+    function changeAnnouncementStatus(announcement_id, status){
+        let post_data = new URLSearchParams();
+        post_data.append('status', status)
+        axios.put("/api/clients_announcement/" + announcement_id, post_data,
+            {headers: {token: login_token}}).then(res => {
+            console.log(res);
+            if (res.data.code === 0){
+                loadAnnouncements();
+            } else {
+                console.log(res.data.msg)
+                showErrorTip(res.data.msg)
+            }
+        }).catch(err => {
+            console.log(err)
+            showErrorTip("内部错误")
+        })
+    }
+
+    function deleteAnnouncementStatus(announcement_id){
+        axios.delete("/api/clients_announcement/" + announcement_id,
+            {headers: {token: login_token}}).then(res => {
+            console.log(res);
+            if (res.data.code === 0){
+                loadAnnouncements();
+                showSucceedTip("删除成功");
+            } else {
+                console.log(res.data.msg)
+                showErrorTip(res.data.msg)
+            }
+        }).catch(err => {
+            console.log(err)
+            showErrorTip("内部错误")
+        })
+    }
+
+
+
+</script>
+
+<style>
+.table-time {
+    font-size: small;
+}
+</style>

@@ -424,3 +424,64 @@ def get_days_client_forward_usage_value(time_zone_offset: int = 0, days: int = 3
         before_days_dict[key] = {'req_num': len(ips), 'ip_num': len(set(ips))}
     return before_days_dict
 
+
+def list_announcements():
+    return db.mysql.query("""
+        SELECT id, created_on, modified_on, title, en_title, content, en_content, expired_on, status
+        FROM t_announcements WHERE deleted_on = 0 
+    """)
+
+
+def get_announcement(_id):
+    return db.mysql.get("""
+        SELECT id, created_on, modified_on, title, en_title, content, en_content, expired_on, status
+        FROM t_announcements WHERE id = %s AND deleted_on = 0
+    """, _id)
+
+
+def add_announcement(aid, title, en_title, content, en_content, expired_on=0, modified_on=0):
+    t = int(time.time())
+    try:
+        return db.mysql.execute("""
+            INSERT INTO t_announcements (created_on, modified_on, deleted_on, creator_id, title, en_title, 
+            content, en_content, expired_on) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s) 
+        """, t, modified_on or t, 0, aid, title, en_title, content, en_content, expired_on)
+    except:
+        traceback.print_exc()
+        return 0
+
+
+def update_announcement(_id, title, en_title, content, en_content, expired_on=0, modified_on=0):
+    t = int(time.time())
+    try:
+        effect =  db.mysql.execute_rowcount("""
+            UPDATE t_announcements SET modified_on = %s, title = %s, en_title = %s,  
+            content = %s, en_content = %s , expired_on = %s WHERE id = %s AND deleted_on = 0
+        """, modified_on or t, title, en_title, content, en_content, expired_on, _id)
+        return effect > 0
+    except:
+        traceback.print_exc()
+        return False
+
+
+def change_announcement_status(_id, status):
+    try:
+        effect = db.mysql.execute_rowcount("""
+            UPDATE t_announcements SET status = %s WHERE id = %s AND deleted_on = 0
+        """, status, _id)
+        return effect > 0
+    except:
+        traceback.print_exc()
+        return False
+
+
+def delete_announcement(_id):
+    t = int(time.time())
+    try:
+        effect = db.mysql.execute_rowcount("""
+            UPDATE t_announcements SET deleted_on = %s WHERE id = %s AND deleted_on = 0
+        """, t, _id)
+        return effect > 0
+    except:
+        traceback.print_exc()
+        return False
