@@ -344,7 +344,7 @@ class BlacklistApiHandler(WebBaseHandler):
             if get_email_blacklist_by_email(email):
                 self.return_error(constants.ERR_BLACKLIST_HAVING)
                 return
-            eb_id =  add_email_blacklist(email)
+            eb_id = add_email_blacklist(email)
             if eb_id:
                 self.return_success({'id': eb_id})
             else:

@@ -166,6 +166,14 @@ def add_email_blacklist(email) -> int:
             eb_id = db.mysql.execute("""
                 INSERT INTO t_email_blacklists (created_on, modified_on, deleted_on, email) VALUE (%s, %s, %s, %s)
             """, t, t, 0, email)
+        if eb_id:
+            uids = db.mysql.query(f"""
+                SELECT uid FROM t_users WHERE deleted_on = 0 and email LIKE '%%{email}' 
+            """)
+            for uid in uids:
+                db.mysql.execute_rowcount("""
+                    UPDATE t_user_tokens SET deleted_on = %s WHERE deleted_on = 0 AND uid = %s
+                """, t, uid['uid'])
         return eb_id
     except:
         traceback.print_exc()
@@ -176,8 +184,21 @@ def del_email_blacklist(id):
     t = int(time.time())
     try:
         effect = db.mysql.execute_rowcount(""" 
-            UPDATE t_email_blacklists SET deleted_on = %s , modified_on = %s WHERE id = %s 
-        """, t, t, id)
+            UPDATE t_email_blacklists SET deleted_on = %s WHERE id = %s 
+        """, t, id)
+        if effect > 0:
+            eb = db.mysql.get("""
+                SELECT email, modified_on FROM t_email_blacklists WHERE id = %s AND deleted_on = %s
+            """, id, t)
+            if eb and eb.get('email', ""):
+                uids = db.mysql.query(f"""
+                    SELECT uid FROM t_users WHERE deleted_on = 0 and email LIKE '%%{eb['email']}' 
+                """)
+                print(uids)
+                for uid in uids:
+                    db.mysql.execute_rowcount("""
+                        UPDATE t_user_tokens SET deleted_on = 0 WHERE uid = %s AND deleted_on = %s
+                    """, uid['uid'], eb['modified_on'])
         return effect > 0
     except:
         traceback.print_exc()
