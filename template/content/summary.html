@@ -322,6 +322,9 @@
             loadDaysUseValueSummary();
             loadMonthsUseValueSummary();
             chartLoaded.ptcCost = true;
+        } else {
+            echartDaysUseValue.resize();
+            echartMonthsUseValue.resize();
         }
     })
 
@@ -330,6 +333,9 @@
             loadDaysChargeSummary();
             loadMonthsChargeSummary();
             chartLoaded.charge = true;
+        } else {
+            echartDaysCharge.resize();
+            echartMonthsCharge.resize();
         }
     })
 
@@ -338,20 +344,31 @@
             loadTrafficProxyDaysSummary(false);
             loadTrafficProxyDaysSummary(true);
             chartLoaded.trafficProxy = true;
+        } else {
+            echartDynamicTraffic.resize();
+            echartStaticTraffic.resize();
         }
     })
+
     $('#nav-ip-proxy-tab').on('shown.bs.tab', function (e) {
         if (!chartLoaded.ipProxy){
             loadDynamicIPDaysData();
             loadStaticIPDaysSummary();
             chartLoaded.ipProxy = true;
+        } else {
+            echartDynamicIP.resize();
+            echartStaticIP.resize();
         }
     })
+
     $('#nav-client-forward-tab').on('shown.bs.tab', function (e) {
         if (!chartLoaded.clientForward){
             loadClientForwardUsageHoursSummary();
             loadClientForwardUsageDaysSummary();
             chartLoaded.clientForward = true;
+        } else {
+            echartClientForwardUsageHours.resize();
+            echartClientForwardUsageDays.resize();
         }
     })
 
