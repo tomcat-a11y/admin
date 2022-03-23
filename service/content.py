@@ -19,6 +19,7 @@ class IndexPageHandler(WebBaseHandler):
     def get(self):
         self.redirect("/summary")
 
+
 class SummaryPageHandler(WebBaseHandler):
     def get(self):
         aid = self.check_login()

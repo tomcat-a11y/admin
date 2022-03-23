@@ -5,6 +5,26 @@
             <li class="breadcrumb-item"><a href="/index">Proxy302</a></li>
             <li class="breadcrumb-item active">汇总</li>
         </ol>
+
+        <div class="card">
+            <div class="card-body">
+                <nav>
+                    <div class="nav nav-tabs" id="nav-tab" role="tablist">
+                        <a class="nav-item nav-link active" id="nav-ptc-cost-tab" data-toggle="tab" href="#nav-ptc-cost"
+                           role="tab" aria-controls="nav-ptc-cost" aria-selected="true">PTC消耗汇总</a>
+                        <a class="nav-item nav-link" id="nav-charge-tab" data-toggle="tab" href="#nav-charge" role="tab"
+                           aria-controls="nav-charge" aria-selected="false">收入汇总</a>
+                        <a class="nav-item nav-link" id="nav-traffic-proxy-tab" data-toggle="tab" href="#nav-traffic-proxy" role="tab"
+                           aria-controls="nav-traffic-proxy" aria-selected="false">流量代理汇总</a>
+                        <a class="nav-item nav-link" id="nav-ip-proxy-tab" data-toggle="tab" href="#nav-ip-proxy" role="tab"
+                           aria-controls="nav-ip-proxy" aria-selected="false">IP代理汇总</a>
+                        <a class="nav-item nav-link" id="nav-client-forward-tab" data-toggle="tab" href="#nav-client-forward" role="tab"
+                           aria-controls="nav-client-forward" aria-selected="false">辅助工具汇总</a>
+                    </div>
+                </nav>
+                <div class="tab-content" id="nav-tabContent">
+                    <div class="tab-pane fade show active" id="nav-ptc-cost" role="tabpanel" aria-labelledby="nav-ptc-cost-tab">
+<div class="nav-body">
         <div class="row">
             <div class="col-xl-6 mb-4" style="height: 600px;">
                 <div class="card" style="height: 100%">
@@ -45,6 +65,11 @@
                 </div>
             </div>
         </div>
+</div>
+
+                    </div>
+                    <div class="tab-pane fade" id="nav-charge" role="tabpanel" aria-labelledby="nav-charge-tab">
+                        <div class="nav-body">
         <div class="row">
             <div class="col-xl-6 mb-4" style="height: 600px;">
                 <div class="card" style="height: 100%">
@@ -85,7 +110,10 @@
                 </div>
             </div>
         </div>
-
+                        </div>
+                    </div>
+                    <div class="tab-pane fade" id="nav-traffic-proxy" role="tabpanel" aria-labelledby="nav-traffic-proxy-tab">
+                        <div class="nav-body">
         <div class="row" >
             <div class="col-xl-6 mb-4" style="height: 600px;">
                 <div class="card" style="height: 100%">
@@ -147,7 +175,10 @@
                 </div>
             </div>
         </div>
-
+                        </div>
+                    </div>
+                    <div class="tab-pane fade" id="nav-ip-proxy" role="tabpanel" aria-labelledby="nav-ip-proxy-tab">
+                        <div class="nav-body">
         <div class="row">
             <div class="col-xl-6 mb-4" style="height: 600px;">
                 <div class="card" style="height: 100%">
@@ -189,7 +220,10 @@
                 </div>
             </div>
         </div>
-
+                        </div>
+                    </div>
+                    <div class="tab-pane fade" id="nav-client-forward" role="tabpanel" aria-labelledby="nav-client-forward-tab">
+                        <div class="nav-body">
         <div class="row">
             <div class="col-xl-6 mb-4" style="height: 600px;">
                 <div class="card" style="height: 100%">
@@ -231,6 +265,16 @@
                 </div>
             </div>
         </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+
+
+
+
 
     </div>
 </main>
@@ -261,17 +305,55 @@
     document.getElementById("selectStaticTrafficUnit").value = (sessionStorage.getItem("static_traffic_data_unit_of_days") ? sessionStorage.getItem("static_traffic_data_unit_of_days") : "MB")
 
 
+    let chartLoaded = {
+        ptcCost: false,
+        charge: false,
+        trafficProxy: false,
+        ipProxy: false,
+        clientForward: false,
+    }
+
     loadDaysUseValueSummary();
     loadMonthsUseValueSummary();
-    loadDaysChargeSummary();
-    loadMonthsChargeSummary();
-    loadTrafficProxyDaysSummary(false);
-    loadTrafficProxyDaysSummary(true);
-    loadDynamicIPDaysData();
-    loadStaticIPDaysSummary();
-    loadClientForwardUsageHoursSummary();
-    loadClientForwardUsageDaysSummary();
+    chartLoaded.ptcCost = true;
 
+    $('#nav-ptc-cost-tab').on('shown.bs.tab', function (e) {
+        if (!chartLoaded.ptcCost){
+            loadDaysUseValueSummary();
+            loadMonthsUseValueSummary();
+            chartLoaded.ptcCost = true;
+        }
+    })
+
+    $('#nav-charge-tab').on('shown.bs.tab', function (e) {
+        if (!chartLoaded.charge){
+            loadDaysChargeSummary();
+            loadMonthsChargeSummary();
+            chartLoaded.charge = true;
+        }
+    })
+
+    $('#nav-traffic-proxy-tab').on('shown.bs.tab', function (e) {
+        if (!chartLoaded.trafficProxy){
+            loadTrafficProxyDaysSummary(false);
+            loadTrafficProxyDaysSummary(true);
+            chartLoaded.trafficProxy = true;
+        }
+    })
+    $('#nav-ip-proxy-tab').on('shown.bs.tab', function (e) {
+        if (!chartLoaded.ipProxy){
+            loadDynamicIPDaysData();
+            loadStaticIPDaysSummary();
+            chartLoaded.ipProxy = true;
+        }
+    })
+    $('#nav-client-forward-tab').on('shown.bs.tab', function (e) {
+        if (!chartLoaded.clientForward){
+            loadClientForwardUsageHoursSummary();
+            loadClientForwardUsageDaysSummary();
+            chartLoaded.clientForward = true;
+        }
+    })
 
     function changeTrafficUnit(_this, session_key, callback) {
         sessionStorage.setItem(session_key, _this.value);
@@ -1329,4 +1411,7 @@
         margin: 0 1px;
     }
 
+    .nav-body {
+        margin: 20px;
+    }
 </style>
