@@ -423,9 +423,14 @@ def get_hours_client_forward_usage_value(time_zone_offset: int = 0, hours: int =
         key = h.strftime('%m/%d %H:00')
         start_ts = (datetime(year=h.year, month=h.month, day=h.day, hour=h.hour, minute=0, second=0, microsecond=0,
                              tzinfo=pytz.timezone('Etc/GMT+0')) + relativedelta(minutes=time_zone_offset)).timestamp()
-        ips = [i['ip_int'] for i in
-               db.mongo[col].find({'connect_ts': {'$gte': start_ts, '$lt': start_ts + one_hour_sec}})]
-        before_hours_dict[key] = {'req_num': len(ips), 'ip_num': len(set(ips))}
+        # ips = [i['ip_int'] for i in
+        #        db.mongo[col].find({'connect_ts': {'$gte': start_ts, '$lt': start_ts + one_hour_sec}})]
+        # before_hours_dict[key] = {'req_num': len(ips), 'ip_num': len(set(ips))}
+        filters = {'connect_ts': {'$gte': start_ts, '$lt': start_ts + one_hour_sec}}
+        before_hours_dict[key] = {
+            'req_num': db.mongo[col].find(filters).count(),
+            'ip_num': len(db.mongo[col].distinct('ip_int', filters))
+        }
     return before_hours_dict
 
 
@@ -440,9 +445,14 @@ def get_days_client_forward_usage_value(time_zone_offset: int = 0, days: int = 3
         key = date.isoformat(d)
         start_ts = (datetime(year=d.year, month=d.month, day=d.day, hour=0, minute=0, second=0, microsecond=0,
                              tzinfo=pytz.timezone('Etc/GMT+0')) + relativedelta(minutes=time_zone_offset)).timestamp()
-        ips = [i['ip_int'] for i in
-               db.mongo[col].find({'connect_ts': {'$gte': start_ts, '$lt': start_ts + one_day_sec}})]
-        before_days_dict[key] = {'req_num': len(ips), 'ip_num': len(set(ips))}
+        # ips = [i['ip_int'] for i in
+        #        db.mongo[col].find({'connect_ts': {'$gte': start_ts, '$lt': start_ts + one_day_sec}})]
+        # before_days_dict[key] = {'req_num': len(ips), 'ip_num': len(set(ips))}
+        filters = {'connect_ts': {'$gte': start_ts, '$lt': start_ts + one_day_sec}}
+        before_days_dict[key] = {
+            'req_num': db.mongo[col].find().count(filters),
+            'ip_num': len(db.mongo[col].distinct('ip_int', filters))
+        }
     return before_days_dict
 
 
