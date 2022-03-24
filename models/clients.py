@@ -450,7 +450,7 @@ def get_days_client_forward_usage_value(time_zone_offset: int = 0, days: int = 3
         # before_days_dict[key] = {'req_num': len(ips), 'ip_num': len(set(ips))}
         filters = {'connect_ts': {'$gte': start_ts, '$lt': start_ts + one_day_sec}}
         before_days_dict[key] = {
-            'req_num': db.mongo[col].find().count(filters),
+            'req_num': db.mongo[col].find(filters).count(),
             'ip_num': len(db.mongo[col].distinct('ip_int', filters))
         }
     return before_days_dict
