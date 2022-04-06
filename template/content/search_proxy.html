@@ -336,22 +336,25 @@
                     redirect_url += "/usage?before=" + formatDate(datepicker_before.datepicker('getDate')).split(" ")[0] +
                         "&after=" + formatDate(datepicker_after.datepicker('getDate')).split(" ")[0] +
                         "&token=" + token_str
-                    let state_str = "正常";
-                    let state_color = "green";
+                    let status_str = "正常";
+                    let status_color = "green";
                     if (item.status === 0) {
-                        state_str = "已删除";
-                        state_color = "#535353";
+                        status_str = "已删除";
+                        status_color = "#535353";
                     } else if (item.expired === 1) {
-                        state_str = item.la_id > 0 ? "欠费中" : "已过期";
-                        state_color = "red"
+                        status_str = item.la_id > 0 ? "欠费中" : "已过期";
+                        status_color = "red"
                     } else if (item.health === 0 || item.online === 0) {
-                        state_str = item.la_id ? "已关闭" : "不健康";
-                        state_color = "orange";
+                        status_str = item.la_id ? "已关闭" : "不健康";
+                        status_color = "orange";
                     }
                     if (item.refund) {
-                        state_str += " <span style='color: #535353; font-size: small;'>(已退款)</span>"
+                        status_str += " <span style='color: #535353; font-size: small;'>(已退款)</span>"
                     }
-                    let state_data = "<span style='color: " + state_color + "'>" + state_str + "</span>" //+
+                    if (item.deleted_on !== 0){
+                        status_str += " <br><span style='font-size: small'>deleted_on: " + formatDate(item.deleted_on * 1000) + "</span>"
+                    }
+                    let state_data = "<span style='color: " + status_color + "'>" + status_str + "</span>" //+
                     return [
                         item.proxy_id,
                         item.email,

@@ -172,16 +172,16 @@
                         "<div style='color: #005cbf;'><i class='fas fa-arrow-up'></i><span>" + formatTraffic(item.req_usage_amount) + "</span></div>" +
                         "<div style='color: #1c7430;'><i class='fas fa-arrow-down'></i><span>" + formatTraffic(item.resp_usage_amount) + "</span></div></div>"
                     let status_str = "正常";
-                    let state_color = "green";
+                    let status_color = "green";
                     if (item.expired === 1) {
                         status_str = "已过期";
-                        state_color = "red"
+                        status_color = "red"
                     } else if (item.status === 0) {
                         status_str = "不支持该地区";
-                        state_color = "red";
+                        status_color = "red";
                     } else if (item.health === 0 || item.online === 0) {
                         status_str = "不健康";
-                        state_color = "orange";
+                        status_color = "orange";
                     }
                     let stop_time = Number(item.proxy_modified_on);
                     if (status_str === "正常") {
@@ -192,7 +192,10 @@
                         health_elapsed_str += " <span style='color: gray; font-size: small;'>(已退款)</span>"
                     }
                     let status_data = "expired=" + item.expired + ";status=" + item.status + ";health=" + item.health + ";online=" + item.online
-                    let status = "<span style='color: " + state_color + "'>" + status_str + "</span>" +
+                    if (item.deleted_on !== 0){
+                        status_data += " <br><span style='font-size: small'>deleted_on: " + formatDate(item.deleted_on * 1000) + "</span>"
+                    }
+                    let status = "<span style='color: " + status_color + "'>" + status_str + "</span>" +
                         "<span style='margin-left: 5px; font-size: small'>存活:" + health_elapsed_str + "</span>" +
                         ( status_str === "正常" ? "" : "</br><span style='font-size: small; color: grey;'>失效时间:" + formatDate(item.proxy_modified_on * 1000) + "</span>" )+
                         "</br><span style='font-size: small'>" + status_data + "</span>"

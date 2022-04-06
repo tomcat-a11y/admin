@@ -113,7 +113,7 @@ def get_all_user_tokens(after_ts: int = None, before_ts: int = None, is_static: 
     before_ts = int(time.time()) if before_ts is None else int(before_ts)                   # 默认 当前时间
     after_ts = int(time.time() - 60 * 60 * 24 * 30) if after_ts is None else int(after_ts)  # 默认 30天前
     return db.mysql.query(f"""
-        SELECT t_proxy_ips.id, email, t_user_tokens.created_on, t_user_tokens.modified_on, is_api, 
+        SELECT t_proxy_ips.id, email, t_user_tokens.created_on, t_user_tokens.deleted_on, t_user_tokens.modified_on, is_api,
         t_user_tokens.username, t_user_tokens.passwd, url, t_proxy_ips.forward_port, t_user_tokens.is_static, life_time,
         network, INET6_NTOA(UNHEX(ip_address)) AS ip_addr, pm_id, expired, online, status, health, refund, pm_id,
         req_usage_amount, resp_usage_amount, traffic_usage, cost, 
@@ -581,7 +581,7 @@ def search_proxy(email:str = "", ip_address: Optional[Union[int, str]] = None,
         ip_address = None
     print(token_password)
     return db.mysql.query("""
-        SELECT tut.id AS token_id, tpi.id AS proxy_id, email, tut.created_on, tut.is_static, la_id, is_api, 
+        SELECT tut.id AS token_id, tpi.id AS proxy_id, email, tut.created_on, tut.deleted_on, tut.is_static, la_id, is_api, 
         tut.username, tut.passwd, url, network, INET6_NTOA(UNHEX(ip_address)) AS ip_addr, life_time,
         cost, traffic_usage, req_usage_amount, resp_usage_amount, expired, online, status, health, refund,
         tpi.country_id, tcountry.name as country_name, tcountry.code as country_code,
@@ -593,7 +593,7 @@ def search_proxy(email:str = "", ip_address: Optional[Union[int, str]] = None,
         LEFT JOIN t_geo_country tcountry on tpi.country_id = tcountry.id
         LEFT JOIN t_geo_state tstate on tpi.state_id = tstate.id
         LEFT JOIN t_geo_city tcity on tpi.state_id = tcity.id
-        WHERE network != 'rdp' AND tut.deleted_on = 0
+        WHERE network != 'rdp' -- AND tut.deleted_on = 0
         AND tut.created_on BETWEEN %s AND %s   
         AND (%s OR email = %s)
         AND (%s OR ip_address = %s)

@@ -176,31 +176,31 @@
                             }
                         }
                     }
-                    let state_str = "正常";
-                    let state_color = "green";
+                    let status_str = "正常";
+                    let status_color = "green";
                     if (item.status === 0) {
-                        state_str = "已删除";
-                        state_color = "#535353";
+                        status_str = "已删除";
+                        status_color = "#535353";
                     } else if (item.expired === 1) {
-                        state_str = "欠费中";
-                        state_color = "red"
+                        status_str = "欠费中";
+                        status_color = "red"
                     } else if (item.health === 0) {
-                        state_str = "已关闭";
-                        state_color = "orange";
+                        status_str = "已关闭";
+                        status_color = "orange";
                     } else if (item.online === 0) {
-                        state_str = '已失效';
-                        state_color = 'red';
-                    }
-                    if (item.refund) {
-                        health_elapsed_str += " <span style='color: #535353; font-size: small;'>(已退款)</span>"
+                        status_str = '已失效';
+                        status_color = 'red';
                     }
                     let usage = "<div class='d-flex justify-content-between'><div><span>" + formatTraffic(item.traffic_usage) + "</span></div>" +
                         "<div><span>" + (item.cost / 1000).toFixed(3) + "PTC</span></div></div>" +
                         "<div class='d-flex justify-content-between' style='font-size: small'>" +
                         "<div style='color: #005cbf;'><i class='fas fa-arrow-up'></i><span>" + formatTraffic(item.req_usage_amount) + "</span></div>" +
                         "<div style='color: #1c7430;'><i class='fas fa-arrow-down'></i><span>" + formatTraffic(item.resp_usage_amount) + "</span></div></div>"
-                    let state_data = "<span style='color: " + state_color + "'>" + state_str + "</span>" //+
+                    let status_data = "<span style='color: " + status_color + "'>" + status_str + "</span>" //+
                         // "</br><span style='font-size: small'>" + state_data + "</span>"
+                    if (item.deleted_on !== 0){
+                        status_data += " <br><span style='font-size: small'>deleted_on: " + formatDate(item.deleted_on * 1000) + "</span>"
+                    }
                     let control_btn = "<button type='button' style='min-width: 105px;' onclick='testProxy(" + item.id + ")'>状态检测</button>"
                     return [
                         item.id,
@@ -210,7 +210,7 @@
                         create_date,
                         usage,
                         item.traffic_usage,
-                        state_data,
+                        status_data,
                         control_btn
                     ];
 

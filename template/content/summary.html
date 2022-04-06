@@ -14,266 +14,300 @@
                            role="tab" aria-controls="nav-ptc-cost" aria-selected="true">PTC消耗汇总</a>
                         <a class="nav-item nav-link" id="nav-charge-tab" data-toggle="tab" href="#nav-charge" role="tab"
                            aria-controls="nav-charge" aria-selected="false">收入汇总</a>
-                        <a class="nav-item nav-link" id="nav-traffic-proxy-tab" data-toggle="tab" href="#nav-traffic-proxy" role="tab"
+                        <a class="nav-item nav-link" id="nav-traffic-proxy-tab" data-toggle="tab"
+                           href="#nav-traffic-proxy" role="tab"
                            aria-controls="nav-traffic-proxy" aria-selected="false">流量代理汇总</a>
-                        <a class="nav-item nav-link" id="nav-ip-proxy-tab" data-toggle="tab" href="#nav-ip-proxy" role="tab"
+                        <a class="nav-item nav-link" id="nav-ip-proxy-tab" data-toggle="tab" href="#nav-ip-proxy"
+                           role="tab"
                            aria-controls="nav-ip-proxy" aria-selected="false">IP代理汇总</a>
-                        <a class="nav-item nav-link" id="nav-client-forward-tab" data-toggle="tab" href="#nav-client-forward" role="tab"
+                        <a class="nav-item nav-link" id="nav-client-forward-tab" data-toggle="tab"
+                           href="#nav-client-forward" role="tab"
                            aria-controls="nav-client-forward" aria-selected="false">辅助工具汇总</a>
                     </div>
                 </nav>
                 <div class="tab-content" id="nav-tabContent">
-                    <div class="tab-pane fade show active" id="nav-ptc-cost" role="tabpanel" aria-labelledby="nav-ptc-cost-tab">
-<div class="nav-body">
-        <div class="row">
-            <div class="col-xl-6 mb-4" style="height: 600px;">
-                <div class="card" style="height: 100%">
-                    <div class="card-header">
-                        <i class="fas fa-chart-bar mr-1"></i>
-                        N天PTC消耗汇总
-                    </div>
-                    <div class="card-body">
-                        <div class="row mb-3 ml-2">
-                            <div class="col-md-8">
-                                <label for="selectDaysOfUseValue">汇总</label>
-                                <input id="selectDaysOfUseValue" type="number" value="7" style="width: 50px;">
-                                <label for="selectDaysOfUseValue">天的数据</label>
-                                <button class="btn btn-primary btn-sm ml-2" onclick="loadDaysUseValueSummary();">提交</button>
+                    <div class="tab-pane fade show active" id="nav-ptc-cost" role="tabpanel"
+                         aria-labelledby="nav-ptc-cost-tab">
+                        <div class="nav-body">
+                            <div class="row">
+                                <div class="col-xl-6 mb-4" style="height: 600px;">
+                                    <div class="card" style="height: 100%">
+                                        <div class="card-header">
+                                            <i class="fas fa-chart-bar mr-1"></i>
+                                            N天PTC消耗汇总
+                                        </div>
+                                        <div class="card-body">
+                                            <div class="row mb-3 ml-2">
+                                                <div class="col-md-8">
+                                                    <label for="selectDaysOfUseValue">汇总</label>
+                                                    <input id="selectDaysOfUseValue" type="number" value="7"
+                                                           style="width: 50px;">
+                                                    <label for="selectDaysOfUseValue">天的数据</label>
+                                                    <button class="btn btn-primary btn-sm ml-2"
+                                                            onclick="loadDaysUseValueSummary();">提交
+                                                    </button>
+                                                </div>
+                                            </div>
+                                            <div id="echartDaysUseValue" class="chart-div"></div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-xl-6 mb-4" style="height: 600px;">
+                                    <div class="card" style="height: 100%">
+                                        <div class="card-header">
+                                            <i class="fas fa-chart-bar mr-1"></i>
+                                            N月PTC消耗汇总
+                                        </div>
+                                        <div class="card-body">
+                                            <div class="row mb-3 ml-2">
+                                                <div class="col-md-8">
+                                                    <label for="selectMonthsOfUseValue">汇总</label>
+                                                    <input id="selectMonthsOfUseValue" type="number" value="6"
+                                                           style="width: 50px;">
+                                                    <label for="selectMonthsOfUseValue">月的数据</label>
+                                                    <button class="btn btn-primary btn-sm ml-2"
+                                                            onclick="loadMonthsUseValueSummary();">提交
+                                                    </button>
+                                                </div>
+                                            </div>
+                                            <div id="echartMonthsUseValue" class="chart-div"></div>
+                                        </div>
+                                    </div>
+                                </div>
                             </div>
                         </div>
-                        <div id="echartDaysUseValue"  class="chart-div"></div>
-                    </div>
-                </div>
-            </div>
-            <div class="col-xl-6 mb-4" style="height: 600px;">
-                <div class="card" style="height: 100%">
-                    <div class="card-header">
-                        <i class="fas fa-chart-bar mr-1"></i>
-                        N月PTC消耗汇总
-                    </div>
-                    <div class="card-body">
-                        <div class="row mb-3 ml-2">
-                            <div class="col-md-8">
-                                <label for="selectMonthsOfUseValue">汇总</label>
-                                <input id="selectMonthsOfUseValue" type="number" value="6" style="width: 50px;">
-                                <label for="selectMonthsOfUseValue">月的数据</label>
-                                <button class="btn btn-primary btn-sm ml-2" onclick="loadMonthsUseValueSummary();">提交</button>
-                            </div>
-                        </div>
-                        <div id="echartMonthsUseValue"  class="chart-div"></div>
-                    </div>
-                </div>
-            </div>
-        </div>
-</div>
 
                     </div>
                     <div class="tab-pane fade" id="nav-charge" role="tabpanel" aria-labelledby="nav-charge-tab">
                         <div class="nav-body">
-        <div class="row">
-            <div class="col-xl-6 mb-4" style="height: 600px;">
-                <div class="card" style="height: 100%">
-                    <div class="card-header">
-                        <i class="fas fa-chart-bar mr-1"></i>
-                        N天收入汇总
-                    </div>
-                    <div class="card-body">
-                        <div class="row mb-3 ml-2">
-                            <div class="col-md-8">
-                                <label for="selectDaysOfCharge">汇总</label>
-                                <input id="selectDaysOfCharge" type="number" value="7" style="width: 50px;">
-                                <label for="selectDaysOfCharge">天的数据</label>
-                                <button class="btn btn-primary btn-sm ml-2" onclick="loadDaysChargeSummary();">提交</button>
+                            <div class="row">
+                                <div class="col-xl-6 mb-4" style="height: 600px;">
+                                    <div class="card" style="height: 100%">
+                                        <div class="card-header">
+                                            <i class="fas fa-chart-bar mr-1"></i>
+                                            N天收入汇总
+                                        </div>
+                                        <div class="card-body">
+                                            <div class="row mb-3 ml-2">
+                                                <div class="col-md-8">
+                                                    <label for="selectDaysOfCharge">汇总</label>
+                                                    <input id="selectDaysOfCharge" type="number" value="7"
+                                                           style="width: 50px;">
+                                                    <label for="selectDaysOfCharge">天的数据</label>
+                                                    <button class="btn btn-primary btn-sm ml-2"
+                                                            onclick="loadDaysChargeSummary();">提交
+                                                    </button>
+                                                </div>
+                                            </div>
+                                            <div id="echartDaysCharge" class="chart-div"></div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-xl-6 mb-4" style="height: 600px;">
+                                    <div class="card" style="height: 100%">
+                                        <div class="card-header">
+                                            <i class="fas fa-chart-bar mr-1"></i>
+                                            N月收入汇总
+                                        </div>
+                                        <div class="card-body">
+                                            <div class="row mb-3 ml-2">
+                                                <div class="col-md-8">
+                                                    <label for="selectMonthsOfCharge">汇总</label>
+                                                    <input id="selectMonthsOfCharge" type="number" value="6"
+                                                           style="width: 50px;">
+                                                    <label for="selectMonthsOfCharge">月的数据</label>
+                                                    <button class="btn btn-primary btn-sm ml-2"
+                                                            onclick="loadMonthsChargeSummary();">提交
+                                                    </button>
+                                                </div>
+                                            </div>
+                                            <div id="echartMonthsCharge" class="chart-div"></div>
+                                        </div>
+                                    </div>
+                                </div>
                             </div>
                         </div>
-                        <div id="echartDaysCharge"  class="chart-div"></div>
                     </div>
-                </div>
-            </div>
-            <div class="col-xl-6 mb-4" style="height: 600px;">
-                <div class="card" style="height: 100%">
-                    <div class="card-header">
-                        <i class="fas fa-chart-bar mr-1"></i>
-                        N月收入汇总
-                    </div>
-                    <div class="card-body">
-                        <div class="row mb-3 ml-2">
-                            <div class="col-md-8">
-                                <label for="selectMonthsOfCharge">汇总</label>
-                                <input id="selectMonthsOfCharge" type="number" value="6" style="width: 50px;">
-                                <label for="selectMonthsOfCharge">月的数据</label>
-                                <button class="btn btn-primary btn-sm ml-2" onclick="loadMonthsChargeSummary();">提交</button>
-                            </div>
-                        </div>
-                        <div id="echartMonthsCharge"  class="chart-div"></div>
-                    </div>
-                </div>
-            </div>
-        </div>
-                        </div>
-                    </div>
-                    <div class="tab-pane fade" id="nav-traffic-proxy" role="tabpanel" aria-labelledby="nav-traffic-proxy-tab">
+                    <div class="tab-pane fade" id="nav-traffic-proxy" role="tabpanel"
+                         aria-labelledby="nav-traffic-proxy-tab">
                         <div class="nav-body">
-        <div class="row" >
-            <div class="col-xl-6 mb-4" style="height: 600px;">
-                <div class="card" style="height: 100%">
-                    <div class="card-header">
-                        <i class="fas fa-chart-bar mr-1"></i>
-                        <strong>动态流量代理</strong> N天用量汇总
-                    </div>
-                    <div class="card-body">
-                        <div class="row mb-3 ml-2">
-                            <div class="col-md-8">
-                                <label for="selectDaysOfDynamicTraffic">汇总</label>
-                                <input id="selectDaysOfDynamicTraffic" type="number" value="7" style="width: 50px;">
-                                <label for="selectDaysOfDynamicTraffic">天的数据</label>
-                                <button class="btn btn-primary btn-sm ml-2" onclick="loadTrafficProxyDaysSummary(false);">提交</button>
-                            </div>
-                            <div class="col-md-4 text-md-right mt-2 mb-2 mt-md-0 mb-md-0">
-                                <label for="selectDynamicTrafficUnit">流量单位:</label>
-                                <select id="selectDynamicTrafficUnit" onchange="changeTrafficUnit(this, 'dynamic_traffic_data_unit_of_days', drawDynamicTrafficProxySummaryEChart)">
-                                    <option value="B">B</option>
-                                    <option value="KB">KB</option>
-                                    <option value="MB" selected>MB</option>
-                                    <option value="GB">GB</option>
-                                </select>
-                            </div>
+                            <div class="row">
+                                <div class="col-xl-6 mb-4" style="height: 600px;">
+                                    <div class="card" style="height: 100%">
+                                        <div class="card-header">
+                                            <i class="fas fa-chart-bar mr-1"></i>
+                                            <strong>动态流量代理</strong> N天用量汇总
+                                        </div>
+                                        <div class="card-body">
+                                            <div class="row mb-3 ml-2">
+                                                <div class="col-md-8">
+                                                    <label for="selectDaysOfDynamicTraffic">汇总</label>
+                                                    <input id="selectDaysOfDynamicTraffic" type="number" value="7"
+                                                           style="width: 50px;">
+                                                    <label for="selectDaysOfDynamicTraffic">天的数据</label>
+                                                    <button class="btn btn-primary btn-sm ml-2"
+                                                            onclick="loadTrafficProxyDaysSummary(false);">提交
+                                                    </button>
+                                                </div>
+                                                <div class="col-md-4 text-md-right mt-2 mb-2 mt-md-0 mb-md-0">
+                                                    <label for="selectDynamicTrafficUnit">流量单位:</label>
+                                                    <select id="selectDynamicTrafficUnit"
+                                                            onchange="changeTrafficUnit(this, 'dynamic_traffic_data_unit_of_days', drawDynamicTrafficProxySummaryEChart)">
+                                                        <option value="B">B</option>
+                                                        <option value="KB">KB</option>
+                                                        <option value="MB" selected>MB</option>
+                                                        <option value="GB">GB</option>
+                                                    </select>
+                                                </div>
 
-                        </div>
-                        <div id="echartDynamicTraffic" class="chart-div"></div>
-                    </div>
-                </div>
-            </div>
+                                            </div>
+                                            <div id="echartDynamicTraffic" class="chart-div"></div>
+                                        </div>
+                                    </div>
+                                </div>
 
-            <div class="col-xl-6 mb-4" style="height: 600px;">
-                <div class="card" style="height: 100%">
-                    <div class="card-header">
-                        <i class="fas fa-chart-bar mr-1"></i>
-                        <strong>静态流量代理</strong> N天用量汇总
-                    </div>
-                    <div class="card-body">
-                        <div class="row mb-3 ml-2">
-                            <div class="col-md-8">
-                                <label for="selectDaysOfStaticTraffic">汇总</label>
-                                <input id="selectDaysOfStaticTraffic" type="number" value="7" style="width: 50px;">
-                                <label for="selectDaysOfStaticTraffic">天的数据</label>
-                                <button class="btn btn-primary btn-sm ml-2" onclick="loadTrafficProxyDaysSummary(true);">提交</button>
-                            </div>
-                            <div class="col-md-4 text-md-right mt-2 mb-2 mt-md-0 mb-md-0">
-                                <label for="selectDynamicTrafficUnit">流量单位:</label>
-                                <select id="selectStaticTrafficUnit" onchange="changeTrafficUnit(this, 'static_traffic_data_unit_of_days', drawStaticTrafficProxySummaryEChart)">
-                                    <option value="B">B</option>
-                                    <option value="KB">KB</option>
-                                    <option value="MB" selected>MB</option>
-                                    <option value="GB">GB</option>
-                                </select>
-                            </div>
+                                <div class="col-xl-6 mb-4" style="height: 600px;">
+                                    <div class="card" style="height: 100%">
+                                        <div class="card-header">
+                                            <i class="fas fa-chart-bar mr-1"></i>
+                                            <strong>静态流量代理</strong> N天用量汇总
+                                        </div>
+                                        <div class="card-body">
+                                            <div class="row mb-3 ml-2">
+                                                <div class="col-md-8">
+                                                    <label for="selectDaysOfStaticTraffic">汇总</label>
+                                                    <input id="selectDaysOfStaticTraffic" type="number" value="7"
+                                                           style="width: 50px;">
+                                                    <label for="selectDaysOfStaticTraffic">天的数据</label>
+                                                    <button class="btn btn-primary btn-sm ml-2"
+                                                            onclick="loadTrafficProxyDaysSummary(true);">提交
+                                                    </button>
+                                                </div>
+                                                <div class="col-md-4 text-md-right mt-2 mb-2 mt-md-0 mb-md-0">
+                                                    <label for="selectDynamicTrafficUnit">流量单位:</label>
+                                                    <select id="selectStaticTrafficUnit"
+                                                            onchange="changeTrafficUnit(this, 'static_traffic_data_unit_of_days', drawStaticTrafficProxySummaryEChart)">
+                                                        <option value="B">B</option>
+                                                        <option value="KB">KB</option>
+                                                        <option value="MB" selected>MB</option>
+                                                        <option value="GB">GB</option>
+                                                    </select>
+                                                </div>
 
-                        </div>
-                        <div id="echartStaticTraffic" class="chart-div"></div>
-                    </div>
-                </div>
-            </div>
-        </div>
+                                            </div>
+                                            <div id="echartStaticTraffic" class="chart-div"></div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
                         </div>
                     </div>
                     <div class="tab-pane fade" id="nav-ip-proxy" role="tabpanel" aria-labelledby="nav-ip-proxy-tab">
                         <div class="nav-body">
-        <div class="row">
-            <div class="col-xl-6 mb-4" style="height: 600px;">
-                <div class="card" style="height: 100%">
-                    <div class="card-header">
-                        <i class="fas fa-chart-bar mr-1"></i>
-                        <strong>动态IP代理</strong> N天用量汇总
-                    </div>
-                    <div class="card-body">
-                        <div class="row mb-3 ml-2">
-                            <div class="col-md-8">
-                                <label for="selectDaysOfDynamicIP">汇总</label>
-                                <input id="selectDaysOfDynamicIP" type="number" value="7" style="width: 50px;">
-                                <label for="selectDaysOfDynamicIP">天的数据</label>
-                                <button class="btn btn-primary btn-sm ml-2" onclick="loadDynamicIPDaysData()">提交</button>
-                            </div>
-                        </div>
-                        <div id="echartDynamicIP" class="chart-div"></div>
-                    </div>
-                </div>
-            </div>
+                            <div class="row">
+                                <div class="col-xl-6 mb-4" style="height: 600px;">
+                                    <div class="card" style="height: 100%">
+                                        <div class="card-header">
+                                            <i class="fas fa-chart-bar mr-1"></i>
+                                            <strong>动态IP代理</strong> N天用量汇总
+                                        </div>
+                                        <div class="card-body">
+                                            <div class="row mb-3 ml-2">
+                                                <div class="col-md-8">
+                                                    <label for="selectDaysOfDynamicIP">汇总</label>
+                                                    <input id="selectDaysOfDynamicIP" type="number" value="7"
+                                                           style="width: 50px;">
+                                                    <label for="selectDaysOfDynamicIP">天的数据</label>
+                                                    <button class="btn btn-primary btn-sm ml-2"
+                                                            onclick="loadDynamicIPDaysData()">提交
+                                                    </button>
+                                                </div>
+                                            </div>
+                                            <div id="echartDynamicIP" class="chart-div"></div>
+                                        </div>
+                                    </div>
+                                </div>
 
-            <div class="col-xl-6 mb-4" style="height: 600px;">
-                <div class="card" style="height: 100%">
-                    <div class="card-header">
-                        <i class="fas fa-chart-bar mr-1"></i>
-                        <strong>静态IP代理</strong> N天用量汇总
-                    </div>
-                    <div class="card-body">
-                        <div class="row mb-3 ml-2">
-                            <div class="col-md-8">
-                                <label for="selectDaysOfStaticIP">汇总</label>
-                                <input id="selectDaysOfStaticIP" type="number" value="7" style="width: 50px;">
-                                <label for="selectDaysOfStaticIP">天的数据</label>
-                                <button class="btn btn-primary btn-sm ml-2" onclick="loadStaticIPDaysSummary()">提交</button>
+                                <div class="col-xl-6 mb-4" style="height: 600px;">
+                                    <div class="card" style="height: 100%">
+                                        <div class="card-header">
+                                            <i class="fas fa-chart-bar mr-1"></i>
+                                            <strong>静态IP代理</strong> N天用量汇总
+                                        </div>
+                                        <div class="card-body">
+                                            <div class="row mb-3 ml-2">
+                                                <div class="col-md-8">
+                                                    <label for="selectDaysOfStaticIP">汇总</label>
+                                                    <input id="selectDaysOfStaticIP" type="number" value="7"
+                                                           style="width: 50px;">
+                                                    <label for="selectDaysOfStaticIP">天的数据</label>
+                                                    <button class="btn btn-primary btn-sm ml-2"
+                                                            onclick="loadStaticIPDaysSummary()">提交
+                                                    </button>
+                                                </div>
+                                            </div>
+                                            <div id="echartStaticIP" class="chart-div"></div>
+                                        </div>
+                                    </div>
+                                </div>
                             </div>
                         </div>
-                        <div id="echartStaticIP" class="chart-div"></div>
                     </div>
-                </div>
-            </div>
-        </div>
-                        </div>
-                    </div>
-                    <div class="tab-pane fade" id="nav-client-forward" role="tabpanel" aria-labelledby="nav-client-forward-tab">
+                    <div class="tab-pane fade" id="nav-client-forward" role="tabpanel"
+                         aria-labelledby="nav-client-forward-tab">
                         <div class="nav-body">
-        <div class="row">
-            <div class="col-xl-6 mb-4" style="height: 600px;">
-                <div class="card" style="height: 100%">
-                    <div class="card-header">
-                        <i class="fas fa-chart-bar mr-1"></i>
-                        <strong>辅助工具</strong> N小时用量汇总
-                    </div>
-                    <div class="card-body">
-                        <div class="row mb-3 ml-2">
-                            <div class="col-md-8">
-                                <label for="selectHoursOfClientForwardUsage">汇总</label>
-                                <input id="selectHoursOfClientForwardUsage" type="number" value="12" style="width: 50px;">
-                                <label for="selectHoursOfClientForwardUsage">小时的数据</label>
-                                <button class="btn btn-primary btn-sm ml-2" onclick="loadClientForwardUsageHoursSummary()">提交</button>
-                            </div>
-                        </div>
-                        <div id="echartClientForwardUsageHours" class="chart-div"></div>
-                    </div>
-                </div>
-            </div>
+                            <div class="row">
+                                <div class="col-xl-6 mb-4" style="height: 600px;">
+                                    <div class="card" style="height: 100%">
+                                        <div class="card-header">
+                                            <i class="fas fa-chart-bar mr-1"></i>
+                                            <strong>辅助工具</strong> N小时用量汇总
+                                        </div>
+                                        <div class="card-body">
+                                            <div class="row mb-3 ml-2">
+                                                <div class="col-md-8">
+                                                    <label for="selectHoursOfClientForwardUsage">汇总</label>
+                                                    <input id="selectHoursOfClientForwardUsage" type="number" value="12"
+                                                           style="width: 50px;">
+                                                    <label for="selectHoursOfClientForwardUsage">小时的数据</label>
+                                                    <button class="btn btn-primary btn-sm ml-2"
+                                                            onclick="loadClientForwardUsageHoursSummary()">提交
+                                                    </button>
+                                                </div>
+                                            </div>
+                                            <div id="echartClientForwardUsageHours" class="chart-div"></div>
+                                        </div>
+                                    </div>
+                                </div>
 
-            <div class="col-xl-6 mb-4" style="height: 600px;">
-                <div class="card" style="height: 100%">
-                    <div class="card-header">
-                        <i class="fas fa-chart-bar mr-1"></i>
-                        <strong>辅助工具</strong> N天用量汇总
-                    </div>
-                    <div class="card-body">
-                        <div class="row mb-3 ml-2">
-                            <div class="col-md-8">
-                                <label for="selectDaysOfClientForwardUsage">汇总</label>
-                                <input id="selectDaysOfClientForwardUsage" type="number" value="7" style="width: 50px;">
-                                <label for="selectDaysOfClientForwardUsage">天的数据</label>
-                                <button class="btn btn-primary btn-sm ml-2" onclick="loadClientForwardUsageDaysSummary()">提交</button>
+                                <div class="col-xl-6 mb-4" style="height: 600px;">
+                                    <div class="card" style="height: 100%">
+                                        <div class="card-header">
+                                            <i class="fas fa-chart-bar mr-1"></i>
+                                            <strong>辅助工具</strong> N天用量汇总
+                                        </div>
+                                        <div class="card-body">
+                                            <div class="row mb-3 ml-2">
+                                                <div class="col-md-8">
+                                                    <label for="selectDaysOfClientForwardUsage">汇总</label>
+                                                    <input id="selectDaysOfClientForwardUsage" type="number" value="7"
+                                                           style="width: 50px;">
+                                                    <label for="selectDaysOfClientForwardUsage">天的数据</label>
+                                                    <button class="btn btn-primary btn-sm ml-2"
+                                                            onclick="loadClientForwardUsageDaysSummary()">提交
+                                                    </button>
+                                                </div>
+                                            </div>
+                                            <div id="echartClientForwardUsageDays" class="chart-div"></div>
+                                        </div>
+                                    </div>
+                                </div>
                             </div>
                         </div>
-                        <div id="echartClientForwardUsageDays" class="chart-div"></div>
                     </div>
                 </div>
             </div>
         </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-
-
-
 
 
     </div>
