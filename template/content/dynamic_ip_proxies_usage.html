@@ -50,7 +50,7 @@
                             <th>机器:端口</th>
                             <th>国家 - 州/省 - 城市</th>
                             <th width="80">网络类型</th>
-                            <th width="100">使用流量</th>
+<!--                            <th width="100">使用流量</th>-->
                             <th>流量用量</th>
                             <th>创建时间</th>
                             <th width="140">状态</th>
@@ -68,9 +68,9 @@
     let login_token = getCookie("admin_login_token")    //在cookie中得到 login_token
     let data_table = $('#_dataTable').DataTable({
         "columns": [
-            null, {"orderable": false}, {"orderable": false}, {"orderable": false}, null, null, null, null, null, null, {"orderable": false}
+            null, {"orderable": false}, {"orderable": false}, {"orderable": false}, null, null, null, null, null, {"orderable": false}
         ],
-        "order": [[9, 'desc']],
+        "order": [[8, 'desc']],
         "language": {
             "sProcessing": "处理中...",
             "sLengthMenu": "显示 _MENU_ 项结果",
@@ -173,15 +173,37 @@
                         "<div style='color: #1c7430;'><i class='fas fa-arrow-down'></i><span>" + formatTraffic(item.resp_usage_amount) + "</span></div></div>"
                     let status_str = "正常";
                     let status_color = "green";
-                    if (item.expired === 1) {
-                        status_str = "已过期";
-                        status_color = "red"
-                    } else if (item.status === 0) {
-                        status_str = "不支持该地区";
-                        status_color = "red";
-                    } else if (item.health === 0 || item.online === 0) {
-                        status_str = "不健康";
-                        status_color = "orange";
+                    if (typeof item.source !== 'undefined' && item.source.toLowerCase() === 'azure') {
+                        if (item.expired === 1) {
+                            state_str = "{{ _(' 已过期') }}";
+                            // state_str = "{{ _('已失效') }}";
+                            state_color = "red";
+                            control_btn = "";
+                        } else if (item.status === 0) {
+                            state_str = "{{ _('不支持该地区') }}";
+                            state_color = "red";
+                            control_btn = "";
+                        } else if (item.online === 0) {
+                            state_str = "{{ _('创建失败') }}";
+                            state_color = "gray";
+                            control_btn = "";
+                        } else if (item.health === 0) {
+                            state_str = "{{ _('创建中') }}";
+                            state_color = "orange";
+                            control_btn = ""
+                            count_creating_proxy ++;
+                        }
+                    } else {
+                        if (item.expired === 1) {
+                            status_str = "已过期";
+                            status_color = "red"
+                        } else if (item.status === 0) {
+                            status_str = "不支持该地区";
+                            status_color = "red";
+                        } else if (item.health === 0 || item.online === 0) {
+                            status_str = "不健康";
+                            status_color = "orange";
+                        }
                     }
                     let stop_time = Number(item.proxy_modified_on);
                     if (status_str === "正常") {
@@ -208,7 +230,7 @@
                         area_str,
                         item.network.toUpperCase(),
                         usage_data,
-                        item.req_usage_amount + item.resp_usage_amount,
+                        // item.req_usage_amount + item.resp_usage_amount,
                         create_date,
                         status
                     ];

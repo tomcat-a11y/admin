@@ -50,7 +50,7 @@
                             <th>国家 - 州/省 - 城市</th>
                             <th>创建时间</th>
                             <th width="200">使用流量</th>
-                            <th width="50">用量</th>
+<!--                            <th width="50">用量</th>-->
                             <th width="80">状态</th>
                             <th>状态检查</th>
                         </tr>
@@ -69,7 +69,7 @@
 
     let data_table = $('#_dataTable').DataTable({
         "columns": [
-            null, {"orderable": false}, {"orderable": false}, {"orderable": false}, null, null, null, null, null,
+            null, {"orderable": false}, {"orderable": false}, {"orderable": false}, null, null, null, null,
         ],
         "order": [[4, 'desc']],
         "language": {
@@ -209,7 +209,7 @@
                         area_str,
                         create_date,
                         usage,
-                        item.traffic_usage,
+                        // item.traffic_usage,
                         status_data,
                         control_btn
                     ];
