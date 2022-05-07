@@ -177,15 +177,37 @@
                     }
                     let status_str = "正常";
                     let status_color = "green";
-                    if (item.expired === 1){
-                        status_str = "已过期";
-                        status_color = "red"
-                    } else if (item.status === 0) {
-                        status_str = "不支持该地区";
-                        status_color = "red";
-                    } else if (item.health === 0 || item.online === 0){
-                        status_str = "不健康";
-                        status_color = "orange";
+                    if (typeof item.source !== 'undefined' && item.source.toLowerCase() === 'azure') {
+                        if (item.expired === 1) {
+                            state_str = "{{ _(' 已过期') }}";
+                            // state_str = "{{ _('已失效') }}";
+                            state_color = "red";
+                            control_btn = "";
+                        } else if (item.status === 0) {
+                            state_str = "{{ _('不支持该地区') }}";
+                            state_color = "red";
+                            control_btn = "";
+                        } else if (item.online === 0) {
+                            state_str = "{{ _('创建失败') }}";
+                            state_color = "gray";
+                            control_btn = "";
+                        } else if (item.health === 0) {
+                            state_str = "{{ _('创建中') }}";
+                            state_color = "orange";
+                            control_btn = ""
+                            count_creating_proxy ++;
+                        }
+                    } else {
+                        if (item.expired === 1) {
+                            status_str = "已过期";
+                            status_color = "red"
+                        } else if (item.status === 0) {
+                            status_str = "不支持该地区";
+                            status_color = "red";
+                        } else if (item.health === 0 || item.online === 0) {
+                            status_str = "不健康";
+                            status_color = "orange";
+                        }
                     }
                     let stop_time = Number(item.proxy_modified_on);
                     if(status_str === "正常"){
