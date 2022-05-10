@@ -314,7 +314,7 @@
                  }
              },
              legend: {
-                 data: ['代理个数', '代理天数']
+                 data: ['共享代理个数', '共享代理天数', '私有代理个数', '私有代理天数']
              },
              xAxis: [{
                  type: 'category',
@@ -332,15 +332,25 @@
                  show: true
              }],
              series: [{
-                 name: '代理个数',
+                 name: '共享代理个数',
                  type: 'bar',
-                 data: values.map(i => i === 0 ? 0 : i['num']),
+                 data: values.map(i => i === 0 ? 0 : i['snum']),
              },{
-                 name: '代理天数',
-                 type: 'bar',
-                 // smooth: true,
+                 name: '共享代理天数',
+                 type: 'line',
+                 smooth: true,
                  // yAxisIndex: 1,
-                 data: values.map(i => i === 0 ? 0 : i['sum']),
+                 data: values.map(i => i === 0 ? 0 : i['ssum']),
+             },{
+                 name: '私有代理个数',
+                 type: 'bar',
+                 data: values.map(i => i === 0 ? 0 : i['pnum']),
+             },{
+                 name: '私有代理天数',
+                 type: 'line',
+                 smooth: true,
+                 // yAxisIndex: 1,
+                 data: values.map(i => i === 0 ? 0 : i['psum']),
              }]
          }
          echartDays.setOption(option)

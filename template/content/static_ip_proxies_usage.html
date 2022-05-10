@@ -179,23 +179,18 @@
                     let status_color = "green";
                     if (typeof item.source !== 'undefined' && item.source.toLowerCase() === 'azure') {
                         if (item.expired === 1) {
-                            state_str = "{{ _(' 已过期') }}";
-                            // state_str = "{{ _('已失效') }}";
-                            state_color = "red";
-                            control_btn = "";
+                            status_str = "{{ _(' 已过期') }}";
+                            // status_str = "{{ _('已失效') }}";
+                            status_color = "red";
                         } else if (item.status === 0) {
-                            state_str = "{{ _('不支持该地区') }}";
-                            state_color = "red";
-                            control_btn = "";
+                            status_str = "{{ _('不支持该地区') }}";
+                            status_color = "red";
                         } else if (item.online === 0) {
-                            state_str = "{{ _('创建失败') }}";
-                            state_color = "gray";
-                            control_btn = "";
+                            status_str = "{{ _('创建失败') }}";
+                            status_color = "gray";
                         } else if (item.health === 0) {
-                            state_str = "{{ _('创建中') }}";
-                            state_color = "orange";
-                            control_btn = ""
-                            count_creating_proxy ++;
+                            status_str = "{{ _('创建中') }}";
+                            status_color = "orange";
                         }
                     } else {
                         if (item.expired === 1) {
