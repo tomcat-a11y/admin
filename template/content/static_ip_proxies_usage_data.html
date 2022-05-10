@@ -334,23 +334,27 @@
              series: [{
                  name: '共享代理个数',
                  type: 'bar',
-                 data: values.map(i => i === 0 ? 0 : i['snum']),
+                 color: '#fac858',
+                 data: values.map(i => i['snum']),
              },{
                  name: '共享代理天数',
                  type: 'line',
+                 color: '#f2cb6b',
                  smooth: true,
                  // yAxisIndex: 1,
-                 data: values.map(i => i === 0 ? 0 : i['ssum']),
+                 data: values.map(i => i['ssum']),
              },{
                  name: '私有代理个数',
                  type: 'bar',
-                 data: values.map(i => i === 0 ? 0 : i['pnum']),
+                 color: '#8b9ad3',
+                 data: values.map(i => i['pnum']),
              },{
                  name: '私有代理天数',
                  type: 'line',
                  smooth: true,
+                 color: '#5a6fc0',
                  // yAxisIndex: 1,
-                 data: values.map(i => i === 0 ? 0 : i['psum']),
+                 data: values.map(i => i['psum']),
              }]
          }
          echartDays.setOption(option)

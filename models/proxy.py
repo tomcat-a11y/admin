@@ -460,8 +460,8 @@ def get_days_static_summary(time_zone_offset:int=0, days:int=30) -> dict:
     } for i in range(days + 1)}
     group = db.mysql.query("""
         SELECT FROM_UNIXTIME(tut.created_on - %s,'%%Y-%%m-%%d') AS date, 
-        COUNT(IF(source = '', 1, 0)) AS snum, SUM(IF(source = '', life_time, 0)) AS ssum,  
-        COUNT(IF(source != '', 1, 0)) AS pnum, SUM(IF(source = '', life_time, 0)) AS psum,
+        SUM(IF(source = '', 1, 0)) AS snum, SUM(IF(source = '', life_time, 0)) AS ssum,  
+        SUM(IF(source != '', 1, 0)) AS pnum, SUM(IF(source != '', life_time, 0)) AS psum,
         COUNT(*) AS num, SUM(life_time) AS sum  FROM t_user_tokens tut
         LEFT JOIN t_proxy_ips tpi on tut.pi_id = tpi.id
         WHERE tut.deleted_on = 0 AND tut.is_static = 1 AND  la_id = 0
@@ -471,8 +471,8 @@ def get_days_static_summary(time_zone_offset:int=0, days:int=30) -> dict:
     for g in group:
         before_days_dict[g['date']] = {
             'num': g['num'], 'sum': int(g['sum']),
-            'snum': g['snum'], 'ssum': int(g['ssum']),
-            'pnum': g['pnum'], 'psum': int(g['psum'])
+            'snum': int(g['snum']), 'ssum': int(g['ssum']),
+            'pnum': int(g['pnum']), 'psum': int(g['psum'])
         }
     return before_days_dict
 
