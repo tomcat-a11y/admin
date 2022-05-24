@@ -23,6 +23,9 @@
                         分钟内收到 <span class="num_text" id="unhealthy911ReportHowMany" ondblclick="editNumber('unhealthy911ReportHowMany')"></span> 条退款后报警</div>
                 </div>
                 <div class="row super_sell_item">
+                    <div class="col-12">Azure服务器配额不足 <span  class="num_text" id="azureQuotaWarnHowMany" ondblclick="editNumber('azureQuotaWarnHowMany')"></span> 的时候发送警报到飞书</div>
+                </div>
+                <div class="row super_sell_item">
                     <div class="col-12">机器端口不足 <span  class="num_text" id="machinePortLimitHowMany" ondblclick="editNumber('machinePortLimitHowMany')"></span> 个的时候发送警报到飞书</div>
                 </div>
                 <div class="row super_sell_item">
@@ -185,6 +188,7 @@
                 let setting = res.data.data;
                 document.getElementById("dynamicProxyHowLong").innerText = setting.dynamic_proxy.how_long;
                 document.getElementById("unhealthyTooLongHowLong").innerText = setting.unhealthy_too_long.how_long;
+                document.getElementById("azureQuotaWarnHowMany").innerText = setting.azure_quota_warn.how_many;
                 document.getElementById("machinePortLimitHowMany").innerText = setting.machine_port_limit.how_many;
                 document.getElementById("coverHowLong").innerText = setting.cover.how_long;
                 // document.getElementById("staticProxyHowLong").innerText = setting.static_proxy.how_long;
@@ -285,6 +289,8 @@
                         changeSellSetting("dynamic_proxy", "how_long", value); break
                     case "unhealthyTooLongHowLong":
                         changeSellSetting("unhealthy_too_long", "how_long", value); break
+                    case "azureQuotaWarnHowMany":
+                        changeSellSetting("azure_quota_warn", "how_many", value); break
                     case "machinePortLimitHowMany":
                         changeSellSetting("machine_port_limit", "how_many", value); break
                     case "coverHowLong":

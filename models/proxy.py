@@ -109,9 +109,13 @@ def get_machines_by_ps_id(ps_id:int) -> list:
 
 
 def get_all_user_tokens(after_ts: int = None, before_ts: int = None, is_static: bool = None, is_traffic: bool = None,
-                        is_api: bool = None) -> list:
+                        is_api: bool = None, source_in: list = None) -> list:
     before_ts = int(time.time()) if before_ts is None else int(before_ts)                   # 默认 当前时间
     after_ts = int(time.time() - 60 * 60 * 24 * 30) if after_ts is None else int(after_ts)  # 默认 30天前
+    source_in_sql = ""
+    if source_in is not None:
+        source_in_str = ','.join([f"'{i}'" for i in source_in])
+        source_in_sql = f" AND source in ( {source_in_str} ) "
     return db.mysql.query(f"""
         SELECT t_proxy_ips.id, email, t_user_tokens.created_on, t_user_tokens.deleted_on, t_user_tokens.modified_on, is_api,
         t_user_tokens.username, t_user_tokens.passwd, url, t_proxy_ips.forward_port, t_user_tokens.is_static, life_time,
@@ -131,7 +135,7 @@ def get_all_user_tokens(after_ts: int = None, before_ts: int = None, is_static: 
         AND (%s OR t_user_tokens.is_static = %s)  -- is static  
         AND (%s OR ((%s AND la_id = 0) OR (%s AND la_id > 0)))  -- is traffic
         AND (%s OR is_api = %s )  -- is api
-        AND network != 'rdp'
+        AND network != 'rdp' { source_in_sql }
         AND t_user_tokens.created_on BETWEEN %s AND %s ORDER BY t_user_tokens.created_on DESC
     """, is_static is None, bool(is_static), is_traffic is None, not bool(is_traffic), bool(is_traffic),
     is_api is None , bool(is_api), after_ts, before_ts)

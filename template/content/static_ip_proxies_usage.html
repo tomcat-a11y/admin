@@ -18,6 +18,11 @@
                 <!-- 时间范围选择 -->
                 <div class="row search-input-row mt-2">
                     <div class="col-md-11 col-8 d-md-flex justify-content-md-center">
+                        <select id="selectShowProxiesType" onchange="loadUsage()" style="width: 200px" class="form-control form-control-sm">
+                            <option value='' name="">全部</option>
+                            <option value='0' name="">只看共享</option>
+                            <option value='1' name="">只看独享</option>
+                        </select>
                         <div class="col-md-1 col-4 text-md-right" style="min-width: 220px;"><label class="m-1">时间筛选 : </label></div>
                         <div class="d-flex mt-1">
                             <div class="input-group input-group-sm date">
@@ -139,7 +144,8 @@
     function loadUsage() {
         let after_ts = new Date(after_date.getFullYear(), after_date.getMonth(), after_date.getDate(), 0, 0, 0).getTime()
         let before_ts = new Date(before_date.getFullYear(), before_date.getMonth(), before_date.getDate(), 24, 0, 0).getTime()
-        axios.get("/api/user_token/static?after=" + parseInt(after_ts / 1000) + "&before=" + parseInt(before_ts / 1000),
+        let is_private = document.getElementById("selectShowProxiesType").value
+        axios.get("/api/user_token/static?after=" + parseInt(after_ts / 1000) + "&before=" + parseInt(before_ts / 1000) + "&is_private=" + is_private,
             {headers: {token: login_token}}
         ).then(res => {
             console.log(res);
