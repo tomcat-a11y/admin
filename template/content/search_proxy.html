@@ -354,7 +354,7 @@
                     if (item.deleted_on !== 0){
                         status_str += " <br><span style='font-size: small'>deleted_on: " + formatDate(item.deleted_on * 1000) + "</span>"
                     }
-                    let state_data = "<span style='color: " + status_color + "'>" + status_str + "</span>" //+
+                    let state_data = "<span style='color: " + status_color + "'>" + status_str + "</span>" //
                     return [
                         item.proxy_id,
                         item.email,
@@ -363,7 +363,7 @@
                         "<span style='font-size: small;'>" + area_str + "</span>",
                         "<span style='font-size: small;'>" + create_date + "</span>",
                         usage,
-                        "<button class='btn btn-link btn-sm' onclick='window.open(\"" + redirect_url + "\", \"_blank\")'>" + proxy_type + "</button>",
+                        "<button class='btn btn-link btn-sm' onclick='window.open(\"" + redirect_url + "\", \"_blank\")'>" + proxy_type + " " +item.source + "</button>",
                         state_data,
                     ];
                 });

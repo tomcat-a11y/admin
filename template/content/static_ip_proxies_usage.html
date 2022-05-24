@@ -184,6 +184,7 @@
                     let status_str = "正常";
                     let status_color = "green";
                     if (typeof item.source !== 'undefined' && item.source.toLowerCase() === 'azure') {
+                        machine_port += "<div style='color: cornflowerblue; text-align: center; width: 100%'>独享</div>"
                         if (item.expired === 1) {
                             status_str = "{{ _(' 已过期') }}";
                             // status_str = "{{ _('已失效') }}";
