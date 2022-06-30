@@ -714,7 +714,7 @@
             console.log(res);
             if (res.data.code === 0) {
                 let labels = [], download_num = [], click_num = [], download_reqs = [], click_reqs = [];
-                Object.keys(res.data.data).forEach(key => {
+                Object.keys(res.data.data).reverse().forEach(key => {
                     labels.push(key);
                     download_num.push(res.data.data[key].download_num);
                     click_num.push(res.data.data[key].click_num);
@@ -741,7 +741,7 @@
             console.log(res);
             if (res.data.code === 0) {
                 let labels = [], download_num = [], click_num = [], download_reqs = [], click_reqs = [];
-                Object.keys(res.data.data).forEach(key => {
+                Object.keys(res.data.data).reverse().forEach(key => {
                     labels.push(key);
                     download_num.push(res.data.data[key].download_num);
                     click_num.push(res.data.data[key].click_num);

@@ -547,7 +547,7 @@ def get_days_extension_usage_value(days: int = 7, time_zone_offset: int = 0, sho
     return before_days_dict
 
 
-# @cache(120)
+@cache(120)
 def get_months_extension_usage_value(months: int = 6, time_zone_offset: int = 0, show_internal: bool = False):
     today = (datetime.now(pytz.timezone('Etc/GMT+0')) - relativedelta(
         minutes=time_zone_offset)).date()  # date.today()
