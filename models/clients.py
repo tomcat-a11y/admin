@@ -516,3 +516,62 @@ def delete_announcement(_id):
     except:
         traceback.print_exc()
         return False
+
+
+@cache(120)
+def get_days_extension_usage_value(days: int = 7, time_zone_offset: int = 0, show_internal: bool = False):
+    today = (datetime.now(pytz.timezone('Etc/GMT+0')) - relativedelta(minutes=time_zone_offset)).date()  # date.today()
+    before_days_dict = {date.isoformat(today + relativedelta(days=-i)): {
+        'download_num': 0, 'click_num': 0, 'download_reqs': 0, 'click_reqs': 0
+    } for i in range(days + 1)}
+    exclude_uids = db.redis.lrange('internal_user_ids', 0, -1) if not show_internal else None
+    exclude_uids_sql = f"AND uid not in ({','.join([uid.decode('utf-8') for uid in exclude_uids])})" if exclude_uids else ""
+    group = db.mysql.query(f"""
+        SELECT FROM_UNIXTIME(tul.created_on - %s,'%%Y-%%m-%%d') AS date, 
+        COUNT(DISTINCT IF(tlt.type = 'download_extension', uid, null)) AS download_num,
+        COUNT(DISTINCT IF(tlt.type = 'click_extension_btn', uid, null)) AS click_num,
+        COUNT(IF(tlt.type = 'download_extension', uid, null)) AS download_reqs,
+        COUNT(IF(tlt.type = 'click_extension_btn', uid, null)) AS click_reqs FROM t_user_logs tul 
+        LEFT JOIN t_log_types tlt ON tul.log_type_id = tlt.id 
+        WHERE tul.deleted_on = 0 AND tlt.type IN ('download_extension', 'click_extension_btn')
+        {exclude_uids_sql}
+        AND FROM_UNIXTIME(tul.created_on - %s,'%%Y-%%m-%%d') >= DATE(%s) 
+        GROUP BY FROM_UNIXTIME(tul.created_on - %s,'%%Y-%%m-%%d');
+    """, time_zone_offset * 60, time_zone_offset * 60, date.isoformat(today + relativedelta(days=-days-1)),
+    time_zone_offset * 60)
+    for g in group:
+        before_days_dict[g['date']] = {
+            'download_num': g['download_num'], 'click_num': g['click_num'],
+            'download_reqs': g['download_reqs'], 'click_reqs': g['click_reqs']
+        }
+    return before_days_dict
+
+
+# @cache(120)
+def get_months_extension_usage_value(months: int = 6, time_zone_offset: int = 0, show_internal: bool = False):
+    today = (datetime.now(pytz.timezone('Etc/GMT+0')) - relativedelta(
+        minutes=time_zone_offset)).date()  # date.today()
+    d = today - relativedelta(months=months)
+    months_start = date(d.year, d.month, 1)
+    months_dict = {date.isoformat(today + relativedelta(months=-i))[:-3]: {} for i in range(months)}
+    exclude_uids = db.redis.lrange('internal_user_ids', 0, -1) if not show_internal else None
+    exclude_uids_sql = f"AND uid not in ({','.join([uid.decode('utf-8') for uid in exclude_uids])})" if exclude_uids else ""
+    group = db.mysql.query(f"""
+        SELECT FROM_UNIXTIME(tlt.created_on - %s,'%%Y-%%m') AS date, 
+        COUNT(DISTINCT IF(tlt.type = 'download_extension', uid, null)) AS download_num,
+        COUNT(DISTINCT IF(tlt.type = 'click_extension_btn', uid, null)) AS click_num,
+        COUNT(IF(tlt.type = 'download_extension', uid, null)) AS download_reqs,
+        COUNT(IF(tlt.type = 'click_extension_btn', uid, null)) AS click_reqs FROM t_user_logs tul 
+        LEFT JOIN t_log_types tlt ON tul.log_type_id = tlt.id 
+        WHERE tul.deleted_on = 0 AND tlt.type IN ('download_extension', 'click_extension_btn')
+        {exclude_uids_sql}
+        AND FROM_UNIXTIME(tul.created_on - %s,'%%Y-%%m-%%d') >= DATE(%s) 
+        GROUP BY FROM_UNIXTIME(tul.created_on - %s,'%%Y-%%m');
+    """, time_zone_offset * 60, time_zone_offset * 60, date.isoformat(months_start),
+    time_zone_offset * 60)
+    for g in group:
+        months_dict[g['date']] = {
+            'download_num': g['download_num'], 'click_num': g['click_num'],
+            'download_reqs': g['download_reqs'], 'click_reqs': g['click_reqs']
+        }
+    return months_dict

@@ -12,7 +12,7 @@ from protocols import WebBaseHandler
 from models.ip_order import *
 from models.proxy import *
 from models.clients import get_client_proxies_usage, get_hours_client_forward_usage_value, \
-    get_days_client_forward_usage_value
+    get_days_client_forward_usage_value, get_days_extension_usage_value, get_months_extension_usage_value
 
 
 class IndexPageHandler(WebBaseHandler):
@@ -846,6 +846,31 @@ class ClientForwardUsageDataApiHandler(WebBaseHandler):
             days = self.get_argument('days', "")
             days = int(days) if days.isdigit() else 30
             res_data = get_days_client_forward_usage_value(time_zone_offset, days)
+            self.return_success(res_data)
+        else:
+            self.write_error(404)
+
+
+class ExtensionUsageDateApiHandler(WebBaseHandler):
+    def get(self, _url):
+        aid = self.check_header()
+        if not aid:
+            self.return_error(constants.ERR_TOKEN_ERROR)
+            return
+        try:
+            time_zone_offset = int(self.get_argument("time_zone_offset", '0'))
+        except:
+            time_zone_offset = 0
+        show_internal = self.get_bool_argument('show_internal', '0')
+        if _url == "days":
+            days = self.get_argument("days", "")
+            days = int(days) if days.isdigit() else 7
+            res_data = get_days_extension_usage_value(days, time_zone_offset, show_internal)
+            self.return_success(res_data)
+        elif _url == "months":
+            months = self.get_argument("months", "")
+            months = int(months) if months.isdigit() else 6
+            res_data = get_months_extension_usage_value(months, time_zone_offset, show_internal)
             self.return_success(res_data)
         else:
             self.write_error(404)
