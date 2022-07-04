@@ -553,11 +553,13 @@ def get_months_extension_usage_value(months: int = 6, time_zone_offset: int = 0,
         minutes=time_zone_offset)).date()  # date.today()
     d = today - relativedelta(months=months)
     months_start = date(d.year, d.month, 1)
-    months_dict = {date.isoformat(today + relativedelta(months=-i))[:-3]: {} for i in range(months)}
+    months_dict = {date.isoformat(today + relativedelta(months=-i))[:-3]: {
+        'download_num': 0, 'click_num': 0, 'download_reqs': 0, 'click_reqs': 0
+    } for i in range(months)}
     exclude_uids = db.redis.lrange('internal_user_ids', 0, -1) if not show_internal else None
     exclude_uids_sql = f"AND uid not in ({','.join([uid.decode('utf-8') for uid in exclude_uids])})" if exclude_uids else ""
     group = db.mysql.query(f"""
-        SELECT FROM_UNIXTIME(tlt.created_on - %s,'%%Y-%%m') AS date, 
+        SELECT FROM_UNIXTIME(tul.created_on - %s,'%%Y-%%m') AS date, 
         COUNT(DISTINCT IF(tlt.type = 'download_extension', uid, null)) AS download_num,
         COUNT(DISTINCT IF(tlt.type = 'click_extension_btn', uid, null)) AS click_num,
         COUNT(IF(tlt.type = 'download_extension', uid, null)) AS download_reqs,
