@@ -89,6 +89,8 @@ ERR_LOGOUT_ERROR = (2006, "退出登录失败", "Logout failed")
 ERR_BLACKLIST_HAVING = (2007, "黑名单已存在此邮箱", "This email exists in the blacklist")
 ERR_BLACKLIST_NOT_HAVING = (2007, "黑名单不存在此邮箱", "This email not exists in the blacklist")
 ERR_EMAIL_BLACKED = (2008, "你的邮箱账号行为有异常，请联系我们寻求帮助。", "Your email has abnormal behavior, please message us for help.")
+ERR_ERROR_INVITATION_CODE = (2011, "邀请码不存在", "invitation code error")
+
 
 """ 账单相关 """
 ERR_CHARGE_ERROR = (3001, "充值失败", "Recharge failed")
@@ -125,4 +127,3 @@ ERR_VM_SHUTDOWN = (20006, "虚拟机正处于关机状态", "The virtual machine
 ERR_VM_FREED = (20007, "虚拟机已被释放", "The virtual machine is freed")
 ERR_VM_STATUS_NOT_CHANGE = (20008,"状态无效改变", "You don't have to change the state")
 ERR_VM_NOT_FOUND = (20009, "机器不存在", "machine not found")
-

@@ -32,6 +32,7 @@ route_pattern = [
     ("/clients/usage", ClientsUsagePageHandler),
     ("/clients/analyse", ClientsAnalysePageHandler),
     ("/clients/announcement", ClientsAnnouncementPageHandler),
+    ("/clients/invitation_code", ClientsInvitationCodePageHandler),
     ("/charge/record", ChargeRecordPageHandler),
     ("/charge/analyse", ChargeAnalysePageHandler),
     ("/proxy/dynamic/ip/usage", DynamicProxiesUsagePageHandler),
@@ -70,6 +71,7 @@ route_pattern = [
     ("/api/use_value/(.*)", UseValueDataApiHandler),
     ("/api/client_forward_usage/(.*)", ClientForwardUsageDataApiHandler),
     ("/api/extension_usage/(.*)", ExtensionUsageDateApiHandler),
+    ("/api/internal_invitation_code", InternalInvitationCodeApiHandler),
 
     # other
     ("/receipt", ReceiptPageHandler),

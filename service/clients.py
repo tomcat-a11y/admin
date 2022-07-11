@@ -1,5 +1,6 @@
 import constants
 import db
+import utils
 from models.ip_order import set_ip_order, set_user_traffic_proxy_expired
 from protocols import WebBaseHandler
 from models.clients import *
@@ -457,3 +458,42 @@ class AnnouncementApiHandler(WebBaseHandler):
         else:
             self.send_error(404)
 
+
+class InternalInvitationCodeApiHandler(WebBaseHandler):
+    def get(self):
+        aid = self.check_header()
+        if not aid:
+            self.return_error(constants.ERR_TOKEN_ERROR)
+            return
+        results = get_internal_invitation_code()
+        self.return_success({'results': results})
+
+    def post(self):
+        aid = self.check_header()
+        if not aid:
+            self.return_error(constants.ERR_TOKEN_ERROR)
+            return
+        url = self.get_argument("url", "")
+        remark = self.get_argument('remark', "")
+        code = utils.randomString(5, uppercase=False)
+        if add_internal_invitation_code(code, url, remark):
+            self.return_success()
+        else:
+            self.return_error(constants.ERR_INTERNAL_ERROR)
+
+    def put(self):
+        aid = self.check_header()
+        if not aid:
+            self.return_error(constants.ERR_TOKEN_ERROR)
+            return
+        try:
+            id = int(self.get_argument('id'))
+        except:
+            self.return_error(constants.ERR_ERROR_INVITATION_CODE)
+            return
+        url = self.get_argument("url", "")
+        remark = self.get_argument('remark', "")
+        if change_internal_invitation_code(id, url, remark):
+            self.return_success()
+        else:
+            self.return_error(constants.ERR_ERROR_INVITATION_CODE)

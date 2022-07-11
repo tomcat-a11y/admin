@@ -70,6 +70,16 @@ class ClientsAnnouncementPageHandler(WebBaseHandler):
                         data={})
 
 
+class ClientsInvitationCodePageHandler(WebBaseHandler):
+    def get(self):
+        aid = self.check_login()
+        if aid:
+            self.render("content/base.html",
+                        page="content/clients_invitation_code.html",
+                        title="邀请码",
+                        data={})
+
+
 class ChargeRecordPageHandler(WebBaseHandler):
     def get(self):
         aid = self.check_login()

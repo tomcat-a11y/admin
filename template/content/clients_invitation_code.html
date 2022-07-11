@@ -1,0 +1,229 @@
+<main>
+    <div class="container-fluid">
+        <h1 class="mt-4">公告</h1>
+        <ol class="breadcrumb mb-4">
+            <li class="breadcrumb-item"><a href="/index">Proxy302</a></li>
+            <li class="breadcrumb-item active">用户</li>
+            <li class="breadcrumb-item active">公告</li>
+        </ol>
+        <div class="card mb-4">
+            <div class="card-body">
+
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <i class="fas fa-table mr-1"></i>
+                        内部邀请码列表
+                        <button class="btn btn-primary btn-sm float-right" onclick="showInternalInvitationCodeModal()" >添加内部邀请码</button>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table table-bordered" id="_dataTable" style="width: 100%;">
+                                <thead>
+                                    <tr>
+                                        <th>邀请码</th>
+                                        <th>创建时间</th>
+                                        <th>链接</th>
+                                        <th>备注</th>
+                                        <th style="width: 280px;">操作</th>
+                                    </tr>
+                                </thead>
+                                <tbody></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <i class="fas fa-chart-bar fw"></i>
+                        N天内部邀请码数据统计
+                    </div>
+                    <div class="card-body">
+                        <div>
+                            <label for="selectDaysOfUseValue">汇总</label>
+                            <input id="selectDaysOfUseValue" type="number" value="7" style="width: 50px;">
+                            <label for="selectDaysOfUseValue">天的数据</label>
+                            <button class="btn btn-primary btn-sm ml-2" onclick="loadDaysUseValueSummary();">提交</button>
+                        </div>
+                        <div id="echartDaysCodeSummary" class="chart-div"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<!-- Internal Invitation code Modal -->
+<div class="modal fade" id="internalInvitationCodeModal" data-backdrop="static" data-keyboard="false" tabindex="-1"
+     aria-labelledby="internalInvitationCodeModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="internalInvitationCodeModalLabel"></h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <form>
+                    <div class="row">
+                        <div class="form-group row col-md-12">
+                            <label for="internalInvitationCodeUrl" class="col-md-2 col-form-label">链接:</label>
+                            <div class="col-md-10">
+                                <input type="text" class="form-control" id="internalInvitationCodeUrl" placeholder="需带上 http:// 或 https://">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="form-group row col-md-12">
+                            <label for="internalInvitationCodeRemark" class="col-md-2 col-form-label">备注:</label>
+                            <div class="col-md-10">
+                                <input type="text" class="form-control" id="internalInvitationCodeRemark">
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-dismiss="modal">关闭</button>
+                <button type="button" class="btn btn-primary" id="internalInvitationCodeSubmit" onclick="internalInvitationCodeSubmit()">提交</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+
+    let login_token = getCookie("admin_login_token")
+
+     let data_table =  $('#_dataTable').DataTable({
+         "columns": [
+            {"orderable":false}, null, {"orderable":false}, {"orderable":false}, {"orderable":false}
+         ],
+         "order": [[ 1, 'asc' ]],
+         "aLengthMenu": [5, 10, 25, 50],
+         "iDisplayLength": 5,
+         "language":{
+            "sProcessing": "处理中...",
+            "sLengthMenu": "显示 _MENU_ 项结果",
+            "sSearch": "搜索:",
+            "sInfo": "显示  第 _START_ 至 _END_ 项结果，共 _TOTAL_ 项",
+            "sInfoEmpty": "显示  第 0 至 0 项结果，共 0 项",
+            "sZeroRecords": "没有匹配结果",
+            "oPaginate": {
+                "sFirst": "首页",
+                "sPrevious": "上一页",
+                "sNext": "下一页",
+                "sLast": "末页"
+            },
+         }
+    });
+
+
+
+    loadInternalInvitationCode();
+
+
+    function loadInternalInvitationCode(){
+        axios.get("/api/internal_invitation_code", {headers: {token: login_token}}).then(res => {
+            console.log(res);
+            if (res.data.code === 0) {
+                let rows_data = res.data.data.results.map(item => {
+                    let code = "<div class='d-flex justify-content-between'>" +
+                        "<div>" + item.code + "</div>" +
+                        "<div> " +
+                        "<button type='button' class='btn btn-link p-0 m-0' style='font-size: 15px' onclick='copyToClip(\"" + item.code + "\")'><i class='fa fa-copy fa-fw'></i></button>" +
+                        "<button type='button' class='btn btn-link p-0 m-0' style='font-size: 15px' onclick='copyToClip(\"https://dashboard.proxy302.com/register?invite_for=" + item.code + "\")'><i class='fa fa-link fa-fw'></i></button>" +
+                        "</div>" +
+                        "</div>"
+                    let f = {id: item.id, url: item.url, remark: item.remark}
+                    let control = "<button class='btn btn-sm btn-outline-primary mb-1 mr-1' type='button' onclick='showInternalInvitationCodeModal(" + JSON.stringify(f) + ")'>修改</button>" +
+                        "<button class='btn btn-sm btn-outline-info mb-1 mr-1' type='button'>查看数据</button>"
+                    return [
+                        code,
+                        "<span class='table-time'>" + (item.created_on ? formatDate(item.created_on * 1000) : "") + "</span>",
+                        "<a href='" + item.url + "'>" + item.url + "</a>",
+                        item.remark,
+                        control
+                    ];
+                })
+                data_table.clear();
+                data_table.rows.add(rows_data).draw();
+
+                $(function () {
+                    $('[data-toggle="tooltip"]').tooltip()
+                })
+            } else {
+                console.log(res.data.msg)
+                // alertMsg(document.getElementById('errorAlert'), 3000, res.data.msg)
+            }
+        }).catch(err => {
+            // alertMsg(document.getElementById('errorAlert'), 3000, err)
+            console.log(err)
+        })
+    }
+
+    
+    function showInternalInvitationCodeModal(form) {
+        if (form) {
+            document.getElementById("internalInvitationCodeModalLabel").innerText = "修改内部邀请码";
+            document.getElementById("internalInvitationCodeUrl").value = form.url;
+            document.getElementById("internalInvitationCodeRemark").value = form.remark;
+            document.getElementById("internalInvitationCodeSubmit").value = form.id;
+        } else {
+            document.getElementById("internalInvitationCodeModalLabel").innerText = "添加内部邀请码";
+            document.getElementById("internalInvitationCodeUrl").value = "";
+            document.getElementById("internalInvitationCodeRemark").value = "";
+            document.getElementById("internalInvitationCodeSubmit").value = "";
+        }
+        $("#internalInvitationCodeModal").modal('show');
+    }
+
+    function internalInvitationCodeSubmit(){
+        let id = parseInt(document.getElementById("internalInvitationCodeSubmit").value)
+        let post_data = new URLSearchParams();
+        post_data.append('url', document.getElementById('internalInvitationCodeUrl').value)
+        post_data.append('remark', document.getElementById('internalInvitationCodeRemark').value)
+        if (id) {
+            post_data.append('id', id)
+            axios.put("/api/internal_invitation_code", post_data,
+            {headers: {token: login_token}}).then(res => {
+                console.log(res);
+                if (res.data.code === 0){
+                    loadInternalInvitationCode();
+                    $("#internalInvitationCodeModal").modal('hide');
+                } else {
+                    console.log(res.data.msg)
+                    showErrorTip(res.data.msg)
+                }
+            }).catch(err => {
+                console.log(err)
+                showErrorTip("内部错误")
+            })
+        } else {
+            post_data.append('id', id)
+            axios.post("/api/internal_invitation_code", post_data,
+            {headers: {token: login_token}}).then(res => {
+                console.log(res);
+                if (res.data.code === 0){
+                    loadInternalInvitationCode();
+                    $("#internalInvitationCodeModal").modal('hide');
+                } else {
+                    console.log(res.data.msg)
+                    showErrorTip(res.data.msg)
+                }
+            }).catch(err => {
+                console.log(err)
+                showErrorTip("内部错误")
+            })
+        }
+    }
+
+
+</script>
+
+<style>
+.table-time {
+    font-size: small;
+}
+</style>

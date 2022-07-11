@@ -577,3 +577,56 @@ def get_months_extension_usage_value(months: int = 6, time_zone_offset: int = 0,
             'download_reqs': g['download_reqs'], 'click_reqs': g['click_reqs']
         }
     return months_dict
+
+
+def get_internal_invitation_code(after_ts: int = None, before_ts: int = None):
+    """
+    获取内部邀请码
+    :param after_ts:
+    :param before_ts:
+    :return:
+    """
+    after_ts = after_ts or 0
+    before_ts = before_ts or int(time.time())
+    return db.mysql.query("""
+        SELECT id, created_on, code, remark, url FROM t_internal_invitation_codes 
+        WHERE deleted_on = 0 AND created_on BETWEEN %s AND %s
+    """, after_ts, before_ts)
+
+
+def add_internal_invitation_code(code: str, url: str = "", remark: str = ""):
+    """
+    增加内部邀请码
+    :param code:
+    :param url:
+    :param remark:
+    :return:
+    """
+    t = int(time.time())
+    try:
+        db.mysql.execute("""
+            INSERT INTO t_internal_invitation_codes(created_on, modified_on, deleted_on, code, url, remark) 
+            VALUES (%s, %s, %s, %s, %s, %s)
+        """, t, t, 0, code, url, remark)
+        return True
+    except:
+        return False
+
+
+def change_internal_invitation_code(id: int, url: str = "", remark: str = ""):
+    """
+    改变内部邀请码
+    :param id:
+    :param url:
+    :param remark:
+    :return:
+    """
+    t = int(time.time())
+    try:
+        effect = db.mysql.execute_rowcount("""
+            UPDATE t_internal_invitation_codes SET modified_on = %s, url = %s, remark = %s 
+            WHERE id = %s AND deleted_on = 0
+        """, t, url, remark, id)
+        return effect > 0
+    except:
+        return False
