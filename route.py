@@ -71,6 +71,7 @@ route_pattern = [
     ("/api/use_value/(.*)", UseValueDataApiHandler),
     ("/api/client_forward_usage/(.*)", ClientForwardUsageDataApiHandler),
     ("/api/extension_usage/(.*)", ExtensionUsageDateApiHandler),
+    ("/api/internal_invitation_code/summary/(.*)", InvitationCodeSummaryApiHandler),
     ("/api/internal_invitation_code", InternalInvitationCodeApiHandler),
 
     # other

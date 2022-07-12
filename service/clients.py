@@ -497,3 +497,29 @@ class InternalInvitationCodeApiHandler(WebBaseHandler):
             self.return_success()
         else:
             self.return_error(constants.ERR_ERROR_INVITATION_CODE)
+
+
+class InvitationCodeSummaryApiHandler(WebBaseHandler):
+    def get(self, _url):
+        aid = self.check_header()
+        if not aid:
+            self.return_error(constants.ERR_TOKEN_ERROR)
+            return
+        try:
+            time_zone_offset = int(self.get_argument("time_zone_offset", '0'))
+        except:
+            time_zone_offset = 0
+        days = self.get_argument('days', "")
+        days = int(days) if days.isdigit() else 7
+        if _url == "a_code_days":
+            data = get_invitation_codes_days_summary(days, time_zone_offset)
+            self.return_success({'data': data})
+        elif _url == "codes_days":
+            code_id = self.get_argument('id')
+            if not code_id.isdigit():
+                self.return_error(constants.ERR_ARGUMENT_MISSING)
+                return
+            data = get_internal_invitation_code_days_summary(int(code_id), days, time_zone_offset)
+            self.return_success({'data': data})
+        else:
+            self.return_error(constants.ERR_ERROR_INVITATION_CODE)

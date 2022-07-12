@@ -24,7 +24,7 @@
                                         <th>创建时间</th>
                                         <th>链接</th>
                                         <th>备注</th>
-                                        <th style="width: 280px;">操作</th>
+                                        <th style="width: 150px;">操作</th>
                                     </tr>
                                 </thead>
                                 <tbody></tbody>
@@ -40,10 +40,10 @@
                     </div>
                     <div class="card-body">
                         <div>
-                            <label for="selectDaysOfUseValue">汇总</label>
-                            <input id="selectDaysOfUseValue" type="number" value="7" style="width: 50px;">
-                            <label for="selectDaysOfUseValue">天的数据</label>
-                            <button class="btn btn-primary btn-sm ml-2" onclick="loadDaysUseValueSummary();">提交</button>
+                            <label for="selectDaysOfCodeSummary">汇总</label>
+                            <input id="selectDaysOfCodeSummary" type="number" value="7" style="width: 50px;">
+                            <label for="selectDaysOfCodeSummary">天的数据</label>
+                            <button class="btn btn-primary btn-sm ml-2" onclick="loadCodesSummary();">提交</button>
                         </div>
                         <div id="echartDaysCodeSummary" class="chart-div"></div>
                     </div>
@@ -92,18 +92,51 @@
     </div>
 </div>
 
+<!-- code summary Modal -->
+<div class="modal fade" id="codeSummaryModal" data-backdrop="static" data-keyboard="false" tabindex="-1"
+     aria-labelledby="internalInvitationCodeModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="codeModalLabel">邀请码数据</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div>
+                    <div>
+                        <label for="selectDaysOfCodesSummary">汇总</label>
+                        <input id="selectDaysOfCodesSummary" type="number" value="7" style="width: 50px;">
+                        <label for="selectDaysOfCodesSummary">天的数据</label>
+                        <button class="btn btn-primary btn-sm ml-2" onclick="loadDaysUseValueSummary();">提交</button>
+                    </div>
+                    <div style="width: 100%; margin-left: 20px;">
+                        <div id="echartCodesSummary" class="chart-div"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
 <script>
 
     let login_token = getCookie("admin_login_token")
 
-     let data_table =  $('#_dataTable').DataTable({
-         "columns": [
-            {"orderable":false}, null, {"orderable":false}, {"orderable":false}, {"orderable":false}
-         ],
-         "order": [[ 1, 'asc' ]],
-         "aLengthMenu": [5, 10, 25, 50],
-         "iDisplayLength": 5,
-         "language":{
+    var echartDaysCodeSummary = echarts.init(document.getElementById("echartDaysCodeSummary"));
+    var echartCodesSummary = echarts.init(document.getElementById("echartCodesSummary"));
+
+    var tempCodeID = 0
+
+    let data_table = $('#_dataTable').DataTable({
+        "columns": [
+            {"orderable": false}, null, {"orderable": false}, {"orderable": false}, {"orderable": false}
+        ],
+        "order": [[1, 'asc']],
+        "aLengthMenu": [5, 10, 25, 50],
+        "iDisplayLength": 5,
+        "language": {
             "sProcessing": "处理中...",
             "sLengthMenu": "显示 _MENU_ 项结果",
             "sSearch": "搜索:",
@@ -116,12 +149,13 @@
                 "sNext": "下一页",
                 "sLast": "末页"
             },
-         }
+        }
     });
 
 
 
     loadInternalInvitationCode();
+    loadCodesSummary();
 
 
     function loadInternalInvitationCode(){
@@ -138,7 +172,7 @@
                         "</div>"
                     let f = {id: item.id, url: item.url, remark: item.remark}
                     let control = "<button class='btn btn-sm btn-outline-primary mb-1 mr-1' type='button' onclick='showInternalInvitationCodeModal(" + JSON.stringify(f) + ")'>修改</button>" +
-                        "<button class='btn btn-sm btn-outline-info mb-1 mr-1' type='button'>查看数据</button>"
+                        "<button class='btn btn-sm btn-outline-info mb-1 mr-1' type='button' onclick='showCodeSummaryModal(" + item.id + ")'>查看数据</button>"
                     return [
                         code,
                         "<span class='table-time'>" + (item.created_on ? formatDate(item.created_on * 1000) : "") + "</span>",
@@ -220,10 +254,153 @@
     }
 
 
+    function loadCodesSummary() {
+        let time_zone_offset = new Date().getTimezoneOffset().toString();
+        let days = document.getElementById("selectDaysOfCodesSummary").value
+        axios.get("/api/internal_invitation_code/summary/a_code_days?time_zone_offset=" + time_zone_offset + "&days=" + days, {
+            headers: {token: login_token}
+        }).then(res => {
+            console.log(res);
+            if(res.data.code === 0) {
+                let  labels = [], values = [];
+                res.data.data.data.forEach(item => {
+                    labels.push(item.code);
+                    values.push(item.sum);
+                })
+                drawCodesSummary(labels, values);
+            } else {
+                console.log(res.data.msg);
+            }
+        }).catch( err => {
+            console.log(err);
+        })
+    }
+
+
+    function drawCodesSummary(labels, values) {
+        let option = {
+            tooltip: {
+                trigger: 'axis',
+                axisPointer: {
+                    type: 'cross',
+                    crossStyle: {
+                        color: '#BBB'
+                    }
+                },
+            },
+            legend: {
+                data: ['人数']
+            },
+            xAxis: [{
+                type: 'category',
+                data: labels
+            }],
+            yAxis: [{
+                type: "value",
+                name: "人数",
+                min: 0,
+                axisLabel: {
+                    show: true,
+                    interval: 'auto',
+                    formatter: '${value}'
+                },
+                show: true
+            }],
+            series: [{
+                name: '人数',
+                type: 'bar',
+                data: values,
+            }]
+        }
+        echartDaysCodeSummary.setOption(option)
+        window.addEventListener("resize", () => {
+            echartDaysCodeSummary.resize()
+        })
+        echartDaysCodeSummary.resize();
+    }
+
+
+    function showCodeSummaryModal(id) {
+        if (id) tempCodeID = id;
+        let time_zone_offset = new Date().getTimezoneOffset().toString();
+        let days = document.getElementById("selectDaysOfCodeSummary").value
+        axios.get("/api/internal_invitation_code/summary/codes_days?id=" + tempCodeID + "&time_zone_offset=" + time_zone_offset + "&days=" + days, {
+            headers: {token: login_token}
+        }).then(res => {
+            console.log(res);
+            if(res.data.code === 0) {
+                let labels = [], values = [];
+                Object.keys(res.data.data.data).forEach(item => {
+                    labels.push(item);
+                    values.push(res.data.data.data[item]);
+                })
+                $("#codeSummaryModal").modal('show');
+                setTimeout( e =>{
+                    drawCodeSummary(labels, values);
+                }, 500)
+            } else {
+                console.log(res.data.msg);
+            }
+        }).catch( err => {
+            console.log(err);
+        })
+    }
+
+
+    function drawCodeSummary(labels, values) {
+        let option = {
+            tooltip: {
+                trigger: 'axis',
+                axisPointer: {
+                    type: 'cross',
+                    crossStyle: {
+                        color: '#BBB'
+                    }
+                },
+            },
+            legend: {
+                data: ['邀请码']
+            },
+            xAxis: [{
+                type: 'category',
+                data: labels
+            }],
+            yAxis: [{
+                type: "value",
+                name: "人数",
+                min: 0,
+                axisLabel: {
+                    show: true,
+                    interval: 'auto',
+                    formatter: '{value}'
+                },
+                show: true
+            }],
+            series: [{
+                name: '人数',
+                type: 'bar',
+                data: values,
+            }]
+        }
+        echartCodesSummary.setOption(option)
+        window.addEventListener("resize", () => {
+            echartCodesSummary.resize()
+        })
+        echartCodesSummary.resize();
+    }
+
 </script>
 
 <style>
-.table-time {
-    font-size: small;
-}
+    .table-time {
+        font-size: small;
+    }
+
+    .chart-div {
+        padding-top: 20px;
+        margin-left: -20px;
+        width: 100%;
+        height: 350px;
+        transform: scale(1.13);
+    }
 </style>

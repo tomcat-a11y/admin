@@ -630,3 +630,44 @@ def change_internal_invitation_code(id: int, url: str = "", remark: str = ""):
         return effect > 0
     except:
         return False
+
+
+# @cache(120)
+def get_internal_invitation_code_days_summary(code_id: int, days: int = 7, time_zone_offset: int = 0):
+    """
+    统计内部邀请码N天引流情况
+    :param days:
+    :param time_zone_offset:
+    :return:
+    """
+    today = (datetime.now(pytz.timezone('Etc/GMT+0')) - relativedelta(minutes=time_zone_offset)).date()  # date.today()
+    before_days_dict = {date.isoformat(today + relativedelta(days=-i)): 0 for i in range(days + 1)}
+    group = db.mysql.query("""
+        SELECT FROM_UNIXTIME(tui.created_on - %s,'%%Y-%%m-%%d') AS date, COUNT(1) AS sum
+        FROM t_users_info tui WHERE deleted_on = 0 AND it_invite_for = %s
+        AND FROM_UNIXTIME(tui.created_on - %s,'%%Y-%%m-%%d') >= DATE(%s) 
+        GROUP BY FROM_UNIXTIME(tui.created_on - %s,'%%Y-%%m-%%d');
+    """, time_zone_offset * 60, code_id, time_zone_offset * 60, date.isoformat(today + relativedelta(days=-days-1)),
+         time_zone_offset * 60)
+    for g in group:
+        before_days_dict[g['date']] = g['sum']
+    return before_days_dict
+
+
+# @cache(120)
+def get_invitation_codes_days_summary(days: int = 7, time_zone_offset: int = 0):
+    """
+    统计邀请码s引流数量
+    :param days:
+    :param time_zone_offset:
+    :return:
+    """
+    today = (datetime.now(pytz.timezone('Etc/GMT+0')) - relativedelta(minutes=time_zone_offset)).date()  # date.today()
+    group = db.mysql.query("""
+        SELECT  tiic.code, COUNT(1) AS sum FROM t_users_info tui 
+        LEFT JOIN t_internal_invitation_codes tiic on tiic.id =tui.it_invite_for
+        WHERE tui.deleted_on = 0 AND tiic.deleted_on = 0
+        AND FROM_UNIXTIME(tui.created_on - %s, '%%Y-%%m-%%d') >= DATE(%s) 
+        GROUP BY tiic.code ORDER BY sum DESC 
+    """, time_zone_offset * 60, date.isoformat(today + relativedelta(days=-days-1)))
+    return group
