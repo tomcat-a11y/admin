@@ -632,7 +632,7 @@ def change_internal_invitation_code(id: int, url: str = "", remark: str = ""):
         return False
 
 
-# @cache(120)
+@cache(120)
 def get_internal_invitation_code_days_summary(code_id: int, days: int = 7, time_zone_offset: int = 0):
     """
     统计内部邀请码N天引流情况
@@ -654,7 +654,7 @@ def get_internal_invitation_code_days_summary(code_id: int, days: int = 7, time_
     return before_days_dict
 
 
-# @cache(120)
+@cache(120)
 def get_invitation_codes_days_summary(days: int = 7, time_zone_offset: int = 0):
     """
     统计邀请码s引流数量

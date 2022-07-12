@@ -21,7 +21,7 @@
                                 <thead>
                                     <tr>
                                         <th>邀请码</th>
-                                        <th>创建时间</th>
+                                        <th style="width: 120px;">创建时间</th>
                                         <th>链接</th>
                                         <th>备注</th>
                                         <th style="width: 150px;">操作</th>
@@ -109,7 +109,7 @@
                         <label for="selectDaysOfCodesSummary">汇总</label>
                         <input id="selectDaysOfCodesSummary" type="number" value="7" style="width: 50px;">
                         <label for="selectDaysOfCodesSummary">天的数据</label>
-                        <button class="btn btn-primary btn-sm ml-2" onclick="loadDaysUseValueSummary();">提交</button>
+                        <button class="btn btn-primary btn-sm ml-2" onclick="showCodeSummaryModal()">提交</button>
                     </div>
                     <div style="width: 100%; margin-left: 20px;">
                         <div id="echartCodesSummary" class="chart-div"></div>
@@ -172,7 +172,7 @@
                         "</div>"
                     let f = {id: item.id, url: item.url, remark: item.remark}
                     let control = "<button class='btn btn-sm btn-outline-primary mb-1 mr-1' type='button' onclick='showInternalInvitationCodeModal(" + JSON.stringify(f) + ")'>修改</button>" +
-                        "<button class='btn btn-sm btn-outline-info mb-1 mr-1' type='button' onclick='showCodeSummaryModal(" + item.id + ")'>查看数据</button>"
+                        "<button class='btn btn-sm btn-outline-info mb-1 mr-1' type='button' onclick='showCodeSummaryModal(" + item.id + ")'>数据</button>"
                     return [
                         code,
                         "<span class='table-time'>" + (item.created_on ? formatDate(item.created_on * 1000) : "") + "</span>",
@@ -256,7 +256,7 @@
 
     function loadCodesSummary() {
         let time_zone_offset = new Date().getTimezoneOffset().toString();
-        let days = document.getElementById("selectDaysOfCodesSummary").value
+        let days = document.getElementById("selectDaysOfCodeSummary").value
         axios.get("/api/internal_invitation_code/summary/a_code_days?time_zone_offset=" + time_zone_offset + "&days=" + days, {
             headers: {token: login_token}
         }).then(res => {
@@ -323,7 +323,7 @@
     function showCodeSummaryModal(id) {
         if (id) tempCodeID = id;
         let time_zone_offset = new Date().getTimezoneOffset().toString();
-        let days = document.getElementById("selectDaysOfCodeSummary").value
+        let days = document.getElementById("selectDaysOfCodesSummary").value
         axios.get("/api/internal_invitation_code/summary/codes_days?id=" + tempCodeID + "&time_zone_offset=" + time_zone_offset + "&days=" + days, {
             headers: {token: login_token}
         }).then(res => {
@@ -397,6 +397,7 @@
     }
 
     .chart-div {
+        margin-top: 30px;
         padding-top: 20px;
         margin-left: -20px;
         width: 100%;
