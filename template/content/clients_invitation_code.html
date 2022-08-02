@@ -20,11 +20,11 @@
                             <table class="table table-bordered" id="_dataTable" style="width: 100%;">
                                 <thead>
                                     <tr>
-                                        <th>邀请码</th>
+                                        <th style="width: 120px;">邀请码</th>
                                         <th style="width: 120px;">创建时间</th>
                                         <th>链接</th>
                                         <th>备注</th>
-                                        <th style="width: 150px;">操作</th>
+                                        <th style="width: 120px;">操作</th>
                                     </tr>
                                 </thead>
                                 <tbody></tbody>
@@ -133,7 +133,7 @@
         "columns": [
             {"orderable": false}, null, {"orderable": false}, {"orderable": false}, {"orderable": false}
         ],
-        "order": [[1, 'asc']],
+        "order": [[1, 'desc']],
         "aLengthMenu": [5, 10, 25, 50],
         "iDisplayLength": 5,
         "language": {
@@ -302,7 +302,7 @@
                 axisLabel: {
                     show: true,
                     interval: 'auto',
-                    formatter: '${value}'
+                    formatter: '{value}'
                 },
                 show: true
             }],

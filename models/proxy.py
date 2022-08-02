@@ -482,6 +482,48 @@ def get_days_static_summary(time_zone_offset:int=0, days:int=30) -> dict:
 
 
 @cache(120)
+def get_days_shared_static_summary(time_zone_offset:int=0, days:int=30) -> dict:
+    today = (datetime.now(pytz.timezone('Etc/GMT+0')) - relativedelta(minutes=time_zone_offset)).date()   #date.today()
+    before_days_dict = {date.isoformat(today + relativedelta(days=-i)): {
+        'num': 0, 'sum': 0,
+    } for i in range(days + 1)}
+    group = db.mysql.query("""
+        SELECT FROM_UNIXTIME(tut.created_on - %s,'%%Y-%%m-%%d') AS date, 
+        COUNT(*) AS num, SUM(life_time) AS sum  FROM t_user_tokens tut
+        LEFT JOIN t_proxy_ips tpi on tut.pi_id = tpi.id
+        WHERE tut.deleted_on = 0 AND tut.is_static = 1 AND  la_id = 0 AND source = ''
+        AND FROM_UNIXTIME(tut.created_on - %s,'%%Y-%%m-%%d') >= DATE(%s) 
+        GROUP BY FROM_UNIXTIME(tut.created_on - %s,'%%Y-%%m-%%d');
+    """, time_zone_offset * 60, time_zone_offset * 60, date.isoformat(today + relativedelta(days=-days-1)), time_zone_offset * 60)
+    for g in group:
+        before_days_dict[g['date']] = {
+            'num': g['num'], 'sum': int(g['sum']),
+        }
+    return before_days_dict
+
+
+@cache(120)
+def get_days_private_static_summary(time_zone_offset:int=0, days:int=30) -> dict:
+    today = (datetime.now(pytz.timezone('Etc/GMT+0')) - relativedelta(minutes=time_zone_offset)).date()   #date.today()
+    before_days_dict = {date.isoformat(today + relativedelta(days=-i)): {
+        'num': 0, 'sum': 0,
+    } for i in range(days + 1)}
+    group = db.mysql.query("""
+        SELECT FROM_UNIXTIME(tut.created_on - %s,'%%Y-%%m-%%d') AS date, 
+        COUNT(*) AS num, SUM(life_time) AS sum  FROM t_user_tokens tut
+        LEFT JOIN t_proxy_ips tpi on tut.pi_id = tpi.id
+        WHERE tut.deleted_on = 0 AND tut.is_static = 1 AND  la_id = 0 AND source != ''
+        AND FROM_UNIXTIME(tut.created_on - %s,'%%Y-%%m-%%d') >= DATE(%s) 
+        GROUP BY FROM_UNIXTIME(tut.created_on - %s,'%%Y-%%m-%%d');
+    """, time_zone_offset * 60, time_zone_offset * 60, date.isoformat(today + relativedelta(days=-days-1)), time_zone_offset * 60)
+    for g in group:
+        before_days_dict[g['date']] = {
+            'num': g['num'], 'sum': int(g['sum']),
+        }
+    return before_days_dict
+
+
+@cache(120)
 def get_token_country_summary(after_ts: int = None, before_ts: int = None,
                               is_static: bool = None, is_traffic: bool = None) -> list:
     before_ts = int(time.time()) if before_ts is None else int(before_ts)  # 默认 当前时间
