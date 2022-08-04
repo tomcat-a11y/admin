@@ -1,7 +1,7 @@
 import constants
 import db
 import utils
-from models.ip_order import set_ip_order, set_user_traffic_proxy_expired
+from models.ip_order import set_ip_order, set_user_traffic_proxy_expired, get_day_retention_rate_by_charge
 from protocols import WebBaseHandler
 from models.clients import *
 
@@ -521,5 +521,23 @@ class InvitationCodeSummaryApiHandler(WebBaseHandler):
                 return
             data = get_internal_invitation_code_days_summary(int(code_id), days, time_zone_offset)
             self.return_success({'data': data})
+        else:
+            self.return_error(constants.ERR_ERROR_INVITATION_CODE)
+
+
+class ChargeRetentionRateSummaryApiHandler(WebBaseHandler):
+    def get(self, _url:str):
+        aid = self.check_header()
+        if not aid:
+            self.return_error(constants.ERR_TOKEN_ERROR)
+            return
+        if _url == "days":
+            try:
+                time_zone_offset = int(self.get_argument("time_zone_offset", '0'))
+            except:
+                time_zone_offset = 0
+            days = self.get_argument('days', "")
+            days = int(days) if days.isdigit() else 7
+            self.return_success(get_day_retention_rate_by_charge(days=days, time_zone_offset=time_zone_offset))
         else:
             self.return_error(constants.ERR_ERROR_INVITATION_CODE)

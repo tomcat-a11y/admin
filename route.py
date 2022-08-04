@@ -73,6 +73,7 @@ route_pattern = [
     ("/api/extension_usage/(.*)", ExtensionUsageDateApiHandler),
     ("/api/internal_invitation_code/summary/(.*)", InvitationCodeSummaryApiHandler),
     ("/api/internal_invitation_code", InternalInvitationCodeApiHandler),
+    ("/api/charge_retention_rate/(.*)", ChargeRetentionRateSummaryApiHandler),
 
     # other
     ("/receipt", ReceiptPageHandler),

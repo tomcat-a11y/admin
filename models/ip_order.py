@@ -8,6 +8,7 @@ import re
 from dateutil.relativedelta import relativedelta
 
 import db
+import pandas as pd
 from constants import BASE_DIR
 from utils import loggers, cache
 
@@ -266,3 +267,28 @@ def get_months_use_value(time_zone_offset:int=0, months:int=6, is_exclude=True) 
             'static_traffic': int(g['static_traffic'])
         }
     return months_dict
+
+
+# @cache(120)
+def get_day_retention_rate_by_charge(days: int = 5, time_zone_offset: int = 0) -> dict:
+    today = (datetime.datetime.now(pytz.timezone('Etc/GMT+0')) - relativedelta(minutes=time_zone_offset)).date()  # date.today()
+    days_dict = {datetime.date.isoformat(today + relativedelta(days=-i)): {
+        'num': 0, 'one_charge': 0, 'more_charge': 0
+    } for i in range(days)}
+    data = db.mysql.query("""
+        SELECT tio.uid, FROM_UNIXTIME(tu.created_on - %s,'%%Y-%%m-%%d') AS register_date, 
+        COUNT(IF(tio.deleted_on = 0 AND tio.status = 1 AND tio.valid = 1 AND tio.pay_order != '', 1, NULL)) AS num 
+        FROM t_users tu
+        LEFT JOIN t_ip_orders tio ON tio.uid = tu.uid
+        WHERE tu.deleted_on = 0 
+        AND FROM_UNIXTIME(tu.created_on + %s,'%%Y-%%m-%%d') > DATE(%s)
+        GROUP BY tio.uid, register_date
+    """, time_zone_offset * 60, time_zone_offset * 60, datetime.date.isoformat(today + relativedelta(days=-days)))
+    for d in data:
+        if d['register_date'] in days_dict.keys():
+            days_dict[d['register_date']]['num'] += 1
+            if d['num'] > 0:
+                days_dict[d['register_date']]['one_charge'] += 1
+            if d['num'] > 1:
+                days_dict[d['register_date']]['more_charge'] += 1
+    return days_dict
