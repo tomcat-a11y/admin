@@ -35,6 +35,7 @@ route_pattern = [
     ("/clients/invitation_code", ClientsInvitationCodePageHandler),
     ("/charge/record", ChargeRecordPageHandler),
     ("/charge/analyse", ChargeAnalysePageHandler),
+    ("/charge/rate", ChargeRatePageHandler),
     ("/proxy/dynamic/ip/usage", DynamicProxiesUsagePageHandler),
     ("/proxy/static/ip/usage", StaticProxiesUsagePageHandler),
     ("/proxy/dynamic/traffic/usage", DynamicTrafficProxiesUsagePageHandler),

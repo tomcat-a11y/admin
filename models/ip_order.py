@@ -269,8 +269,8 @@ def get_months_use_value(time_zone_offset:int=0, months:int=6, is_exclude=True) 
     return months_dict
 
 
-# @cache(120)
-def get_day_retention_rate_by_charge(days: int = 5, time_zone_offset: int = 0) -> dict:
+@cache(120)
+def get_days_retention_rate_by_charge(days: int = 5, time_zone_offset: int = 0) -> dict:
     today = (datetime.datetime.now(pytz.timezone('Etc/GMT+0')) - relativedelta(minutes=time_zone_offset)).date()  # date.today()
     days_dict = {datetime.date.isoformat(today + relativedelta(days=-i)): {
         'num': 0, 'one_charge': 0, 'more_charge': 0
@@ -292,3 +292,30 @@ def get_day_retention_rate_by_charge(days: int = 5, time_zone_offset: int = 0) -
             if d['num'] > 1:
                 days_dict[d['register_date']]['more_charge'] += 1
     return days_dict
+
+
+@cache(120)
+def get_months_retention_rate_by_charge(months: int = 6, time_zone_offset: int = 0) -> dict:
+    today = (datetime.datetime.now(pytz.timezone('Etc/GMT+0')) - relativedelta(minutes=time_zone_offset)).date()  # date.today()
+    d = today - relativedelta(months=months)
+    months_start = datetime.date(d.year, d.month, 1)
+    months_dict = {datetime.date.isoformat(today + relativedelta(months=-i))[:-3]: {
+        'num': 0, 'one_charge': 0, 'more_charge': 0
+    } for i in range(months)}
+    data = db.mysql.query("""
+        SELECT tio.uid, FROM_UNIXTIME(tu.created_on - %s,'%%Y-%%m') AS register_date, 
+        COUNT(IF(tio.deleted_on = 0 AND tio.status = 1 AND tio.valid = 1 AND tio.pay_order != '', 1, NULL)) AS num 
+        FROM t_users tu
+        LEFT JOIN t_ip_orders tio ON tio.uid = tu.uid
+        WHERE tu.deleted_on = 0 
+        AND FROM_UNIXTIME(tu.created_on + %s,'%%Y-%%m') > DATE(%s)
+        GROUP BY tio.uid, register_date
+    """, time_zone_offset * 60, time_zone_offset * 60, datetime.date.isoformat(months_start))
+    for d in data:
+        if d['register_date'] in months_dict.keys():
+            months_dict[d['register_date']]['num'] += 1
+            if d['num'] > 0:
+                months_dict[d['register_date']]['one_charge'] += 1
+            if d['num'] > 1:
+                months_dict[d['register_date']]['more_charge'] += 1
+    return months_dict

@@ -72,38 +72,6 @@
             </div>
         </div>
 
-        <div class="row">
-            <div class="col-md-6">
-                <div class="card mb-4">
-                    <div class="card-header">
-                        <i class="fas fa-chart-bar mr-1"></i>
-                        充值日留存汇总
-                    </div>
-                    <div class="card-body">
-                        <div class="row mb-3 ml-2">
-                            <div class="col-md-8">
-                                <label for="selectDaysOfChargeRate">汇总</label>
-                                <input id="selectDaysOfChargeRate" type="number" value="6" style="width: 50px;">
-                                <label for="selectDaysOfChargeRate">日的数据</label>
-                                <button class="btn btn-primary btn-sm ml-2" onclick="loadDaysChargeRate();">提交</button>
-                            </div>
-                        </div>
-                        <table class="table table-bordered" id="dataTableDaysOfChargeRate" width="100%" cellspacing="0">
-                            <thead>
-                                <tr>
-                                    <th>日期</th>
-                                    <th>用户量</th>
-                                    <th>充值量</th>
-                                    <th>复充量</th>
-                                </tr>
-                            </thead>
-                            <tbody></tbody>
-                        </table>
-                    </div>
-                </div>
-            </div>
-        </div>
-
     </div>
 </main>
 
@@ -113,32 +81,9 @@
     var echartDays = echarts.init(document.getElementById("echartDays"));
     var echartMonths = echarts.init(document.getElementById("echartMonths"));
 
-     let dataTableDaysOfChargeRate =  $('#dataTableDaysOfChargeRate').DataTable({
-         "ordering": false,
-         "aLengthMenu": [5, 10, 25, 50],
-         "iDisplayLength": 5,
-         "language":{
-            "sProcessing": "处理中...",
-            "sLengthMenu": "显示 _MENU_ 项结果",
-            "sSearch": "搜索:",
-            "sInfo": "显示  第 _START_ 至 _END_ 项结果，共 _TOTAL_ 项",
-            "sInfoEmpty": "显示  第 0 至 0 项结果，共 0 项",
-            "sZeroRecords": "没有匹配结果",
-            "oPaginate": {
-                "sFirst": "首页",
-                "sPrevious": "上一页",
-                "sNext": "下一页",
-                "sLast": "末页"
-            },
-        }
-    });
-
-
 
     loadCurrency();
     loadAmount();
-
-    loadDaysChargeRate();
 
     loadDaysSummary();
     loadMonthSummary();
@@ -173,43 +118,6 @@
         })
     }
 
-
-    function loadDaysChargeRate() {
-        let time_zone_offset = new Date().getTimezoneOffset().toString();
-        let days = document.getElementById("selectDaysOfChargeRate").value
-        axios.get("/api/charge_retention_rate/days?time_zone_offset=" + time_zone_offset + "&days=" + days, {
-            headers: {token: login_token}
-        }).then(res => {
-            console.log(res);
-            if(res.data.code === 0) {
-                dataTableDaysOfChargeRate.clear();
-                let data = res.data.data
-                let sum = {num: 0, one_charge: 0, more_charge: 0}
-                let rows = Object.keys(data).map(key => {
-                    sum.num += data[key].num;
-                    sum.one_charge += data[key].one_charge;
-                    sum.more_charge += data[key].more_charge;
-                    return [
-                        "<strong>" + key + "</strong>",
-                        data[key].num,
-                        data[key].one_charge + "<span class='rate'> (%" + (data[key].num === 0 ? 0 : Math.round(data[key].one_charge / data[key].num * 100, 2)) + ")</span>",
-                        data[key].more_charge + "<span class='rate'> (%" + (data[key].one_charge === 0 ? 0 : Math.round(data[key].more_charge / data[key].one_charge * 100, 2)) + ")</span>"
-                    ]
-                })
-                rows = [[
-                    "<strong>总计</strong>",
-                    "<strong>" + sum.num + "</strong>",
-                    "<strong>" + sum.one_charge + "<span class='rate'> (%" + (sum.num === 0 ? 0 : Math.round(sum.one_charge / sum.num * 100, 2)) + ")</spn></strong>",
-                    "<strong>" + sum.more_charge + "<span class='rate'> (%" + (sum.one_charge === 0 ? 0 : Math.round(sum.more_charge / sum.one_charge * 100, 2)) + ")</spn></strong>",
-                ]].concat(rows)
-                dataTableDaysOfChargeRate.rows.add(rows).draw();
-            } else {
-                console.log(res.data.msg);
-            }
-        }).catch( err => {
-            console.log(err);
-        })
-    }
 
     function loadDaysSummary() {
         let time_zone_offset = new Date().getTimezoneOffset().toString();

@@ -1,7 +1,8 @@
 import constants
 import db
 import utils
-from models.ip_order import set_ip_order, set_user_traffic_proxy_expired, get_day_retention_rate_by_charge
+from models.ip_order import set_ip_order, set_user_traffic_proxy_expired, get_days_retention_rate_by_charge, \
+    get_months_retention_rate_by_charge
 from protocols import WebBaseHandler
 from models.clients import *
 
@@ -538,6 +539,14 @@ class ChargeRetentionRateSummaryApiHandler(WebBaseHandler):
                 time_zone_offset = 0
             days = self.get_argument('days', "")
             days = int(days) if days.isdigit() else 7
-            self.return_success(get_day_retention_rate_by_charge(days=days, time_zone_offset=time_zone_offset))
+            self.return_success(get_days_retention_rate_by_charge(days=days, time_zone_offset=time_zone_offset))
+        elif _url == "months":
+            try:
+                time_zone_offset = int(self.get_argument("time_zone_offset", '0'))
+            except:
+                time_zone_offset = 0
+            months = self.get_argument('months', "")
+            months = int(months) if months.isdigit() else 6
+            self.return_success(get_months_retention_rate_by_charge(months=months, time_zone_offset=time_zone_offset))
         else:
             self.return_error(constants.ERR_ERROR_INVITATION_CODE)
