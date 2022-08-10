@@ -63,7 +63,9 @@ class UserTokensApiHandler(WebBaseHandler):
             usages = get_all_user_tokens(after_ts=after_ts, before_ts=before_ts, is_static=False, is_traffic=True)
             self.return_success({'usages': usages, 'total': len(usages)})
         elif _url.lower() == "static-traffic":
-            usages = get_all_user_tokens(after_ts=after_ts, before_ts=before_ts, is_static=True, is_traffic=True)
+            is_data_center = self.get_bool_argument('is_data_center', None)
+            usages = get_all_user_tokens(after_ts=after_ts, before_ts=before_ts, is_static=True, is_traffic=True,
+                                         is_data_center=is_data_center)
             self.return_success({'usages': usages, 'total': len(usages)})
         else:
             self.send_error(404)
