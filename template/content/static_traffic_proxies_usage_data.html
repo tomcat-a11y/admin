@@ -7,51 +7,97 @@
             <li class="breadcrumb-item active">数据</li>
         </ol>
 
-        <div class="card mb-4">
-            <div class="card-header">
-                <i class="fas fa-chart-bar mr-1"></i>
-                24小时流量用量汇总
-                <select id="selectTrafficUnitOf24h" class="float-right" onchange="change24hTrafficUnit(this)">
-                    <option value="B">B</option>
-                    <option value="KB">KB</option>
-                    <option value="MB" selected>MB</option>
-                    <option value="GB">GB</option>
-                </select>
+        <div class="row">
+            <div class="col-md-6">
+                <div class="card mb-4 ">
+                    <div class="card-header">
+                        <i class="fas fa-chart-bar mr-1"></i>
+                        24小时住宅代理流量用量汇总
+                        <select id="selectTrafficUnitOf24h" class="float-right" onchange="change24hTrafficUnit(this)">
+                            <option value="B">B</option>
+                            <option value="KB">KB</option>
+                            <option value="MB" selected>MB</option>
+                            <option value="GB">GB</option>
+                        </select>
+                    </div>
+                    <div class="card-body echart-card">
+                        <div class="choose-item"></div>
+                        <div id="echart24hTraffic" class="chart-div"></div>
+                    </div>
+                </div>
             </div>
-            <div class="card-body">
-                <div id="echart24hTraffic" class="chart-div"></div>
+            <div class="col-md-6">
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <i class="fas fa-chart-bar mr-1"></i>
+                        N天住宅代理流量用量汇总
+                        <select id="selectTrafficUnitOf30d" class="float-right" onchange="change30dTrafficUnit(this)">
+                            <option value="B">B</option>
+                            <option value="KB">KB</option>
+                            <option value="MB" selected>MB</option>
+                            <option value="GB">GB</option>
+                        </select>
+                    </div>
+                    <div class="card-body  echart-card">
+                        <div class="row mb-3 ml-2 choose-item">
+                            <div class="col-12">
+                                <label for="selectDays">汇总</label>
+                                <input id="selectDays" type="number" value="7" style="width: 50px;">
+                                <label for="selectDays">天的数据</label>
+                                <button class="btn btn-primary btn-sm ml-2" onclick="load30dSummary()">提交</button>
+                            </div>
+                        </div>
+                        <div id="echart30dTraffic" class="chart-div"></div>
+                    </div>
+                </div>
             </div>
         </div>
 
-        <div class="card mb-4">
-            <div class="card-header">
-                <i class="fas fa-chart-bar mr-1"></i>
-                N天流量用量汇总
-                <select id="selectTrafficUnitOf30d" class="float-right" onchange="change30dTrafficUnit(this)">
-                    <option value="B">B</option>
-                    <option value="KB">KB</option>
-                    <option value="MB" selected>MB</option>
-                    <option value="GB">GB</option>
-                </select>
-            </div>
-            <div class="card-body">
-                <div class="row mb-3 ml-2">
-                    <div class="col-md-4">
-                        <label for="selectDays">汇总</label>
-                        <input id="selectDays" type="number" value="7" style="width: 50px;">
-                        <label for="selectDays">天的数据</label>
-                        <button class="btn btn-primary btn-sm ml-2" onclick="load30dSummary()">提交</button>
+        <div class="row">
+            <div class="col-md-6">
+                <div class="card mb-4 ">
+                    <div class="card-header">
+                        <i class="fas fa-chart-bar mr-1"></i>
+                        24小时数据中心代理流量用量汇总
+                        <select id="selectDataCenterTrafficUnitOf24h" class="float-right" onchange="change24hDataCenterTrafficUnit(this)">
+                            <option value="B">B</option>
+                            <option value="KB">KB</option>
+                            <option value="MB" selected>MB</option>
+                            <option value="GB">GB</option>
+                        </select>
                     </div>
-<!--                    <div class="col-md-7 offset-md-1">-->
-<!--                        <div class="d-flex flex-wrap">-->
-<!--                            <div class="proxies-num">总生成代理: <span id="proxies_num"></span>个， <span id="proxies_traffic"></span>流量。</div>-->
-<!--                            <div class="proxies-num">精确到国家代理: <span id="only_country_proxies_num"></span>个， <span id="only_country_proxies_traffic"></span>流量。</div>-->
-<!--                            <div class="proxies-num">精确到城市代理: <span id="not_only_country_proxies_num"></span>个， <span id="not_only_country_proxies_traffic"></span>流量</div>-->
-<!--                        </div>-->
-<!--                    </div>-->
+                    <div class="card-body echart-card">
+                        <div class="choose-item"></div>
+                        <div id="echart24hDataCenterTraffic" class="chart-div"></div>
+                    </div>
                 </div>
-                <div id="echart30dTraffic" class="chart-div"></div>
             </div>
+            <div class="col-md-6">
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <i class="fas fa-chart-bar mr-1"></i>
+                        N天数据中心代理流量用量汇总
+                        <select id="selectDataCenterTrafficUnitOf30d" class="float-right" onchange="change30dDataCenterTrafficUnit(this)">
+                            <option value="B">B</option>
+                            <option value="KB">KB</option>
+                            <option value="MB" selected>MB</option>
+                            <option value="GB">GB</option>
+                        </select>
+                    </div>
+                    <div class="card-body  echart-card">
+                        <div class="row mb-3 ml-2 choose-item">
+                            <div class="col-12">
+                                <label for="selectDataCenterDays">汇总</label>
+                                <input id="selectDataCenterDays" type="number" value="7" style="width: 50px;">
+                                <label for="selectDataCenterDays">天的数据</label>
+                                <button class="btn btn-primary btn-sm ml-2" onclick="load30dDataCenterSummary()">提交</button>
+                            </div>
+                        </div>
+                        <div id="echart30dDataCenterTraffic" class="chart-div"></div>
+                    </div>
+                </div>
+            </div>
+
         </div>
     </div>
 </main>
@@ -62,22 +108,41 @@
     var echart24hTraffic = echarts.init(document.getElementById("echart24hTraffic"));
     var echart30dTraffic = echarts.init(document.getElementById("echart30dTraffic"));
 
+    var echart24hDataCenterTraffic = echarts.init(document.getElementById("echart24hDataCenterTraffic"));
+    var echart30dDataCenterTraffic = echarts.init(document.getElementById("echart30dDataCenterTraffic"));
+
     let trafficDataOf24h = {'traffic': {'labels': [], 'values': []}, 'proxies':  {'labels': [], 'values': []}}
     let trafficDataOf30d = {'traffic': {'labels': [], 'values': []}, 'proxies':  {'labels': [], 'values': []}}
     document.getElementById("selectTrafficUnitOf24h").value = (sessionStorage.getItem("traffic_data_unit_of_24h") ? sessionStorage.getItem("traffic_data_unit_of_24h") : "MB")
     document.getElementById("selectTrafficUnitOf30d").value = (sessionStorage.getItem("traffic_data_unit_of_30d") ? sessionStorage.getItem("traffic_data_unit_of_30d") : "MB")
 
+    let dataCenterTrafficDataOf24h = {'traffic': {'labels': [], 'values': []}, 'proxies':  {'labels': [], 'values': []}}
+    let dataCenterTrafficDataOf30d = {'traffic': {'labels': [], 'values': []}, 'proxies':  {'labels': [], 'values': []}}
+    document.getElementById("selectDataCenterTrafficUnitOf24h").value = (sessionStorage.getItem("data_center_traffic_data_unit_of_24h") ? sessionStorage.getItem("data_center_traffic_data_unit_of_24h") : "MB")
+    document.getElementById("selectDataCenterTrafficUnitOf30d").value = (sessionStorage.getItem("data_center_traffic_data_unit_of_30d") ? sessionStorage.getItem("data_center_traffic_data_unit_of_30d") : "MB")
+
     load24hSummary();
     load30dSummary();
+    load24hDataCenterSummary();
+    load30dDataCenterSummary();
 
     function change24hTrafficUnit(e) {
-        console.log()
         sessionStorage.setItem('traffic_data_unit_of_24h', e.value);
         draw24hTrafficEChart();
     }
 
     function change30dTrafficUnit(e) {
         sessionStorage.setItem('traffic_data_unit_of_30d', e.value);
+        draw30dTrafficEChart();
+    }
+
+    function change24hDataCenterTrafficUnit(e) {
+        sessionStorage.setItem('data_center_traffic_data_unit_of_24h', e.value);
+        draw24hTrafficEChart();
+    }
+
+    function change30dDataCenterTrafficUnit(e) {
+        sessionStorage.setItem('data_center_traffic_data_unit_of_30d', e.value);
         draw30dTrafficEChart();
     }
 
@@ -120,23 +185,47 @@
         }).catch( err => {
             console.log(err);
         })
-        // axios.get("/api/record/proxy/traffic/static/only_country_summary?days=" + days + "&time_zone_offset=" + time_zone_offset, {
-        //     headers: {token: login_token}
-        // }).then(res => {
-        //     console.log(res);
-        //     if(res.data.code === 0) {
-        //         document.getElementById("proxies_num").innerText = res.data.data.num
-        //         document.getElementById("only_country_proxies_num").innerText = res.data.data.only_country_num
-        //         document.getElementById("not_only_country_proxies_num").innerText = res.data.data.num - res.data.data.only_country_num
-        //         document.getElementById("proxies_traffic").innerText = formatTraffic(res.data.data.traffic)
-        //         document.getElementById("only_country_proxies_traffic").innerText = formatTraffic(res.data.data.only_country_traffic)
-        //         document.getElementById("not_only_country_proxies_traffic").innerText = formatTraffic(res.data.data.traffic - res.data.data.only_country_traffic)
-        //     } else {
-        //         console.log(res.data.msg);
-        //     }
-        // }).catch( err => {
-        //     console.log(err);
-        // })
+    }
+
+    function load24hDataCenterSummary() {
+        let time_zone_offset = new Date().getTimezoneOffset().toString();
+        axios.get("/api/record/proxy/traffic/static-data-center/24h_summary?time_zone_offset=" + time_zone_offset, {
+            headers: {token: login_token}
+        }).then(res => {
+            console.log(res);
+            if(res.data.code === 0) {
+                dataCenterTrafficDataOf24h['traffic']["labels"] = res.data.data.traffic.labels.map(item => { return item.split(" ")[1] + ":00" });
+                dataCenterTrafficDataOf24h['traffic']["values"] = res.data.data.traffic.values;
+                dataCenterTrafficDataOf24h['proxies']["labels"] = res.data.data.proxies.labels.map(item => { return item.split(" ")[1] + ":00" });
+                dataCenterTrafficDataOf24h['proxies']["values"] = res.data.data.proxies.values;
+                draw24hDataCenterTrafficEChart();
+            } else {
+                console.log(res.data.msg);
+            }
+        }).catch( err => {
+            console.log(err);
+        })
+    }
+
+    function load30dDataCenterSummary() {
+        let days = document.getElementById("selectDataCenterDays").value
+        let time_zone_offset = new Date().getTimezoneOffset().toString();
+        axios.get("/api/record/proxy/traffic/static-data-center/30d_summary?days=" + days + "&time_zone_offset=" + time_zone_offset, {
+            headers: {token: login_token}
+        }).then(res => {
+            console.log(res);
+            if(res.data.code === 0) {
+                dataCenterTrafficDataOf30d['traffic']["labels"] = res.data.data.traffic.labels;
+                dataCenterTrafficDataOf30d['traffic']["values"] = res.data.data.traffic.values;
+                dataCenterTrafficDataOf30d['proxies']["labels"] = res.data.data.proxies.labels;
+                dataCenterTrafficDataOf30d['proxies']["values"] = res.data.data.proxies.values;
+                draw30dDataCenterTrafficEChart();
+            } else {
+                console.log(res.data.msg);
+            }
+        }).catch( err => {
+            console.log(err);
+        })
     }
 
 
@@ -296,6 +385,163 @@
          echart30dTraffic.resize();
     }
 
+
+    function draw24hDataCenterTrafficEChart() {
+         let unit = sessionStorage.getItem("data_center_traffic_data_unit_of_24h")
+         if (unit === null) {
+             unit = "GB"
+             sessionStorage.setItem("data_center_traffic_data_unit_of_24h", unit)
+         } else {
+             unit = unit.toUpperCase()
+         }
+         var _rate = 1024 * 1024;    // mb
+         var _round = 4
+         switch (unit) {
+             case "B":
+                 _rate = 1; _round = 0; break;
+             case "KB":
+                 _rate = 1024; _round = 2; break;
+             case "GB":
+                 _rate = 1024 * 1024 * 1024; _round = 6; break;
+         }
+         let option = {
+             tooltip: {
+                 trigger: 'axis',
+                 axisPointer: {
+                     type: 'cross',
+                     crossStyle: {
+                         color: '#BBB'
+                     }
+                 }
+             },
+             legend: {
+                 data: ['流量(' + unit + ")", '代理数量']
+             },
+             xAxis: [{
+                 type: 'category',
+                 data: dataCenterTrafficDataOf24h['traffic']['labels']
+             }],
+             yAxis: [{
+                 type: "value",
+                 name: "Traffic",
+                 min: 0,
+                 axisLabel: {
+                     show: true,
+                     interval: 'auto',
+                     formatter: '{value}' + unit
+                 },
+                 show: true
+             }, {
+                 type: "value",
+                 name: "Proxies",
+                 min: 0,
+                 splitLine: {
+                     show: false
+                 },
+                 axisLabel: {
+                     show: true,
+                     interval: 'auto',
+                     formatter: '{value}'
+                 },
+                 show: true
+             }],
+             series: [{
+                 name: '流量(' + unit + ")",
+                 smooth: true,
+                 type: 'line',
+                 data: dataCenterTrafficDataOf24h['traffic']['values'].map(res => (res / _rate).toFixed(_round)),
+             },{
+                 name: '代理数量',
+                 type: 'bar',
+                 yAxisIndex: 1,
+                 data: dataCenterTrafficDataOf24h['proxies']['values'],
+             }]
+         }
+         echart24hDataCenterTraffic.setOption(option)
+         window.addEventListener("resize", () => {
+             echart24hDataCenterTraffic.resize()
+         })
+         echart24hDataCenterTraffic.resize();
+    }
+
+    function draw30dDataCenterTrafficEChart() {
+         let unit = sessionStorage.getItem("data_center_traffic_data_unit_of_30d")
+         if (unit === null) {
+             unit = "GB"
+             sessionStorage.setItem("data_center_traffic_data_unit_of_30d", unit)
+         } else {
+             unit = unit.toUpperCase()
+         }
+         var _rate = 1024 * 1024;    // mb
+         var _round = 4
+         switch (unit) {
+             case "B":
+                 _rate = 1; _round = 0; break;
+             case "KB":
+                 _rate = 1024; _round = 2; break;
+             case "GB":
+                 _rate = 1024 * 1024 * 1024; _round = 6; break;
+         }
+         let option = {
+             tooltip: {
+                 trigger: 'axis',
+                 axisPointer: {
+                     type: 'cross',
+                     crossStyle: {
+                         color: '#BBB'
+                     }
+                 }
+             },
+             legend: {
+                 data: ['流量(' + unit + ")", '代理数量']
+             },
+             xAxis: [{
+                 type: 'category',
+                 data: dataCenterTrafficDataOf30d['traffic']['labels']
+             }],
+             yAxis: [{
+                 type: "value",
+                 name: "Traffic",
+                 min: 0,
+                 axisLabel: {
+                     show: true,
+                     interval: 'auto',
+                     formatter: '{value}' + unit
+                 },
+                 show: true
+             }, {
+                 type: "value",
+                 name: "Proxies",
+                 min: 0,
+                 splitLine: {
+                     show: false
+                 },
+                 axisLabel: {
+                     show: true,
+                     interval: 'auto',
+                     formatter: '{value}'
+                 },
+                 show: true
+             }],
+             series: [{
+                 name: '流量(' + unit + ")",
+                 smooth: true,
+                 type: 'line',
+                 data: dataCenterTrafficDataOf30d['traffic']['values'].map(res => (res / _rate).toFixed(_round)),
+             },{
+                 name: '代理数量',
+                 type: 'bar',
+                 yAxisIndex: 1,
+                 data: dataCenterTrafficDataOf30d['proxies']['values'],
+             }]
+         }
+         echart30dDataCenterTraffic.setOption(option)
+         window.addEventListener("resize", () => {
+             echart30dDataCenterTraffic.resize()
+         })
+         echart30dDataCenterTraffic.resize();
+    }
+
 </script>
 
 <style>
@@ -304,7 +550,15 @@
         margin-left: -20px;
         width: 100%;
         height: 350px;
-        transform: scale(1.13);
+        transform: scale(0.98);
+    }
+
+    .echart-card {
+        height: 450px;
+    }
+
+    .choose-item {
+        height: 50px;
     }
 
 

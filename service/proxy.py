@@ -236,9 +236,11 @@ class TrafficProxiesUsageApiHandler(WebBaseHandler):
             self.return_error(constants.ERR_TOKEN_ERROR)
             return
         if _url1 == 'static':
-            payway, is_static = "buy_1g_static_traffic", True
+            payway, is_static, is_data_center = "buy_1g_static_traffic", True, False
+        elif _url1 == 'static-data-center':
+            payway, is_static, is_data_center = "buy_1g_static_data_center_traffic", True, True
         elif _url1 == 'dynamic':
-            payway, is_static = "buy_1g_dynamic_traffic", False
+            payway, is_static, is_data_center = "buy_1g_dynamic_traffic", False, False
         else:
             self.send_error(404)
             return
@@ -248,7 +250,8 @@ class TrafficProxiesUsageApiHandler(WebBaseHandler):
             except:
                 time_zone_offset = 0
             traffic_summary = get_24h_traffic_summary(time_zone_offset, payway=payway)
-            proxies_summary = get_24h_traffic_proxies_summary(time_zone_offset, is_static=is_static)
+            proxies_summary = get_24h_traffic_proxies_summary(time_zone_offset, is_static=is_static,
+                                                              is_data_center=is_data_center)
             self.return_success({
                 'traffic': {
                     'labels': list(traffic_summary.keys())[::-1],
@@ -267,7 +270,8 @@ class TrafficProxiesUsageApiHandler(WebBaseHandler):
             days = self.get_argument('days', "")
             days = int(days) if days.isdigit() else 30
             traffic_summary = get_days_traffic_summary(time_zone_offset, payway=payway, days=days)
-            proxies_summary = get_days_traffic_proxies_summary(time_zone_offset, is_static=is_static, days=days)
+            proxies_summary = get_days_traffic_proxies_summary(time_zone_offset, is_static=is_static, days=days,
+                                                               is_data_center=is_data_center)
             self.return_success({
                 'traffic': {
                     'labels': list(traffic_summary.keys())[::-1],
@@ -285,7 +289,8 @@ class TrafficProxiesUsageApiHandler(WebBaseHandler):
                 time_zone_offset = 0
             days = self.get_argument('days', "")
             days = int(days) if days.isdigit() else 30
-            num = get_proxies_only_country_num(time_zone_offset, is_static=is_static, days=days)
+            num = get_proxies_only_country_num(time_zone_offset, is_static=is_static, days=days,
+                                               is_data_center=is_data_center)
             self.return_success({'num': num['num'] or 0,
                                  'only_country_num': num['only_country_num'] or 0,
                                  'traffic': num['traffic'] or 0,

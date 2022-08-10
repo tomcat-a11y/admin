@@ -578,15 +578,17 @@ def get_days_traffic_summary(time_zone_offset:int=0, payway:str= "buy_1g_traffic
 
 
 @cache(120)
-def get_24h_traffic_proxies_summary(time_zone_offset:int=0, is_static:bool=None) -> dict:
+def get_24h_traffic_proxies_summary(time_zone_offset:int=0, is_static:bool=None, is_data_center: bool = None) -> dict:
     hour, now = 24, datetime.now(pytz.timezone('Etc/GMT+0')) - relativedelta(minutes=time_zone_offset)
     before_24h_dict = {(now + relativedelta(hours=-i)).strftime('%Y-%m-%d %H'): 0 for i in range(hour + 1)}
     group = db.mysql.query("""
         SELECT FROM_UNIXTIME(created_on - %s,'%%Y-%%m-%%d %%H') AS date_h, COUNT(1) AS num FROM t_user_tokens 
-        WHERE deleted_on = 0 AND la_id > 0 AND (%s OR t_user_tokens.is_static = %s)
+        WHERE deleted_on = 0 AND la_id > 0 
+        AND (%s OR t_user_tokens.is_static = %s)
+        AND (%s OR t_user_tokens.data_center = %s)
         AND FROM_UNIXTIME(created_on - %s,'%%Y-%%m-%%d %%H') >= CAST(%s as datetime)
         GROUP BY FROM_UNIXTIME(created_on - %s,'%%Y-%%m-%%d %%H');
-    """, time_zone_offset * 60, is_static is None, is_static, time_zone_offset * 60,
+    """, time_zone_offset * 60, is_static is None, is_static, is_data_center is None, is_data_center, time_zone_offset * 60,
          (now + relativedelta(hours=-hour-1)).strftime('%Y-%m-%d %H:%M:%S'), time_zone_offset * 60)
     for g in group:
         before_24h_dict[g['date_h']] = g['num']
@@ -594,15 +596,18 @@ def get_24h_traffic_proxies_summary(time_zone_offset:int=0, is_static:bool=None)
 
 
 @cache(120)
-def get_days_traffic_proxies_summary(time_zone_offset:int=0, is_static:bool=None, days:int=30) -> dict:
+def get_days_traffic_proxies_summary(time_zone_offset:int=0, is_static:bool=None, days:int=30, is_data_center:bool=None) -> dict:
     today = (datetime.now(pytz.timezone('Etc/GMT+0')) - relativedelta(minutes=time_zone_offset)).date()   #date.today()
     before_days_dict = {date.isoformat(today + relativedelta(days=-i)): 0 for i in range(days + 1)}
     group = db.mysql.query("""
         SELECT FROM_UNIXTIME(created_on - %s,'%%Y-%%m-%%d') AS date, COUNT(1) AS num FROM t_user_tokens
-        WHERE deleted_on = 0 AND la_id > 0 AND (%s OR t_user_tokens.is_static = %s)
+        WHERE deleted_on = 0 AND la_id > 0 
+        AND (%s OR t_user_tokens.is_static = %s)
+        AND (%s OR t_user_tokens.data_center = %s)
         AND FROM_UNIXTIME(created_on - %s,'%%Y-%%m-%%d') >= DATE(%s)
         GROUP BY FROM_UNIXTIME(created_on - %s,'%%Y-%%m-%%d');
-    """, time_zone_offset * 60, is_static is None, is_static, time_zone_offset * 60,
+    """, time_zone_offset * 60, is_static is None, is_static,
+         is_data_center is None, is_data_center, time_zone_offset * 60,
          date.isoformat(today + relativedelta(days=-days-1)), time_zone_offset * 60)
     for g in group:
         before_days_dict[g['date']] = g['num']
@@ -610,16 +615,19 @@ def get_days_traffic_proxies_summary(time_zone_offset:int=0, is_static:bool=None
 
 
 @cache(120)
-def get_proxies_only_country_num(time_zone_offset:int=0, is_static: bool=None, days:int=30):
+def get_proxies_only_country_num(time_zone_offset:int=0, is_static: bool=None, days:int=30, is_data_center: bool = None):
     today = (datetime.now(pytz.timezone('Etc/GMT+0')) - relativedelta(minutes=time_zone_offset)).date()  # date.today()
     return db.mysql.get("""
-        SELECT CAST(SUM(traffic_usage) AS SIGNED) AS traffic, 
+        SELECT CAST(SUM(traffic_usage) AS SIGNED) AS traffic, data_center,
         CAST(SUM(if(only_country, traffic_usage, 0)) AS SIGNED) AS only_country_traffic, 
         count(1) AS num, COUNT(if(only_country, 1, null)) AS only_country_num FROM t_user_tokens tut 
         LEFT JOIN t_luminati_accounts tla ON tut.la_id = tla.id 
-        WHERE tut.deleted_on = 0 AND la_id > 0 AND (%s OR tut.is_static = %s)  -- AND is_api = 0
+        WHERE tut.deleted_on = 0 AND la_id > 0 
+        AND (%s OR tut.is_static = %s)  -- AND is_api = 0
+        AND (%s OR tut.data_center = %s)  -- AND is_data_center 
         AND FROM_UNIXTIME(tut.created_on - %s,'%%Y-%%m-%%d') >= DATE(%s)
-    """, is_static is None, is_static, time_zone_offset * 60, date.isoformat(today + relativedelta(days=-days - 1)))
+    """, is_static is None, is_static, is_data_center is None, is_data_center,
+    time_zone_offset * 60, date.isoformat(today + relativedelta(days=-days - 1)))
 
 ##### 流量代理相关 end ######
 
