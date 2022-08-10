@@ -308,7 +308,7 @@ def get_months_retention_rate_by_charge(months: int = 6, time_zone_offset: int =
         FROM t_users tu
         LEFT JOIN t_ip_orders tio ON tio.uid = tu.uid
         WHERE tu.deleted_on = 0 
-        AND FROM_UNIXTIME(tu.created_on + %s,'%%Y-%%m') > DATE(%s)
+        AND FROM_UNIXTIME(tu.created_on + %s,'%%Y-%%m-%%d') > DATE(%s)
         GROUP BY tio.uid, register_date
     """, time_zone_offset * 60, time_zone_offset * 60, datetime.date.isoformat(months_start))
     for d in data:
