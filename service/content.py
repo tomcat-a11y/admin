@@ -268,7 +268,7 @@ class ChargeRecordApiHandler(WebBaseHandler):
             elif _url.lower() == "currency":
                 currency = get_currency_record()
                 self.return_success(currency)
-            elif _url.lower() in  ("30d_currency_summary", "days_currency_summary") :
+            elif _url.lower() in ("30d_currency_summary", "days_currency_summary") :
                 try:
                     time_zone_offset = int(self.get_argument("time_zone_offset", '0'))
                 except:
@@ -760,7 +760,6 @@ class TestProxyToolApiHandler(WebBaseHandler):
         except Exception as e:
             self.return_success(
                 {'status_code': 500, 'success': False, 'text': str(e)})
-
 
 
 class IPAddressTransformToolApiHandler(WebBaseHandler):

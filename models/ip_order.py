@@ -199,7 +199,8 @@ def get_days_use_value(time_zone_offset:int=0, days:int=30, is_exclude=True) -> 
             + SUM(CASE WHEN payway = 'repay_a_static' OR payway = 'repay_static' THEN amount ELSE 0 END )               -- +静态IP重新扣款金额
             AS static_ip,      -- 静态IP消耗金额
             SUM(CASE WHEN payway = 'buy_1g_dynamic_traffic' THEN amount ELSE 0 END ) AS dynamic_traffic,    -- 动态流量消耗金额  
-            SUM(CASE WHEN payway = 'buy_1g_static_traffic' THEN amount ELSE 0 END ) AS static_traffic       -- 静态流量消耗金额
+            SUM(CASE WHEN payway = 'buy_1g_static_traffic' THEN amount ELSE 0 END ) AS static_traffic,       -- 静态流量(住宅)消耗金额
+            SUM(CASE WHEN payway = 'buy_1g_static_data_center_traffic' THEN amount ELSE 0 END ) AS static_data_center_traffic       -- 静态流量(机房)消耗金额
         FROM t_ip_orders
         WHERE deleted_on = 0  AND status = 1 AND valid = 1 { exclude_uids_sql }
         
@@ -210,7 +211,8 @@ def get_days_use_value(time_zone_offset:int=0, days:int=30, is_exclude=True) -> 
                        'buy_static', 'refund_static', 'repay_static',           -- 旧版静态IP代理的 创建、退款、重新扣款
                        'buy_a_static', 'refund_a_static', 'repay_a_static',     -- 静态IP代理的 创建、退款、重新扣款
                        'buy_azure_ip', 'refund_azure_ip',                       -- Azure静态IP 创建、退款
-                       'buy_1g_dynamic_traffic', 'buy_1g_static_traffic')       -- 动态流量代理的扣款    -- 静态流量代理的扣款
+                       'buy_1g_dynamic_traffic', 'buy_1g_static_traffic',       -- 动态流量代理的扣款    -- 静态流量(住宅)代理的扣款
+                       'buy_1g_static_data_center_traffic')                     -- 静态流量(机房)代理的扣款
         AND FROM_UNIXTIME(created_on - %s,'%%Y-%%m-%%d') >= DATE(%s)
         GROUP BY FROM_UNIXTIME(created_on - %s,'%%Y-%%m-%%d');
     """, time_zone_offset * 60, time_zone_offset * 60,
@@ -220,7 +222,8 @@ def get_days_use_value(time_zone_offset:int=0, days:int=30, is_exclude=True) -> 
             'dynamic_ip': int(g['dynamic_ip']),
             'static_ip': int(g['static_ip']),
             'dynamic_traffic': int(g['dynamic_traffic']),
-            'static_traffic': int(g['static_traffic'])
+            'static_traffic': int(g['static_traffic']),
+            'static_data_center_traffic': int(g['static_data_center_traffic'])
         }
     return before_days_dict
 
@@ -244,7 +247,8 @@ def get_months_use_value(time_zone_offset:int=0, months:int=6, is_exclude=True) 
             + SUM(CASE WHEN payway = 'repay_a_static' OR payway = 'repay_static' THEN amount ELSE 0 END )               -- +静态IP重新扣款金额
             AS static_ip,      -- 静态IP消耗金额
             SUM(CASE WHEN payway = 'buy_1g_dynamic_traffic' THEN amount ELSE 0 END ) AS dynamic_traffic,           -- 动态流量消耗金额  
-            SUM(CASE WHEN payway = 'buy_1g_static_traffic' THEN amount ELSE 0 END ) AS static_traffic            -- 静态流量消耗金额
+            SUM(CASE WHEN payway = 'buy_1g_static_traffic' THEN amount ELSE 0 END ) AS static_traffic,            -- 静态流量(住宅)消耗金额
+            SUM(CASE WHEN payway = 'buy_1g_static_data_center_traffic' THEN amount ELSE 0 END ) AS static_data_center_traffic            -- 静态流量(机房)消耗金额
         FROM t_ip_orders
         WHERE deleted_on = 0  AND status = 1 AND valid = 1 { exclude_uids_sql }
         
@@ -255,7 +259,8 @@ def get_months_use_value(time_zone_offset:int=0, months:int=6, is_exclude=True) 
                        'buy_static', 'refund_static', 'repay_static',           -- 旧版静态IP代理的 创建、退款、重新扣款
                        'buy_a_static', 'refund_a_static', 'repay_a_static',     -- 静态IP代理的 创建、退款、重新扣款
                        'buy_azure_ip', 'refund_azure_ip',                       -- Azure静态IP 创建、退款
-                       'buy_1g_dynamic_traffic', 'buy_1g_static_traffic')       -- 动态流量代理的扣款    -- 静态流量代理的扣款
+                       'buy_1g_dynamic_traffic', 'buy_1g_static_traffic',       -- 动态流量代理的扣款    -- 静态流量(住宅)代理的扣款
+                       'buy_1g_static_data_center_traffic')                     -- 静态流量(机房)代理的扣款
         AND FROM_UNIXTIME(created_on - %s,'%%Y-%%m-%%d') >= DATE(%s)
         GROUP BY FROM_UNIXTIME(created_on - %s,'%%Y-%%m');
     """, time_zone_offset * 60, time_zone_offset * 60, datetime.date.isoformat(months_start), time_zone_offset * 60)
@@ -264,7 +269,8 @@ def get_months_use_value(time_zone_offset:int=0, months:int=6, is_exclude=True) 
             'dynamic_ip': int(g['dynamic_ip']),
             'static_ip': int(g['static_ip']),
             'dynamic_traffic': int(g['dynamic_traffic']),
-            'static_traffic': int(g['static_traffic'])
+            'static_traffic': int(g['static_traffic']),
+            'static_data_center_traffic': int(g['static_data_center_traffic']),
         }
     return months_dict
 
