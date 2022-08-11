@@ -54,9 +54,14 @@
                     累计流量达到 <span class="num_text" id="dynamicTrafficProxyDeductionHowMany" ondblclick="editNumber('dynamicTrafficProxyDeductionHowMany')"></span> MB后扣费。</div>
                 </div>
                 <div class="row super_sell_item">
-                    <div class="col-12">静态流量代理  按真实值的<span class="num_text" id="staticTrafficProxyDeductionProb" ondblclick="editNumber('staticTrafficProxyDeductionProb')"></span> 倍计算流量，
+                    <div class="col-12">静态流量(住宅)代理  按真实值的<span class="num_text" id="staticTrafficProxyDeductionProb" ondblclick="editNumber('staticTrafficProxyDeductionProb')"></span> 倍计算流量，
                     停止使用代理 <span class="num_text" id="staticTrafficProxyDeductionHowLong" ondblclick="editNumber('staticTrafficProxyDeductionHowLong')"></span> 分钟后扣费，
                     累计流量达到 <span class="num_text" id="staticTrafficProxyDeductionHowMany" ondblclick="editNumber('staticTrafficProxyDeductionHowMany')"></span> MB后扣费。</div>
+                </div>
+                <div class="row super_sell_item">
+                    <div class="col-12">静态流量(数据中心)代理  按真实值的<span class="num_text" id="staticDataCenterTrafficProxyDeductionProb" ondblclick="editNumber('staticDataCenterTrafficProxyDeductionProb')"></span> 倍计算流量，
+                    停止使用代理 <span class="num_text" id="staticDataCenterTrafficProxyDeductionHowLong" ondblclick="editNumber('staticDataCenterTrafficProxyDeductionHowLong')"></span> 分钟后扣费，
+                    累计流量达到 <span class="num_text" id="staticDataCenterTrafficProxyDeductionHowMany" ondblclick="editNumber('staticDataCenterTrafficProxyDeductionHowMany')"></span> MB后扣费。</div>
                 </div>
             </div>
         </div>
@@ -208,6 +213,9 @@
                 document.getElementById("staticTrafficProxyDeductionProb").innerText = setting.static_traffic_proxy_deduction.probability;
                 document.getElementById("staticTrafficProxyDeductionHowLong").innerText = setting.static_traffic_proxy_deduction.how_long;
                 document.getElementById("staticTrafficProxyDeductionHowMany").innerText = setting.static_traffic_proxy_deduction.how_many;
+                document.getElementById("staticDataCenterTrafficProxyDeductionProb").innerText = setting.static_data_center_traffic_proxy_deduction.probability;
+                document.getElementById("staticDataCenterTrafficProxyDeductionHowLong").innerText = setting.static_data_center_traffic_proxy_deduction.how_long;
+                document.getElementById("staticDataCenterTrafficProxyDeductionHowMany").innerText = setting.static_data_center_traffic_proxy_deduction.how_many;
 
                 document.getElementById("superSellUserStatus").innerText = setting.user.on_off ? "开" : "关";
                 document.getElementById("superSellUserProb").innerText = setting.user.probability;
@@ -329,6 +337,12 @@
                         changeSellSetting("static_traffic_proxy_deduction", "how_long", value); break
                     case "staticTrafficProxyDeductionHowMany":
                         changeSellSetting("static_traffic_proxy_deduction", "how_many", value); break
+                    case "staticDataCenterTrafficProxyDeductionProb":
+                        changeSellSetting("static_data_center_traffic_proxy_deduction", "probability", value); break
+                    case "staticDataCenterTrafficProxyDeductionHowLong":
+                        changeSellSetting("static_data_center_traffic_proxy_deduction", "how_long", value); break
+                    case "staticDataCenterTrafficProxyDeductionHowMany":
+                        changeSellSetting("static_data_center_traffic_proxy_deduction", "how_many", value); break
 
                     case "superSellUserStatus":
                         changeSellSetting("user", "on_off", value); break
