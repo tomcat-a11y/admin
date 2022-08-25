@@ -198,6 +198,14 @@ def get_days_use_value(time_zone_offset:int=0, days:int=30, is_exclude=True) -> 
             - SUM(CASE WHEN payway IN ('refund_a_static', 'refund_static', 'refund_azure_ip') THEN amount ELSE 0 END )  -- -静态IP退款金额
             + SUM(CASE WHEN payway = 'repay_a_static' OR payway = 'repay_static' THEN amount ELSE 0 END )               -- +静态IP重新扣款金额
             AS static_ip,      -- 静态IP消耗金额
+            
+            SUM(CASE WHEN payway = 'buy_data_center_private_static_ip' THEN amount ELSE 0 END )       -- +静态私有数据中心IP创建金额
+            - SUM(CASE WHEN payway = 'refund_data_center_private_static_ip' THEN amount ELSE 0 END )  -- -静态私有数据中心IP退款金额
+            AS static_private_data_center_ip,      -- 静态私有数据中心IP消耗金额
+            SUM(CASE WHEN payway = 'buy_residential_private_static_ip' THEN amount ELSE 0 END )       -- +静态私有住宅IP创建金额
+            - SUM(CASE WHEN payway = 'refund_residential_private_static_ip' THEN amount ELSE 0 END )  -- -静态私有住宅IP退款金额
+            AS static_private_residential_ip,      -- 静态私有住宅IP消耗金额
+            
             SUM(CASE WHEN payway = 'buy_1g_dynamic_traffic' THEN amount ELSE 0 END ) AS dynamic_traffic,    -- 动态流量消耗金额  
             SUM(CASE WHEN payway = 'buy_1g_static_traffic' THEN amount ELSE 0 END ) AS static_traffic,       -- 静态流量(住宅)消耗金额
             SUM(CASE WHEN payway = 'buy_1g_static_data_center_traffic' THEN amount ELSE 0 END ) AS static_data_center_traffic       -- 静态流量(机房)消耗金额
@@ -210,6 +218,8 @@ def get_days_use_value(time_zone_offset:int=0, days:int=30, is_exclude=True) -> 
                        'buy_a_dynamic', 'refund_a_dynamic', 'repay_a_dynamic',  -- 动态IP代理的 创建、退款、重新扣款
                        'buy_static', 'refund_static', 'repay_static',           -- 旧版静态IP代理的 创建、退款、重新扣款
                        'buy_a_static', 'refund_a_static', 'repay_a_static',     -- 静态IP代理的 创建、退款、重新扣款
+                       'buy_data_center_private_static_ip', 'refund_data_center_private_static_ip',     -- 静态数据中心私有代理 创建 退款
+                       'buy_residential_private_static_ip', 'refund_residential_private_static_ip'      -- 静态住宅私代理 创建退款
                        'buy_azure_ip', 'refund_azure_ip',                       -- Azure静态IP 创建、退款
                        'buy_1g_dynamic_traffic', 'buy_1g_static_traffic',       -- 动态流量代理的扣款    -- 静态流量(住宅)代理的扣款
                        'buy_1g_static_data_center_traffic')                     -- 静态流量(机房)代理的扣款
@@ -221,6 +231,8 @@ def get_days_use_value(time_zone_offset:int=0, days:int=30, is_exclude=True) -> 
         before_days_dict[g['date']] = {
             'dynamic_ip': int(g['dynamic_ip']),
             'static_ip': int(g['static_ip']),
+            'static_private_data_center_ip': int(g['static_private_data_center_ip']),
+            'static_private_residential_ip': int(g['static_private_residential_ip']),
             'dynamic_traffic': int(g['dynamic_traffic']),
             'static_traffic': int(g['static_traffic']),
             'static_data_center_traffic': int(g['static_data_center_traffic'])
@@ -246,6 +258,14 @@ def get_months_use_value(time_zone_offset:int=0, months:int=6, is_exclude=True) 
             - SUM(CASE WHEN payway IN ('refund_a_static', 'refund_static', 'refund_azure_ip') THEN amount ELSE 0 END )  -- -静态IP退款金额
             + SUM(CASE WHEN payway = 'repay_a_static' OR payway = 'repay_static' THEN amount ELSE 0 END )               -- +静态IP重新扣款金额
             AS static_ip,      -- 静态IP消耗金额
+            
+            SUM(CASE WHEN payway = 'buy_data_center_private_static_ip' THEN amount ELSE 0 END )       -- +静态私有数据中心IP创建金额
+            - SUM(CASE WHEN payway = 'refund_data_center_private_static_ip' THEN amount ELSE 0 END )  -- -静态私有数据中心IP退款金额
+            AS static_private_data_center_ip,      -- 静态私有数据中心IP消耗金额
+            SUM(CASE WHEN payway = 'buy_residential_private_static_ip' THEN amount ELSE 0 END )       -- +静态私有住宅IP创建金额
+            - SUM(CASE WHEN payway = 'refund_residential_private_static_ip' THEN amount ELSE 0 END )  -- -静态私有住宅IP退款金额
+            AS static_private_residential_ip,      -- 静态私有住宅IP消耗金额
+            
             SUM(CASE WHEN payway = 'buy_1g_dynamic_traffic' THEN amount ELSE 0 END ) AS dynamic_traffic,           -- 动态流量消耗金额  
             SUM(CASE WHEN payway = 'buy_1g_static_traffic' THEN amount ELSE 0 END ) AS static_traffic,            -- 静态流量(住宅)消耗金额
             SUM(CASE WHEN payway = 'buy_1g_static_data_center_traffic' THEN amount ELSE 0 END ) AS static_data_center_traffic            -- 静态流量(机房)消耗金额
@@ -258,8 +278,10 @@ def get_months_use_value(time_zone_offset:int=0, months:int=6, is_exclude=True) 
                        'buy_a_dynamic', 'refund_a_dynamic', 'repay_a_dynamic',  -- 动态IP代理的 创建、退款、重新扣款
                        'buy_static', 'refund_static', 'repay_static',           -- 旧版静态IP代理的 创建、退款、重新扣款
                        'buy_a_static', 'refund_a_static', 'repay_a_static',     -- 静态IP代理的 创建、退款、重新扣款
+                       'buy_data_center_private_static_ip', 'refund_data_center_private_static_ip',     -- 静态数据中心私有代理 创建 退款
+                       'buy_residential_private_static_ip', 'refund_residential_private_static_ip'      -- 静态住宅私代理 创建退款
                        'buy_azure_ip', 'refund_azure_ip',                       -- Azure静态IP 创建、退款
-                       'buy_1g_dynamic_traffic', 'buy_1g_static_traffic',       -- 动态流量代理的扣款    -- 静态流量(住宅)代理的扣款
+                       'buy_1g_dynamic_traffic', 'buy_1g_static_traffic',       -- 动态流量代理的扣款      -- 静态流量(住宅)代理的扣款
                        'buy_1g_static_data_center_traffic')                     -- 静态流量(机房)代理的扣款
         AND FROM_UNIXTIME(created_on - %s,'%%Y-%%m-%%d') >= DATE(%s)
         GROUP BY FROM_UNIXTIME(created_on - %s,'%%Y-%%m');
@@ -268,6 +290,8 @@ def get_months_use_value(time_zone_offset:int=0, months:int=6, is_exclude=True) 
         months_dict[g['date']] = {
             'dynamic_ip': int(g['dynamic_ip']),
             'static_ip': int(g['static_ip']),
+            'static_private_data_center_ip': int(g['static_private_data_center_ip']),
+            'static_private_residential_ip': int(g['static_private_residential_ip']),
             'dynamic_traffic': int(g['dynamic_traffic']),
             'static_traffic': int(g['static_traffic']),
             'static_data_center_traffic': int(g['static_data_center_traffic']),

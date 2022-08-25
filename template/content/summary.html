@@ -572,27 +572,32 @@
             console.log(res);
             if (res.data.code === 0) {
                 let labels = [], sum_data = [], dynamic_ip_data = [], static_ip_data = [], dynamic_traffic_data = [],
-                    static_traffic_data = [], static_data_center_traffic_data = [], dynamic_data = [],
-                    static_data = [], traffic_data = [], ip_data = [];
-                Object.keys(res.data.data).forEach(key => {
+                    static_traffic_data = [], static_data_center_traffic_data = [],
+                    static_private_data_center_ip_data = [], static_private_residential_ip_data = []
+                Object.keys(res.data.data).reverse().forEach(key => {
                     labels.push(key);
                     let dynamic_ip_value = res.data.data[key].dynamic_ip ? (res.data.data[key].dynamic_ip).toFixed(3) / 1000 : 0;
                     dynamic_ip_data.push(dynamic_ip_value);
                     let static_ip_value = res.data.data[key].static_ip ? (res.data.data[key].static_ip).toFixed(3) / 1000 : 0;
                     static_ip_data.push(static_ip_value);
+
+                    let static_private_data_center_ip_value = res.data.data[key].static_private_data_center_ip ? (res.data.data[key].static_private_data_center_ip).toFixed(3) / 1000 : 0;
+                    static_private_data_center_ip_data.push(static_private_data_center_ip_value);
+                    let static_private_residential_ip_value = res.data.data[key].static_private_residential_ip ? (res.data.data[key].static_private_residential_ip).toFixed(3) / 1000 : 0;
+                    static_private_residential_ip_data.push(static_private_residential_ip_value);
+
                     let dynamic_traffic_value = res.data.data[key].dynamic_traffic ? (res.data.data[key].dynamic_traffic).toFixed(3) / 1000 : 0;
                     dynamic_traffic_data.push(dynamic_traffic_value);
                     let static_traffic_value = res.data.data[key].static_traffic ? (res.data.data[key].static_traffic).toFixed(3) / 1000 : 0
                     static_traffic_data.push(static_traffic_value);
                     let static_data_center_traffic_value = res.data.data[key].static_data_center_traffic ? (res.data.data[key].static_data_center_traffic).toFixed(3) / 1000 : 0
                     static_data_center_traffic_data.push(static_data_center_traffic_value);
-                    sum_data.push((dynamic_ip_value + static_ip_value + dynamic_traffic_value + static_traffic_value + static_data_center_traffic_value).toFixed(3));
-                    dynamic_data.push((dynamic_ip_value + dynamic_traffic_value).toFixed(3));
-                    static_data.push((static_ip_value + static_ip_value).toFixed(3));
-                    traffic_data.push((dynamic_traffic_value + static_traffic_value).toFixed(3));
-                    ip_data.push((dynamic_ip_value + static_ip_value).toFixed(3));
+                    sum_data.push((dynamic_ip_value + static_ip_value + static_data_center_traffic_value + static_private_residential_ip_value +
+                        dynamic_traffic_value + static_traffic_value + static_data_center_traffic_value).toFixed(3));
                 })
-                drawDaysUseValueEChart(labels.reverse(), sum_data.reverse(), dynamic_ip_data.reverse(), static_ip_data.reverse(), dynamic_traffic_data.reverse(), static_traffic_data.reverse(), static_data_center_traffic_data.reverse(), dynamic_data.reverse(), static_data.reverse(), traffic_data.reverse(), ip_data.reverse());
+                drawDaysUseValueEChart(labels, sum_data, dynamic_ip_data, static_ip_data,
+                    dynamic_traffic_data, static_traffic_data, static_data_center_traffic_data,
+                    static_private_data_center_ip_data, static_private_residential_ip_data);
             } else {
                 console.log(res.data.msg);
             }
@@ -610,27 +615,33 @@
             console.log(res);
             if (res.data.code === 0) {
                 let labels = [], sum_data = [], dynamic_ip_data = [], static_ip_data = [], dynamic_traffic_data = [],
-                    static_traffic_data = [], static_data_center_traffic_data = [], dynamic_data = [], static_data = [],
-                    traffic_data = [], ip_data = [];
-                Object.keys(res.data.data).forEach(key => {
+                    static_traffic_data = [], static_data_center_traffic_data = [],
+                    static_private_data_center_ip_data = [], static_private_residential_ip_data = []
+
+                Object.keys(res.data.data).reverse().forEach(key => {
                     labels.push(key);
                     let dynamic_ip_value = res.data.data[key].dynamic_ip ? (res.data.data[key].dynamic_ip).toFixed(3) / 1000 : 0;
                     dynamic_ip_data.push(dynamic_ip_value);
                     let static_ip_value = res.data.data[key].static_ip ? (res.data.data[key].static_ip).toFixed(3) / 1000 : 0;
                     static_ip_data.push(static_ip_value);
+
+                    let static_private_data_center_ip_value = res.data.data[key].static_private_data_center_ip ? (res.data.data[key].static_private_data_center_ip).toFixed(3) / 1000 : 0;
+                    static_private_data_center_ip_data.push(static_private_data_center_ip_value);
+                    let static_private_residential_ip_value = res.data.data[key].static_private_residential_ip ? (res.data.data[key].static_private_residential_ip).toFixed(3) / 1000 : 0;
+                    static_private_residential_ip_data.push(static_private_residential_ip_value);
+
                     let dynamic_traffic_value = res.data.data[key].dynamic_traffic ? (res.data.data[key].dynamic_traffic).toFixed(3) / 1000 : 0;
                     dynamic_traffic_data.push(dynamic_traffic_value);
                     let static_traffic_value = res.data.data[key].static_traffic ? (res.data.data[key].static_traffic).toFixed(3) / 1000 : 0
                     static_traffic_data.push(static_traffic_value);
                     let static_data_center_traffic_value = res.data.data[key].static_data_center_traffic ? (res.data.data[key].static_data_center_traffic).toFixed(3) / 1000 : 0
                     static_data_center_traffic_data.push(static_data_center_traffic_value);
-                    sum_data.push((dynamic_ip_value + static_ip_value + dynamic_traffic_value + static_traffic_value + static_data_center_traffic_value).toFixed(3));
-                    dynamic_data.push((dynamic_ip_value + dynamic_traffic_value).toFixed(3));
-                    static_data.push((static_ip_value + static_ip_value).toFixed(3));
-                    traffic_data.push((dynamic_traffic_value + static_traffic_value).toFixed(3));
-                    ip_data.push((dynamic_ip_value + static_ip_value).toFixed(3));
+                    sum_data.push((dynamic_ip_value + static_ip_value + static_data_center_traffic_value + static_private_residential_ip_value +
+                        dynamic_traffic_value + static_traffic_value + static_data_center_traffic_value).toFixed(3));
                 })
-                drawMonthsUseValueEChart(labels.reverse(), sum_data.reverse(), dynamic_ip_data.reverse(), static_ip_data.reverse(), dynamic_traffic_data.reverse(), static_traffic_data.reverse(), static_data_center_traffic_data.reverse(), dynamic_data.reverse(), static_data.reverse(), traffic_data.reverse(), ip_data.reverse());
+                drawMonthsUseValueEChart(labels, sum_data, dynamic_ip_data, static_ip_data,
+                    dynamic_traffic_data, static_traffic_data, static_data_center_traffic_data,
+                    static_private_data_center_ip_data, static_private_residential_ip_data);
             } else {
                 console.log(res.data.msg);
             }
@@ -925,7 +936,9 @@
     }
 
 
-    function drawDaysUseValueEChart(labels, sum_values, dynamic_ip_values, static_ip_values, dynamic_traffic_values, static_traffic_values, static_data_center_traffic_values, dynamic_values, static_values, traffic_values, ip_values) {
+    function drawDaysUseValueEChart(labels, sum_values, dynamic_ip_values, static_ip_values,
+                                    dynamic_traffic_values, static_traffic_values, static_data_center_traffic_values,
+                                    static_private_data_center_ip_values, static_private_residential_ip_values) {
         let option = {
             tooltip: {
                 trigger: 'axis',
@@ -939,7 +952,7 @@
             legend: {
                 data: [
                     '总量', '动态IP', '静态IP', '动态流量', '静态流量(住宅)', '静态流量(数据中心)',
-                    // '动态', '静态', '流量', 'IP'
+                    '静态IP(数据中心)', '静态IP(住宅)'
                 ]
             },
             xAxis: [{
@@ -966,42 +979,6 @@
                 },
                 data: sum_values
             }, {
-                //     name: '动态',
-                //     type: 'bar',
-                //     barWidth: 3,
-                //     stack: "动态-静态",
-                //     itemStyle: {
-                //         normal: {color: '#58a075'}
-                //     },
-                //     data: dynamic_values
-                // },{
-                //     name: '静态',
-                //     type: 'bar',
-                //     barWidth: 3,
-                //     stack: "动态-静态",
-                //     itemStyle: {
-                //         normal: {color: '#dc82c8'}
-                //     },
-                //     data: static_values
-                // }, {
-                //     name: '流量',
-                //     type: 'bar',
-                //     barWidth: 3,
-                //     stack: "流量-IP",
-                //     itemStyle: {
-                //         normal: {color: '#9262af'}
-                //     },
-                //     data: traffic_values
-                // },{
-                //     name: 'IP',
-                //     type: 'bar',
-                //     barWidth: 3,
-                //     stack: "流量-IP",
-                //     itemStyle: {
-                //         normal: {color: '#f2ca6a'}
-                //     },
-                //     data: ip_values
-                // },{
                 name: "动态IP",
                 type: "bar",
                 stack: "总量",
@@ -1062,6 +1039,30 @@
                     focus: 'series'
                 },
                 data: static_data_center_traffic_values
+            },{
+                name: "静态IP(住宅)",
+                type: "bar",
+                stack: "总量",
+                // barWidth: 10,
+                itemStyle: {
+                    normal: {color: '#12bb39'}
+                },
+                emphasis: {
+                    focus: 'series'
+                },
+                data: static_private_residential_ip_values
+            },{
+                name: "静态IP(数据中心)",
+                type: "bar",
+                stack: "总量",
+                // barWidth: 10,
+                itemStyle: {
+                    normal: {color: '#b9fa58'}
+                },
+                emphasis: {
+                    focus: 'series'
+                },
+                data: static_data_center_traffic_values
             },
             ]
         }
@@ -1073,7 +1074,9 @@
     }
 
 
-    function drawMonthsUseValueEChart(labels, sum_values, dynamic_ip_values, static_ip_values, dynamic_traffic_values, static_traffic_values, static_data_center_traffic_values, dynamic_values, static_values, traffic_values, ip_values) {
+    function drawMonthsUseValueEChart(labels, sum_values, dynamic_ip_values, static_ip_values,
+                                      dynamic_traffic_values, static_traffic_values, static_data_center_traffic_values,
+                                      static_private_data_center_ip_values, static_private_residential_ip_values) {
         let option = {
             tooltip: {
                 trigger: 'axis',
@@ -1087,7 +1090,6 @@
             legend: {
                 data: [
                     '总量', '动态IP', '静态IP', '动态流量', '静态流量(住宅)', '静态流量(数据中心)',
-                    // '动态', '静态', '流量', 'IP'
                 ]
             },
             xAxis: [{
@@ -1114,42 +1116,6 @@
                 },
                 data: sum_values
             }, {
-                //     name: '动态',
-                //     type: 'bar',
-                //     barWidth: 3,
-                //     stack: "动态-静态",
-                //     itemStyle: {
-                //         normal: {color: '#58a075'}
-                //     },
-                //     data: dynamic_values
-                // },{
-                //     name: '静态',
-                //     type: 'bar',
-                //     barWidth: 3,
-                //     stack: "动态-静态",
-                //     itemStyle: {
-                //         normal: {color: '#dc82c8'}
-                //     },
-                //     data: static_values
-                // }, {
-                //     name: '流量',
-                //     type: 'bar',
-                //     barWidth: 3,
-                //     stack: "流量-IP",
-                //     itemStyle: {
-                //         normal: {color: '#9262af'}
-                //     },
-                //     data: traffic_values
-                // },{
-                //     name: 'IP',
-                //     type: 'bar',
-                //     barWidth: 3,
-                //     stack: "流量-IP",
-                //     itemStyle: {
-                //         normal: {color: '#f2ca6a'}
-                //     },
-                //     data: ip_values
-                // },{
                 name: "动态IP",
                 type: "bar",
                 stack: "总量",
@@ -1206,6 +1172,30 @@
                 // barWidth: 10,
                 itemStyle: {
                     normal: {color: '#5a99c0'}
+                },
+                emphasis: {
+                    focus: 'series'
+                },
+                data: static_data_center_traffic_values
+            },{
+                name: "静态IP(住宅)",
+                type: "bar",
+                stack: "总量",
+                // barWidth: 10,
+                itemStyle: {
+                    normal: {color: '#12bb39'}
+                },
+                emphasis: {
+                    focus: 'series'
+                },
+                data: static_private_residential_ip_values
+            },{
+                name: "静态IP(数据中心)",
+                type: "bar",
+                stack: "总量",
+                // barWidth: 10,
+                itemStyle: {
+                    normal: {color: '#b9fa58'}
                 },
                 emphasis: {
                     focus: 'series'
