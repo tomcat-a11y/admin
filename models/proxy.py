@@ -562,12 +562,14 @@ def get_24h_traffic_summary(time_zone_offset:int=0, payway:str="buy_1g_traffic")
 
 
 @cache(120)
-def get_days_traffic_summary(time_zone_offset:int=0, payway:str= "buy_1g_traffic", days:int=30) -> dict:
+def get_days_traffic_summary(time_zone_offset:int=0, payway:str= "buy_1g_traffic", days:int=30, is_exclude = True) -> dict:
     today = (datetime.now(pytz.timezone('Etc/GMT+0')) - relativedelta(minutes=time_zone_offset)).date()   #date.today()
     before_days_dict = {date.isoformat(today + relativedelta(days=-i)): 0 for i in range(days + 1)}
-    group = db.mysql.query("""
+    exclude_uids = db.redis.lrange('internal_user_ids', 0, -1) if is_exclude else None
+    exclude_uids_sql = f"AND uid not in ({','.join([uid.decode('utf-8') for uid in exclude_uids])})" if exclude_uids else ""
+    group = db.mysql.query(f"""
         SELECT FROM_UNIXTIME(created_on - %s,'%%Y-%%m-%%d') AS date, SUM(traffic_usage) AS num FROM t_ip_orders 
-        WHERE deleted_on = 0 AND payway = %s AND status = 1 AND valid = 1 
+        WHERE deleted_on = 0 AND payway = %s AND status = 1 AND valid = 1  {exclude_uids_sql}
         AND FROM_UNIXTIME(created_on - %s,'%%Y-%%m-%%d') >= DATE(%s) 
         GROUP BY FROM_UNIXTIME(created_on - %s,'%%Y-%%m-%%d');
     """, time_zone_offset * 60, payway, time_zone_offset * 60,
@@ -578,12 +580,14 @@ def get_days_traffic_summary(time_zone_offset:int=0, payway:str= "buy_1g_traffic
 
 
 @cache(120)
-def get_24h_traffic_proxies_summary(time_zone_offset:int=0, is_static:bool=None, is_data_center: bool = None) -> dict:
+def get_24h_traffic_proxies_summary(time_zone_offset:int=0, is_static:bool=None, is_data_center: bool = None, is_exclude = True) -> dict:
     hour, now = 24, datetime.now(pytz.timezone('Etc/GMT+0')) - relativedelta(minutes=time_zone_offset)
     before_24h_dict = {(now + relativedelta(hours=-i)).strftime('%Y-%m-%d %H'): 0 for i in range(hour + 1)}
-    group = db.mysql.query("""
+    exclude_uids = db.redis.lrange('internal_user_ids', 0, -1) if is_exclude else None
+    exclude_uids_sql = f"AND uid not in ({','.join([uid.decode('utf-8') for uid in exclude_uids])})" if exclude_uids else ""
+    group = db.mysql.query(f"""
         SELECT FROM_UNIXTIME(created_on - %s,'%%Y-%%m-%%d %%H') AS date_h, COUNT(1) AS num FROM t_user_tokens 
-        WHERE deleted_on = 0 AND la_id > 0 
+        WHERE deleted_on = 0 AND la_id > 0 {exclude_uids_sql}
         AND (%s OR t_user_tokens.is_static = %s)
         AND (%s OR t_user_tokens.data_center = %s)
         AND FROM_UNIXTIME(created_on - %s,'%%Y-%%m-%%d %%H') >= CAST(%s as datetime)
@@ -596,12 +600,15 @@ def get_24h_traffic_proxies_summary(time_zone_offset:int=0, is_static:bool=None,
 
 
 @cache(120)
-def get_days_traffic_proxies_summary(time_zone_offset:int=0, is_static:bool=None, days:int=30, is_data_center:bool=None) -> dict:
+def get_days_traffic_proxies_summary(time_zone_offset:int=0, is_static:bool=None, days:int=30, is_data_center:bool=None,
+                                     is_exclude = True) -> dict:
     today = (datetime.now(pytz.timezone('Etc/GMT+0')) - relativedelta(minutes=time_zone_offset)).date()   #date.today()
     before_days_dict = {date.isoformat(today + relativedelta(days=-i)): 0 for i in range(days + 1)}
-    group = db.mysql.query("""
+    exclude_uids = db.redis.lrange('internal_user_ids', 0, -1) if is_exclude else None
+    exclude_uids_sql = f"AND uid not in ({','.join([uid.decode('utf-8') for uid in exclude_uids])})" if exclude_uids else ""
+    group = db.mysql.query(f"""
         SELECT FROM_UNIXTIME(created_on - %s,'%%Y-%%m-%%d') AS date, COUNT(1) AS num FROM t_user_tokens
-        WHERE deleted_on = 0 AND la_id > 0 
+        WHERE deleted_on = 0 AND la_id > 0 {exclude_uids_sql}
         AND (%s OR t_user_tokens.is_static = %s)
         AND (%s OR t_user_tokens.data_center = %s)
         AND FROM_UNIXTIME(created_on - %s,'%%Y-%%m-%%d') >= DATE(%s)
