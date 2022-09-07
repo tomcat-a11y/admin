@@ -45,11 +45,13 @@ class UserTokensApiHandler(WebBaseHandler):
             } for machine in get_all_machines()}
             self.return_success({'usages': usages, 'total': len(usages), 'machines': machines})
         elif _url.lower() == "static":
-            is_private = self.get_argument('is_private', "")
-            if is_private:
-                source_in = ['azure'] if int(is_private) else ['']
-            else:
-                source_in = None
+            source_type = self.get_argument('source_type', "")
+            source_in = {
+                '0': ("",),
+                '1': ("azure",),
+                '2': ("iproyal_data_center", "instant_proxy"),
+                '3': ("iproyal_residential",),
+            }.get(source_type, None)
             usages = get_all_user_tokens(after_ts=after_ts, before_ts=before_ts, is_static=True, is_traffic=False,
                                          source_in=source_in)
             machines = {machine['id']: {

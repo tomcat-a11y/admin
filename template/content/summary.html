@@ -592,7 +592,7 @@
                     static_traffic_data.push(static_traffic_value);
                     let static_data_center_traffic_value = res.data.data[key].static_data_center_traffic ? (res.data.data[key].static_data_center_traffic).toFixed(3) / 1000 : 0
                     static_data_center_traffic_data.push(static_data_center_traffic_value);
-                    sum_data.push((dynamic_ip_value + static_ip_value + static_data_center_traffic_value + static_private_residential_ip_value +
+                    sum_data.push((dynamic_ip_value + static_ip_value + static_private_data_center_ip_value + static_private_residential_ip_value +
                         dynamic_traffic_value + static_traffic_value + static_data_center_traffic_value).toFixed(3));
                 })
                 drawDaysUseValueEChart(labels, sum_data, dynamic_ip_data, static_ip_data,
@@ -636,7 +636,7 @@
                     static_traffic_data.push(static_traffic_value);
                     let static_data_center_traffic_value = res.data.data[key].static_data_center_traffic ? (res.data.data[key].static_data_center_traffic).toFixed(3) / 1000 : 0
                     static_data_center_traffic_data.push(static_data_center_traffic_value);
-                    sum_data.push((dynamic_ip_value + static_ip_value + static_data_center_traffic_value + static_private_residential_ip_value +
+                    sum_data.push((dynamic_ip_value + static_ip_value + static_private_data_center_ip_value + static_private_residential_ip_value +
                         dynamic_traffic_value + static_traffic_value + static_data_center_traffic_value).toFixed(3));
                 })
                 drawMonthsUseValueEChart(labels, sum_data, dynamic_ip_data, static_ip_data,
@@ -1062,7 +1062,7 @@
                 emphasis: {
                     focus: 'series'
                 },
-                data: static_data_center_traffic_values
+                data: static_private_data_center_ip_values
             },
             ]
         }
@@ -1090,6 +1090,7 @@
             legend: {
                 data: [
                     '总量', '动态IP', '静态IP', '动态流量', '静态流量(住宅)', '静态流量(数据中心)',
+                    '静态IP(数据中心)', '静态IP(住宅)'
                 ]
             },
             xAxis: [{
@@ -1200,7 +1201,7 @@
                 emphasis: {
                     focus: 'series'
                 },
-                data: static_data_center_traffic_values
+                data: static_private_data_center_ip_values
             },
             ]
         }
