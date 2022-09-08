@@ -289,7 +289,7 @@
                                     <div class="card" style="height: 100%">
                                         <div class="card-header">
                                             <i class="fas fa-chart-bar mr-1"></i>
-                                            <strong>静态独享IP代理</strong> N天用量汇总
+                                            <strong>静态独享住宅IP代理</strong> N天用量汇总
                                         </div>
                                         <div class="card-body">
                                             <div class="row mb-3 ml-2">
@@ -309,7 +309,7 @@
                                     <div class="card" style="height: 100%">
                                         <div class="card-header">
                                             <i class="fas fa-chart-bar mr-1"></i>
-                                            <strong>静态共享IP代理</strong> N天用量汇总
+                                            <strong>静态独享数据中心IP代理</strong> N天用量汇总
                                         </div>
                                         <div class="card-body">
                                             <div class="row mb-3 ml-2">
@@ -802,7 +802,7 @@
     function loadPrivateStaticIPDaysSummary() {
         let time_zone_offset = new Date().getTimezoneOffset().toString();
         let days = document.getElementById("selectDaysOfPrivateStaticIP").value
-        axios.get("/api/record/proxy/static/private_days_summary?days=" + days + "&time_zone_offset=" + time_zone_offset, {
+        axios.get("/api/record/proxy/static/residential_days_summary?days=" + days + "&time_zone_offset=" + time_zone_offset, {
             headers: {token: login_token}
         }).then(res => {
             console.log(res);
@@ -820,7 +820,7 @@
     function loadSharedStaticIPDaysSummary() {
         let time_zone_offset = new Date().getTimezoneOffset().toString();
         let days = document.getElementById("selectDaysOfSharedStaticIP").value
-        axios.get("/api/record/proxy/static/shared_days_summary?days=" + days + "&time_zone_offset=" + time_zone_offset, {
+        axios.get("/api/record/proxy/static/data_center_days_summary?days=" + days + "&time_zone_offset=" + time_zone_offset, {
             headers: {token: login_token}
         }).then(res => {
             console.log(res);

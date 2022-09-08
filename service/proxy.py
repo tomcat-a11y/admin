@@ -209,6 +209,24 @@ class StaticProxiesRecordApiHandler(WebBaseHandler):
             days = int(days) if days.isdigit() else 30
             summary = get_days_private_static_summary(time_zone_offset, days=days)
             self.return_success({'labels': list(summary.keys())[::-1], 'values': list(summary.values())[::-1]})
+        elif _url == "data_center_days_summary":
+            try:
+                time_zone_offset = int(self.get_argument("time_zone_offset", '0'))
+            except:
+                time_zone_offset = 0
+            days = self.get_argument('days', "")
+            days = int(days) if days.isdigit() else 30
+            summary = get_days_data_center_static_summary(time_zone_offset, days=days)
+            self.return_success({'labels': list(summary.keys())[::-1], 'values': list(summary.values())[::-1]})
+        elif _url == "residential_days_summary":
+            try:
+                time_zone_offset = int(self.get_argument("time_zone_offset", '0'))
+            except:
+                time_zone_offset = 0
+            days = self.get_argument('days', "")
+            days = int(days) if days.isdigit() else 30
+            summary = get_days_residential_static_summary(time_zone_offset, days=days)
+            self.return_success({'labels': list(summary.keys())[::-1], 'values': list(summary.values())[::-1]})
         elif _url == "country_summary":
             try:
                 after_ts = int(self.get_argument("after", None))
