@@ -187,7 +187,7 @@
                     let status_str = "正常";
                     let status_color = "green";
                     if (typeof item.source !== 'undefined' && item.source.toLowerCase() === 'azure') {
-                        machine_port += "<div style='color: cornflowerblue; text-align: center; width: 100%'>独享</div>"
+                        // machine_port += "<div style='color: cornflowerblue; text-align: center; width: 100%'>独享</div>"
                         if (item.expired === 1) {
                             status_str = "{{ _(' 已过期') }}";
                             // status_str = "{{ _('已失效') }}";
@@ -204,7 +204,7 @@
                         }
                         proxy_type = "独享";
                     }else if (typeof item.source !== 'undefined' && (item.source.toLowerCase() === 'instant_proxy' ||
-                        item.source.toLowerCase() === "iproyal_data_center" && item.source() === "iproyal_residential")) {
+                        item.source.toLowerCase() === "iproyal_data_center" && item.source.toLowerCase() === "iproyal_residential")) {
                         if (item.expired === 1) {
                             status_str = "已过期";
                             status_color = "red"
@@ -218,7 +218,7 @@
                             status_str = "不健康";
                             status_color = "orange";
                         }
-                        proxy_type = item.source() === "iproyal_residential" ? "住宅独享" : "数据中心独享"
+                        proxy_type = item.source === "iproyal_residential" ? "住宅独享" : "数据中心独享"
                     } else {
                         if (item.expired === 1) {
                             status_str = "已过期";

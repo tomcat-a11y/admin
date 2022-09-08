@@ -314,7 +314,7 @@
                  }
              },
              legend: {
-                 data: ['共享代理个数', '共享代理天数', '私有代理个数', '私有代理天数']
+                 data: ['独享住宅代理个数', '独享住宅代理天数', '独享数据中心代理个数', '独享数据中心代理天数']
              },
              xAxis: [{
                  type: 'category',
@@ -332,29 +332,29 @@
                  show: true
              }],
              series: [{
-                 name: '共享代理个数',
+                 name: '独享住宅代理个数',
                  type: 'bar',
                  color: '#fac858',
-                 data: values.map(i => i['snum']),
+                 data: values.map(i => i['residential_num']),
              },{
-                 name: '共享代理天数',
+                 name: '独享住宅代理天数',
                  type: 'line',
                  color: '#f2cb6b',
                  smooth: true,
                  // yAxisIndex: 1,
-                 data: values.map(i => i['ssum']),
+                 data: values.map(i => i['residential_sum']),
              },{
-                 name: '私有代理个数',
+                 name: '独享数据中心代理个数',
                  type: 'bar',
                  color: '#8b9ad3',
-                 data: values.map(i => i['pnum']),
+                 data: values.map(i => i['data_center_num']),
              },{
-                 name: '私有代理天数',
+                 name: '独享数据中心代理天数',
                  type: 'line',
                  smooth: true,
                  color: '#5a6fc0',
                  // yAxisIndex: 1,
-                 data: values.map(i => i['psum']),
+                 data: values.map(i => i['data_center_sum']),
              }]
          }
          echartDays.setOption(option)
