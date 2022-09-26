@@ -178,7 +178,7 @@
                     }
                     let status_str = "正常";
                     let status_color = "green";
-                    if (item.status === 0) {
+                    if (item.status === 0 || item.is_deleted) {
                         status_str = "已删除";
                         status_color = "#535353";
                     } else if (item.expired === 1) {

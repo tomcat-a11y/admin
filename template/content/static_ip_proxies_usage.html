@@ -1,5 +1,4 @@
-<link rel="stylesheet"
-      href="../../../../../Downloads/bootstrap-datetimepicker-master/css/bootstrap-datetimepicker.min.css">
+<link rel="stylesheet" href="../../../../../Downloads/bootstrap-datetimepicker-master/css/bootstrap-datetimepicker.min.css">
 <main>
     <div class="container-fluid">
         <h1 class="mt-4">代理用量</h1>
@@ -204,7 +203,7 @@
                         }
                         proxy_type = "独享";
                     }else if (typeof item.source !== 'undefined' && (item.source.toLowerCase() === 'instant_proxy' ||
-                        item.source.toLowerCase() === "iproyal_data_center" && item.source.toLowerCase() === "iproyal_residential")) {
+                        item.source.toLowerCase() === "iproyal_data_center" || item.source.toLowerCase() === "iproyal_residential")) {
                         if (item.expired === 1) {
                             status_str = "已过期";
                             status_color = "red"
@@ -250,6 +249,9 @@
                         remaining_day = item.life_time;
                     } else if (remaining_time <= 0){
                         remaining_day = 0
+                    }
+                    if (item.is_deleted) {
+                        status_str += "<span class='proxy-type'>(已删除)</span>"
                     }
                     return [
                         item.id,
