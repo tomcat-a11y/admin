@@ -39,7 +39,7 @@
 
         <div class="row">
             <div class="col-lg-6">
-                <div class="card">
+                <div class="card mb-4">
                     <div class="card-header">
                         <i class="fa fa-table mr-1"></i>IProyal Residential 库存统计
                     </div>
@@ -60,7 +60,7 @@
                 </div>
             </div>
             <div class="col-lg-6">
-                <div class="card">
+                <div class="card mb-4">
                     <div class="card-header">
                         <i class="fa fa-table mr-1"></i>Instant Proxy 库存统计
                     </div>
@@ -338,7 +338,7 @@
 
 
     function loadInstantInventory() {
-        axios.get("/api/static/proxy/inventory/iproyal_residential", {
+        axios.get("/api/static/proxy/inventory/instant_proxy", {
                     headers: {token: login_token}
                 }).then( res => {
             console.log(res);
