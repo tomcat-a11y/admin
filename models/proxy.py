@@ -536,13 +536,18 @@ def get_token_country_summary(after_ts: int = None, before_ts: int = None,
     before_ts = int(time.time()) if before_ts is None else int(before_ts)  # 默认 当前时间
     after_ts = int(time.time() - 60 * 60 * 24 * 30) if after_ts is None else int(after_ts)  # 默认 30天前
     return db.mysql.query(f"""
-        SELECT t_geo_country.code AS country_code ,COUNT(1) AS num FROM t_user_tokens
+        SELECT t_geo_country.code AS country_code ,
+        COUNT(1) AS sum,
+        COUNT(IF(source = '',1 , NULL)) AS num,
+        COUNT(IF(source = 'iproyal_residential',1 , NULL)) AS residential_num,
+        COUNT(IF(source = 'instant_proxy', 1, NULL)) AS data_center_num
+        FROM t_user_tokens
         LEFT JOIN t_proxy_ips ON t_proxy_ips.id = t_user_tokens.pi_id
         LEFT JOIN t_geo_country ON t_proxy_ips.country_id = t_geo_country.id
         WHERE t_user_tokens.deleted_on = 0 AND network != 'rdp'
         AND (%s OR t_user_tokens.is_static = %s)  -- is static  
         AND (%s OR ((%s AND la_id = 0) OR (%s AND la_id > 0)))  -- is traffic
-        AND t_user_tokens.created_on BETWEEN %s AND %s GROUP BY t_geo_country.code ORDER BY num DESC 
+        AND t_user_tokens.created_on BETWEEN %s AND %s GROUP BY t_geo_country.code ORDER BY sum DESC 
     """, is_static is None, bool(is_static), is_traffic is None, not bool(is_traffic), bool(is_traffic),
     after_ts, before_ts)
 

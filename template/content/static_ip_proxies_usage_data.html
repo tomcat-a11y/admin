@@ -372,8 +372,8 @@
                 let labels = [], values = [], static_values = [], residential_values = [], data_center_values = [];
                 res.data.data.summary.forEach(item => {
                     labels.push(item.country_code);
-                    values.push(item.num);
-                    static_values.push(item.static_num);
+                    values.push(item.sum);
+                    static_values.push(item.num);
                     residential_values.push(item.residential_num);
                     data_center_values.push(item.data_center_num);
                 })
@@ -490,14 +490,14 @@
                 //          position: 'top'
                 //      },
                 // },{
-                //      name: '国家',
-                //      type: 'bar',
-                //      data: static_values,
-                //      label: {
-                //          show: true,
-                //          position: 'top'
-                //      },
-                // },{
+                     name: '静态代理',
+                     type: 'bar',
+                     data: static_values,
+                     label: {
+                         show: true,
+                         position: 'top'
+                     },
+                },{
                      name: '住宅IP',
                      type: 'bar',
                      data: residential_values,
