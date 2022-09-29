@@ -234,22 +234,21 @@
     console.log(after_date)
 
     const datepicker_after = $("#datepicker_after").datepicker({
-        uiLibrary: 'bootstrap4',
-        // footer: true,
-        locale: 'zh-cn',
+        todayHighlight: true,
+        language: 'zh-CN',
         format: 'yyyy-mm-dd',
-        weekStartDay: 0,
-        value: formatDate(after_date).split(" ")[0]
+        autoclose: true,
     });
+    datepicker_after.datepicker('setDate', after_date);
 
     const datepicker_before = $("#datepicker_before").datepicker({
-        uiLibrary: 'bootstrap4',
-        // footer: true,
-        locale: 'zh-cn',
+        todayHighlight: true,
+        language: 'zh-CN',
         format: 'yyyy-mm-dd',
-        weekStartDay: 0,
-        value: formatDate(before_date).split(" ")[0]
+        autoclose: true,
     });
+    datepicker_before.datepicker('setDate', before_date)
+
 
 
     loadDaysSummary();
@@ -370,12 +369,15 @@
         }).then(res => {
             console.log(res);
             if(res.data.code === 0) {
-                let labels = [], values = [];
+                let labels = [], values = [], static_values = [], residential_values = [], data_center_values = [];
                 res.data.data.summary.forEach(item => {
                     labels.push(item.country_code);
                     values.push(item.num);
+                    static_values.push(item.static_num);
+                    residential_values.push(item.residential_num);
+                    data_center_values.push(item.data_center_num);
                 })
-                drawCountrySummaryEChart(labels, values);
+                drawCountrySummaryEChart(labels, values, static_values, residential_values, data_center_values);
             } else {
                 console.log(res.data.msg);
             }
@@ -449,8 +451,7 @@
     }
 
 
-    function drawCountrySummaryEChart(labels, values) {
-        console.log(values)
+    function drawCountrySummaryEChart(labels, values, static_values, residential_values, data_center_values) {
         let option = {
              tooltip: {
                  trigger: 'axis',
@@ -479,15 +480,41 @@
                  },
                  show: true
              }],
-             series: [{
-                 name: '国家',
-                 type: 'bar',
-                 data: values,
-                 label: {
-                     show: true,
-                     position: 'top'
-                 },
-             }]
+             series: [
+                 {
+                //      name: '国家',
+                //      type: 'bar',
+                //      data: values,
+                //      label: {
+                //          show: true,
+                //          position: 'top'
+                //      },
+                // },{
+                //      name: '国家',
+                //      type: 'bar',
+                //      data: static_values,
+                //      label: {
+                //          show: true,
+                //          position: 'top'
+                //      },
+                // },{
+                     name: '住宅IP',
+                     type: 'bar',
+                     data: residential_values,
+                     label: {
+                         show: true,
+                         position: 'top'
+                     },
+                },{
+                     name: '机房IP',
+                     type: 'bar',
+                     data: data_center_values,
+                     label: {
+                         show: true,
+                         position: 'top'
+                     },
+                },
+             ]
          }
          echartCountrySummary.setOption(option)
          window.addEventListener("resize", () => {
