@@ -1,4 +1,5 @@
 import os
+import time
 
 import constants
 import ipaddress
@@ -336,13 +337,48 @@ class SearchProxyApiHandler(WebBaseHandler):
         email, ip_address = self.get_argument('email', ""), self.get_argument('ip_address', None)
         ip_address = int(ip_address) if str(ip_address).isdigit() else ip_address
         token_username, token_password = self.get_argument('token_username', ""), self.get_argument('token_password', "")
-        token_port = self.get_argument('token_port', None)
-        token_is_http = (token_port == "2222") if token_port else None
         result = search_proxy(
             email=email, ip_address=ip_address, token_username=token_username, token_password=token_password,
-            token_is_http=token_is_http, after_ts=after_ts, before_ts=before_ts, status=self.get_argument('status', None),
+            after_ts=after_ts, before_ts=before_ts, status=self.get_argument('status', None),
             is_static=self.get_bool_argument('is_static', None), is_traffic=self.get_bool_argument('is_traffic', None),
         )
         # print(result)
         self.return_success({'tokens': result})
         
+
+class StaticPrivateProxyInventorySummary(WebBaseHandler):
+    def get(self, _url):
+        aid = self.check_header()
+        if not aid:
+            self.return_error(constants.ERR_TOKEN_ERROR)
+            return
+        if _url == 'iproyal_residential':
+            results = get_static_private_proxy_inventory(source_in=['iproyal_residential'])
+            self.return_success({'results': results, 'total': len(results), 'now': int(time.time())})
+        elif _url == 'instant_proxy':
+            results = get_static_private_proxy_inventory(source_in=['instant_proxy'])
+            self.return_success({'results': results, 'total': len(results), 'now': int(time.time())})
+        elif _url == 'iproyal-ceiling':
+            self.return_success({'ceilings': get_iproyal_ceilings()})
+        else:
+            self.send_error(404)
+
+    def put(self, _url):
+        aid = self.check_header()
+        if not aid:
+            self.return_error(constants.ERR_TOKEN_ERROR)
+            return
+        if _url == 'iproyal-ceiling':
+            try:
+                _id = int(self.get_argument('id', None))
+                num = int(self.get_argument('num', None))
+            except:
+                self.return_error(constants.ERR_ARGUMENT_TYPE)
+                return
+            if change_iproyal_ceilings(_id, num):
+                self.return_success()
+            else:
+                self.return_error(constants.ERR_INTERNAL_ERROR)
+        else:
+            self.send_error(404)
+

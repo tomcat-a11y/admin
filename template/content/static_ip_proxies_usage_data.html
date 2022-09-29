@@ -37,6 +37,50 @@
         </div>
 
 
+        <div class="row">
+            <div class="col-lg-6">
+                <div class="card">
+                    <div class="card-header">
+                        <i class="fa fa-table mr-1"></i>IProyal Residential 库存统计
+                    </div>
+                    <div class="card-body">
+                        <table id="IProyalInventoryTable" class="table table-bordered" style="width: 100%;">
+                            <thead>
+                            <tr>
+                                <th>国家</th>
+                                <th>总共</th>
+                                <th>健康</th>
+                                <th>占用</th>
+                                <th>限制</th>
+                            </tr>
+                            </thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <div class="card">
+                    <div class="card-header">
+                        <i class="fa fa-table mr-1"></i>Instant Proxy 库存统计
+                    </div>
+                    <div class="card-body">
+                        <table id="InstantInventoryTable" class="table table-bordered" style="width: 100%;">
+                            <thead>
+                            <tr>
+                                <th>国家</th>
+                                <th>总共</th>
+                                <th>健康</th>
+                                <th>占用</th>
+                            </tr>
+                            </thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
 
         <div class="row">
             <div class="col-lg-6 mb-4">
@@ -65,55 +109,6 @@
                             </div>
                         </div>
                         <div id="echartCountrySummary" style="height: 95%; margin-top: 20px; transform: scale(1.1)"></div>
-                    </div>
-                </div>
-            </div>
-            <div class="col-lg-6 mb-4">
-                <div class="card">
-                    <div class="card-header">
-                        <i class="fa fa-table mr-1"></i>
-                        每个国家静态库存代理数量统计
-                    </div>
-                    <div class="card-body" style="height: 500px;">
-                        <div class="d-flex justify-content-md-around mb-5 text-center">
-                            <div class="mr-5 font-weight-bold">静态代理总数: <span id="staticProxiesTotal" style="color: orangered;"></span></div>
-                            <div class="mr-5 font-weight-bold">可用静态代理数: <span id="staticProxiesHealthyTotal" style="color: orangered;"></span></div>
-                        </div>
-                        <table id="groupStaticProxiesByCountriesTable" class="table table-bordered" style="width: 100%;">
-                            <thead>
-                            <tr>
-                                <th>国家缩写</th>
-                                <th>总共</th>
-                                <th>健康</th>
-                                <th>不健康</th>
-                            </tr>
-                            </thead>
-                            <tbody></tbody>
-                        </table>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <div class="row">
-            <div class="col-lg-6">
-                <div class="card mb-4">
-                    <div class="card-header">
-                        <i class="fa fa-table mr-1"></i>
-                        静态代理扫描记录
-                    </div>
-                    <div class="card-body">
-                        <table id="scanStaticProxiesRecordTable" class="table table-bordered" style="width: 100%;">
-                            <thead>
-                                <tr>
-                                    <th>开始时间</th>
-                                    <th>结束时间</th>
-                                    <th>耗时</th>
-                                    <th width="150">数量</th>
-                                </tr>
-                            </thead>
-                            <tbody></tbody>
-                        </table>
                     </div>
                 </div>
             </div>
@@ -165,9 +160,30 @@
             },
         }
     })
-
-    const scan_static_proxies_table = $('#scanStaticProxiesRecordTable').DataTable({
-        "order": [[ 0, 'desc' ]],
+    
+    
+    const iproyal_inventory_table = $('#IProyalInventoryTable').DataTable({
+        "order": [[ 2, 'desc' ]],
+        "aLengthMenu": [5, 10, 25, 50],
+        "iDisplayLength": 5,
+        "language":{
+            "sProcessing": "处理中...",
+            "sLengthMenu": "显示 _MENU_ 项结果",
+            "sSearch": "搜索:",
+            "sInfo": "显示  第 _START_ 至 _END_ 项结果，共 _TOTAL_ 项",
+            "sInfoEmpty": "显示  第 0 至 0 项结果，共 0 项",
+            "sZeroRecords": "没有匹配结果",
+            "oPaginate": {
+                "sFirst": "首页",
+                "sPrevious": "上一页",
+                "sNext": "下一页",
+                "sLast": "末页"
+            },
+        }
+    })    
+    
+    const instant_inventory_table = $('#InstantInventoryTable').DataTable({
+        "order": [[ 2, 'desc' ]],
         "aLengthMenu": [5, 10, 25, 50],
         "iDisplayLength": 5,
         "language":{
@@ -185,6 +201,7 @@
             },
         }
     })
+
 
     const upload_static_proxies_table = $('#uploadStaticProxiesRecordTable').DataTable({
         "order": [[ 0, 'desc' ]],
@@ -236,31 +253,18 @@
 
 
     loadDaysSummary();
+    loadIProyalInventory();
+    loadInstantInventory();
     loadCountrySummary();
-    loadScanStaticProxiesRecordData();
-    loadGroupStaticProxiesData();
     loadUploadStaticProxiesRecordData();
-    loadStaticProxiesSummary();
 
 
     function chooseDate() {
-        after_date = new Date(datepicker_after.value())
-        before_date = new Date(datepicker_before.value())
+        after_date = new Date(datepicker_after.val())
+        before_date = new Date(datepicker_before.val())
         loadCountrySummary();
     }
 
-    function loadStaticProxiesSummary() {
-        axios.get("/api/record/proxy/static/summary", {headers: {token: login_token}}).then( res => {
-            if (res.data.code === 0){
-                document.getElementById("staticProxiesTotal").innerText = res.data.data.total;
-                document.getElementById("staticProxiesHealthyTotal").innerText = res.data.data.healthy;
-            } else {
-                console.log(res.data.msg)
-            }
-        }).catch( err => {
-            console.log(err)
-        })
-    }
 
     function loadDaysSummary() {
         let time_zone_offset = new Date().getTimezoneOffset().toString();
@@ -279,6 +283,85 @@
         })
     }
 
+    
+    function loadIProyalInventory() {
+        axios.get("/api/static/proxy/inventory/iproyal-ceiling", {
+            headers: {token: login_token}
+        }).then(res => {
+            console.log(res);
+            if(res.data.code === 0) {
+                let ceilings = {}
+                res.data.data.ceilings.forEach( item => {
+                    ceilings[item.code] = item
+                })
+                console.log(ceilings)
+                axios.get("/api/static/proxy/inventory/iproyal_residential", {
+                    headers: {token: login_token}
+                }).then( res => {
+                    console.log(res);
+                    if(res.data.code === 0) {
+                        let rows_data = res.data.data.results.map(item => {
+                            let ceiling = ceilings[item.code]
+                            let ceiling_str = "";
+                            if (typeof ceiling != "undefined"){
+                                if (ceiling.ceiling == 0) {
+                                    ceiling_str = "禁用";
+                                } else if (ceiling.ceiling == -1) {
+                                    ceiling_str = "不限制";
+                                } else {
+                                    ceiling_str = ceiling.ceiling;
+                                }
+                            }
+                            return [
+                                item.code,
+                                item.sum,
+                                item.health_num,
+                                item.using_num,
+                                ceiling_str
+                            ]
+                        })
+                        iproyal_inventory_table.clear();
+                        iproyal_inventory_table.rows.add(rows_data).draw();
+                    } else {
+                        console.log(res.data.msg);
+                    }
+                }).catch( err => {
+                    throw err
+                })
+            } else {
+                console.log(res.data.msg);
+            }
+        }).catch( err => {
+            console.log(err);
+        })
+    }
+
+
+    function loadInstantInventory() {
+        axios.get("/api/static/proxy/inventory/iproyal_residential", {
+                    headers: {token: login_token}
+                }).then( res => {
+            console.log(res);
+            if(res.data.code === 0) {
+                let rows_data = res.data.data.results.map(item => {
+                    return [
+                        item.code,
+                        item.sum,
+                        item.health_num,
+                        item.using_num,
+                    ]
+                })
+                instant_inventory_table.clear();
+                instant_inventory_table.rows.add(rows_data).draw();
+            } else {
+                console.log(res.data.msg);
+            }
+        }).catch( err => {
+            throw err
+        })
+    }
+    
+    
     function loadCountrySummary() {
         let after_ts = new Date(after_date.getFullYear(), after_date.getMonth(), after_date.getDate(), 0, 0, 0).getTime()
         let before_ts = new Date(before_date.getFullYear(), before_date.getMonth(), before_date.getDate(), 24, 0, 0).getTime()
@@ -300,7 +383,8 @@
             console.log(err);
         })
     }
-
+    
+    
     function drawDaysEChart(labels, values) {
         console.log(values)
         let option = {
@@ -412,52 +496,6 @@
          echartCountrySummary.resize();
     }
 
-    function loadGroupStaticProxiesData() {
-        let time_zone_offset = new Date().getTimezoneOffset().toString();
-        axios.get("/api/record/proxy/static/group?time_zone_offset=" + time_zone_offset, {
-            headers: {token: login_token}
-        }).then( res => {
-            console.log(res.data.data.summary);
-            if (res.data.code === 0){
-                let rows_data = Object.keys(res.data.data.summary).map(item => {
-                    return [
-                        item == "null" ? "获取不到国家" : item,
-                        res.data.data.summary[item]['healthy'] + res.data.data.summary[item]['unhealthy'],
-                        res.data.data.summary[item]['healthy'],
-                        res.data.data.summary[item]['unhealthy']
-                    ]
-                })
-                console.log(rows_data)
-                group_static_proxies_by_countries_table.clear();
-                group_static_proxies_by_countries_table.rows.add(rows_data).draw();
-            } else {
-                console.log(res.data.msg)
-            }
-        }).catch( err => {
-            console.log(err)
-        })
-    }
-
-    function loadScanStaticProxiesRecordData() {
-        axios.get("/api/record/proxy/static/scan", {headers: {token: login_token}}).then( res => {
-            if (res.data.code === 0){
-                let rows_data = res.data.data.recode.map(item => {
-                    return [
-                        formatDate(item.start * 1000),
-                        formatDate(item.end * 1000),
-                        formatSecond(item.end - item.start),
-                        item.total
-                    ]
-                })
-                scan_static_proxies_table.clear();
-                scan_static_proxies_table.rows.add(rows_data).draw();
-            } else {
-                console.log(res.data.msg)
-            }
-        }).catch( err => {
-            console.log(err)
-        })
-    }
 
     function loadUploadStaticProxiesRecordData() {
         axios.get("/api/record/proxy/static/upload", {headers: {token: login_token}}).then( res => {

@@ -2,7 +2,7 @@ import os
 import time
 import pytz
 import ipaddress
-from typing import Union, Optional
+from typing import Union, Optional, List
 from datetime import datetime, date
 from dateutil.relativedelta import relativedelta
 import traceback
@@ -734,3 +734,37 @@ def search_proxy(email:str = "", ip_address: Optional[Union[int, str]] = None,
         is_traffic is None, is_traffic, not is_traffic, status == "all", status == "unsupported", status == "expired",
         status == 'normal', status == "unhealthy", token_is_http is None, token_is_http,
         not bool(token_username), f"%%{token_username}%%", not bool(token_password), f"%%{token_password}%%")
+
+
+def get_static_private_proxy_inventory(source_in: List[str] = None):
+    source_in_sql = "" if source_in is None else " AND source in (" + (','.join([f"'{s}'" for s in source_in])) + ") "
+    return db.mysql.query(f"""
+        SELECT code, 
+            COUNT(1) as sum, 
+            COUNT(IF(tpi.health AND tpi.online, 1, null)) as health_num,
+            COUNT(tut.id) as using_num
+        FROM t_proxy_ips tpi 
+        LEFT JOIN t_user_tokens tut ON tut.pi_id = tpi.id AND tut.expired = 0 
+        AND tut.is_static = 1 AND tut.la_id = 0 AND tut.refund = 0
+        LEFT JOIN t_geo_country tgc on tpi.country_id = tgc.id  
+        WHERE tpi.status = 1 {source_in_sql} GROUP BY code
+    """)
+
+
+def get_iproyal_ceilings():
+    return db.mysql.query("""
+        SELECT til.id, code, ceiling FROM t_iproyal_loacations til
+        LEFT JOIN t_geo_country tgc ON til.country_id = tgc.id
+        WHERE tgc.deleted_on = 0
+    """)
+
+
+def change_iproyal_ceilings(_id, num):
+    t = int(time.time())
+    try:
+        effect = db.mysql.execute_rowcount("""
+            UPDATE t_iproyal_loacations SET modified_on = %s, ceiling = %s WHERE id = %s
+        """, t, num, _id)
+        return effect > 0
+    except:
+        return False
