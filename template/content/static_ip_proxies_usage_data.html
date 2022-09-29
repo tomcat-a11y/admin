@@ -463,7 +463,12 @@
                  }
              },
              legend: {
-                 data: ['国家']
+                 data: [
+                     // '总数',
+                     // '静态代理',
+                     '住宅IP',
+                     '机房IP'
+                 ]
              },
              xAxis: [{
                  type: 'category',
@@ -482,7 +487,7 @@
              }],
              series: [
                  {
-                //      name: '国家',
+                //      name: '总数',
                 //      type: 'bar',
                 //      data: values,
                 //      label: {
@@ -490,14 +495,14 @@
                 //          position: 'top'
                 //      },
                 // },{
-                     name: '静态代理',
-                     type: 'bar',
-                     data: static_values,
-                     label: {
-                         show: true,
-                         position: 'top'
-                     },
-                },{
+                //      name: '静态代理',
+                //      type: 'bar',
+                //      data: static_values,
+                //      label: {
+                //          show: true,
+                //          position: 'top'
+                //      },
+                // },{
                      name: '住宅IP',
                      type: 'bar',
                      data: residential_values,
