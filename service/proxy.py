@@ -346,7 +346,7 @@ class SearchProxyApiHandler(WebBaseHandler):
         self.return_success({'tokens': result})
         
 
-class StaticPrivateProxyInventorySummary(WebBaseHandler):
+class StaticPrivateProxyInventorySummaryHandler(WebBaseHandler):
     def get(self, _url):
         aid = self.check_header()
         if not aid:
@@ -382,3 +382,19 @@ class StaticPrivateProxyInventorySummary(WebBaseHandler):
         else:
             self.send_error(404)
 
+
+class ProxyForwardDataHandler(WebBaseHandler):
+    def get(self, _url):
+        aid = self.check_header()
+        if not aid:
+            self.return_error(constants.ERR_TOKEN_ERROR)
+            return
+        if _url == 'domain':
+            try:
+                after_ts = int(self.get_argument('after_ts', "0")) or None
+                before_ts = int(self.get_argument('before_ts', "0")) or None
+            except:
+                self.return_error(constants.ERR_ARGUMENT_TYPE)
+            self.return_success({'result': get_proxy_forward_data(after_ts, before_ts)})
+        else:
+            self.send_error(404)

@@ -3,7 +3,7 @@ import time
 import pytz
 import ipaddress
 from typing import Union, Optional, List
-from datetime import datetime, date
+from datetime import datetime, date, timedelta
 from dateutil.relativedelta import relativedelta
 import traceback
 import constants
@@ -773,3 +773,42 @@ def change_iproyal_ceilings(_id, num):
         return effect > 0
     except:
         return False
+
+
+# @cache(120)
+def get_proxy_forward_data(after_ts: int = int(time.time()), before_ts: int = None):
+    before_ts = before_ts or (after_ts - timedelta(days=30).total_seconds())
+    """ 
+    db.forward_data.aggregate([
+        {'$group': {
+            '_id': "$remote_addr", 
+            'total': {'$sum': "$counter"}, 
+            'static_traffic_residential': {'$sum': {'$cond': {'if': {'$and': [{'is_static': true}, {'is_traffic': true}, {'data_center': false}]}, 'then': "$counter", 'else': 0}}},
+            'static_traffic_data_center': {'$sum': {'$cond': {'if': {'$and': [{'is_static': true}, {'is_traffic': true}, {'data_center': true}]}, 'then': "$counter", 'else': 0}}}
+        }},
+        {'$sort': {'total': 1}}
+    ])
+    """
+    result = db.mongo['forward_data'].aggregate([
+        {'$match': {'ts': {'$gte': before_ts, '$lte': after_ts}}},
+        {'$group': {
+            'domain': "$remote_addr",
+            'total': {'$sum': "$counter"},
+            'dynamic_traffic': {
+                '$sum': {'$cond': {'if': {'$is_static': False, '$is_traffic': True}, 'then': "$counter", 'else': 0}}},
+            'static_traffic': {'$sum': {'$cond': {
+                'if': {'$is_static': True, '$is_traffic': True, '$data_center': False}, 'then': "$counter", 'else': 0
+            }}},
+            'static_traffic_data_center': {'$sum': {'$cond': {
+                'if': {'$is_static': True, '$is_traffic': True, '$data_center': True}, 'then': "$counter", 'else': 0
+            }}},
+            'static_ip_residential': {'$sum': {'$cond': {
+                'if': {'$is_static': True, '$is_traffic': False, '$data_center': False}, 'then': "$counter", 'else': 0
+            }}},
+            'static_ip_data_center': {'$sum': {'$cond': {
+                'if': {'$is_static': True, '$is_traffic': False, '$data_center': True}, 'then': "$counter", 'else': 0
+            }}},
+        }},
+        {'$sort': {'total': -1}},
+    ])
+    return result
