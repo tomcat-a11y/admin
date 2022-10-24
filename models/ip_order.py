@@ -123,31 +123,72 @@ def get_currency_record() -> dict:
     return {'total': int(total)}
 
 
+# @cache(120)
+# def get_days_currency_record(time_zone_offset:int=0, days:int = 30) -> dict:
+#     today = (datetime.datetime.now(pytz.timezone('Etc/GMT+0')) - relativedelta(minutes=time_zone_offset)).date()   #date.today()
+#     before_days_dict = {datetime.date.isoformat(today + relativedelta(days=-i)): {
+#         'sum': 0, 'credit_card_sum': 0, 'alipay_sum': 0
+#     } for i in range(days + 1)}
+#     group = db.mysql.query("""
+#         SELECT FROM_UNIXTIME(created_on - %s,'%%Y-%%m-%%d') AS date,
+#         SUM(IF(pay_method = 101, receive_currency, 0)) AS credit_card_sum,  -- Stripe(credit card)
+#         SUM(IF(pay_method = 601, receive_currency, 0)) AS alipay_sum,       -- Alipay
+#         SUM(receive_currency) AS sum
+#         FROM t_ip_orders
+#         WHERE deleted_on = 0 AND status = 1 AND valid = 1 AND FROM_UNIXTIME(created_on - %s,'%%Y-%%m-%%d') >= DATE(%s)
+#         GROUP BY FROM_UNIXTIME(created_on - %s,'%%Y-%%m-%%d');
+#     """, time_zone_offset * 60, time_zone_offset * 60, datetime.date.isoformat(today + relativedelta(days=-days-1)), time_zone_offset * 60)
+#     for g in group:
+#         before_days_dict[g['date']] = {'sum': int(g['sum']),
+#                                        'credit_card_sum': int(g['credit_card_sum']),
+#                                        'alipay_sum': int(g['alipay_sum'])}
+#     return before_days_dict
+
 @cache(120)
-def get_days_currency_record(time_zone_offset:int=0, days:int = 30) -> dict:
-    today = (datetime.datetime.now(pytz.timezone('Etc/GMT+0')) - relativedelta(minutes=time_zone_offset)).date()   #date.today()
-    before_days_dict = {datetime.date.isoformat(today + relativedelta(days=-i)): 0 for i in range(days + 1)}
+def get_days_currency_record(after_date: datetime.date = None, before_date: datetime.date = datetime.date.today(),
+                             time_zone_offset: int = 0) -> dict:
+    after_date = after_date or (before_date - datetime.timedelta(days=7))   # 默认7天
+    date_dict = {}
+    temp_date = after_date
+    while temp_date <= before_date:
+        date_dict[str(temp_date)] = {'sum': 0, 'credit_card_sum': 0, 'alipay_sum': 0}
+        temp_date += datetime.timedelta(days=1)
+    tz_offset = time_zone_offset * 60
     group = db.mysql.query("""
-        SELECT FROM_UNIXTIME(created_on - %s,'%%Y-%%m-%%d') AS date, SUM(receive_currency) AS num FROM t_ip_orders 
-        WHERE deleted_on = 0 AND status = 1 AND valid = 1 AND FROM_UNIXTIME(created_on - %s,'%%Y-%%m-%%d') >= DATE(%s) 
+        SELECT FROM_UNIXTIME(created_on - %s,'%%Y-%%m-%%d') AS date, 
+        SUM(IF(pay_method = 101, receive_currency, 0)) AS credit_card_sum,  -- Stripe(credit card)
+        SUM(IF(pay_method = 601, receive_currency, 0)) AS alipay_sum,       -- Alipay
+        SUM(receive_currency) AS sum
+        FROM t_ip_orders 
+        WHERE deleted_on = 0 AND status = 1 AND valid = 1  
+        AND FROM_UNIXTIME(created_on - %s,'%%Y-%%m-%%d') BETWEEN %s AND %s
         GROUP BY FROM_UNIXTIME(created_on - %s,'%%Y-%%m-%%d');
-    """, time_zone_offset * 60, time_zone_offset * 60, datetime.date.isoformat(today + relativedelta(days=-days-1)), time_zone_offset * 60)
+    """, tz_offset, tz_offset, str(after_date), str(before_date), tz_offset)
     for g in group:
-        before_days_dict[g['date']] = int(g['num'])
-    return before_days_dict
+        date_dict[g['date']] = {'sum': int(g['sum']),
+                                'credit_card_sum': int(g['credit_card_sum']),
+                                'alipay_sum': int(g['alipay_sum'])}
+    return date_dict
 
 
 @cache(120)
 def get_months_currency_record(time_zone_offset:int=0, months:int = 12) -> dict:
     today = (datetime.datetime.now(pytz.timezone('Etc/GMT+0')) - relativedelta(minutes=time_zone_offset)).date()   #date.today()
-    before_months_dict = {"-".join(datetime.date.isoformat(today + relativedelta(months=-i)).split("-")[:2]): 0 for i in range(months + 1)}
+    before_months_dict = {"-".join(datetime.date.isoformat(today + relativedelta(months=-i)).split("-")[:2]): {
+        'sum': 0, 'credit_card_sum': 0, 'alipay_sum': 0
+    } for i in range(months + 1)}
     group = db.mysql.query("""
-        SELECT FROM_UNIXTIME(created_on - %s,'%%Y-%%m') AS date, SUM(receive_currency) AS num FROM t_ip_orders 
+        SELECT FROM_UNIXTIME(created_on - %s,'%%Y-%%m') AS date, 
+        SUM(IF(pay_method = 101, receive_currency, 0)) AS credit_card_sum,  -- Stripe(credit card)
+        SUM(IF(pay_method = 601, receive_currency, 0)) AS alipay_sum,       -- Alipay
+        SUM(receive_currency) AS sum FROM t_ip_orders 
         WHERE deleted_on = 0 AND status = 1 AND valid = 1 AND FROM_UNIXTIME(created_on - %s,'%%Y-%%m-%%d') >= DATE(%s) 
         GROUP BY FROM_UNIXTIME(created_on - %s,'%%Y-%%m');
     """, time_zone_offset * 60, time_zone_offset * 60, datetime.date.isoformat(today + relativedelta(months=-months-1)), time_zone_offset * 60)
     for g in group:
-        before_months_dict[g['date']] = int(g['num'])
+        before_months_dict[g['date']] = {'sum': int(g['sum']),
+                                         'credit_card_sum': int(g['credit_card_sum']),
+                                         'alipay_sum': int(g['alipay_sum'])}
     return before_months_dict
 
 

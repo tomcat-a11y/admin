@@ -36,15 +36,30 @@
                         N天收入汇总
                     </div>
                     <div class="card-body">
-                        <div class="row mb-3 ml-2">
-                            <div class="col-md-8">
-                                <label for="selectDaysOfCharge">汇总</label>
-                                <input id="selectDaysOfCharge" type="number" value="7" style="width: 50px;">
-                                <label for="selectDaysOfCharge">天的数据</label>
-                                <button class="btn btn-primary btn-sm ml-2" onclick="loadDaysSummary();">提交</button>
+                        <div class="col-md-11 col-8 d-md-flex justify-content-md-center">
+                            <div class="col-md-1 col-4 text-md-right" style="min-width: 220px;"><label class="m-1">时间筛选: </label></div>
+                            <div class="d-flex mt-1">
+                                <div class="input-group input-group-sm date">
+                                    <input id="datepicker_days_charge_after" type="text" class="form-control-sm" style="width: 80%; max-width: 200px;">
+                                    <div class="input-group-append" onclick="document.getElementById('datepicker_days_charge_after').focus()">
+                                        <span class="input-group-text"><i class="fa fa-calendar"></i></span>
+                                    </div>
+                                </div>
+                                <label for="datepicker_days_charge_after" class="text-center" style="min-width: 50px; margin: 0 5px; ">至</label>
+                            </div>
+                            <div class="d-flex mt-1">
+                                <div class="input-group input-group-sm date">
+                                    <input id="datepicker_days_charge_before" type="text" class="form-control-sm" style="width: 80%; max-width: 200px;">
+                                    <div class="input-group-append" onclick="document.getElementById('datepicker_days_charge_before').focus()">
+                                        <span class="input-group-text"><i class="fa fa-calendar"></i></span>
+                                    </div>
+                                </div>
+                                <button class="btn btn-sm btn-outline-secondary" style="min-width: 50px; margin: 0 5px;" onclick="loadDaysChargeSummary()">提交
+                                </button>
                             </div>
                         </div>
                         <div id="echartDays" class="chart-div"></div>
+                        <div id="daysChargeText" style="text-align: center; margin-bottom: 20px;"></div>
                     </div>
                 </div>
             </div>
@@ -82,10 +97,27 @@
     var echartMonths = echarts.init(document.getElementById("echartMonths"));
 
 
+    const datepicker_days_charge_after = $("#datepicker_days_charge_after").datepicker({
+        todayHighlight: true,
+        language: 'zh-CN',
+        format: 'yyyy-mm-dd',
+        autoclose: true,
+    });
+    datepicker_days_charge_after.datepicker('setDate', new Date((new Date()) - 7 * 24 * 3600 * 1000));
+
+    const datepicker_days_charge_before = $("#datepicker_days_charge_before").datepicker({
+        todayHighlight: true,
+        language: 'zh-CN',
+        format: 'yyyy-mm-dd',
+        autoclose: true,
+    });
+    datepicker_days_charge_before.datepicker('setDate', new Date());
+
+
     loadCurrency();
     loadAmount();
 
-    loadDaysSummary();
+    loadDaysChargeSummary();
     loadMonthSummary();
 
 
@@ -119,15 +151,35 @@
     }
 
 
-    function loadDaysSummary() {
-        let time_zone_offset = new Date().getTimezoneOffset().toString();
-        let days = document.getElementById("selectDaysOfCharge").value
-        axios.get("/api/record/charge/days_currency_summary?time_zone_offset=" + time_zone_offset + "&days=" + days, {
+    function loadDaysChargeSummary() {
+        let _after_date = document.getElementById('datepicker_days_charge_after').value
+        let _before_date = document.getElementById('datepicker_days_charge_before').value
+        let params = {
+            time_zone_offset: new Date().getTimezoneOffset().toString(),
+            after_date: _after_date,
+            before_date: _before_date,
+        }
+        axios.get("/api/record/charge/days_currency_summary", {
+            params: params,
             headers: {token: login_token}
         }).then(res => {
             console.log(res);
             if(res.data.code === 0) {
-                drawDaysEChart(res.data.data.labels, res.data.data.values);
+                let summary = res.data.data.summary;
+                let label_list = [], sum_list = [], credit_card_list = [], alipay_list = [];
+                let sum_value = 0, credit_card_value = 0, alipay_value = 0;
+                Object.keys(summary).forEach(k => {
+                    label_list.push(k);
+                    sum_list.push(summary[k].sum);
+                    credit_card_list.push(summary[k].credit_card_sum);
+                    alipay_list.push(summary[k].alipay_sum);
+                    sum_value += summary[k].sum;
+                    credit_card_value += summary[k].credit_card_sum;
+                    alipay_value += summary[k].alipay_sum;
+                })
+                drawDaysEChart(label_list, sum_list, credit_card_list, alipay_list);
+                document.getElementById('daysChargeText').innerHTML = "<strong>" + _after_date + "</strong> 至 <strong>" + _before_date +
+                    "</strong> 充值总额：<strong>$" +  sum_value + "</strong> 其中 信用卡充值: <strong>" + credit_card_value + "</strong> 支付宝充值： <strong>" + alipay_value + "</strong>"
             } else {
                 console.log(res.data.msg);
             }
@@ -144,7 +196,19 @@
         }).then(res => {
             console.log(res);
             if(res.data.code === 0) {
-                drawMonthsEChart(res.data.data.labels, res.data.data.values);
+                let summary = res.data.data.summary;
+                let label_list = [], sum_list = [], credit_card_list = [], alipay_list = [];
+                let sum_value = 0, credit_card_value = 0, alipay_value = 0;
+                Object.keys(summary).forEach(k => {
+                    label_list.push(k);
+                    sum_list.push(summary[k].sum);
+                    credit_card_list.push(summary[k].credit_card_sum);
+                    alipay_list.push(summary[k].alipay_sum);
+                    sum_value += summary[k].sum;
+                    credit_card_value += summary[k].credit_card_sum;
+                    alipay_value += summary[k].alipay_sum;
+                })
+                drawMonthsEChart(label_list, sum_list, credit_card_list, alipay_list);
             } else {
                 console.log(res.data.msg);
             }
@@ -153,7 +217,7 @@
         })
     }
 
-    function drawDaysEChart(labels, values) {
+    function drawDaysEChart(labels, sum, credit_card_sum, alipay_sum) {
         let option = {
             tooltip: {
                 trigger: 'axis',
@@ -163,17 +227,9 @@
                         color: '#BBB'
                     }
                 },
-                formatter: function (args) {
-                    let result = [];
-                    result.push("<div>" + args[0].name + "</div>")
-                    result.push("<div><i style='display: inline-block;width: 10px;height: 10px;background:" + args[0].color +
-                    ";margin-right: 5px;border-radius: 50%;}'></i><span style='width:70px; display:inline-block;'>" +
-                    args[0].seriesName + "</span><span style='font-weight: bolder;'>$" + args[0].value + "</span></div>")
-                    return result.join("")
-                }
             },
             legend: {
-                data: ['充值金额']
+                data: ['充值总额', '信用卡充值额', '支付宝充值额']
             },
             xAxis: [{
                 type: 'category',
@@ -191,9 +247,35 @@
                 show: true
             }],
             series: [{
-                name: '充值金额',
+                name: '充值总额',
                 type: 'bar',
-                data: values,
+                barWidth: 3,
+                itemStyle: {
+                    normal: {color: '#de6e6a'}
+                },
+                data: sum,
+            }, {
+                name: '信用卡充值额',
+                type: 'bar',
+                stack: '充值总额',
+                itemStyle: {
+                    normal: {color: '#fac858'}
+                },
+                emphasis: {
+                    focus: 'series'
+                },
+                data: credit_card_sum,
+            }, {
+                name: '支付宝充值额',
+                type: 'bar',
+                stack: '充值总额',
+                itemStyle: {
+                    normal: {color: '#469de3'}
+                },
+                emphasis: {
+                    focus: 'series'
+                },
+                data: alipay_sum,
             }]
         }
         echartDays.setOption(option)
@@ -203,7 +285,7 @@
         echartDays.resize();
     }
 
-    function drawMonthsEChart(labels, values) {
+    function drawMonthsEChart(labels, sum, credit_card_sum, alipay_sum) {
         let option = {
             tooltip: {
                 trigger: 'axis',
@@ -213,17 +295,9 @@
                         color: '#BBB'
                     }
                 },
-                formatter: function (args) {
-                    let result = [];
-                    result.push("<div>" + args[0].name + "</div>")
-                    result.push("<div><i style='display: inline-block;width: 10px;height: 10px;background:" + args[0].color +
-                    ";margin-right: 5px;border-radius: 50%;}'></i><span style='width:70px; display:inline-block;'>" +
-                    args[0].seriesName + "</span><span style='font-weight: bolder;'>$" + args[0].value + "</span></div>")
-                    return result.join("")
-                }
             },
             legend: {
-                data: ['充值金额']
+                data: ['充值总额', '信用卡充值额', '支付宝充值额']
             },
             xAxis: [{
                 type: 'category',
@@ -241,9 +315,35 @@
                 show: true
             }],
             series: [{
-                name: '充值金额',
+                name: '充值总额',
                 type: 'bar',
-                data: values,
+                barWidth: 3,
+                itemStyle: {
+                    normal: {color: '#de6e6a'}
+                },
+                data: sum,
+            }, {
+                name: '信用卡充值额',
+                type: 'bar',
+                stack: '充值总额',
+                itemStyle: {
+                    normal: {color: '#fac858'}
+                },
+                emphasis: {
+                    focus: 'series'
+                },
+                data: credit_card_sum,
+            }, {
+                name: '支付宝充值额',
+                type: 'bar',
+                stack: '充值总额',
+                itemStyle: {
+                    normal: {color: '#469de3'}
+                },
+                emphasis: {
+                    focus: 'series'
+                },
+                data: alipay_sum,
             }]
         }
         echartMonths.setOption(option)
@@ -266,7 +366,7 @@
 
     .chart-div {
         padding-top: 20px;
-        margin-left: -20px;
+        margin-left: 10px;
         width: 100%;
         height: 350px;
         transform: scale(1.13);
