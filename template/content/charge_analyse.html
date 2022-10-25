@@ -179,7 +179,7 @@
                 })
                 drawDaysEChart(label_list, sum_list, credit_card_list, alipay_list);
                 document.getElementById('daysChargeText').innerHTML = "<strong>" + _after_date + "</strong> 至 <strong>" + _before_date +
-                    "</strong> 充值总额：<strong>$" +  sum_value + "</strong> 其中 信用卡充值: <strong>" + credit_card_value + "</strong> 支付宝充值： <strong>" + alipay_value + "</strong>"
+                    "</strong> 充值总额：<strong>$" +  sum_value + "</strong> 其中 信用卡充值: <strong>$" + credit_card_value + "</strong> 支付宝充值： <strong>$" + alipay_value + "</strong>"
             } else {
                 console.log(res.data.msg);
             }
@@ -199,7 +199,7 @@
                 let summary = res.data.data.summary;
                 let label_list = [], sum_list = [], credit_card_list = [], alipay_list = [];
                 let sum_value = 0, credit_card_value = 0, alipay_value = 0;
-                Object.keys(summary).forEach(k => {
+                Object.keys(summary).reverse().forEach(k => {
                     label_list.push(k);
                     sum_list.push(summary[k].sum);
                     credit_card_list.push(summary[k].credit_card_sum);
