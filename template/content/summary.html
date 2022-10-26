@@ -88,7 +88,7 @@
                                     <div class="card" style="height: 100%">
                                         <div class="card-header">
                                             <i class="fas fa-chart-bar mr-1"></i>
-                                            N天收入汇总
+                                            日收入汇总
                                         </div>
                                         <div class="card-body">
                                             <div class="col-md-11 col-8 d-md-flex justify-content-md-center mb-1">
@@ -118,25 +118,36 @@
                                         </div>
                                     </div>
                                 </div>
-                                <div class="col-xl-6 mb-4" style="height: 600px;">
+                                <div class="col-xl-6 mb-4" style="height: 700px;">
                                     <div class="card" style="height: 100%">
                                         <div class="card-header">
                                             <i class="fas fa-chart-bar mr-1"></i>
-                                            N月收入汇总
+                                            月收入汇总
                                         </div>
                                         <div class="card-body">
-                                            <div class="row mb-3 ml-2">
-                                                <div class="col-md-8">
-                                                    <label for="selectMonthsOfCharge">汇总</label>
-                                                    <input id="selectMonthsOfCharge" type="number" value="6"
-                                                           style="width: 50px;">
-                                                    <label for="selectMonthsOfCharge">月的数据</label>
-                                                    <button class="btn btn-primary btn-sm ml-2"
-                                                            onclick="loadMonthsChargeSummary();">提交
-                                                    </button>
+                                            <div class="col-md-11 col-8 d-md-flex justify-content-md-center">
+                                                <div class="col-md-1 col-4 text-md-right" style="min-width: 220px;"><label class="m-1">时间筛选: </label></div>
+                                                <div class="d-flex mt-1">
+                                                    <div class="input-group input-group-sm date">
+                                                        <input id="datepicker_months_charge_after" type="text" class="form-control-sm" style="width: 80%; max-width: 200px;">
+                                                        <div class="input-group-append" onclick="document.getElementById('datepicker_months_charge_after').focus()">
+                                                            <span class="input-group-text"><i class="fa fa-calendar"></i></span>
+                                                        </div>
+                                                    </div>
+                                                    <label for="datepicker_months_charge_after" class="text-center" style="min-width: 50px; margin: 0 5px; ">至</label>
+                                                </div>
+                                                <div class="d-flex mt-1">
+                                                    <div class="input-group input-group-sm date">
+                                                        <input id="datepicker_months_charge_before" type="text" class="form-control-sm" style="width: 80%; max-width: 200px;">
+                                                        <div class="input-group-append" onclick="document.getElementById('datepicker_months_charge_before').focus()">
+                                                            <span class="input-group-text"><i class="fa fa-calendar"></i></span>
+                                                        </div>
+                                                    </div>
+                                                    <button class="btn btn-sm btn-outline-secondary" style="min-width: 50px; margin: 0 5px;" onclick="loadMonthsChargeSummary()">提交</button>
                                                 </div>
                                             </div>
-                                            <div id="echartMonthsCharge" class="chart-div"></div>
+                                            <div id="echartMonthsCharge" style="height: 85%" class="chart-div"></div>
+                                            <div id="monthsChargeText" style="text-align: center; margin-bottom: 20px;"></div>
                                         </div>
                                     </div>
                                 </div>
@@ -166,8 +177,7 @@
                                                 </div>
                                                 <div class="col-md-4 text-md-right mt-2 mb-2 mt-md-0 mb-md-0">
                                                     <label for="selectDynamicTrafficUnit">流量单位:</label>
-                                                    <select id="selectDynamicTrafficUnit"
-                                                            onchange="changeTrafficUnit(this, 'dynamic_traffic_data_unit_of_days', drawDynamicTrafficProxySummaryEChart)">
+                                                    <select id="selectDynamicTrafficUnit" onchange="changeTrafficUnit(this, 'dynamic_traffic_data_unit_of_days', drawDynamicTrafficProxySummaryEChart)">
                                                         <option value="B">B</option>
                                                         <option value="KB">KB</option>
                                                         <option value="MB" selected>MB</option>
@@ -452,6 +462,8 @@
 
     let login_token = getCookie("admin_login_token")    //在cookie中得到 login_token
 
+    var today = new Date();
+
     var echartDaysUseValue = echarts.init(document.getElementById("echartDaysUseValue"));
     var echartMonthsUseValue = echarts.init(document.getElementById("echartMonthsUseValue"));
 
@@ -464,7 +476,7 @@
         format: 'yyyy-mm-dd',
         autoclose: true,
     });
-    datepicker_days_charge_after.datepicker('setDate', new Date((new Date()) - 7 * 24 * 3600 * 1000));
+    datepicker_days_charge_after.datepicker('setDate', new Date(today - 7 * 24 * 3600 * 1000));
 
     const datepicker_days_charge_before = $("#datepicker_days_charge_before").datepicker({
         todayHighlight: true,
@@ -472,7 +484,26 @@
         format: 'yyyy-mm-dd',
         autoclose: true,
     });
-    datepicker_days_charge_before.datepicker('setDate', new Date());
+    datepicker_days_charge_before.datepicker('setDate', today);
+
+    const datepicker_months_charge_after = $("#datepicker_months_charge_after").datepicker({
+        format: 'yyyy-mm',
+        language: 'zh-CN',
+        startView: 'month',
+        minViewMode:1,
+        autoclose: true
+    });
+    datepicker_months_charge_after.datepicker('setDate',new Date(today.getFullYear(), today.getMonth() - 6));
+
+    const datepicker_months_charge_before = $("#datepicker_months_charge_before").datepicker({
+        format: 'yyyy-mm',
+        language: 'zh-CN',
+        startView: 'month',
+        minViewMode:1,
+        autoclose: true
+    });
+    datepicker_months_charge_before.datepicker('setDate', today);
+
 
     var echartDynamicTraffic = echarts.init(document.getElementById("echartDynamicTraffic"));
     var echartStaticTraffic = echarts.init(document.getElementById("echartStaticTraffic"));
@@ -706,7 +737,7 @@
                 })
                 drawDaysChargeEChart(label_list, sum_list, credit_card_list, alipay_list);
                 document.getElementById('daysChargeText').innerHTML = "<strong>" + _after_date + "</strong> 至 <strong>" + _before_date +
-                    "</strong> 充值总额：<strong>$" +  sum_value + "</strong> 其中 信用卡充值: <strong>" + credit_card_value + "</strong> 支付宝充值： <strong>" + alipay_value + "</strong>"
+                    "</strong> 充值总额：<strong>$" +  sum_value + "</strong> 其中 信用卡充值: <strong>$" + credit_card_value + "</strong> 支付宝充值： <strong>$" + alipay_value + "</strong>"
             } else {
                 console.log(res.data.msg);
             }
@@ -716,9 +747,15 @@
     }
 
     function loadMonthsChargeSummary() {
-        let time_zone_offset = new Date().getTimezoneOffset().toString();
-        let months = document.getElementById("selectMonthsOfCharge").value
-        axios.get("/api/record/charge/months_currency_summary?time_zone_offset=" + time_zone_offset + "&months=" + months, {
+        let _after_month = document.getElementById('datepicker_months_charge_after').value
+        let _before_month = document.getElementById('datepicker_months_charge_before').value
+        let params = {
+            time_zone_offset: new Date().getTimezoneOffset().toString(),
+            after_month: _after_month,
+            before_month: _before_month,
+        }
+        axios.get("/api/record/charge/months_currency_summary", {
+            params: params,
             headers: {token: login_token}
         }).then(res => {
             console.log(res);
@@ -726,7 +763,7 @@
                 let summary = res.data.data.summary;
                 let label_list = [], sum_list = [], credit_card_list = [], alipay_list = [];
                 let sum_value = 0, credit_card_value = 0, alipay_value = 0;
-                Object.keys(summary).reverse().forEach(k => {
+                Object.keys(summary).forEach(k => {
                     label_list.push(k);
                     sum_list.push(summary[k].sum);
                     credit_card_list.push(summary[k].credit_card_sum);
@@ -736,6 +773,8 @@
                     alipay_value += summary[k].alipay_sum;
                 })
                 drawMonthsChargeEChart(label_list, sum_list, credit_card_list, alipay_list);
+                document.getElementById('monthsChargeText').innerHTML = "<strong>" + _after_month + "</strong> 至 <strong>" + _before_month +
+                    "</strong> 充值总额：<strong>$" +  sum_value + "</strong> 其中 信用卡充值: <strong>$" + credit_card_value + "</strong> 支付宝充值： <strong>$" + alipay_value + "</strong>"
             } else {
                 console.log(res.data.msg);
             }

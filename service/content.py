@@ -279,16 +279,17 @@ class ChargeRecordApiHandler(WebBaseHandler):
                     after_date, before_date = None, None
                 summary = get_days_currency_record(after_date, before_date, time_zone_offset)
                 self.return_success({'summary': summary})
-            elif _url.lower() in ("12m_currency_summary", "months_currency_summary"):
+            elif _url.lower() == "months_currency_summary":
+                time_zone_offset = self.get_argument("time_zone_offset", '0')
+                time_zone_offset = int(time_zone_offset) if time_zone_offset.isdigit() else 0
+                after_month = self.get_argument('after_month', None)
+                before_month = self.get_argument('before_month', None)
                 try:
-                    time_zone_offset = int(self.get_argument("time_zone_offset", '0'))
-                except:
-                    time_zone_offset = 0
-                try:
-                    months = int(self.get_argument('months', ""))
-                except:
-                    months = 12
-                summary = get_months_currency_record(time_zone_offset, months)
+                    after_month = after_month and datetime.strptime(f"{after_month}-01", '%Y-%m-%d').date()
+                    before_month = before_month and datetime.strptime(f"{before_month}-01", '%Y-%m-%d').date()
+                except Exception:
+                    after_month, before_month = None, None
+                summary = get_months_currency_record(after_month, before_month, time_zone_offset)
                 self.return_success({'summary': summary})
             elif _url.lower() == "amount":
                 amount = get_amount_record()
