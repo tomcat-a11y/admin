@@ -33,7 +33,7 @@
                          aria-labelledby="nav-ptc-cost-tab">
                         <div class="nav-body">
                             <div class="row">
-                                <div class="col-xl-6 mb-4" style="height: 600px;">
+                                <div class="col-xl-6 mb-4" style="height: 700px;">
                                     <div class="card" style="height: 100%">
                                         <div class="card-header">
                                             <i class="fas fa-chart-bar mr-1"></i>
@@ -61,7 +61,7 @@
                                                     <button class="btn btn-sm btn-outline-secondary" style="min-width: 50px; margin: 0 5px;" onclick="loadDaysUseValueSummary()">提交</button>
                                                 </div>
                                             </div>
-                                            <div id="echartDaysUseValue" class="chart-div"></div>
+                                            <div id="echartDaysUseValue" style="height: 85%"  class="chart-div"></div>
                                             <div id="daysUseText" style="text-align: center; margin-bottom: 20px;"></div>
                                         </div>
                                     </div>
@@ -705,11 +705,11 @@
                     dynamic_traffic_data, static_traffic_data, static_data_center_traffic_data,
                     static_private_data_center_ip_data, static_private_residential_ip_data);
                 document.getElementById("daysUseText").innerHTML = "<strong>" + _after_date + "</strong> 至 <strong>" + _before_date +
-                    "</strong> 总消耗：<strong>$" +  total_sum + "</strong>  动态流量: <strong>$" + dynamic_traffic_sum +
-                    "</strong> 静态流量(住宅)： <strong>$" + static_traffic_sum + "</strong>" +
-                    "</strong> 静态流量(数据中心)： <strong>$" + static_data_center_traffic_sum + "</strong>" +
-                    "</strong> 静态IP(数据中心)： <strong>$" + static_private_data_center_ip_sum + "</strong>" +
-                    "</strong> 静态IP(住宅)： <strong>$" + static_private_residential_ip_sum + "</strong>"
+                    "</strong> 总消耗：<strong>" +  (total_sum).toFixed(3) + "PTC</strong>  动态流量: <strong>" + (dynamic_traffic_sum).toFixed(3) +
+                    "PTC</strong> 静态流量(住宅)： <strong>" + (static_traffic_sum).toFixed(3) + "</strong>" +
+                    "PTC</strong> 静态流量(数据中心)： <strong>" + (static_data_center_traffic_sum).toFixed(3) + "</strong>" +
+                    "PTC</strong> 静态IP(数据中心)： <strong>" + (static_private_data_center_ip_sum).toFixed(3) + "</strong>" +
+                    "PTC</strong> 静态IP(住宅)： <strong>" + (static_private_residential_ip_sum).toFixed(3) + "</strong>"
             } else {
                 console.log(res.data.msg);
             }
