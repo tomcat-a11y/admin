@@ -845,10 +845,17 @@ class UseValueDataApiHandler(WebBaseHandler):
             summary = get_days_use_value(after_date, before_date, time_zone_offset=time_zone_offset)
             self.return_success({'summary': summary})
         elif _url == "months":
-            months = self.get_argument('months', "")
-            months = int(months) if months.isdigit() else 30
-            res_data = get_months_use_value(time_zone_offset, months)
-            self.return_success(res_data)
+            time_zone_offset = self.get_argument("time_zone_offset", '0')
+            time_zone_offset = int(time_zone_offset) if time_zone_offset.isdigit() else 0
+            after_month = self.get_argument('after_month', None)
+            before_month = self.get_argument('before_month', None)
+            try:
+                after_month = after_month and datetime.strptime(f"{after_month}-01", '%Y-%m-%d').date()
+                before_month = before_month and datetime.strptime(f"{before_month}-01", '%Y-%m-%d').date()
+            except Exception:
+                after_month, before_month = None, None
+            summary = get_months_use_value(after_month, before_month, time_zone_offset=time_zone_offset)
+            self.return_success({'summary': summary})
         else:
             self.write_error(404)
 
