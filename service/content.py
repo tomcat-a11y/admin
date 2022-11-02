@@ -834,10 +834,16 @@ class UseValueDataApiHandler(WebBaseHandler):
         except:
             time_zone_offset = 0
         if _url == "days":
-            days = self.get_argument('days', "")
-            days = int(days) if days.isdigit() else 30
-            res_data = get_days_use_value(time_zone_offset,days)
-            self.return_success(res_data)
+            time_zone_offset = self.get_argument("time_zone_offset", '0')
+            time_zone_offset = int(time_zone_offset) if time_zone_offset.isdigit() else 0
+            after_date, before_date = self.get_argument('after_date', None), self.get_argument('before_date', None)
+            try:
+                after_date = after_date and datetime.strptime(after_date, '%Y-%m-%d').date()
+                before_date = before_date and datetime.strptime(before_date, '%Y-%m-%d').date()
+            except Exception:
+                after_date, before_date = None, None
+            summary = get_days_use_value(after_date, before_date, time_zone_offset=time_zone_offset)
+            self.return_success({'summary': summary})
         elif _url == "months":
             months = self.get_argument('months', "")
             months = int(months) if months.isdigit() else 30
