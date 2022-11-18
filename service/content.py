@@ -5,7 +5,7 @@ import re
 import constants
 import ipaddress
 import requests
-
+from datetime import timedelta
 import db
 from models.machine import get_machine_by_id
 from protocols import WebBaseHandler
@@ -859,13 +859,28 @@ class ClientForwardUsageDataApiHandler(WebBaseHandler):
         if _url == "hours":
             hours = self.get_argument('hours', "")
             hours = int(hours) if hours.isdigit() else 24
-            res_data = get_hours_client_forward_usage_value(time_zone_offset, hours)
-            self.return_success(res_data)
+            try:
+                res = self.data_collector_celery.send_task(
+                    "tasks.get_hours_client_forward_data_task",
+                    kwargs={'hours': hours, 'time_zone_offset': time_zone_offset},
+                    expires=int(timedelta(minutes=2).total_seconds()))
+                res_data = res.get(timeout=int(timedelta(minutes=4).total_seconds()))
+                self.return_success(res_data)
+            except:
+                traceback.print_exc()
+                self.return_error(err=constants.ERR_TIMEOUT_ERROR)
         elif _url == "days":
-            days = self.get_argument('days', "")
-            days = int(days) if days.isdigit() else 30
-            res_data = get_days_client_forward_usage_value(time_zone_offset, days)
-            self.return_success(res_data)
+            after_date, before_date = self.get_argument('after_date', ""), self.get_argument('before_date', "")
+            try:
+                res = self.data_collector_celery.send_task(
+                    "tasks.get_days_client_forward_data_task",
+                    kwargs={'after_date': after_date, 'before_date': before_date, 'time_zone_offset': time_zone_offset},
+                    expires=int(timedelta(minutes=2).total_seconds()))
+                res_data = res.get(timeout=int(timedelta(minutes=4).total_seconds()))
+                self.return_success(res_data)
+            except:
+                traceback.print_exc()
+                self.return_error(err=constants.ERR_TIMEOUT_ERROR)
         else:
             self.write_error(404)
 
@@ -885,6 +900,7 @@ class ExtensionUsageDateApiHandler(WebBaseHandler):
             days = self.get_argument("days", "")
             days = int(days) if days.isdigit() else 7
             res_data = get_days_extension_usage_value(days, time_zone_offset, show_internal)
+            print(res_data)
             self.return_success(res_data)
         elif _url == "months":
             months = self.get_argument("months", "")

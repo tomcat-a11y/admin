@@ -65,6 +65,10 @@ class WebBaseHandler(tornado.web.RequestHandler):
     def celery(self) -> Celery:
         return self.application.celery
 
+    @property
+    def data_collector_celery(self) -> Celery:
+        return self.application.data_collector_celery
+
     def return_success(self, data=None, msg=""):
         if data is None:
             data = {}
