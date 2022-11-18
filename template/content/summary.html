@@ -33,47 +33,69 @@
                          aria-labelledby="nav-ptc-cost-tab">
                         <div class="nav-body">
                             <div class="row">
-                                <div class="col-xl-6 mb-4" style="height: 600px;">
+                                <div class="col-xl-6 mb-4" style="height: 700px;">
                                     <div class="card" style="height: 100%">
                                         <div class="card-header">
                                             <i class="fas fa-chart-bar mr-1"></i>
-                                            N天PTC消耗汇总
+                                            PTC日消耗汇总
                                         </div>
                                         <div class="card-body">
-                                            <div class="row mb-3 ml-2">
-                                                <div class="col-md-8">
-                                                    <label for="selectDaysOfUseValue">汇总</label>
-                                                    <input id="selectDaysOfUseValue" type="number" value="7"
-                                                           style="width: 50px;">
-                                                    <label for="selectDaysOfUseValue">天的数据</label>
-                                                    <button class="btn btn-primary btn-sm ml-2"
-                                                            onclick="loadDaysUseValueSummary();">提交
-                                                    </button>
+                                            <div class="col-md-11 col-8 d-md-flex justify-content-md-center mb-1">
+                                                <div class="col-md-1 col-4 text-md-right" style="min-width: 10px;"></div>
+                                                <div class="d-flex mt-1">
+                                                    <div class="input-group input-group-sm date">
+                                                        <input id="datepicker_days_use_after" type="text" class="form-control-sm" style="width: 80%; max-width: 200px;">
+                                                        <div class="input-group-append" onclick="document.getElementById('datepicker_days_use_after').focus()">
+                                                            <span class="input-group-text"><i class="fa fa-calendar"></i></span>
+                                                        </div>
+                                                    </div>
+                                                    <label for="datepicker_days_use_after" class="text-center" style="min-width: 50px; margin: 0 5px; ">至</label>
+                                                </div>
+                                                <div class="d-flex mt-1">
+                                                    <div class="input-group input-group-sm date">
+                                                        <input id="datepicker_days_use_before" type="text" class="form-control-sm" style="width: 80%; max-width: 200px;">
+                                                        <div class="input-group-append" onclick="document.getElementById('datepicker_days_use_before').focus()">
+                                                            <span class="input-group-text"><i class="fa fa-calendar"></i></span>
+                                                        </div>
+                                                    </div>
+                                                    <button class="btn btn-sm btn-outline-secondary" style="min-width: 50px; margin: 0 5px;" onclick="loadDaysUseValueSummary()">提交</button>
                                                 </div>
                                             </div>
-                                            <div id="echartDaysUseValue" class="chart-div"></div>
+                                            <div id="echartDaysUseValue" style="height: 85%"  class="chart-div"></div>
+                                            <div id="daysUseText" style="text-align: center; margin-bottom: 20px;"></div>
                                         </div>
                                     </div>
                                 </div>
-                                <div class="col-xl-6 mb-4" style="height: 600px;">
+                                <div class="col-xl-6 mb-4" style="height: 700px;">
                                     <div class="card" style="height: 100%">
                                         <div class="card-header">
                                             <i class="fas fa-chart-bar mr-1"></i>
-                                            N月PTC消耗汇总
+                                            PTC月消耗汇总
                                         </div>
                                         <div class="card-body">
-                                            <div class="row mb-3 ml-2">
-                                                <div class="col-md-8">
-                                                    <label for="selectMonthsOfUseValue">汇总</label>
-                                                    <input id="selectMonthsOfUseValue" type="number" value="6"
-                                                           style="width: 50px;">
-                                                    <label for="selectMonthsOfUseValue">月的数据</label>
-                                                    <button class="btn btn-primary btn-sm ml-2"
-                                                            onclick="loadMonthsUseValueSummary();">提交
-                                                    </button>
+                                            <div class="col-md-11 col-8 d-md-flex justify-content-md-center mb-1">
+                                                <div class="col-md-1 col-4 text-md-right" style="min-width: 10px;"></div>
+                                                <div class="d-flex mt-1">
+                                                    <div class="input-group input-group-sm date">
+                                                        <input id="datepicker_months_use_after" type="text" class="form-control-sm" style="width: 80%; max-width: 200px;">
+                                                        <div class="input-group-append" onclick="document.getElementById('datepicker_months_use_after').focus()">
+                                                            <span class="input-group-text"><i class="fa fa-calendar"></i></span>
+                                                        </div>
+                                                    </div>
+                                                    <label for="datepicker_months_use_after" class="text-center" style="min-width: 50px; margin: 0 5px; ">至</label>
+                                                </div>
+                                                <div class="d-flex mt-1">
+                                                    <div class="input-group input-group-sm date">
+                                                        <input id="datepicker_months_use_before" type="text" class="form-control-sm" style="width: 80%; max-width: 200px;">
+                                                        <div class="input-group-append" onclick="document.getElementById('datepicker_months_use_before').focus()">
+                                                            <span class="input-group-text"><i class="fa fa-calendar"></i></span>
+                                                        </div>
+                                                    </div>
+                                                    <button class="btn btn-sm btn-outline-secondary" style="min-width: 50px; margin: 0 5px;" onclick="loadMonthsUseValueSummary()">提交</button>
                                                 </div>
                                             </div>
-                                            <div id="echartMonthsUseValue" class="chart-div"></div>
+                                            <div id="echartMonthsUseValue" style="height: 85%" class="chart-div"></div>
+                                            <div id="monthsUseText" style="text-align: center; margin-bottom: 20px;"></div>
                                         </div>
                                     </div>
                                 </div>
@@ -84,55 +106,76 @@
                     <div class="tab-pane fade" id="nav-charge" role="tabpanel" aria-labelledby="nav-charge-tab">
                         <div class="nav-body">
                             <div class="row">
-                                <div class="col-xl-6 mb-4" style="height: 600px;">
+                                <div class="col-xl-6 mb-4" style="height: 700px;">
                                     <div class="card" style="height: 100%">
                                         <div class="card-header">
                                             <i class="fas fa-chart-bar mr-1"></i>
-                                            N天收入汇总
+                                            日收入汇总
                                         </div>
                                         <div class="card-body">
-                                            <div class="row mb-3 ml-2">
-                                                <div class="col-md-8">
-                                                    <label for="selectDaysOfCharge">汇总</label>
-                                                    <input id="selectDaysOfCharge" type="number" value="7"
-                                                           style="width: 50px;">
-                                                    <label for="selectDaysOfCharge">天的数据</label>
-                                                    <button class="btn btn-primary btn-sm ml-2"
-                                                            onclick="loadDaysChargeSummary();">提交
-                                                    </button>
+                                            <div class="col-md-11 col-8 d-md-flex justify-content-md-center mb-1">
+                                                <div class="col-md-1 col-4 text-md-right" style="min-width: 10px;"></div>
+                                                <div class="d-flex mt-1">
+                                                    <div class="input-group input-group-sm date">
+                                                        <input id="datepicker_days_charge_after" type="text" class="form-control-sm" style="width: 80%; max-width: 200px;">
+                                                        <div class="input-group-append" onclick="document.getElementById('datepicker_days_charge_after').focus()">
+                                                            <span class="input-group-text"><i class="fa fa-calendar"></i></span>
+                                                        </div>
+                                                    </div>
+                                                    <label for="datepicker_days_charge_after" class="text-center" style="min-width: 50px; margin: 0 5px; ">至</label>
+                                                </div>
+                                                <div class="d-flex mt-1">
+                                                    <div class="input-group input-group-sm date">
+                                                        <input id="datepicker_days_charge_before" type="text" class="form-control-sm" style="width: 80%; max-width: 200px;">
+                                                        <div class="input-group-append" onclick="document.getElementById('datepicker_days_charge_before').focus()">
+                                                            <span class="input-group-text"><i class="fa fa-calendar"></i></span>
+                                                        </div>
+                                                    </div>
+                                                    <button class="btn btn-sm btn-outline-secondary" style="min-width: 50px; margin: 0 5px;" onclick="loadDaysChargeSummary()">提交</button>
                                                 </div>
                                             </div>
-                                            <div id="echartDaysCharge" class="chart-div"></div>
+                                            <div id="echartDaysCharge" style="height: 85%" class="chart-div"></div>
+                                            <div id="daysChargeText" style="text-align: center; margin-bottom: 20px;"></div>
                                         </div>
                                     </div>
                                 </div>
-                                <div class="col-xl-6 mb-4" style="height: 600px;">
+                                <div class="col-xl-6 mb-4" style="height: 700px;">
                                     <div class="card" style="height: 100%">
                                         <div class="card-header">
                                             <i class="fas fa-chart-bar mr-1"></i>
-                                            N月收入汇总
+                                            月收入汇总
                                         </div>
                                         <div class="card-body">
-                                            <div class="row mb-3 ml-2">
-                                                <div class="col-md-8">
-                                                    <label for="selectMonthsOfCharge">汇总</label>
-                                                    <input id="selectMonthsOfCharge" type="number" value="6"
-                                                           style="width: 50px;">
-                                                    <label for="selectMonthsOfCharge">月的数据</label>
-                                                    <button class="btn btn-primary btn-sm ml-2"
-                                                            onclick="loadMonthsChargeSummary();">提交
-                                                    </button>
+                                            <div class="col-md-11 col-8 d-md-flex justify-content-md-center mb-1">
+                                                <div class="col-md-1 col-4 text-md-right" style="min-width: 10px;"></div>
+                                                <div class="d-flex mt-1">
+                                                    <div class="input-group input-group-sm date">
+                                                        <input id="datepicker_months_charge_after" type="text" class="form-control-sm" style="width: 80%; max-width: 200px;">
+                                                        <div class="input-group-append" onclick="document.getElementById('datepicker_months_charge_after').focus()">
+                                                            <span class="input-group-text"><i class="fa fa-calendar"></i></span>
+                                                        </div>
+                                                    </div>
+                                                    <label for="datepicker_months_charge_after" class="text-center" style="min-width: 50px; margin: 0 5px; ">至</label>
+                                                </div>
+                                                <div class="d-flex mt-1">
+                                                    <div class="input-group input-group-sm date">
+                                                        <input id="datepicker_months_charge_before" type="text" class="form-control-sm" style="width: 80%; max-width: 200px;">
+                                                        <div class="input-group-append" onclick="document.getElementById('datepicker_months_charge_before').focus()">
+                                                            <span class="input-group-text"><i class="fa fa-calendar"></i></span>
+                                                        </div>
+                                                    </div>
+                                                    <button class="btn btn-sm btn-outline-secondary" style="min-width: 50px; margin: 0 5px;" onclick="loadMonthsChargeSummary()">提交</button>
                                                 </div>
                                             </div>
-                                            <div id="echartMonthsCharge" class="chart-div"></div>
+                                            <div id="echartMonthsCharge" style="height: 85%" class="chart-div"></div>
+                                            <div id="monthsChargeText" style="text-align: center; margin-bottom: 20px;"></div>
                                         </div>
                                     </div>
                                 </div>
                             </div>
                         </div>
                     </div>
-                    <div class="tab-pane fade" id="nav-traffic-proxy" role="tabpanel"
-                         aria-labelledby="nav-traffic-proxy-tab">
+                    <div class="tab-pane fade" id="nav-traffic-proxy" role="tabpanel" aria-labelledby="nav-traffic-proxy-tab">
                         <div class="nav-body">
                             <div class="row">
                                 <div class="col-xl-6 mb-4" style="height: 600px;">
@@ -154,8 +197,7 @@
                                                 </div>
                                                 <div class="col-md-4 text-md-right mt-2 mb-2 mt-md-0 mb-md-0">
                                                     <label for="selectDynamicTrafficUnit">流量单位:</label>
-                                                    <select id="selectDynamicTrafficUnit"
-                                                            onchange="changeTrafficUnit(this, 'dynamic_traffic_data_unit_of_days', drawDynamicTrafficProxySummaryEChart)">
+                                                    <select id="selectDynamicTrafficUnit" onchange="changeTrafficUnit(this, 'dynamic_traffic_data_unit_of_days', drawDynamicTrafficProxySummaryEChart)">
                                                         <option value="B">B</option>
                                                         <option value="KB">KB</option>
                                                         <option value="MB" selected>MB</option>
@@ -188,8 +230,7 @@
                                                 </div>
                                                 <div class="col-md-4 text-md-right mt-2 mb-2 mt-md-0 mb-md-0">
                                                     <label for="selectDynamicTrafficUnit">流量单位:</label>
-                                                    <select id="selectStaticTrafficUnit"
-                                                            onchange="changeTrafficUnit(this, 'static_traffic_data_unit_of_days', drawStaticTrafficProxySummaryEChart)">
+                                                    <select id="selectStaticTrafficUnit" onchange="changeTrafficUnit(this, 'static_traffic_data_unit_of_days', drawStaticTrafficProxySummaryEChart)">
                                                         <option value="B">B</option>
                                                         <option value="KB">KB</option>
                                                         <option value="MB" selected>MB</option>
@@ -441,11 +482,83 @@
 
     let login_token = getCookie("admin_login_token")    //在cookie中得到 login_token
 
+    var today = new Date();
+
     var echartDaysUseValue = echarts.init(document.getElementById("echartDaysUseValue"));
     var echartMonthsUseValue = echarts.init(document.getElementById("echartMonthsUseValue"));
 
+     const datepicker_days_use_after = $("#datepicker_days_use_after").datepicker({
+        todayHighlight: true,
+        language: 'zh-CN',
+        format: 'yyyy-mm-dd',
+        autoclose: true,
+    });
+    datepicker_days_use_after.datepicker('setDate', new Date(today - 7 * 24 * 3600 * 1000));
+
+    const datepicker_days_use_before = $("#datepicker_days_use_before").datepicker({
+        todayHighlight: true,
+        language: 'zh-CN',
+        format: 'yyyy-mm-dd',
+        autoclose: true,
+    });
+    datepicker_days_use_before.datepicker('setDate', today);
+
+    const datepicker_months_use_after = $("#datepicker_months_use_after").datepicker({
+        format: 'yyyy-mm',
+        language: 'zh-CN',
+        startView: 'month',
+        minViewMode:1,
+        autoclose: true
+    });
+    datepicker_months_use_after.datepicker('setDate',new Date(today.getFullYear(), today.getMonth() - 6));
+
+    const datepicker_months_use_before = $("#datepicker_months_use_before").datepicker({
+        format: 'yyyy-mm',
+        language: 'zh-CN',
+        startView: 'month',
+        minViewMode:1,
+        autoclose: true
+    });
+    datepicker_months_use_before.datepicker('setDate', today);
+
+
     var echartDaysCharge = echarts.init(document.getElementById("echartDaysCharge"));
     var echartMonthsCharge = echarts.init(document.getElementById("echartMonthsCharge"));
+
+    const datepicker_days_charge_after = $("#datepicker_days_charge_after").datepicker({
+        todayHighlight: true,
+        language: 'zh-CN',
+        format: 'yyyy-mm-dd',
+        autoclose: true,
+    });
+    datepicker_days_charge_after.datepicker('setDate', new Date(today - 7 * 24 * 3600 * 1000));
+
+    const datepicker_days_charge_before = $("#datepicker_days_charge_before").datepicker({
+        todayHighlight: true,
+        language: 'zh-CN',
+        format: 'yyyy-mm-dd',
+        autoclose: true,
+    });
+    datepicker_days_charge_before.datepicker('setDate', today);
+
+    const datepicker_months_charge_after = $("#datepicker_months_charge_after").datepicker({
+        format: 'yyyy-mm',
+        language: 'zh-CN',
+        startView: 'month',
+        minViewMode:1,
+        autoclose: true
+    });
+    datepicker_months_charge_after.datepicker('setDate',new Date(today.getFullYear(), today.getMonth() - 6));
+
+    const datepicker_months_charge_before = $("#datepicker_months_charge_before").datepicker({
+        format: 'yyyy-mm',
+        language: 'zh-CN',
+        startView: 'month',
+        minViewMode:1,
+        autoclose: true
+    });
+    datepicker_months_charge_before.datepicker('setDate', today);
+
 
     var echartDynamicTraffic = echarts.init(document.getElementById("echartDynamicTraffic"));
     var echartStaticTraffic = echarts.init(document.getElementById("echartStaticTraffic"));
@@ -564,40 +677,69 @@
 
 
     function loadDaysUseValueSummary() {
-        let time_zone_offset = new Date().getTimezoneOffset().toString();
-        let days = document.getElementById("selectDaysOfUseValue").value
-        axios.get("/api/use_value/days?time_zone_offset=" + time_zone_offset + "&days=" + days, {
+        let _after_date = document.getElementById('datepicker_days_use_after').value
+        let _before_date = document.getElementById('datepicker_days_use_before').value
+        let params = {
+            time_zone_offset: new Date().getTimezoneOffset().toString(),
+            after_date: _after_date,
+            before_date: _before_date,
+        }
+        axios.get("/api/use_value/days", {
+            params: params,
             headers: {token: login_token}
         }).then(res => {
             console.log(res);
             if (res.data.code === 0) {
-                let labels = [], sum_data = [], dynamic_ip_data = [], static_ip_data = [], dynamic_traffic_data = [],
-                    static_traffic_data = [], static_data_center_traffic_data = [],
+                let labels = [], sum_data = [], // dynamic_ip_data = [], static_ip_data = [],
+                    dynamic_traffic_data = [], static_traffic_data = [], static_data_center_traffic_data = [],
                     static_private_data_center_ip_data = [], static_private_residential_ip_data = []
-                Object.keys(res.data.data).reverse().forEach(key => {
+                let total_sum = 0, // dynamic_ip_sum = 0, static_ip_sum = 0,
+                    dynamic_traffic_sum = 0, static_traffic_sum = 0, static_data_center_traffic_sum = 0,
+                    static_private_data_center_ip_sum = 0, static_private_residential_ip_sum = 0
+                let summary = res.data.data.summary;
+                Object.keys(summary).forEach(key => {
                     labels.push(key);
-                    let dynamic_ip_value = res.data.data[key].dynamic_ip ? (res.data.data[key].dynamic_ip).toFixed(3) / 1000 : 0;
-                    dynamic_ip_data.push(dynamic_ip_value);
-                    let static_ip_value = res.data.data[key].static_ip ? (res.data.data[key].static_ip).toFixed(3) / 1000 : 0;
-                    static_ip_data.push(static_ip_value);
 
-                    let static_private_data_center_ip_value = res.data.data[key].static_private_data_center_ip ? (res.data.data[key].static_private_data_center_ip).toFixed(3) / 1000 : 0;
+                    // let dynamic_ip_value = summary[key].dynamic_ip ? (summary[key].dynamic_ip).toFixed(3) / 1000 : 0;
+                    // dynamic_ip_data.push(dynamic_ip_value);
+                    // dynamic_ip_sum += dynamic_ip_value
+                    // let static_ip_value = summary[key].static_ip ? (summary[key].static_ip).toFixed(3) / 1000 : 0;
+                    // static_ip_data.push(static_ip_value);
+                    // static_ip_sum += static_ip_value
+
+                    let static_private_data_center_ip_value = summary[key].static_private_data_center_ip ? (summary[key].static_private_data_center_ip).toFixed(3) / 1000 : 0;
                     static_private_data_center_ip_data.push(static_private_data_center_ip_value);
-                    let static_private_residential_ip_value = res.data.data[key].static_private_residential_ip ? (res.data.data[key].static_private_residential_ip).toFixed(3) / 1000 : 0;
+                    static_private_data_center_ip_sum += static_private_data_center_ip_value
+                    let static_private_residential_ip_value = summary[key].static_private_residential_ip ? (summary[key].static_private_residential_ip).toFixed(3) / 1000 : 0;
                     static_private_residential_ip_data.push(static_private_residential_ip_value);
+                    static_private_residential_ip_sum += static_private_residential_ip_value
 
-                    let dynamic_traffic_value = res.data.data[key].dynamic_traffic ? (res.data.data[key].dynamic_traffic).toFixed(3) / 1000 : 0;
+                    let dynamic_traffic_value = summary[key].dynamic_traffic ? (summary[key].dynamic_traffic).toFixed(3) / 1000 : 0;
                     dynamic_traffic_data.push(dynamic_traffic_value);
-                    let static_traffic_value = res.data.data[key].static_traffic ? (res.data.data[key].static_traffic).toFixed(3) / 1000 : 0
+                    dynamic_traffic_sum += dynamic_traffic_value
+
+                    let static_traffic_value = summary[key].static_traffic ? (summary[key].static_traffic).toFixed(3) / 1000 : 0
                     static_traffic_data.push(static_traffic_value);
-                    let static_data_center_traffic_value = res.data.data[key].static_data_center_traffic ? (res.data.data[key].static_data_center_traffic).toFixed(3) / 1000 : 0
+                    static_traffic_sum += static_traffic_value
+                    let static_data_center_traffic_value = summary[key].static_data_center_traffic ? (summary[key].static_data_center_traffic).toFixed(3) / 1000 : 0
                     static_data_center_traffic_data.push(static_data_center_traffic_value);
-                    sum_data.push((dynamic_ip_value + static_ip_value + static_private_data_center_ip_value + static_private_residential_ip_value +
-                        dynamic_traffic_value + static_traffic_value + static_data_center_traffic_value).toFixed(3));
+                    static_data_center_traffic_sum += static_data_center_traffic_value
+
+                    let total = //dynamic_ip_value + static_ip_value +
+                        static_private_data_center_ip_value + static_private_residential_ip_value +
+                        dynamic_traffic_value + static_traffic_value + static_data_center_traffic_value
+                    sum_data.push((total).toFixed(3));
+                    total_sum += total;
                 })
-                drawDaysUseValueEChart(labels, sum_data, dynamic_ip_data, static_ip_data,
+                drawDaysUseValueEChart(labels, sum_data, // dynamic_ip_data, static_ip_data,
                     dynamic_traffic_data, static_traffic_data, static_data_center_traffic_data,
                     static_private_data_center_ip_data, static_private_residential_ip_data);
+                document.getElementById("daysUseText").innerHTML = "<strong>" + _after_date + "</strong> 至 <strong>" + _before_date +
+                    "</strong> 总消耗：<strong>" +  (total_sum).toFixed(3) + "PTC</strong>  动态流量: <strong>" + (dynamic_traffic_sum).toFixed(3) +
+                    "PTC</strong> 静态流量(住宅)： <strong>" + (static_traffic_sum).toFixed(3) + "</strong>" +
+                    "PTC</strong> 静态流量(数据中心)： <strong>" + (static_data_center_traffic_sum).toFixed(3) +
+                    "PTC</strong> 静态IP(数据中心)： <strong>" + (static_private_data_center_ip_sum).toFixed(3) +
+                    "PTC</strong> 静态IP(住宅)： <strong>" + (static_private_residential_ip_sum).toFixed(3) + "PTC</strong>"
             } else {
                 console.log(res.data.msg);
             }
@@ -607,41 +749,69 @@
     }
 
     function loadMonthsUseValueSummary() {
-        let time_zone_offset = new Date().getTimezoneOffset().toString();
-        let months = document.getElementById("selectMonthsOfUseValue").value
-        axios.get("/api/use_value/months?time_zone_offset=" + time_zone_offset + "&months=" + months, {
+        let _after_month = document.getElementById('datepicker_months_use_after').value
+        let _before_month = document.getElementById('datepicker_months_use_before').value
+        let params = {
+            time_zone_offset: new Date().getTimezoneOffset().toString(),
+            after_month: _after_month,
+            before_month: _before_month,
+        }
+        axios.get("/api/use_value/months", {
+            params: params,
             headers: {token: login_token}
         }).then(res => {
             console.log(res);
             if (res.data.code === 0) {
-                let labels = [], sum_data = [], dynamic_ip_data = [], static_ip_data = [], dynamic_traffic_data = [],
-                    static_traffic_data = [], static_data_center_traffic_data = [],
+                 let labels = [], sum_data = [], // dynamic_ip_data = [], static_ip_data = [],
+                    dynamic_traffic_data = [], static_traffic_data = [], static_data_center_traffic_data = [],
                     static_private_data_center_ip_data = [], static_private_residential_ip_data = []
-
-                Object.keys(res.data.data).reverse().forEach(key => {
+                let total_sum = 0, // dynamic_ip_sum = 0, static_ip_sum = 0,
+                    dynamic_traffic_sum = 0, static_traffic_sum = 0, static_data_center_traffic_sum = 0,
+                    static_private_data_center_ip_sum = 0, static_private_residential_ip_sum = 0
+                let summary = res.data.data.summary;
+                Object.keys(summary).forEach(key => {
                     labels.push(key);
-                    let dynamic_ip_value = res.data.data[key].dynamic_ip ? (res.data.data[key].dynamic_ip).toFixed(3) / 1000 : 0;
-                    dynamic_ip_data.push(dynamic_ip_value);
-                    let static_ip_value = res.data.data[key].static_ip ? (res.data.data[key].static_ip).toFixed(3) / 1000 : 0;
-                    static_ip_data.push(static_ip_value);
 
-                    let static_private_data_center_ip_value = res.data.data[key].static_private_data_center_ip ? (res.data.data[key].static_private_data_center_ip).toFixed(3) / 1000 : 0;
+                    // let dynamic_ip_value = summary[key].dynamic_ip ? (summary[key].dynamic_ip).toFixed(3) / 1000 : 0;
+                    // dynamic_ip_data.push(dynamic_ip_value);
+                    // dynamic_ip_sum += dynamic_ip_value
+                    // let static_ip_value = summary[key].static_ip ? (summary[key].static_ip).toFixed(3) / 1000 : 0;
+                    // static_ip_data.push(static_ip_value);
+                    // static_ip_sum += static_ip_value
+
+                    let static_private_data_center_ip_value = summary[key].static_private_data_center_ip ? (summary[key].static_private_data_center_ip).toFixed(3) / 1000 : 0;
                     static_private_data_center_ip_data.push(static_private_data_center_ip_value);
-                    let static_private_residential_ip_value = res.data.data[key].static_private_residential_ip ? (res.data.data[key].static_private_residential_ip).toFixed(3) / 1000 : 0;
+                    static_private_data_center_ip_sum += static_private_data_center_ip_value
+                    let static_private_residential_ip_value = summary[key].static_private_residential_ip ? (summary[key].static_private_residential_ip).toFixed(3) / 1000 : 0;
                     static_private_residential_ip_data.push(static_private_residential_ip_value);
+                    static_private_residential_ip_sum += static_private_residential_ip_value
 
-                    let dynamic_traffic_value = res.data.data[key].dynamic_traffic ? (res.data.data[key].dynamic_traffic).toFixed(3) / 1000 : 0;
+                    let dynamic_traffic_value = summary[key].dynamic_traffic ? (summary[key].dynamic_traffic).toFixed(3) / 1000 : 0;
                     dynamic_traffic_data.push(dynamic_traffic_value);
-                    let static_traffic_value = res.data.data[key].static_traffic ? (res.data.data[key].static_traffic).toFixed(3) / 1000 : 0
+                    dynamic_traffic_sum += dynamic_traffic_value
+
+                    let static_traffic_value = summary[key].static_traffic ? (summary[key].static_traffic).toFixed(3) / 1000 : 0
                     static_traffic_data.push(static_traffic_value);
-                    let static_data_center_traffic_value = res.data.data[key].static_data_center_traffic ? (res.data.data[key].static_data_center_traffic).toFixed(3) / 1000 : 0
+                    static_traffic_sum += static_traffic_value
+                    let static_data_center_traffic_value = summary[key].static_data_center_traffic ? (summary[key].static_data_center_traffic).toFixed(3) / 1000 : 0
                     static_data_center_traffic_data.push(static_data_center_traffic_value);
-                    sum_data.push((dynamic_ip_value + static_ip_value + static_private_data_center_ip_value + static_private_residential_ip_value +
-                        dynamic_traffic_value + static_traffic_value + static_data_center_traffic_value).toFixed(3));
+                    static_data_center_traffic_sum += static_data_center_traffic_value
+
+                    let total = //dynamic_ip_value + static_ip_value +
+                        static_private_data_center_ip_value + static_private_residential_ip_value +
+                        dynamic_traffic_value + static_traffic_value + static_data_center_traffic_value
+                    sum_data.push((total).toFixed(3));
+                    total_sum += total;
                 })
-                drawMonthsUseValueEChart(labels, sum_data, dynamic_ip_data, static_ip_data,
+                drawMonthsUseValueEChart(labels, sum_data, // dynamic_ip_data, static_ip_data,
                     dynamic_traffic_data, static_traffic_data, static_data_center_traffic_data,
                     static_private_data_center_ip_data, static_private_residential_ip_data);
+                document.getElementById("monthsUseText").innerHTML = "<strong>" + _after_month + "</strong> 至 <strong>" + _before_month +
+                    "</strong> 总消耗：<strong>" +  (total_sum).toFixed(3) + "PTC</strong>  动态流量: <strong>" + (dynamic_traffic_sum).toFixed(3) +
+                    "PTC</strong> 静态流量(住宅)： <strong>" + (static_traffic_sum).toFixed(3) + "</strong>" +
+                    "PTC</strong> 静态流量(数据中心)： <strong>" + (static_data_center_traffic_sum).toFixed(3) +
+                    "PTC</strong> 静态IP(数据中心)： <strong>" + (static_private_data_center_ip_sum).toFixed(3) +
+                    "PTC</strong> 静态IP(住宅)： <strong>" + (static_private_residential_ip_sum).toFixed(3) + "PTC</strong>"
             } else {
                 console.log(res.data.msg);
             }
@@ -652,14 +822,34 @@
 
 
     function loadDaysChargeSummary() {
-        let time_zone_offset = new Date().getTimezoneOffset().toString();
-        let days = document.getElementById("selectDaysOfCharge").value
-        axios.get("/api/record/charge/days_currency_summary?time_zone_offset=" + time_zone_offset + "&days=" + days, {
+        let _after_date = document.getElementById('datepicker_days_charge_after').value
+        let _before_date = document.getElementById('datepicker_days_charge_before').value
+        let params = {
+            time_zone_offset: new Date().getTimezoneOffset().toString(),
+            after_date: _after_date,
+            before_date: _before_date,
+        }
+        axios.get("/api/record/charge/days_currency_summary", {
+            params: params,
             headers: {token: login_token}
         }).then(res => {
             console.log(res);
             if (res.data.code === 0) {
-                drawDaysChargeEChart(res.data.data.labels, res.data.data.values);
+                let summary = res.data.data.summary;
+                let label_list = [], sum_list = [], credit_card_list = [], alipay_list = [];
+                let sum_value = 0, credit_card_value = 0, alipay_value = 0;
+                Object.keys(summary).forEach(k => {
+                    label_list.push(k);
+                    sum_list.push(summary[k].sum);
+                    credit_card_list.push(summary[k].credit_card_sum);
+                    alipay_list.push(summary[k].alipay_sum);
+                    sum_value += summary[k].sum;
+                    credit_card_value += summary[k].credit_card_sum;
+                    alipay_value += summary[k].alipay_sum;
+                })
+                drawDaysChargeEChart(label_list, sum_list, credit_card_list, alipay_list);
+                document.getElementById('daysChargeText').innerHTML = "<strong>" + _after_date + "</strong> 至 <strong>" + _before_date +
+                    "</strong> 充值总额：<strong>$" +  sum_value + "</strong> 其中 信用卡充值: <strong>$" + credit_card_value + "</strong> 支付宝充值： <strong>$" + alipay_value + "</strong>"
             } else {
                 console.log(res.data.msg);
             }
@@ -669,14 +859,34 @@
     }
 
     function loadMonthsChargeSummary() {
-        let time_zone_offset = new Date().getTimezoneOffset().toString();
-        let months = document.getElementById("selectMonthsOfCharge").value
-        axios.get("/api/record/charge/months_currency_summary?time_zone_offset=" + time_zone_offset + "&months=" + months, {
+        let _after_month = document.getElementById('datepicker_months_charge_after').value
+        let _before_month = document.getElementById('datepicker_months_charge_before').value
+        let params = {
+            time_zone_offset: new Date().getTimezoneOffset().toString(),
+            after_month: _after_month,
+            before_month: _before_month,
+        }
+        axios.get("/api/record/charge/months_currency_summary", {
+            params: params,
             headers: {token: login_token}
         }).then(res => {
             console.log(res);
             if (res.data.code === 0) {
-                drawMonthsChargeEChart(res.data.data.labels, res.data.data.values);
+                let summary = res.data.data.summary;
+                let label_list = [], sum_list = [], credit_card_list = [], alipay_list = [];
+                let sum_value = 0, credit_card_value = 0, alipay_value = 0;
+                Object.keys(summary).forEach(k => {
+                    label_list.push(k);
+                    sum_list.push(summary[k].sum);
+                    credit_card_list.push(summary[k].credit_card_sum);
+                    alipay_list.push(summary[k].alipay_sum);
+                    sum_value += summary[k].sum;
+                    credit_card_value += summary[k].credit_card_sum;
+                    alipay_value += summary[k].alipay_sum;
+                })
+                drawMonthsChargeEChart(label_list, sum_list, credit_card_list, alipay_list);
+                document.getElementById('monthsChargeText').innerHTML = "<strong>" + _after_month + "</strong> 至 <strong>" + _before_month +
+                    "</strong> 充值总额：<strong>$" +  sum_value + "</strong> 其中 信用卡充值: <strong>$" + credit_card_value + "</strong> 支付宝充值： <strong>$" + alipay_value + "</strong>"
             } else {
                 console.log(res.data.msg);
             }
@@ -936,7 +1146,7 @@
     }
 
 
-    function drawDaysUseValueEChart(labels, sum_values, dynamic_ip_values, static_ip_values,
+    function drawDaysUseValueEChart(labels, sum_values, // dynamic_ip_values, static_ip_values,
                                     dynamic_traffic_values, static_traffic_values, static_data_center_traffic_values,
                                     static_private_data_center_ip_values, static_private_residential_ip_values) {
         let option = {
@@ -951,7 +1161,8 @@
             },
             legend: {
                 data: [
-                    '总量', '动态IP', '静态IP', '动态流量', '静态流量(住宅)', '静态流量(数据中心)',
+                    '总量', // '动态IP', '静态IP',
+                    '动态流量', '静态流量(住宅)', '静态流量(数据中心)',
                     '静态IP(数据中心)', '静态IP(住宅)'
                 ]
             },
@@ -978,30 +1189,30 @@
                     normal: {color: '#73c0de'}
                 },
                 data: sum_values
-            }, {
-                name: "动态IP",
-                type: "bar",
-                stack: "总量",
-                // barWidth: 10,
-                itemStyle: {
-                    normal: {color: '#fac858'}
-                },
-                emphasis: {
-                    focus: 'series'
-                },
-                data: dynamic_ip_values
-            }, {
-                name: "静态IP",
-                type: "bar",
-                stack: "总量",
-                // barWidth: 10,
-                itemStyle: {
-                    normal: {color: '#91cc75'}
-                },
-                emphasis: {
-                    focus: 'series'
-                },
-                data: static_ip_values
+            // }, {
+            //     name: "动态IP",
+            //     type: "bar",
+            //     stack: "总量",
+            //     // barWidth: 10,
+            //     itemStyle: {
+            //         normal: {color: '#fac858'}
+            //     },
+            //     emphasis: {
+            //         focus: 'series'
+            //     },
+            //     data: dynamic_ip_values
+            // }, {
+            //     name: "静态IP",
+            //     type: "bar",
+            //     stack: "总量",
+            //     // barWidth: 10,
+            //     itemStyle: {
+            //         normal: {color: '#91cc75'}
+            //     },
+            //     emphasis: {
+            //         focus: 'series'
+            //     },
+            //     data: static_ip_values
             }, {
                 name: "动态流量",
                 type: "bar",
@@ -1057,7 +1268,7 @@
                 stack: "总量",
                 // barWidth: 10,
                 itemStyle: {
-                    normal: {color: '#b9fa58'}
+                    normal: {color: '#fcd48c'}
                 },
                 emphasis: {
                     focus: 'series'
@@ -1074,7 +1285,7 @@
     }
 
 
-    function drawMonthsUseValueEChart(labels, sum_values, dynamic_ip_values, static_ip_values,
+    function drawMonthsUseValueEChart(labels, sum_values, // dynamic_ip_values, static_ip_values,
                                       dynamic_traffic_values, static_traffic_values, static_data_center_traffic_values,
                                       static_private_data_center_ip_values, static_private_residential_ip_values) {
         let option = {
@@ -1089,7 +1300,8 @@
             },
             legend: {
                 data: [
-                    '总量', '动态IP', '静态IP', '动态流量', '静态流量(住宅)', '静态流量(数据中心)',
+                    '总量', // '动态IP', '静态IP',
+                    '动态流量', '静态流量(住宅)', '静态流量(数据中心)',
                     '静态IP(数据中心)', '静态IP(住宅)'
                 ]
             },
@@ -1116,31 +1328,31 @@
                     normal: {color: '#73c0de'}
                 },
                 data: sum_values
-            }, {
-                name: "动态IP",
-                type: "bar",
-                stack: "总量",
-                // barWidth: 10,
-                itemStyle: {
-                    normal: {color: '#fac858'}
-                },
-                emphasis: {
-                    focus: 'series'
-                },
-                data: dynamic_ip_values
-
-            }, {
-                name: "静态IP",
-                type: "bar",
-                stack: "总量",
-                // barWidth: 10,
-                itemStyle: {
-                    normal: {color: '#91cc75'}
-                },
-                emphasis: {
-                    focus: 'series'
-                },
-                data: static_ip_values
+            // }, {
+            //     name: "动态IP",
+            //     type: "bar",
+            //     stack: "总量",
+            //     // barWidth: 10,
+            //     itemStyle: {
+            //         normal: {color: '#fac858'}
+            //     },
+            //     emphasis: {
+            //         focus: 'series'
+            //     },
+            //     data: dynamic_ip_values
+            //
+            // }, {
+            //     name: "静态IP",
+            //     type: "bar",
+            //     stack: "总量",
+            //     // barWidth: 10,
+            //     itemStyle: {
+            //         normal: {color: '#91cc75'}
+            //     },
+            //     emphasis: {
+            //         focus: 'series'
+            //     },
+            //     data: static_ip_values
             }, {
                 name: "动态流量",
                 type: "bar",
@@ -1196,7 +1408,7 @@
                 stack: "总量",
                 // barWidth: 10,
                 itemStyle: {
-                    normal: {color: '#b9fa58'}
+                    normal: {color: '#fcd48c'}
                 },
                 emphasis: {
                     focus: 'series'
@@ -1213,7 +1425,7 @@
     }
 
 
-    function drawDaysChargeEChart(labels, values) {
+    function drawDaysChargeEChart(labels, sum, credit_card_sum, alipay_sum) {
         let option = {
             tooltip: {
                 trigger: 'axis',
@@ -1223,17 +1435,9 @@
                         color: '#BBB'
                     }
                 },
-                formatter: function (args) {
-                    let result = [];
-                    result.push("<div>" + args[0].name + "</div>")
-                    result.push("<div><i style='display: inline-block;width: 10px;height: 10px;background:" + args[0].color +
-                        ";margin-right: 5px;border-radius: 50%;}'></i><span style='width:70px; display:inline-block;'>" +
-                        args[0].seriesName + "</span><span style='font-weight: bolder;'>$" + args[0].value + "</span></div>")
-                    return result.join("")
-                }
             },
             legend: {
-                data: ['充值金额']
+                data: ['充值总额', '信用卡充值额', '支付宝充值额']
             },
             xAxis: [{
                 type: 'category',
@@ -1251,9 +1455,35 @@
                 show: true
             }],
             series: [{
-                name: '充值金额',
+                name: '充值总额',
                 type: 'bar',
-                data: values,
+                barWidth: 3,
+                itemStyle: {
+                    normal: {color: '#de6e6a'}
+                },
+                data: sum,
+            }, {
+                name: '信用卡充值额',
+                type: 'bar',
+                stack: '充值总额',
+                itemStyle: {
+                    normal: {color: '#fac858'}
+                },
+                emphasis: {
+                    focus: 'series'
+                },
+                data: credit_card_sum,
+            }, {
+                name: '支付宝充值额',
+                type: 'bar',
+                stack: '充值总额',
+                itemStyle: {
+                    normal: {color: '#469de3'}
+                },
+                emphasis: {
+                    focus: 'series'
+                },
+                data: alipay_sum,
             }]
         }
         echartDaysCharge.setOption(option)
@@ -1264,8 +1494,8 @@
     }
 
 
-    function drawMonthsChargeEChart(labels, values) {
-        let option = {
+    function drawMonthsChargeEChart(labels, sum, credit_card_sum, alipay_sum) {
+       let option = {
             tooltip: {
                 trigger: 'axis',
                 axisPointer: {
@@ -1274,17 +1504,9 @@
                         color: '#BBB'
                     }
                 },
-                formatter: function (args) {
-                    let result = [];
-                    result.push("<div>" + args[0].name + "</div>")
-                    result.push("<div><i style='display: inline-block;width: 10px;height: 10px;background:" + args[0].color +
-                        ";margin-right: 5px;border-radius: 50%;}'></i><span style='width:70px; display:inline-block;'>" +
-                        args[0].seriesName + "</span><span style='font-weight: bolder;'>$" + args[0].value + "</span></div>")
-                    return result.join("")
-                }
             },
             legend: {
-                data: ['充值金额']
+                data: ['充值总额', '信用卡充值额', '支付宝充值额']
             },
             xAxis: [{
                 type: 'category',
@@ -1302,9 +1524,35 @@
                 show: true
             }],
             series: [{
-                name: '充值金额',
+                name: '充值总额',
                 type: 'bar',
-                data: values,
+                barWidth: 3,
+                itemStyle: {
+                    normal: {color: '#de6e6a'}
+                },
+                data: sum,
+            }, {
+                name: '信用卡充值额',
+                type: 'bar',
+                stack: '充值总额',
+                itemStyle: {
+                    normal: {color: '#fac858'}
+                },
+                emphasis: {
+                    focus: 'series'
+                },
+                data: credit_card_sum,
+            }, {
+                name: '支付宝充值额',
+                type: 'bar',
+                stack: '充值总额',
+                itemStyle: {
+                    normal: {color: '#469de3'}
+                },
+                emphasis: {
+                    focus: 'series'
+                },
+                data: alipay_sum,
             }]
         }
         echartMonthsCharge.setOption(option)
