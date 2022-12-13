@@ -1,0 +1,67 @@
+<main>
+    <div class="container-fluid">
+        <h1 class="mt-4">商家用户</h1>
+        <ol class="breadcrumb mb-4">
+            <li class="breadcrumb-item"><a href="/index">Proxy302</a></li>
+            <li class="breadcrumb-item active">商家用户</li>
+        </ol>
+
+        <div class="card mb-4">
+            <div class="card-header">
+                <i class="fa fa-users"></i>
+                用户列表
+                <button style="float:right; border-radius: 5px;" onclick="loadClients()">刷新 <i class="fa">&#xf021</i></button>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-bordered" id="_dataTable" width="100%" cellspacing="0">
+                        <thead>
+                            <tr>
+                                <th>用户邮箱</th>
+                                <th>邀请码(渠道号)</th>
+                                <th>返现比例</th>
+                                <th>充值次数</th>
+                                <th>充值天数</th>
+                                <th>最低提现($)</th>
+                                <th>体现周期(月)</th>
+                                <th>提现余额($)</th>
+                                <th width="400">操作</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+
+<script>
+    let _cookies_str = document.cookie;   // 获取cookie
+    let login_token = getCookie("admin_login_token")    //在cookie中得到 login_token
+    let data_table =  $('#_dataTable').DataTable({
+        "columns": [
+            {"orderable":false}, {"orderable":false}, {"orderable":false}, {"orderable":false}, {"orderable":false}, {"orderable":false}, {"orderable":false}, {"orderable":false}, {"orderable":false}
+        ],
+        // "order": [[ 3, 'desc' ]],
+        "language":{
+            "sProcessing": "处理中...",
+            "sLengthMenu": "显示 _MENU_ 项结果",
+            "sSearch": "搜索:",
+            "sInfo": "显示  第 _START_ 至 _END_ 项结果，共 _TOTAL_ 项",
+            "sInfoEmpty": "显示  第 0 至 0 项结果，共 0 项",
+            "sZeroRecords": "没有匹配结果",
+            "oPaginate": {
+                "sFirst": "首页",
+                "sPrevious": "上一页",
+                "sNext": "下一页",
+                "sLast": "末页"
+            },
+        }
+    });
+
+    
+</script>
+
+

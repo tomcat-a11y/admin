@@ -8,6 +8,7 @@ import requests
 
 import db
 from models.machine import get_machine_by_id
+from models.user import get_reward_users_list
 from protocols import WebBaseHandler
 from models.ip_order import *
 from models.proxy import *
@@ -27,6 +28,16 @@ class SummaryPageHandler(WebBaseHandler):
             self.render("content/base.html",
                         page="content/summary.html",
                         title="汇总",
+                        data={})
+
+
+class RewardUsersPageHandler(WebBaseHandler):
+    def get(self):
+        aid = self.check_login()
+        if aid:
+            self.render("content/base.html",
+                        page="content/reward_users.html",
+                        title="用户列表",
                         data={})
 
 
@@ -907,3 +918,13 @@ class ExtensionUsageDateApiHandler(WebBaseHandler):
             self.return_success(res_data)
         else:
             self.write_error(404)
+
+
+class RewardUsersApiHandler(WebBaseHandler):
+    def get(self):
+        aid = self.check_header()
+        if not aid:
+            self.return_error(constants.ERR_TOKEN_ERROR)
+            return
+        self.return_success({'users': get_reward_users_list()})
+

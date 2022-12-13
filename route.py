@@ -50,6 +50,7 @@ route_pattern = [
     ("/settings/sell", SellSettingsPageHandler),
     ("/search_proxy", SearchProxyPageHandler),
     ("/tools", ToolsPageHandler),
+    ("/reward/users", RewardUsersPageHandler),
     #content api
     ("/api/clients/(.*)", ClientsApiHandler),
     ("/api/blacklist/(.*)", BlacklistApiHandler),

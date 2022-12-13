@@ -79,3 +79,20 @@ def get_role_by_id(role_id: int) -> dict:
 def get_all_role() -> list:
     return db.mysql.query("SELECT * FROM t_admins_role WHERE deleted_on = 0")
 
+
+
+def get_reward_users_list():
+    res = db.mysql.query("""-- sql
+        SELECT email, inv_code, inv_subid, withdrawal_value, inviter_rebate, invitee_max_num, 
+        invitee_max_days, withdrawal_min_acc, withdrawal_months_num FROM t_invite_users AS tiu
+        LEFT JOIN t_invite_users_info AS tiui ON tiu.id = tiui.inv_uid
+        LEFT JOIN t_invite_user_settings AS tius ON tius.inv_uid = tiu.id
+        WHERE tiu.deleted_on = 0 ORDER BY 
+    """)
+    
+    def dulFloat(item):
+        item['withdrawal_value'] = float(item['withdrawal_value'])
+        item['inviter_rebate'] = float(item['inviter_rebate'])
+        return item
+        
+    return [dulFloat(i) for i in res]
