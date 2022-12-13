@@ -404,15 +404,25 @@
                                             <strong>辅助工具</strong> N天用量汇总
                                         </div>
                                         <div class="card-body">
-                                            <div class="row mb-3 ml-2">
-                                                <div class="col-md-8">
-                                                    <label for="selectDaysOfClientForwardUsage">汇总</label>
-                                                    <input id="selectDaysOfClientForwardUsage" type="number" value="7"
-                                                           style="width: 50px;">
-                                                    <label for="selectDaysOfClientForwardUsage">天的数据</label>
-                                                    <button class="btn btn-primary btn-sm ml-2"
-                                                            onclick="loadClientForwardUsageDaysSummary()">提交
-                                                    </button>
+                                            <div class="col-md-11 col-8 d-md-flex justify-content-md-center mb-1">
+                                                <div class="col-md-1 col-4 text-md-right" style="min-width: 10px;"></div>
+                                                <div class="d-flex mt-1">
+                                                    <div class="input-group input-group-sm date">
+                                                        <input id="datepicker_days_client_forward_after" type="text" class="form-control-sm" style="width: 80%; max-width: 200px;">
+                                                        <div class="input-group-append" onclick="document.getElementById('datepicker_days_client_forward_after').focus()">
+                                                            <span class="input-group-text"><i class="fa fa-calendar"></i></span>
+                                                        </div>
+                                                    </div>
+                                                    <label for="datepicker_days_client_forward_after" class="text-center" style="min-width: 50px; margin: 0 5px; ">至</label>
+                                                </div>
+                                                <div class="d-flex mt-1">
+                                                    <div class="input-group input-group-sm date">
+                                                        <input id="datepicker_days_client_forward_before" type="text" class="form-control-sm" style="width: 80%; max-width: 200px;">
+                                                        <div class="input-group-append" onclick="document.getElementById('datepicker_days_client_forward_before').focus()">
+                                                            <span class="input-group-text"><i class="fa fa-calendar"></i></span>
+                                                        </div>
+                                                    </div>
+                                                    <button class="btn btn-sm btn-outline-secondary" style="min-width: 50px; margin: 0 5px;" onclick="loadClientForwardUsageDaysSummary()">提交</button>
                                                 </div>
                                             </div>
                                             <div id="echartClientForwardUsageDays" class="chart-div"></div>
@@ -487,7 +497,7 @@
     var echartDaysUseValue = echarts.init(document.getElementById("echartDaysUseValue"));
     var echartMonthsUseValue = echarts.init(document.getElementById("echartMonthsUseValue"));
 
-     const datepicker_days_use_after = $("#datepicker_days_use_after").datepicker({
+    const datepicker_days_use_after = $("#datepicker_days_use_after").datepicker({
         todayHighlight: true,
         language: 'zh-CN',
         format: 'yyyy-mm-dd',
@@ -558,6 +568,22 @@
         autoclose: true
     });
     datepicker_months_charge_before.datepicker('setDate', today);
+
+    const datepicker_days_client_forward_after = $("#datepicker_days_client_forward_after").datepicker({
+        todayHighlight: true,
+        language: 'zh-CN',
+        format: 'yyyy-mm-dd',
+        autoclose: true,
+    });
+    datepicker_days_client_forward_after.datepicker('setDate', new Date(today - 7 * 24 * 3600 * 1000));
+
+    const datepicker_days_client_forward_before = $("#datepicker_days_client_forward_before").datepicker({
+        todayHighlight: true,
+        language: 'zh-CN',
+        format: 'yyyy-mm-dd',
+        autoclose: true,
+    });
+    datepicker_days_client_forward_before.datepicker('setDate', today);
 
 
     var echartDynamicTraffic = echarts.init(document.getElementById("echartDynamicTraffic"));
@@ -1047,6 +1073,7 @@
     function loadClientForwardUsageHoursSummary() {
         let time_zone_offset = new Date().getTimezoneOffset().toString();
         let hours = document.getElementById("selectHoursOfClientForwardUsage").value
+        let now_year = (new Date()).getFullYear();
         axios.get("/api/client_forward_usage/hours?hours=" + hours + "&time_zone_offset=" + time_zone_offset, {
             headers: {token: login_token}
         }).then(res => {
@@ -1054,7 +1081,7 @@
             if (res.data.code === 0) {
                 let labels = [], reqs = [], ips = []
                 Object.keys(res.data.data).forEach(key => {
-                    labels.push(key);
+                    labels.push(key.replace(now_year + "-", "").replaceAll("-", "."));
                     reqs.push(res.data.data[key].req_num);
                     ips.push(res.data.data[key].ip_num);
                 })
@@ -1069,9 +1096,15 @@
 
 
     function loadClientForwardUsageDaysSummary() {
-        let time_zone_offset = new Date().getTimezoneOffset().toString();
-        let days = document.getElementById("selectDaysOfClientForwardUsage").value
-        axios.get("/api/client_forward_usage/days?days=" + days + "&time_zone_offset=" + time_zone_offset, {
+        let _after_date = document.getElementById('datepicker_days_client_forward_after').value
+        let _before_date = document.getElementById('datepicker_days_client_forward_before').value
+        let params = {
+            time_zone_offset: new Date().getTimezoneOffset().toString(),
+            after_date: _after_date,
+            before_date: _before_date,
+        }
+        axios.get("/api/client_forward_usage/days", {
+            params: params,
             headers: {token: login_token}
         }).then(res => {
             console.log(res);
