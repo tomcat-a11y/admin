@@ -417,7 +417,7 @@ def get_used_months_contrast(months: int = 2, time_zone_offset: int = 0, is_excl
     tz_offset = time_zone_offset * 60
     exclude_uids = db.redis.lrange('internal_user_ids', 0, -1) if is_exclude else None
     exclude_uids_sql = f"AND uid not in ({','.join([uid.decode('utf-8') for uid in exclude_uids])})" if exclude_uids else ""
-    group = db.mysql.query(f"""-- sql
+    group = db.mysql.query(f"""
         SELECT 
             FROM_UNIXTIME(created_on - %s,'%%Y-%%m-%%d') AS date,  
             SUM(CASE WHEN type = '-' THEN amount ELSE -1 * amount END ) AS value
@@ -439,5 +439,29 @@ def get_used_months_contrast(months: int = 2, time_zone_offset: int = 0, is_excl
         date_split = i['date'].split('-')
         month_str = f"{date_split[0]}-{date_split[1]}"
         if month_str in months_dict:
-            months_dict[month_str][date_split[2]] = float(i['value'])
+            months_dict[month_str][int(date_split[2])] = float(i['value'] / 1000)
+    return months_dict
+
+
+@cache(120)
+def get_charge_months_contrast(months: int = 2, time_zone_offset: int = 0):
+    today = (datetime.datetime.now(pytz.timezone('Etc/GMT+0')) - relativedelta(minutes=time_zone_offset)).date()  # date.today()
+    months_dict = {datetime.date.isoformat(today + relativedelta(months=-i))[:-3]: {
+        i + 1: None for i in range(31)
+    } for i in range(months)}
+    tz_offset = time_zone_offset * 60
+    group = db.mysql.query("""
+        SELECT 
+            FROM_UNIXTIME(created_on - %s,'%%Y-%%m-%%d') AS date, 
+            SUM(receive_currency) AS value
+        FROM t_ip_orders 
+        WHERE deleted_on = 0 AND status = 1 AND valid = 1  
+        AND FROM_UNIXTIME(created_on - %s,'%%Y-%%m') in %s
+        GROUP BY FROM_UNIXTIME(created_on - %s,'%%Y-%%m-%%d');
+    """, tz_offset, tz_offset, tuple(months_dict.keys()), tz_offset)
+    for i in group:
+        date_split = i['date'].split('-')
+        month_str = f"{date_split[0]}-{date_split[1]}"
+        if month_str in months_dict:
+            months_dict[month_str][int(date_split[2])] = float(i['value'] / 1000)
     return months_dict

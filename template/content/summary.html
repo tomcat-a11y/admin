@@ -114,7 +114,7 @@
                                                     <button class="btn btn-primary btn-sm ml-2" onclick="loadMonthsUsedContrastSummary()" type="button">提交</button>
                                                 </div>
                                             </div>
-                                            <div id="echartMonthsContrastValue" style="height: 85%" class="chart-div"></div>
+                                            <div id="echartMonthsUsedContrastValue" style="height: 85%" class="chart-div"></div>
                                         </div>
                                     </div>
                                 </div>
@@ -188,6 +188,25 @@
                                             </div>
                                             <div id="echartMonthsCharge" style="height: 85%" class="chart-div"></div>
                                             <div id="monthsChargeText" style="text-align: center; margin-bottom: 20px;"></div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-12 mb-4" style="height: 700px;">
+                                    <div class="card" style="height: 100%">
+                                        <div class="card-header">
+                                            <i class="fas fa-chart-bar mr-1"></i>
+                                            月收入对比
+                                        </div>
+                                        <div class="card-body">
+                                            <div class="row mb-3 ml-2">
+                                                <div class="col-md-8">
+                                                    <label for="selectMonthsOfChargeContrast">对比</label>
+                                                    <input id="selectMonthsOfChargeContrast" type="number" value="2" min="2" style="width: 50px;">
+                                                    <label for="selectMonthsOfChargeContrast">月的数据</label>
+                                                    <button class="btn btn-primary btn-sm ml-2" onclick="loadMonthsChargeContrastSummary()" type="button">提交</button>
+                                                </div>
+                                            </div>
+                                            <div id="echartMonthsChargeContrastValue" style="height: 85%" class="chart-div"></div>
                                         </div>
                                     </div>
                                 </div>
@@ -505,7 +524,8 @@
 
     var echartDaysUseValue = echarts.init(document.getElementById("echartDaysUseValue"));
     var echartMonthsUseValue = echarts.init(document.getElementById("echartMonthsUseValue"));
-    var echartMonthsContrastValue = echarts.init(document.getElementById("echartMonthsContrastValue"));
+    var echartMonthsUsedContrastValue = echarts.init(document.getElementById("echartMonthsUsedContrastValue"));
+    var echartMonthsChargeContrastValue = echarts.init(document.getElementById("echartMonthsChargeContrastValue"));
 
      const datepicker_days_use_after = $("#datepicker_days_use_after").datepicker({
         todayHighlight: true,
@@ -626,7 +646,7 @@
         } else {
             echartDaysUseValue.resize();
             echartMonthsUseValue.resize();
-            echartMonthsContrastValue.resize();
+            echartMonthsUsedContrastValue.resize();
         }
     })
 
@@ -634,10 +654,12 @@
         if (!chartLoaded.charge) {
             loadDaysChargeSummary();
             loadMonthsChargeSummary();
+            loadMonthsChargeContrastSummary();
             chartLoaded.charge = true;
         } else {
             echartDaysCharge.resize();
             echartMonthsCharge.resize();
+            echartMonthsChargeContrastValue.resize();
         }
     })
 
@@ -930,6 +952,27 @@
                 drawMonthsChargeEChart(label_list, sum_list, credit_card_list, alipay_list);
                 document.getElementById('monthsChargeText').innerHTML = "<strong>" + _after_month + "</strong> 至 <strong>" + _before_month +
                     "</strong> 充值总额：<strong>$" +  sum_value + "</strong> 其中 信用卡充值: <strong>$" + credit_card_value + "</strong> 支付宝充值： <strong>$" + alipay_value + "</strong>"
+            } else {
+                console.log(res.data.msg);
+            }
+        }).catch(err => {
+            console.log(err);
+        })
+    }
+
+
+    function loadMonthsChargeContrastSummary() {
+        let params = {
+            time_zone_offset: new Date().getTimezoneOffset().toString(),
+            months: document.getElementById('selectMonthsOfChargeContrast').value,
+        }
+        axios.get("/api/months_contrast/charge", {
+            params: params,
+            headers: {token: login_token}
+        }).then(res => {
+            console.log(res);
+            if (res.data.code === 0) {
+                drawMonthsChargeContrastEChart(res.data.data);
             } else {
                 console.log(res.data.msg);
             }
@@ -1473,7 +1516,6 @@
             return {
                 name: k,
                 type: 'line',
-                stack: 'Total',
                 data:  Object.values(data[k])
             }
         })
@@ -1507,12 +1549,12 @@
             }],
             series: series_data
         }
-        console.log(option)
-        echartMonthsContrastValue.setOption(option)
+        echartMonthsUsedContrastValue.clear()
+        echartMonthsUsedContrastValue.setOption(option)
         window.addEventListener("resize", () => {
-            echartMonthsContrastValue.resize()
+            echartMonthsUsedContrastValue.resize()
         })
-        echartMonthsContrastValue.resize();
+        echartMonthsUsedContrastValue.resize();
     }
 
 
@@ -1651,6 +1693,54 @@
             echartMonthsCharge.resize()
         })
         echartMonthsCharge.resize();
+    }
+
+
+    function drawMonthsChargeContrastEChart(data) {
+        let months_keys = Object.keys(data);
+        let series_data = months_keys.map(k => {
+            return {
+                name: k,
+                type: 'line',
+                data:  Object.values(data[k])
+            }
+        })
+        let option = {
+            tooltip: {
+                trigger: 'axis',
+                axisPointer: {
+                    type: 'cross',
+                    crossStyle: {
+                        color: '#BBB'
+                    }
+                }
+            },
+            legend: {
+                data: months_keys
+            },
+            xAxis: [{
+                type: 'category',
+                data: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31]
+            }],
+            yAxis: [{
+                type: "value",
+                name: "PTC",
+                min: 0,
+                axisLabel: {
+                    show: true,
+                    interval: 'auto',
+                    formatter: '{value}'
+                },
+                show: true
+            }],
+            series: series_data
+        }
+        echartMonthsChargeContrastValue.clear()
+        echartMonthsChargeContrastValue.setOption(option)
+        window.addEventListener("resize", () => {
+            echartMonthsChargeContrastValue.resize()
+        })
+        echartMonthsChargeContrastValue.resize();
     }
 
 
