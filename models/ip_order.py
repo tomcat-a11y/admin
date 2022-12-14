@@ -432,11 +432,12 @@ def get_used_months_contrast(months: int = 2, time_zone_offset: int = 0, is_excl
                        'buy_azure_ip', 'refund_azure_ip',                       -- Azure静态IP 创建、退款
                        'buy_1g_dynamic_traffic', 'buy_1g_static_traffic',       -- 动态流量代理的扣款    -- 静态流量(住宅)代理的扣款
                        'buy_1g_static_data_center_traffic')                     -- 静态流量(机房)代理的扣款
-        AND FROM_UNIXTIME(created_on - %s,'%%Y-%%m-%%d') in %s
+        AND FROM_UNIXTIME(created_on - %s,'%%Y-%%m') in %s
         GROUP BY FROM_UNIXTIME(created_on - %s,'%%Y-%%m-%%d');
     """, tz_offset, tz_offset, tuple(months_dict.keys()), tz_offset)
     for i in group:
         date_split = i['date'].split('-')
-        if f"{date_split[0]}-{date_split[1]}" in months_dict:
-            months_dict[date_split[2]] = i['value']
+        month_str = f"{date_split[0]}-{date_split[1]}"
+        if month_str in months_dict:
+            months_dict[month_str][date_split[2]] = float(i['value'])
     return months_dict
