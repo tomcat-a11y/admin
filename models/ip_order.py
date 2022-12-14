@@ -463,5 +463,5 @@ def get_charge_months_contrast(months: int = 2, time_zone_offset: int = 0):
         date_split = i['date'].split('-')
         month_str = f"{date_split[0]}-{date_split[1]}"
         if month_str in months_dict:
-            months_dict[month_str][int(date_split[2])] = float(i['value'] / 1000)
+            months_dict[month_str][int(date_split[2])] = float(i['value'])
     return months_dict
