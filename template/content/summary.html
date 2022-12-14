@@ -1522,12 +1522,12 @@
                 } 
             }
             let res_data = [], s = 0;
-            for (let [idx, v] of ['q', 'v'].entries()) {
+            for (let [idx, v] of value_list.entries()) {
                 if (idx > end_idx) {
                     res_data.push(null);
                 } else {
                     s += v;
-                    res_data.push(s);
+                    res_data.push(s.toFixed(3));
                 }
             }
             
@@ -1726,7 +1726,7 @@
                 } 
             }
             let res_data = [], s = 0;
-            for (let [idx, v] of ['q', 'v'].entries()) {
+            for (let [idx, v] of value_list.entries()) {
                 if (idx > end_idx) {
                     res_data.push(null);
                 } else {
