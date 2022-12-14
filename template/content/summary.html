@@ -1513,10 +1513,28 @@
     function drawMonthsUseContrastEChart(data) {
         let months_keys = Object.keys(data);
         let series_data = months_keys.map(k => {
+            let value_list = Object.values(data[k]);
+            let end_idx = 31;
+            for(let i = 31; i >= 0; i--) {
+                if (value_list[i]) {
+                    end_idx = i;
+                    break;
+                } 
+            }
+            let res_data = [], s = 0;
+            for (let [idx, v] of ['q', 'v'].entries()) {
+                if (idx > end_idx) {
+                    res_data.push(null);
+                } else {
+                    s += v;
+                    res_data.push(s);
+                }
+            }
+            
             return {
                 name: k,
                 type: 'line',
-                data:  Object.values(data[k])
+                data: res_data
             }
         })
         let option = {
@@ -1699,10 +1717,28 @@
     function drawMonthsChargeContrastEChart(data) {
         let months_keys = Object.keys(data);
         let series_data = months_keys.map(k => {
+            let value_list = Object.values(data[k]);
+            let end_idx = 31;
+            for(let i = 31; i >= 0; i--) {
+                if (value_list[i]) {
+                    end_idx = i;
+                    break;
+                } 
+            }
+            let res_data = [], s = 0;
+            for (let [idx, v] of ['q', 'v'].entries()) {
+                if (idx > end_idx) {
+                    res_data.push(null);
+                } else {
+                    s += v;
+                    res_data.push(s);
+                }
+            }
+            
             return {
                 name: k,
                 type: 'line',
-                data:  Object.values(data[k])
+                data: res_data
             }
         })
         let option = {
