@@ -5,6 +5,7 @@ import constants
 import ipaddress
 import requests
 import traceback
+from models.ip_order import get_used_months_contrast
 from models.machine import *
 from models.proxy import *
 from protocols import WebBaseHandler
@@ -382,3 +383,22 @@ class StaticPrivateProxyInventorySummary(WebBaseHandler):
         else:
             self.send_error(404)
 
+
+
+class MonthsContrastApiHandler(WebBaseHandler):
+    def get(self, _url):
+        aid = self.check_header()
+        if not aid:
+            self.return_error(constants.ERR_TOKEN_ERROR)
+            return
+        months = self.get_argument('months', "2")
+        months = int(months) if months.isdigit() else 2
+        time_zone_offset = self.get_argument("time_zone_offset", '0')
+        time_zone_offset = int(time_zone_offset) if time_zone_offset.isdigit() else 2 
+        if _url == "used":
+            self.return_success(get_used_months_contrast(months=months, time_zone_offset=time_zone_offset))
+        elif _url == "charge":
+            pass 
+        else:
+            self.send_error(404)
+            

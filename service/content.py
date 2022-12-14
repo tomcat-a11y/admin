@@ -907,3 +907,4 @@ class ExtensionUsageDateApiHandler(WebBaseHandler):
             self.return_success(res_data)
         else:
             self.write_error(404)
+

@@ -99,6 +99,25 @@
                                         </div>
                                     </div>
                                 </div>
+                                <div class="col-12 mb-4" style="height: 700px;">
+                                    <div class="card" style="height: 100%">
+                                        <div class="card-header">
+                                            <i class="fas fa-chart-bar mr-1"></i>
+                                            PTC月消耗对比
+                                        </div>
+                                        <div class="card-body">
+                                            <div class="row mb-3 ml-2">
+                                                <div class="col-md-8">
+                                                    <label for="selectMonthsOfUsedContrast">对比</label>
+                                                    <input id="selectMonthsOfUsedContrast" type="number" value="2" min="2" style="width: 50px;">
+                                                    <label for="selectMonthsOfUsedContrast">月的数据</label>
+                                                    <button class="btn btn-primary btn-sm ml-2" onclick="loadMonthsUsedContrastSummary()" type="button">提交</button>
+                                                </div>
+                                            </div>
+                                            <div id="echartMonthsContrastValue" style="height: 85%" class="chart-div"></div>
+                                        </div>
+                                    </div>
+                                </div>
                             </div>
                         </div>
 
@@ -486,6 +505,7 @@
 
     var echartDaysUseValue = echarts.init(document.getElementById("echartDaysUseValue"));
     var echartMonthsUseValue = echarts.init(document.getElementById("echartMonthsUseValue"));
+    var echartMonthsContrastValue = echarts.init(document.getElementById("echartMonthsContrastValue"));
 
      const datepicker_days_use_after = $("#datepicker_days_use_after").datepicker({
         todayHighlight: true,
@@ -520,7 +540,6 @@
         autoclose: true
     });
     datepicker_months_use_before.datepicker('setDate', today);
-
 
     var echartDaysCharge = echarts.init(document.getElementById("echartDaysCharge"));
     var echartMonthsCharge = echarts.init(document.getElementById("echartMonthsCharge"));
@@ -595,16 +614,19 @@
 
     loadDaysUseValueSummary();
     loadMonthsUseValueSummary();
+    loadMonthsUsedContrastSummary();
     chartLoaded.ptcCost = true;
 
     $('#nav-ptc-cost-tab').on('shown.bs.tab', function (e) {
         if (!chartLoaded.ptcCost) {
             loadDaysUseValueSummary();
             loadMonthsUseValueSummary();
+            loadMonthsUsedContrastSummary();
             chartLoaded.ptcCost = true;
         } else {
             echartDaysUseValue.resize();
             echartMonthsUseValue.resize();
+            echartMonthsContrastValue.resize();
         }
     })
 
@@ -812,6 +834,27 @@
                     "PTC</strong> 静态流量(数据中心)： <strong>" + (static_data_center_traffic_sum).toFixed(3) +
                     "PTC</strong> 静态IP(数据中心)： <strong>" + (static_private_data_center_ip_sum).toFixed(3) +
                     "PTC</strong> 静态IP(住宅)： <strong>" + (static_private_residential_ip_sum).toFixed(3) + "PTC</strong>"
+            } else {
+                console.log(res.data.msg);
+            }
+        }).catch(err => {
+            console.log(err);
+        })
+    }
+
+
+    function loadMonthsUsedContrastSummary() {
+        let params = {
+            time_zone_offset: new Date().getTimezoneOffset().toString(),
+            months: document.getElementById('selectMonthsOfUsedContrast').value,
+        }
+        axios.get("/api/months_contrast/used", {
+            params: params,
+            headers: {token: login_token}
+        }).then(res => {
+            console.log(res);
+            if (res.data.code === 0) {
+                drawMonthsUseContrastEChart(res.data.data);
             } else {
                 console.log(res.data.msg);
             }
@@ -1422,6 +1465,54 @@
             echartMonthsUseValue.resize()
         })
         echartMonthsUseValue.resize();
+    }
+
+    function drawMonthsUseContrastEChart(data) {
+        let months_keys = Object.keys(data);
+        let series_data = months_keys.map(k => {
+            return {
+                name: k,
+                type: 'line',
+                stack: 'Total',
+                data: data[k]
+            }
+        })
+        let option = {
+            tooltip: {
+                trigger: 'axis',
+                axisPointer: {
+                    type: 'cross',
+                    crossStyle: {
+                        color: '#BBB'
+                    }
+                }
+            },
+            legend: {
+                data: months_keys
+            },
+            xAxis: [{
+                type: 'category',
+                data: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31]
+            }],
+            yAxis: [{
+                type: "value",
+                name: "PTC",
+                min: 0,
+                axisLabel: {
+                    show: true,
+                    interval: 'auto',
+                    formatter: '{value}'
+                },
+                show: true
+            }],
+            series: series_data
+        }
+        console.log(option)
+        echartMonthsContrastValue.setOption(option)
+        window.addEventListener("resize", () => {
+            echartMonthsContrastValue.resize()
+        })
+        echartMonthsContrastValue.resize();
     }
 
 
