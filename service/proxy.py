@@ -265,7 +265,7 @@ class TrafficProxiesUsageApiHandler(WebBaseHandler):
         else:
             self.send_error(404)
             return
-        if _url2 == "24h_summary":
+        if _url2 in ("24h_summary", "hours_summary"): 
             try:
                 time_zone_offset = int(self.get_argument("time_zone_offset", '0'))
             except:
@@ -283,7 +283,7 @@ class TrafficProxiesUsageApiHandler(WebBaseHandler):
                     'values': list(proxies_summary.values())[::-1]
                 }
             })
-        elif _url2 == "days_summary" or _url2 == "30d_summary":
+        elif _url2 in ["days_summary", "30d_summary"]:
             try:
                 time_zone_offset = int(self.get_argument("time_zone_offset", '0'))
             except:
