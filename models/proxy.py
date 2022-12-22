@@ -576,6 +576,29 @@ def get_days_data_center_static_summary(time_zone_offset:int=0, days:int=30) -> 
     return before_days_dict
 
 
+# @cache(120)
+def get_months_data_center_static_summary(time_zone_offset:int=0, months:int=5) -> dict:
+    today = (datetime.now(pytz.timezone('Etc/GMT+0')) - relativedelta(minutes=time_zone_offset)).date()   #date.today()
+    before_months_dict = {(today + relativedelta(months=-i)).strftime('%Y-%m'): {
+        'num': 0, 'sum': 0,
+    } for i in range(months + 1)}
+    tz_offset = time_zone_offset * 60
+    group = db.mysql.query("""
+        SELECT FROM_UNIXTIME(tut.created_on - %s,'%%Y-%%m') AS date, 
+        COUNT(*) AS num, SUM(life_time) AS sum  FROM t_user_tokens tut
+        LEFT JOIN t_proxy_ips tpi on tut.pi_id = tpi.id
+        WHERE tut.deleted_on = 0 AND tut.is_static = 1 AND  la_id = 0 
+        AND source in ('iproyal_data_center', 'instant_proxy')
+        AND FROM_UNIXTIME(tut.created_on - %s,'%%Y-%%m') IN %s 
+        GROUP BY FROM_UNIXTIME(tut.created_on - %s,'%%Y-%%m');
+    """, tz_offset, tz_offset, tuple(before_months_dict.keys()), tz_offset)
+    for g in group:
+        before_months_dict[g['date']] = {
+            'num': g['num'], 'sum': int(g['sum']),
+        }
+    return before_months_dict
+
+
 @cache(120)
 def get_days_residential_static_summary(time_zone_offset:int=0, days:int=30) -> dict:
     today = (datetime.now(pytz.timezone('Etc/GMT+0')) - relativedelta(minutes=time_zone_offset)).date()   #date.today()
@@ -596,6 +619,28 @@ def get_days_residential_static_summary(time_zone_offset:int=0, days:int=30) -> 
             'num': g['num'], 'sum': int(g['sum']),
         }
     return before_days_dict
+
+@cache(120)
+def get_months_residential_static_summary(time_zone_offset:int=0, months:int=5) -> dict:
+    today = (datetime.now(pytz.timezone('Etc/GMT+0')) - relativedelta(minutes=time_zone_offset)).date()   #date.today()
+    before_months_dict = {(today + relativedelta(months=-i)).strftime('%Y-%m'): {
+        'num': 0, 'sum': 0,
+    } for i in range(months + 1)}
+    tz_offset = time_zone_offset * 60
+    group = db.mysql.query("""
+        SELECT FROM_UNIXTIME(tut.created_on - %s,'%%Y-%%m') AS date, 
+        COUNT(*) AS num, SUM(life_time) AS sum  FROM t_user_tokens tut
+        LEFT JOIN t_proxy_ips tpi on tut.pi_id = tpi.id
+        WHERE tut.deleted_on = 0 AND tut.is_static = 1 AND  la_id = 0 
+        AND source in ('iproyal_residential')
+        AND FROM_UNIXTIME(tut.created_on - %s,'%%Y-%%m') IN %s
+        GROUP BY FROM_UNIXTIME(tut.created_on - %s,'%%Y-%%m');
+    """, tz_offset, tz_offset, tuple(before_months_dict.keys()), tz_offset)
+    for g in group:
+        before_months_dict[g['date']] = {
+            'num': g['num'], 'sum': int(g['sum']),
+        }
+    return before_months_dict
 
 
 
@@ -679,7 +724,7 @@ def get_days_traffic_proxies_summary(time_zone_offset:int=0, is_static:bool=None
     return before_days_dict
 
 
-# @cache(120)
+@cache(120)
 def get_months_traffic_summary(time_zone_offset:int=0, payway:str= "buy_1g_traffic", months:int=5, is_exclude = True) -> dict:
     today = (datetime.now(pytz.timezone('Etc/GMT+0')) - relativedelta(minutes=time_zone_offset)).date()   #date.today()
     before_months_dict = {(today + relativedelta(months=-i)).strftime('%Y-%m'): 0 for i in range(months + 1)}
@@ -697,7 +742,7 @@ def get_months_traffic_summary(time_zone_offset:int=0, payway:str= "buy_1g_traff
     return before_months_dict
 
 
-# @cache(120)
+@cache(120)
 def get_months_traffic_proxies_summary(time_zone_offset:int=0, is_static:bool=None, months:int=5, is_data_center:bool=None,
                                        is_exclude = True) -> dict:
     today = (datetime.now(pytz.timezone('Etc/GMT+0')) - relativedelta(minutes=time_zone_offset)).date()   #date.today()
