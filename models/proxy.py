@@ -679,6 +679,47 @@ def get_days_traffic_proxies_summary(time_zone_offset:int=0, is_static:bool=None
     return before_days_dict
 
 
+# @cache(120)
+def get_months_traffic_summary(time_zone_offset:int=0, payway:str= "buy_1g_traffic", months:int=5, is_exclude = True) -> dict:
+    today = (datetime.now(pytz.timezone('Etc/GMT+0')) - relativedelta(minutes=time_zone_offset)).date()   #date.today()
+    before_months_dict = {(today + relativedelta(months=-i)).strftime('%Y-%m'): 0 for i in range(months + 1)}
+    exclude_uids = db.redis.lrange('internal_user_ids', 0, -1) if is_exclude else None
+    exclude_uids_sql = f"AND uid not in ({','.join([uid.decode('utf-8') for uid in exclude_uids])})" if exclude_uids else ""
+    tz_offset = time_zone_offset * 60
+    group = db.mysql.query(f"""
+        SELECT FROM_UNIXTIME(created_on - %s,'%%Y-%%m') AS date, SUM(traffic_usage) AS num FROM t_ip_orders 
+        WHERE deleted_on = 0 AND payway = %s AND status = 1 AND valid = 1  {exclude_uids_sql}
+        AND FROM_UNIXTIME(created_on - %s,'%%Y-%%m') in %s 
+        GROUP BY FROM_UNIXTIME(created_on - %s,'%%Y-%%m');
+    """, tz_offset, payway, tz_offset, tuple(before_months_dict.keys()), tz_offset)
+    for g in group:
+        before_months_dict[g['date']] = int(g['num'])
+    return before_months_dict
+
+
+# @cache(120)
+def get_months_traffic_proxies_summary(time_zone_offset:int=0, is_static:bool=None, months:int=5, is_data_center:bool=None,
+                                       is_exclude = True) -> dict:
+    today = (datetime.now(pytz.timezone('Etc/GMT+0')) - relativedelta(minutes=time_zone_offset)).date()   #date.today()
+    before_months_dict = {(today + relativedelta(months=-i)).strftime('%Y-%m'): 0 for i in range(months + 1)}
+    exclude_uids = db.redis.lrange('internal_user_ids', 0, -1) if is_exclude else None
+    exclude_uids_sql = f"AND uid not in ({','.join([uid.decode('utf-8') for uid in exclude_uids])})" if exclude_uids else ""
+    tz_offset = time_zone_offset * 60
+    group = db.mysql.query(f"""
+        SELECT FROM_UNIXTIME(created_on - %s,'%%Y-%%m') AS date, COUNT(1) AS num FROM t_user_tokens
+        WHERE deleted_on = 0 AND la_id > 0 {exclude_uids_sql}
+        AND (%s OR t_user_tokens.is_static = %s)
+        AND (%s OR t_user_tokens.data_center = %s)
+        AND FROM_UNIXTIME(created_on - %s,'%%Y-%%m') IN %s
+        GROUP BY FROM_UNIXTIME(created_on - %s,'%%Y-%%m');
+    """, tz_offset, is_static is None, is_static,
+         is_data_center is None, is_data_center, tz_offset, 
+         tuple(before_months_dict.keys()), tz_offset)
+    for g in group:
+        before_months_dict[g['date']] = g['num']
+    return before_months_dict
+
+
 @cache(120)
 def get_proxies_only_country_num(time_zone_offset:int=0, is_static: bool=None, days:int=30, is_data_center: bool = None):
     today = (datetime.now(pytz.timezone('Etc/GMT+0')) - relativedelta(minutes=time_zone_offset)).date()  # date.today()

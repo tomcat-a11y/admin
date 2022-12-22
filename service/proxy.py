@@ -304,6 +304,26 @@ class TrafficProxiesUsageApiHandler(WebBaseHandler):
                     'values': list(proxies_summary.values())[::-1]
                 }
             })
+        elif _url2 == "months_summary":
+            try:
+                time_zone_offset = int(self.get_argument("time_zone_offset", '0'))
+            except:
+                time_zone_offset = 0
+            months = self.get_argument('months', "")
+            months = int(months) if months.isdigit() else 5
+            traffic_summary = get_months_traffic_summary(time_zone_offset, payway=payway, months=months)
+            proxies_summary = get_months_traffic_proxies_summary(time_zone_offset, is_static=is_static, months=months,
+                                                                 is_data_center=is_data_center)
+            self.return_success({
+                'traffic': {
+                    'labels': list(traffic_summary.keys())[::-1],
+                    'values': list(traffic_summary.values())[::-1]
+                },
+                'proxies': {
+                    'labels': list(proxies_summary.keys())[::-1],
+                    'values': list(proxies_summary.values())[::-1]
+                }
+            })
         elif _url2 == "only_country_summary":
             try:
                 time_zone_offset = int(self.get_argument("time_zone_offset", '0'))
