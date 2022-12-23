@@ -747,7 +747,7 @@ def get_months_traffic_summary(time_zone_offset:int=0, payway:str= "buy_1g_traff
         date_split = i['date'].split('-')
         month_str = f"{date_split[0]}-{date_split[1]}"
         if month_str in months_dict:
-            months_dict[month_str][int(date_split[2])] = float(i['value'])
+            months_dict[month_str][int(date_split[2])] = float(i['num'])
     return months_dict
 
 

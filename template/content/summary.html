@@ -2137,7 +2137,7 @@
                 break;
             case "GB":
                 _rate = 1024 * 1024 * 1024;
-                _round = 6;
+                _round = 4;
                 break;
         }
         let months_keys = Object.keys(MonthsDynamicTrafficData);
@@ -2311,7 +2311,7 @@
                 break;
             case "GB":
                 _rate = 1024 * 1024 * 1024;
-                _round = 6;
+                _round = 4;
                 break;
         }
         let months_keys = Object.keys(MonthsStaticTrafficData);
@@ -2485,7 +2485,7 @@
                 break;
             case "GB":
                 _rate = 1024 * 1024 * 1024;
-                _round = 6;
+                _round = 4;
                 break;
         }
         let months_keys = Object.keys(MonthsStaticDataCenterTrafficData);
@@ -2504,7 +2504,7 @@
                     res_data.push(null);
                 } else {
                     s += v;
-                    res_data.push(s);
+                    res_data.push((s / _rate).toFixed(_round));
                 }
             }
             
