@@ -386,7 +386,7 @@ def get_months_retention_rate_by_charge(months: int = 6, time_zone_offset: int =
     today = (datetime.datetime.now(pytz.timezone('Etc/GMT+0')) - relativedelta(minutes=time_zone_offset)).date()  # date.today()
     d = today - relativedelta(months=months)
     months_start = datetime.date(d.year, d.month, 1)
-    months_dict = {datetime.date.isoformat(today + relativedelta(months=-i))[:-3]: {
+    months_dict = {(today + relativedelta(months=-i)).strftime('%Y-%m'): {
         'num': 0, 'one_charge': 0, 'more_charge': 0
     } for i in range(months)}
     data = db.mysql.query("""
@@ -411,7 +411,7 @@ def get_months_retention_rate_by_charge(months: int = 6, time_zone_offset: int =
 @cache(120)
 def get_used_months_contrast(months: int = 2, time_zone_offset: int = 0, is_exclude:bool = True):
     today = (datetime.datetime.now(pytz.timezone('Etc/GMT+0')) - relativedelta(minutes=time_zone_offset)).date()  # date.today()
-    months_dict = {datetime.date.isoformat(today + relativedelta(months=-i))[:-3]: {
+    months_dict = {(today + relativedelta(months=-i)).strftime('%Y-%m'): {
         i + 1: None for i in range(31)
     } for i in range(months)}
     tz_offset = time_zone_offset * 60
@@ -446,7 +446,7 @@ def get_used_months_contrast(months: int = 2, time_zone_offset: int = 0, is_excl
 @cache(120)
 def get_charge_months_contrast(months: int = 2, time_zone_offset: int = 0):
     today = (datetime.datetime.now(pytz.timezone('Etc/GMT+0')) - relativedelta(minutes=time_zone_offset)).date()  # date.today()
-    months_dict = {datetime.date.isoformat(today + relativedelta(months=-i))[:-3]: {
+    months_dict = {(today + relativedelta(months=-i)).strftime('%Y-%m'): {
         i + 1: None for i in range(31)
     } for i in range(months)}
     tz_offset = time_zone_offset * 60
