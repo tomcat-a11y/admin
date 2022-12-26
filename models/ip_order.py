@@ -386,7 +386,7 @@ def get_months_retention_rate_by_charge(months: int = 6, time_zone_offset: int =
     today = (datetime.datetime.now(pytz.timezone('Etc/GMT+0')) - relativedelta(minutes=time_zone_offset)).date()  # date.today()
     d = today - relativedelta(months=months)
     months_start = datetime.date(d.year, d.month, 1)
-    months_dict = {datetime.date.isoformat(today + relativedelta(months=-i))[:-3]: {
+    months_dict = {(today + relativedelta(months=-i)).strftime('%Y-%m'): {
         'num': 0, 'one_charge': 0, 'more_charge': 0
     } for i in range(months)}
     data = db.mysql.query("""
@@ -405,4 +405,63 @@ def get_months_retention_rate_by_charge(months: int = 6, time_zone_offset: int =
                 months_dict[d['register_date']]['one_charge'] += 1
             if d['num'] > 1:
                 months_dict[d['register_date']]['more_charge'] += 1
+    return months_dict
+
+
+@cache(120)
+def get_used_months_contrast(months: int = 2, time_zone_offset: int = 0, is_exclude:bool = True):
+    today = (datetime.datetime.now(pytz.timezone('Etc/GMT+0')) - relativedelta(minutes=time_zone_offset)).date()  # date.today()
+    months_dict = {(today + relativedelta(months=-i)).strftime('%Y-%m'): {
+        i + 1: None for i in range(31)
+    } for i in range(months)}
+    tz_offset = time_zone_offset * 60
+    exclude_uids = db.redis.lrange('internal_user_ids', 0, -1) if is_exclude else None
+    exclude_uids_sql = f"AND uid not in ({','.join([uid.decode('utf-8') for uid in exclude_uids])})" if exclude_uids else ""
+    group = db.mysql.query(f"""
+        SELECT 
+            FROM_UNIXTIME(created_on - %s,'%%Y-%%m-%%d') AS date,  
+            SUM(CASE WHEN type = '-' THEN amount ELSE -1 * amount END ) AS value
+        FROM t_ip_orders
+        WHERE deleted_on = 0  AND status = 1 AND valid = 1 { exclude_uids_sql }
+        AND payway IN ('buy', 'refund', 'repay',                                -- 旧版动态IP代理的 创建、退款、重新扣款
+                       'buy_a_dynamic', 'refund_a_dynamic', 'repay_a_dynamic',  -- 动态IP代理的 创建、退款、重新扣款
+                       'buy_static', 'refund_static', 'repay_static',           -- 旧版静态IP代理的 创建、退款、重新扣款
+                       'buy_a_static', 'refund_a_static', 'repay_a_static',     -- 静态IP代理的 创建、退款、重新扣款
+                       'buy_data_center_private_static_ip', 'refund_data_center_private_static_ip',     -- 静态数据中心私有代理 创建 退款
+                       'buy_residential_private_static_ip', 'refund_residential_private_static_ip'      -- 静态住宅私代理 创建退款
+                       'buy_azure_ip', 'refund_azure_ip',                       -- Azure静态IP 创建、退款
+                       'buy_1g_dynamic_traffic', 'buy_1g_static_traffic',       -- 动态流量代理的扣款    -- 静态流量(住宅)代理的扣款
+                       'buy_1g_static_data_center_traffic')                     -- 静态流量(机房)代理的扣款
+        AND FROM_UNIXTIME(created_on - %s,'%%Y-%%m') in %s
+        GROUP BY FROM_UNIXTIME(created_on - %s,'%%Y-%%m-%%d');
+    """, tz_offset, tz_offset, tuple(months_dict.keys()), tz_offset)
+    for i in group:
+        date_split = i['date'].split('-')
+        month_str = f"{date_split[0]}-{date_split[1]}"
+        if month_str in months_dict:
+            months_dict[month_str][int(date_split[2])] = float(i['value'] / 1000)
+    return months_dict
+
+
+@cache(120)
+def get_charge_months_contrast(months: int = 2, time_zone_offset: int = 0):
+    today = (datetime.datetime.now(pytz.timezone('Etc/GMT+0')) - relativedelta(minutes=time_zone_offset)).date()  # date.today()
+    months_dict = {(today + relativedelta(months=-i)).strftime('%Y-%m'): {
+        i + 1: None for i in range(31)
+    } for i in range(months)}
+    tz_offset = time_zone_offset * 60
+    group = db.mysql.query("""
+        SELECT 
+            FROM_UNIXTIME(created_on - %s,'%%Y-%%m-%%d') AS date, 
+            SUM(receive_currency) AS value
+        FROM t_ip_orders 
+        WHERE deleted_on = 0 AND status = 1 AND valid = 1  
+        AND FROM_UNIXTIME(created_on - %s,'%%Y-%%m') in %s
+        GROUP BY FROM_UNIXTIME(created_on - %s,'%%Y-%%m-%%d');
+    """, tz_offset, tz_offset, tuple(months_dict.keys()), tz_offset)
+    for i in group:
+        date_split = i['date'].split('-')
+        month_str = f"{date_split[0]}-{date_split[1]}"
+        if month_str in months_dict:
+            months_dict[month_str][int(date_split[2])] = float(i['value'])
     return months_dict

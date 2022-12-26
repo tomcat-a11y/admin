@@ -77,6 +77,7 @@ route_pattern = [
     ("/api/internal_invitation_code", InternalInvitationCodeApiHandler),
     ("/api/charge_retention_rate/(.*)", ChargeRetentionRateSummaryApiHandler),
     ("/api/static/proxy/inventory/(.*)", StaticPrivateProxyInventorySummary),
+    ("/api/months_contrast/(.*)", MonthsContrastApiHandler),
 
     # other
     ("/receipt", ReceiptPageHandler),
