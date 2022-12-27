@@ -8,7 +8,7 @@ import requests
 
 import db
 from models.machine import get_machine_by_id
-from models.user import get_reward_users_list
+from models.user import change_reward_user_setting, get_and_update_withdrawal, get_inv_order_by_inv_uid, get_reward_user_setting, get_reward_users_list
 from protocols import WebBaseHandler
 from models.ip_order import *
 from models.proxy import *
@@ -927,4 +927,68 @@ class RewardUsersApiHandler(WebBaseHandler):
             self.return_error(constants.ERR_TOKEN_ERROR)
             return
         self.return_success({'users': get_reward_users_list()})
+        
+    def post(self):
+        aid = self.check_header()
+        if not aid:
+            self.return_error(constants.ERR_TOKEN_ERROR)
+            return
+        try:
+            _id = int(self.get_argument('id'))
+        except:
+            self.return_error(constants.ERR_ARGUMENT_MISSING)
+            return
+        get_and_update_withdrawal(inv_uid=_id)
+        self.return_success()
+        
 
+class RewardUserSettingApiHandler(WebBaseHandler):
+    def get(self):
+        aid = self.check_header()
+        if not aid:
+            self.return_error(constants.ERR_TOKEN_ERROR)
+            return
+        try:
+            _id = int(self.get_argument('id'))
+        except:
+            self.return_error(constants.ERR_ARGUMENT_MISSING)
+            return
+        self.return_success(get_reward_user_setting(_id))
+        
+    def put(self):
+        aid = self.check_header()
+        if not aid:
+            self.return_error(constants.ERR_TOKEN_ERROR)
+            return
+        try:
+            _id = int(self.get_argument("id"))
+            inv_subid = self.get_argument('inv_subid', "")
+            inviter_rebate = float(self.get_argument('inviter_rebate'))
+            invitee_max_num = int(self.get_argument('invitee_max_num'))
+            invitee_max_days = int(self.get_argument('invitee_max_days'))
+            withdrawal_min_acc = float(self.get_argument('withdrawal_min_acc'))
+            withdrawal_months_num = int(self.get_argument('withdrawal_months_num'))
+        except:
+            self.return_error(constants.ERR_ARGUMENT_TYPE)
+            return
+        if change_reward_user_setting(inv_uid=_id, inv_subid=inv_subid, inviter_rebate=inviter_rebate, 
+            invitee_max_num=invitee_max_num, invitee_max_days=invitee_max_days,
+            withdrawal_min_acc=withdrawal_min_acc, withdrawal_months_num=withdrawal_months_num
+        ):
+            self.return_success()
+        else:
+            self.return_error(constants.ERR_INTERNAL_ERROR)
+
+
+class RewardUserOrdersApiHandler(WebBaseHandler):
+    def get(self):
+        aid = self.check_header()
+        if not aid:
+            self.return_error(constants.ERR_TOKEN_ERROR)
+            return
+        try:
+            _id = int(self.get_argument('id'))
+        except:
+            self.return_error(constants.ERR_ARGUMENT_TYPE)
+            return
+        self.return_success({'orders': get_inv_order_by_inv_uid(_id)})

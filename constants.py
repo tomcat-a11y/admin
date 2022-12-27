@@ -45,6 +45,9 @@ SETTINGS_FILE = "settings.yaml"
 
 ADMIN_INIT_PWD = ""
 
+REWARD_USER_CHARGE_PAYWAY = "user_charge_reward"
+REWARD_WITHDRAWAL_PAYWAY = "reward_withdrawal"
+
 
 """ 支付方式常量 """
 PAY_METHODS = {
