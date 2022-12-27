@@ -10,7 +10,6 @@
             <div class="card-header">
                 <i class="fa fa-users"></i>
                 用户列表
-                <button style="float:right; border-radius: 5px;" onclick="loadClients()">刷新 <i class="fa">&#xf021</i></button>
             </div>
             <div class="card-body">
                 <div class="table-responsive">
@@ -52,7 +51,7 @@
                 <table class="table table-bordered" id="orderDataTable" width="100%" cellspacing="0">
                     <thead>
                         <tr>
-                            <th width="120">时间</th>
+                            <th>时间</th>
                             <th>详情</th>
                             <th>充值用户</th>
                             <th>充值金额($)</th>
@@ -92,7 +91,7 @@
                         <label class="col-form-label">返现比例:</label>
                     </div>
                     <div class="col-3 mb-2">
-                        <input id="inputRebate" type="number" class="form-control" min="0" step="0.5" >
+                        <input id="inputRebate" type="number" class="form-control" min="0" step="0.05" >
                     </div>
                     <div class="col-3 mb-2 text-right">
                         <label class="col-form-label">充值次数:</label>
@@ -233,17 +232,19 @@
             if (res.data.code == 0) {
                 $('#rewardOrderModal').modal('show');
                 document.getElementById('rewardOrderModalTitle').innerHTML = email + " 账单"
-                let row_data = res.data.data.order.map(item => {
+                let rows_data = res.data.data.orders.map(item => {
                     return [
-                    formatDate(item.created_on * 1000),
-                    getCookie('lang') == "cn" ? item.note : item.en_note,
-                    item.name || "",
+                    "<small>" + formatDate(item.created_on * 1000) + "</small>",
+                    item.note,
+                    item.email || "",
                     item.charge_value ? item.charge_value : "",
                     item.charge_num || "",
                     item.value ? item.value : "",
                     item.other
                     ]
                 })
+                order_data_table.clear()
+                order_data_table.rows.add(rows_data).draw();
             }
         })
     }

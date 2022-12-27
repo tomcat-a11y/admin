@@ -128,7 +128,7 @@ def change_reward_user_setting(inv_uid: int, inv_subid: str, inviter_rebate: flo
 
 def get_inv_order_by_inv_uid(inv_uid: int):
     return db.mysql.query("""-- sql
-        SELECT tu.name, tio.created_on, tio.charge_num, tio.payway, tio.charge_value,
+        SELECT tu.name, tu.email, tio.created_on, tio.charge_num, tio.payway, tio.charge_value,
         tio.value, tp.note, other FROM t_invite_orders AS tio 
         LEFT JOIN t_users tu ON tu.uid = tio.uid
         LEFT JOIN t_payways tp ON tp.payway = tio.payway
