@@ -893,19 +893,19 @@
         }).then(res => {
             console.log(res);
             if (res.data.code === 0) {
-                let labels = [], sum_data = [], // dynamic_ip_data = [], static_ip_data = [],
+                let labels = [], sum_data = [], dynamic_ip_data = [], // static_ip_data = [],
                     dynamic_traffic_data = [], static_traffic_data = [], static_data_center_traffic_data = [],
                     static_private_data_center_ip_data = [], static_private_residential_ip_data = []
-                let total_sum = 0, // dynamic_ip_sum = 0, static_ip_sum = 0,
+                let total_sum = 0, dynamic_ip_sum = 0, // static_ip_sum = 0,
                     dynamic_traffic_sum = 0, static_traffic_sum = 0, static_data_center_traffic_sum = 0,
                     static_private_data_center_ip_sum = 0, static_private_residential_ip_sum = 0
                 let summary = res.data.data.summary;
                 Object.keys(summary).forEach(key => {
                     labels.push(key);
 
-                    // let dynamic_ip_value = summary[key].dynamic_ip ? (summary[key].dynamic_ip).toFixed(3) / 1000 : 0;
-                    // dynamic_ip_data.push(dynamic_ip_value);
-                    // dynamic_ip_sum += dynamic_ip_value
+                    let dynamic_ip_value = summary[key].dynamic_ip ? (summary[key].dynamic_ip).toFixed(3) / 1000 : 0;
+                    dynamic_ip_data.push(dynamic_ip_value);
+                    dynamic_ip_sum += dynamic_ip_value
                     // let static_ip_value = summary[key].static_ip ? (summary[key].static_ip).toFixed(3) / 1000 : 0;
                     // static_ip_data.push(static_ip_value);
                     // static_ip_sum += static_ip_value
@@ -928,13 +928,13 @@
                     static_data_center_traffic_data.push(static_data_center_traffic_value);
                     static_data_center_traffic_sum += static_data_center_traffic_value
 
-                    let total = //dynamic_ip_value + static_ip_value +
+                    let total = dynamic_ip_value + // static_ip_value +
                         static_private_data_center_ip_value + static_private_residential_ip_value +
                         dynamic_traffic_value + static_traffic_value + static_data_center_traffic_value
                     sum_data.push((total).toFixed(3));
                     total_sum += total;
                 })
-                drawDaysUseValueEChart(labels, sum_data, // dynamic_ip_data, static_ip_data,
+                drawDaysUseValueEChart(labels, sum_data, dynamic_ip_data, // static_ip_data,
                     dynamic_traffic_data, static_traffic_data, static_data_center_traffic_data,
                     static_private_data_center_ip_data, static_private_residential_ip_data);
                 document.getElementById("daysUseText").innerHTML = "<strong>" + _after_date + "</strong> 至 <strong>" + _before_date +
@@ -942,7 +942,8 @@
                     "PTC</strong> 静态流量(住宅)： <strong>" + (static_traffic_sum).toFixed(3) + "</strong>" +
                     "PTC</strong> 静态流量(数据中心)： <strong>" + (static_data_center_traffic_sum).toFixed(3) +
                     "PTC</strong> 静态IP(数据中心)： <strong>" + (static_private_data_center_ip_sum).toFixed(3) +
-                    "PTC</strong> 静态IP(住宅)： <strong>" + (static_private_residential_ip_sum).toFixed(3) + "PTC</strong>"
+                    "PTC</strong> 静态IP(住宅)： <strong>" + (static_private_residential_ip_sum).toFixed(3) + "PTC</strong>" +
+                    "PTC</strong> 动态IP： <strong>" + (dynamic_ip_sum).toFixed(3) + "PTC</strong>"
             } else {
                 console.log(res.data.msg);
             }
@@ -965,19 +966,19 @@
         }).then(res => {
             console.log(res);
             if (res.data.code === 0) {
-                 let labels = [], sum_data = [], // dynamic_ip_data = [], static_ip_data = [],
+                 let labels = [], sum_data = [], dynamic_ip_data = [], // static_ip_data = [],
                     dynamic_traffic_data = [], static_traffic_data = [], static_data_center_traffic_data = [],
                     static_private_data_center_ip_data = [], static_private_residential_ip_data = []
-                let total_sum = 0, // dynamic_ip_sum = 0, static_ip_sum = 0,
+                let total_sum = 0, dynamic_ip_sum = 0, // static_ip_sum = 0,
                     dynamic_traffic_sum = 0, static_traffic_sum = 0, static_data_center_traffic_sum = 0,
                     static_private_data_center_ip_sum = 0, static_private_residential_ip_sum = 0
                 let summary = res.data.data.summary;
                 Object.keys(summary).forEach(key => {
                     labels.push(key);
 
-                    // let dynamic_ip_value = summary[key].dynamic_ip ? (summary[key].dynamic_ip).toFixed(3) / 1000 : 0;
-                    // dynamic_ip_data.push(dynamic_ip_value);
-                    // dynamic_ip_sum += dynamic_ip_value
+                    let dynamic_ip_value = summary[key].dynamic_ip ? (summary[key].dynamic_ip).toFixed(3) / 1000 : 0;
+                    dynamic_ip_data.push(dynamic_ip_value);
+                    dynamic_ip_sum += dynamic_ip_value
                     // let static_ip_value = summary[key].static_ip ? (summary[key].static_ip).toFixed(3) / 1000 : 0;
                     // static_ip_data.push(static_ip_value);
                     // static_ip_sum += static_ip_value
@@ -1000,13 +1001,13 @@
                     static_data_center_traffic_data.push(static_data_center_traffic_value);
                     static_data_center_traffic_sum += static_data_center_traffic_value
 
-                    let total = //dynamic_ip_value + static_ip_value +
+                    let total = dynamic_ip_value + // static_ip_value +
                         static_private_data_center_ip_value + static_private_residential_ip_value +
                         dynamic_traffic_value + static_traffic_value + static_data_center_traffic_value
                     sum_data.push((total).toFixed(3));
                     total_sum += total;
                 })
-                drawMonthsUseValueEChart(labels, sum_data, // dynamic_ip_data, static_ip_data,
+                drawMonthsUseValueEChart(labels, sum_data, dynamic_ip_data, //static_ip_data,
                     dynamic_traffic_data, static_traffic_data, static_data_center_traffic_data,
                     static_private_data_center_ip_data, static_private_residential_ip_data);
                 document.getElementById("monthsUseText").innerHTML = "<strong>" + _after_month + "</strong> 至 <strong>" + _before_month +
@@ -1014,7 +1015,8 @@
                     "PTC</strong> 静态流量(住宅)： <strong>" + (static_traffic_sum).toFixed(3) + "</strong>" +
                     "PTC</strong> 静态流量(数据中心)： <strong>" + (static_data_center_traffic_sum).toFixed(3) +
                     "PTC</strong> 静态IP(数据中心)： <strong>" + (static_private_data_center_ip_sum).toFixed(3) +
-                    "PTC</strong> 静态IP(住宅)： <strong>" + (static_private_residential_ip_sum).toFixed(3) + "PTC</strong>"
+                    "PTC</strong> 静态IP(住宅)： <strong>" + (static_private_residential_ip_sum).toFixed(3) + "PTC</strong>" +
+                    "PTC</strong> 动态： <strong>" + (dynamic_ip_sum).toFixed(3) + "PTC</strong>"
             } else {
                 console.log(res.data.msg);
             }
@@ -1479,7 +1481,7 @@
     }
 
 
-    function drawDaysUseValueEChart(labels, sum_values, // dynamic_ip_values, static_ip_values,
+    function drawDaysUseValueEChart(labels, sum_values, dynamic_ip_values, // static_ip_values,
                                     dynamic_traffic_values, static_traffic_values, static_data_center_traffic_values,
                                     static_private_data_center_ip_values, static_private_residential_ip_values) {
         let option = {
@@ -1494,7 +1496,7 @@
             },
             legend: {
                 data: [
-                    '总量', // '动态IP', '静态IP',
+                    '总量', '动态IP', // '静态IP',
                     '动态流量', '静态流量(住宅)', '静态流量(数据中心)',
                     '静态IP(数据中心)', '静态IP(住宅)'
                 ]
@@ -1522,18 +1524,18 @@
                     normal: {color: '#73c0de'}
                 },
                 data: sum_values
-            // }, {
-            //     name: "动态IP",
-            //     type: "bar",
-            //     stack: "总量",
-            //     // barWidth: 10,
-            //     itemStyle: {
-            //         normal: {color: '#fac858'}
-            //     },
-            //     emphasis: {
-            //         focus: 'series'
-            //     },
-            //     data: dynamic_ip_values
+            }, {
+                name: "动态IP",
+                type: "bar",
+                stack: "总量",
+                // barWidth: 10,
+                itemStyle: {
+                    normal: {color: '#fac858'}
+                },
+                emphasis: {
+                    focus: 'series'
+                },
+                data: dynamic_ip_values
             // }, {
             //     name: "静态IP",
             //     type: "bar",
@@ -1618,7 +1620,7 @@
     }
 
 
-    function drawMonthsUseValueEChart(labels, sum_values, // dynamic_ip_values, static_ip_values,
+    function drawMonthsUseValueEChart(labels, sum_values, dynamic_ip_values,  // static_ip_values,
                                       dynamic_traffic_values, static_traffic_values, static_data_center_traffic_values,
                                       static_private_data_center_ip_values, static_private_residential_ip_values) {
         let option = {
@@ -1633,7 +1635,7 @@
             },
             legend: {
                 data: [
-                    '总量', // '动态IP', '静态IP',
+                    '总量', '动态IP',  // '静态IP',
                     '动态流量', '静态流量(住宅)', '静态流量(数据中心)',
                     '静态IP(数据中心)', '静态IP(住宅)'
                 ]
@@ -1661,19 +1663,18 @@
                     normal: {color: '#73c0de'}
                 },
                 data: sum_values
-            // }, {
-            //     name: "动态IP",
-            //     type: "bar",
-            //     stack: "总量",
-            //     // barWidth: 10,
-            //     itemStyle: {
-            //         normal: {color: '#fac858'}
-            //     },
-            //     emphasis: {
-            //         focus: 'series'
-            //     },
-            //     data: dynamic_ip_values
-            //
+            }, {
+                name: "动态IP",
+                type: "bar",
+                stack: "总量",
+                // barWidth: 10,
+                itemStyle: {
+                    normal: {color: '#fac858'}
+                },
+                emphasis: {
+                    focus: 'series'
+                },
+                data: dynamic_ip_values
             // }, {
             //     name: "静态IP",
             //     type: "bar",

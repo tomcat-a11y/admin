@@ -231,12 +231,12 @@ def get_days_use_value(after_date: datetime.date = None, before_date: datetime.d
     tz_offset = time_zone_offset * 60
     exclude_uids = db.redis.lrange('internal_user_ids', 0, -1) if is_exclude else None
     exclude_uids_sql = f"AND uid not in ({','.join([uid.decode('utf-8') for uid in exclude_uids])})" if exclude_uids else ""
-    group = db.mysql.query(f"""
+    group = db.mysql.query(f"""-- sql
         SELECT FROM_UNIXTIME(created_on - %s,'%%Y-%%m-%%d') AS date, 
-#             SUM(CASE WHEN payway = 'buy' OR payway = 'buy_a_dynamic' THEN amount ELSE 0 END )           -- +动态IP创建金额
-#             - SUM(CASE WHEN payway = 'refund' OR payway = 'refund_a_dynamic' THEN amount ELSE 0 END )   -- -动态IP退款金额
-#             + SUM(CASE WHEN payway = 'repay' OR payway = 'repay_dynamic' THEN amount ELSE 0 END )       -- +动态IP重新扣款金额
-#             AS dynamic_ip,     -- 动态IP消耗金额
+            SUM(CASE WHEN payway = 'buy' OR payway = 'buy_a_dynamic' THEN amount ELSE 0 END )           -- +动态IP创建金额
+            - SUM(CASE WHEN payway = 'refund' OR payway = 'refund_a_dynamic' THEN amount ELSE 0 END )   -- -动态IP退款金额
+            + SUM(CASE WHEN payway = 'repay' OR payway = 'repay_dynamic' THEN amount ELSE 0 END )       -- +动态IP重新扣款金额
+            AS dynamic_ip,     -- 动态IP消耗金额
 #             SUM(CASE WHEN payway IN ('buy_a_static', 'buy_static', 'buy_azure_ip') THEN amount ELSE 0 END )             -- +静态IP创建金额
 #             - SUM(CASE WHEN payway IN ('refund_a_static', 'refund_static', 'refund_azure_ip') THEN amount ELSE 0 END )  -- -静态IP退款金额
 #             + SUM(CASE WHEN payway = 'repay_a_static' OR payway = 'repay_static' THEN amount ELSE 0 END )               -- +静态IP重新扣款金额
@@ -271,7 +271,7 @@ def get_days_use_value(after_date: datetime.date = None, before_date: datetime.d
     """, tz_offset, tz_offset, str(after_date), str(before_date), tz_offset)
     for g in group:
         date_dict[g['date']] = {
-            # 'dynamic_ip': int(g['dynamic_ip']),
+            'dynamic_ip': int(g['dynamic_ip']),
             # 'static_ip': int(g['static_ip']),
             'static_private_data_center_ip': int(g['static_private_data_center_ip']),
             'static_private_residential_ip': int(g['static_private_residential_ip']),
@@ -305,12 +305,12 @@ def get_months_use_value(after_month: datetime.date = None, before_month: dateti
     tz_offset = time_zone_offset * 60
     exclude_uids = db.redis.lrange('internal_user_ids', 0, -1) if is_exclude else None
     exclude_uids_sql = f"AND uid not in ({','.join([uid.decode('utf-8') for uid in exclude_uids])})" if exclude_uids else ""
-    group = db.mysql.query(f"""
+    group = db.mysql.query(f"""-- sql
         SELECT FROM_UNIXTIME(created_on - %s,'%%Y-%%m') AS date, 
-#             SUM(CASE WHEN payway = 'buy' OR payway = 'buy_a_dynamic' THEN amount ELSE 0 END )           -- +动态IP创建金额
-#             - SUM(CASE WHEN payway = 'refund' OR payway = 'refund_a_dynamic' THEN amount ELSE 0 END )   -- -动态IP退款金额
-#             + SUM(CASE WHEN payway = 'repay' OR payway = 'repay_dynamic' THEN amount ELSE 0 END )       -- +动态IP重新扣款金额
-#             AS dynamic_ip,     -- 动态IP消耗金额
+            SUM(CASE WHEN payway = 'buy' OR payway = 'buy_a_dynamic' THEN amount ELSE 0 END )           -- +动态IP创建金额
+            - SUM(CASE WHEN payway = 'refund' OR payway = 'refund_a_dynamic' THEN amount ELSE 0 END )   -- -动态IP退款金额
+            + SUM(CASE WHEN payway = 'repay' OR payway = 'repay_dynamic' THEN amount ELSE 0 END )       -- +动态IP重新扣款金额
+            AS dynamic_ip,     -- 动态IP消耗金额
 #             SUM(CASE WHEN payway IN ('buy_a_static', 'buy_static', 'buy_azure_ip') THEN amount ELSE 0 END )             -- +静态IP创建金额
 #             - SUM(CASE WHEN payway IN ('refund_a_static', 'refund_static', 'refund_azure_ip') THEN amount ELSE 0 END )  -- -静态IP退款金额
 #             + SUM(CASE WHEN payway = 'repay_a_static' OR payway = 'repay_static' THEN amount ELSE 0 END )               -- +静态IP重新扣款金额
@@ -345,7 +345,7 @@ def get_months_use_value(after_month: datetime.date = None, before_month: dateti
     """, tz_offset, tz_offset, str(after_month), str(before_month), tz_offset)
     for g in group:
         month_dict[g['date']] = {
-            # 'dynamic_ip': int(g['dynamic_ip']),
+            'dynamic_ip': int(g['dynamic_ip']),
             # 'static_ip': int(g['static_ip']),
             'static_private_data_center_ip': int(g['static_private_data_center_ip']),
             'static_private_residential_ip': int(g['static_private_residential_ip']),

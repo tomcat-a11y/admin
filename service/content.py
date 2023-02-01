@@ -280,8 +280,10 @@ class ChargeRecordApiHandler(WebBaseHandler):
                 currency = get_currency_record()
                 self.return_success(currency)
             elif _url.lower() == "days_currency_summary":
-                time_zone_offset = self.get_argument("time_zone_offset", '0')
-                time_zone_offset = int(time_zone_offset) if time_zone_offset.isdigit() else 0
+                try:
+                    time_zone_offset = int(self.get_argument("time_zone_offset", '0')) 
+                except:
+                    time_zone_offset = 0
                 after_date, before_date = self.get_argument('after_date', None), self.get_argument('before_date', None)
                 try:
                     after_date = after_date and datetime.strptime(after_date, '%Y-%m-%d').date()
@@ -291,8 +293,10 @@ class ChargeRecordApiHandler(WebBaseHandler):
                 summary = get_days_currency_record(after_date, before_date, time_zone_offset)
                 self.return_success({'summary': summary})
             elif _url.lower() == "months_currency_summary":
-                time_zone_offset = self.get_argument("time_zone_offset", '0')
-                time_zone_offset = int(time_zone_offset) if time_zone_offset.isdigit() else 0
+                try:
+                    time_zone_offset = int(self.get_argument("time_zone_offset", '0')) 
+                except:
+                    time_zone_offset = 0
                 after_month = self.get_argument('after_month', None)
                 before_month = self.get_argument('before_month', None)
                 try:

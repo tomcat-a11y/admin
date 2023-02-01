@@ -524,9 +524,9 @@ def get_days_extension_usage_value(days: int = 7, time_zone_offset: int = 0, sho
     before_days_dict = {date.isoformat(today + relativedelta(days=-i)): {
         'download_num': 0, 'click_num': 0, 'download_reqs': 0, 'click_reqs': 0
     } for i in range(days + 1)}
-    exclude_uids = db.redis.lrange('internal_user_ids', 0, -1) if not show_internal else None
+    exclude_uids = None if show_internal else db.redis.lrange('internal_user_ids', 0, -1)
     exclude_uids_sql = f"AND uid not in ({','.join([uid.decode('utf-8') for uid in exclude_uids])})" if exclude_uids else ""
-    group = db.mysql.query(f"""
+    group = db.mysql.query(f"""-- sql
         SELECT FROM_UNIXTIME(tul.created_on - %s,'%%Y-%%m-%%d') AS date, 
         COUNT(DISTINCT IF(tlt.type = 'download_extension', uid, null)) AS download_num,
         COUNT(DISTINCT IF(tlt.type = 'click_extension_btn', uid, null)) AS click_num,
@@ -556,9 +556,9 @@ def get_months_extension_usage_value(months: int = 6, time_zone_offset: int = 0,
     months_dict = {date.isoformat(today + relativedelta(months=-i))[:-3]: {
         'download_num': 0, 'click_num': 0, 'download_reqs': 0, 'click_reqs': 0
     } for i in range(months)}
-    exclude_uids = db.redis.lrange('internal_user_ids', 0, -1) if not show_internal else None
+    exclude_uids = None if show_internal else db.redis.lrange('internal_user_ids', 0, -1)
     exclude_uids_sql = f"AND uid not in ({','.join([uid.decode('utf-8') for uid in exclude_uids])})" if exclude_uids else ""
-    group = db.mysql.query(f"""
+    group = db.mysql.query(f"""-- sql
         SELECT FROM_UNIXTIME(tul.created_on - %s,'%%Y-%%m') AS date, 
         COUNT(DISTINCT IF(tlt.type = 'download_extension', uid, null)) AS download_num,
         COUNT(DISTINCT IF(tlt.type = 'click_extension_btn', uid, null)) AS click_num,
@@ -569,8 +569,7 @@ def get_months_extension_usage_value(months: int = 6, time_zone_offset: int = 0,
         {exclude_uids_sql}
         AND FROM_UNIXTIME(tul.created_on - %s,'%%Y-%%m-%%d') >= DATE(%s) 
         GROUP BY FROM_UNIXTIME(tul.created_on - %s,'%%Y-%%m');
-    """, time_zone_offset * 60, time_zone_offset * 60, date.isoformat(months_start),
-    time_zone_offset * 60)
+    """, time_zone_offset * 60, time_zone_offset * 60, date.isoformat(months_start), time_zone_offset * 60)
     for g in group:
         months_dict[g['date']] = {
             'download_num': g['download_num'], 'click_num': g['click_num'],
