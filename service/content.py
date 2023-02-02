@@ -8,6 +8,7 @@ import requests
 from datetime import timedelta
 import db
 from models.machine import get_machine_by_id
+from models.user import change_reward_user_setting, get_and_update_withdrawal, get_inv_order_by_inv_uid, get_reward_user_setting, get_reward_users_list
 from protocols import WebBaseHandler
 from models.ip_order import *
 from models.proxy import *
@@ -27,6 +28,16 @@ class SummaryPageHandler(WebBaseHandler):
             self.render("content/base.html",
                         page="content/summary.html",
                         title="汇总",
+                        data={})
+
+
+class RewardUsersPageHandler(WebBaseHandler):
+    def get(self):
+        aid = self.check_login()
+        if aid:
+            self.render("content/base.html",
+                        page="content/reward_users.html",
+                        title="用户列表",
                         data={})
 
 
@@ -269,8 +280,10 @@ class ChargeRecordApiHandler(WebBaseHandler):
                 currency = get_currency_record()
                 self.return_success(currency)
             elif _url.lower() == "days_currency_summary":
-                time_zone_offset = self.get_argument("time_zone_offset", '0')
-                time_zone_offset = int(time_zone_offset) if time_zone_offset.isdigit() else 0
+                try:
+                    time_zone_offset = int(self.get_argument("time_zone_offset", '0')) 
+                except:
+                    time_zone_offset = 0
                 after_date, before_date = self.get_argument('after_date', None), self.get_argument('before_date', None)
                 try:
                     after_date = after_date and datetime.strptime(after_date, '%Y-%m-%d').date()
@@ -280,8 +293,10 @@ class ChargeRecordApiHandler(WebBaseHandler):
                 summary = get_days_currency_record(after_date, before_date, time_zone_offset)
                 self.return_success({'summary': summary})
             elif _url.lower() == "months_currency_summary":
-                time_zone_offset = self.get_argument("time_zone_offset", '0')
-                time_zone_offset = int(time_zone_offset) if time_zone_offset.isdigit() else 0
+                try:
+                    time_zone_offset = int(self.get_argument("time_zone_offset", '0')) 
+                except:
+                    time_zone_offset = 0
                 after_month = self.get_argument('after_month', None)
                 before_month = self.get_argument('before_month', None)
                 try:
@@ -923,3 +938,77 @@ class ExtensionUsageDateApiHandler(WebBaseHandler):
             self.return_success(res_data)
         else:
             self.write_error(404)
+
+
+class RewardUsersApiHandler(WebBaseHandler):
+    def get(self):
+        aid = self.check_header()
+        if not aid:
+            self.return_error(constants.ERR_TOKEN_ERROR)
+            return
+        self.return_success({'users': get_reward_users_list()})
+        
+    def post(self):
+        aid = self.check_header()
+        if not aid:
+            self.return_error(constants.ERR_TOKEN_ERROR)
+            return
+        try:
+            _id = int(self.get_argument('id'))
+        except:
+            self.return_error(constants.ERR_ARGUMENT_MISSING)
+            return
+        get_and_update_withdrawal(inv_uid=_id)
+        self.return_success()
+        
+
+class RewardUserSettingApiHandler(WebBaseHandler):
+    def get(self):
+        aid = self.check_header()
+        if not aid:
+            self.return_error(constants.ERR_TOKEN_ERROR)
+            return
+        try:
+            _id = int(self.get_argument('id'))
+        except:
+            self.return_error(constants.ERR_ARGUMENT_MISSING)
+            return
+        self.return_success(get_reward_user_setting(_id))
+        
+    def put(self):
+        aid = self.check_header()
+        if not aid:
+            self.return_error(constants.ERR_TOKEN_ERROR)
+            return
+        try:
+            _id = int(self.get_argument("id"))
+            inv_subid = self.get_argument('inv_subid', "")
+            inviter_rebate = float(self.get_argument('inviter_rebate'))
+            invitee_max_num = int(self.get_argument('invitee_max_num'))
+            invitee_max_days = int(self.get_argument('invitee_max_days'))
+            withdrawal_min_acc = float(self.get_argument('withdrawal_min_acc'))
+            withdrawal_months_num = int(self.get_argument('withdrawal_months_num'))
+        except:
+            self.return_error(constants.ERR_ARGUMENT_TYPE)
+            return
+        if change_reward_user_setting(inv_uid=_id, inv_subid=inv_subid, inviter_rebate=inviter_rebate, 
+            invitee_max_num=invitee_max_num, invitee_max_days=invitee_max_days,
+            withdrawal_min_acc=withdrawal_min_acc, withdrawal_months_num=withdrawal_months_num
+        ):
+            self.return_success()
+        else:
+            self.return_error(constants.ERR_INTERNAL_ERROR)
+
+
+class RewardUserOrdersApiHandler(WebBaseHandler):
+    def get(self):
+        aid = self.check_header()
+        if not aid:
+            self.return_error(constants.ERR_TOKEN_ERROR)
+            return
+        try:
+            _id = int(self.get_argument('id'))
+        except:
+            self.return_error(constants.ERR_ARGUMENT_TYPE)
+            return
+        self.return_success({'orders': get_inv_order_by_inv_uid(_id)})

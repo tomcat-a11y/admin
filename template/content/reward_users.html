@@ -1,0 +1,300 @@
+<main>
+    <div class="container-fluid">
+        <h1 class="mt-4">商家用户</h1>
+        <ol class="breadcrumb mb-4">
+            <li class="breadcrumb-item"><a href="/index">Proxy302</a></li>
+            <li class="breadcrumb-item active">商家用户</li>
+        </ol>
+
+        <div class="card mb-4">
+            <div class="card-header">
+                <i class="fa fa-users"></i>
+                用户列表
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-bordered" id="_dataTable" width="100%" cellspacing="0">
+                        <thead>
+                            <tr>
+                                <th>用户邮箱</th>
+                                <th width="120">创建时间</th>
+                                <th>邀请码(渠道号)</th>
+                                <th>返现比例</th>
+                                <th>充值次数</th>
+                                <th>充值天数</th>
+                                <th>最低提现($)</th>
+                                <th>提现周期(月)</th>
+                                <th>提现余额($)</th>
+                                <th width="180">操作</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<!-- 账单Modal -->
+<div class="modal fade" id="rewardOrderModal" data-backdrop="static" data-keyboard="false" tabindex="-1" aria-labelledby="staticBackdropLabel" aria-hidden="true">
+    <div class="modal-dialog modal-xl">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="rewardOrderModalTitle"></h5>
+          <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+            <span aria-hidden="true">&times;</span>
+          </button>
+        </div>
+        <div class="modal-body">
+            <div class="table-responsive">
+                <table class="table table-bordered" id="orderDataTable" width="100%" cellspacing="0">
+                    <thead>
+                        <tr>
+                            <th>时间</th>
+                            <th>详情</th>
+                            <th>充值用户</th>
+                            <th>充值金额($)</th>
+                            <th>充值次数</th>
+                            <th>本次奖励($)</th>
+                            <th>备注</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+        </div>
+      </div>
+    </div>
+</div>
+
+<!-- 配置Modal -->
+<div class="modal fade" id="rewardSettingModal" data-backdrop="static" data-keyboard="false" tabindex="-1" aria-labelledby="staticBackdropLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="rewardSettingModalTitle"></h5>
+          <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+            <span aria-hidden="true">&times;</span>
+          </button>
+        </div>
+        <div class="modal-body p-3">
+            <form>
+                <div class="row">
+                    <div class="col-3 mb-2 text-right">
+                        <label class="col-form-label">渠道号:</label>
+                    </div>
+                    <div class="col-3 mb-2">
+                        <input id="inputSubid" type="text" class="form-control">
+                    </div>
+                    <div class="col-3 mb-2 text-right">
+                        <label class="col-form-label">返现比例:</label>
+                    </div>
+                    <div class="col-3 mb-2">
+                        <input id="inputRebate" type="number" class="form-control" min="0" step="0.05" >
+                    </div>
+                    <div class="col-3 mb-2 text-right">
+                        <label class="col-form-label">充值次数:</label>
+                    </div>
+                    <div class="col-3 mb-2">
+                        <input id="inputMaxNum" type="number" class="form-control" min="0" step="1">
+                    </div>
+                    <div class="col-3 mb-2 text-right">
+                        <label class="col-form-label">充值天数:</label>
+                    </div>
+                    <div class="col-3 mb-2">
+                        <input id="inputMaxDays" type="number" class="form-control" min="0" step="1">
+                    </div>
+                    <div class="col-3 mb-2 text-right">
+                        <label class="col-form-label">最低提现($):</label>
+                    </div>
+                    <div class="col-3 mb-2">
+                        <input id="inputMinAcc" type="number" class="form-control" min="0" step="50">
+                    </div>
+                    <div class="col-3 mb-2 text-right">
+                        <label class="col-form-label">提现周期(月):</label>
+                    </div>
+                    <div class="col-3 mb-2">
+                        <input id="inputMonthsNum" type="number" class="form-control" min="0" step="1">
+                    </div>
+                </div>
+            </form>
+        </div>
+        <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" data-dismiss="modal">关闭</button>
+            <button type="button" class="btn btn-primary" id="settingSubmitBtn" onclick="submitSettingChange()">提交</button>
+          </div>
+      </div>
+    </div>
+</div>
+
+<script>
+    let _cookies_str = document.cookie;   // 获取cookie
+    let login_token = getCookie("admin_login_token")    //在cookie中得到 login_token
+    let data_table = $('#_dataTable').DataTable({
+        "columns": [
+            {"orderable":false},{"orderable":true}, {"orderable":false}, {"orderable":false}, {"orderable":false}, {"orderable":false}, {"orderable":false}, {"orderable":false}, {"orderable":false}, {"orderable":false}
+        ],
+        "order": [[ 1, 'desc' ]],
+        "language":{
+            "sProcessing": "处理中...",
+            "sLengthMenu": "显示 _MENU_ 项结果",
+            "sSearch": "搜索:",
+            "sInfo": "显示  第 _START_ 至 _END_ 项结果，共 _TOTAL_ 项",
+            "sInfoEmpty": "显示  第 0 至 0 项结果，共 0 项",
+            "sZeroRecords": "没有匹配结果",
+            "oPaginate": {
+                "sFirst": "首页",
+                "sPrevious": "上一页",
+                "sNext": "下一页",
+                "sLast": "末页"
+            },
+        }
+    });
+
+
+    let order_data_table =  $('#orderDataTable').DataTable({
+        "columns": [
+            null, {"orderable":false}, {"orderable":false}, {"orderable":false}, {"orderable":false}, {"orderable":false}, {"orderable":false},
+        ],
+        "order": [[ 0, 'desc' ]],
+        "language": {
+            "sProcessing": "{{ _('处理中') }}...",
+            "sLengthMenu": "{{ _('显示') }} _MENU_ {{ _('项结果') }}",
+            "sSearch": "{{ _('搜索') }}:",
+            "sInfo": "{{ _('显示  第') }} _START_ {{ _('至') }} _END_ {{ _('项结果，共') }} _TOTAL_ {{ _('项') }}",
+            "sInfoEmpty": "{{ _('显示  第') }} 0 {{ _('至') }} 0 {{ _('项结果，共') }} 0 {{ _('项') }}",
+            "sZeroRecords": "{{ _('没有匹配结果') }}",
+            "oPaginate": {
+                "sFirst": "{{ _('首页') }}",
+                "sPrevious": "{{ _('上一页') }}",
+                "sNext": "{{ _('下一页') }}",
+                "sLast": "{{ _('末页') }}"
+            },
+        }
+    });
+
+
+    loadRewardUsers();
+
+
+    function loadRewardUsers(){
+        axios.get("/api/reward/users", {
+            headers: {token: login_token}
+        }).then(res => {
+            console.log(res)
+            if (res.data.code == 0) {
+                let rows_data = res.data.data.users.map(item => {
+                    let ctl_btn = "<button type='button' class='btn btn-sm btn-outline-primary mr-1 mb-1' onclick='showRewardSettingModal(" + item.id + ", \"" + item.email + "\")'>修改参数</button>"
+                        + "<button type='button' class='btn btn-sm btn-outline-info mr-1 mb-1' onclick='loadRewardUserOrders(" + item.id + ", \"" + item.email + "\")'>查看流水</button>"
+                    return [
+                        item.email,
+                        "<span style='font-size: small;'>" + formatDate(item.created_on * 1000) + "</span>",
+                        item.inv_code + (item.inv_subid == "" ? "" : ("(" + item.inv_subid + ")")),
+                        item.inviter_rebate,
+                        item.invitee_max_num,
+                        item.invitee_max_days,
+                        item.withdrawal_min_acc,
+                        item.withdrawal_months_num,
+                        item.withdrawal_value + "<button type='button' class='btn btn-sm btn-link' onclick='updateWithdrawal(" + item.id + ")'>刷新</button>",
+                        ctl_btn
+                    ]
+                })
+                data_table.clear();
+                data_table.rows.add(rows_data).draw();
+            }
+        })
+    }
+
+
+    function updateWithdrawal(_id) {
+        let post_data = new URLSearchParams();
+        post_data.append('id', _id);
+        axios.post("/api/reward/users", post_data, {
+            headers: {token: login_token}
+        }).then(res => {
+            console.log(res)
+            if (res.data.code == 0) {
+                loadRewardUsers();
+                showSucceedTip("刷新成功");
+            } else {
+                showErrorTip("刷新失败")
+            }
+        })
+    }
+    
+    
+    function loadRewardUserOrders(_id, email) {
+        axios.get("/api/reward/orders?id=" + _id, {
+            headers: {token: login_token}
+        }).then(res => {
+            console.log(res)
+            if (res.data.code == 0) {
+                $('#rewardOrderModal').modal('show');
+                document.getElementById('rewardOrderModalTitle').innerHTML = email + " 账单"
+                let rows_data = res.data.data.orders.map(item => {
+                    return [
+                    "<small>" + formatDate(item.created_on * 1000) + "</small>",
+                    item.note,
+                    item.email || "",
+                    item.charge_value ? item.charge_value : "",
+                    item.charge_num || "",
+                    item.value ? item.value : "",
+                    item.other
+                    ]
+                })
+                order_data_table.clear()
+                order_data_table.rows.add(rows_data).draw();
+            }
+        })
+    }
+    
+    
+    function showRewardSettingModal(_id, email){
+        axios.get("/api/reward/setting?id=" + _id, {
+            headers: {token: login_token}
+        }).then(res => {
+            console.log(res)
+            if (res.data.code == 0) {
+                $('#rewardSettingModal').modal("show");
+                document.getElementById('rewardSettingModalTitle').innerHTML = email + " 配置";
+                let data = res.data.data;
+                document.getElementById('inputSubid').value = data.inv_subid;
+                document.getElementById('inputRebate').value = data.inviter_rebate;
+                document.getElementById('inputMaxNum').value = data.invitee_max_num;
+                document.getElementById('inputMaxDays').value = data.invitee_max_days;
+                document.getElementById('inputMinAcc').value = data.withdrawal_min_acc;
+                document.getElementById('inputMonthsNum').value = data.withdrawal_months_num;
+                document.getElementById('settingSubmitBtn').value = _id;
+            }
+        })
+    }
+    
+    function submitSettingChange(){
+        let post_data = new URLSearchParams();
+        post_data.append("inv_subid", document.getElementById('inputSubid').value);
+        post_data.append("inviter_rebate", document.getElementById('inputRebate').value);
+        post_data.append("invitee_max_num", document.getElementById('inputMaxNum').value);
+        post_data.append("invitee_max_days", document.getElementById('inputMaxDays').value);
+        post_data.append("withdrawal_min_acc", document.getElementById('inputMinAcc').value);
+        post_data.append("withdrawal_months_num", document.getElementById('inputMonthsNum').value);
+        post_data.append("id", document.getElementById('settingSubmitBtn').value);
+        axios.put("/api/reward/setting", post_data, {
+            headers: {token: login_token}
+        }).then(res => {
+            if (res.data.code == 0) {
+                showSucceedTip("修改成功");
+                $('#rewardSettingModal').modal("hide");
+                loadRewardUsers();
+            } else {
+                showErrorTip(res.data.msg)
+            }
+        }).catch(err => {
+            showErrorTip("内部错误 " + err);
+            throw err;
+        })
+    }
+    
+</script>
+
+

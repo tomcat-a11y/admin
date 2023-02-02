@@ -50,6 +50,7 @@ route_pattern = [
     ("/settings/sell", SellSettingsPageHandler),
     ("/search_proxy", SearchProxyPageHandler),
     ("/tools", ToolsPageHandler),
+    ("/reward/users", RewardUsersPageHandler),
     #content api
     ("/api/clients/(.*)", ClientsApiHandler),
     ("/api/blacklist/(.*)", BlacklistApiHandler),
@@ -76,6 +77,10 @@ route_pattern = [
     ("/api/internal_invitation_code", InternalInvitationCodeApiHandler),
     ("/api/charge_retention_rate/(.*)", ChargeRetentionRateSummaryApiHandler),
     ("/api/static/proxy/inventory/(.*)", StaticPrivateProxyInventorySummaryHandler),
+    ("/api/months_contrast/(.*)", MonthsContrastApiHandler),
+    ("/api/reward/users", RewardUsersApiHandler),
+    ("/api/reward/setting", RewardUserSettingApiHandler),
+    ("/api/reward/orders", RewardUserOrdersApiHandler),
 
     # other
     ("/receipt", ReceiptPageHandler),

@@ -5,6 +5,7 @@ import constants
 import ipaddress
 import requests
 import traceback
+from models.ip_order import get_charge_months_contrast, get_used_months_contrast
 from models.machine import *
 from models.proxy import *
 from protocols import WebBaseHandler
@@ -219,6 +220,14 @@ class StaticProxiesRecordApiHandler(WebBaseHandler):
             days = int(days) if days.isdigit() else 30
             summary = get_days_data_center_static_summary(time_zone_offset, days=days)
             self.return_success({'labels': list(summary.keys())[::-1], 'values': list(summary.values())[::-1]})
+        elif _url == "data_center_months_summary":
+            try:
+                time_zone_offset = int(self.get_argument("time_zone_offset", '0'))
+            except:
+                time_zone_offset = 0
+            months = self.get_argument('months', "")
+            months = int(months) if months.isdigit() else 2
+            self.return_success(get_months_data_center_static_summary(time_zone_offset, months=months))
         elif _url == "residential_days_summary":
             try:
                 time_zone_offset = int(self.get_argument("time_zone_offset", '0'))
@@ -228,6 +237,14 @@ class StaticProxiesRecordApiHandler(WebBaseHandler):
             days = int(days) if days.isdigit() else 30
             summary = get_days_residential_static_summary(time_zone_offset, days=days)
             self.return_success({'labels': list(summary.keys())[::-1], 'values': list(summary.values())[::-1]})
+        elif _url == "residential_months_summary":
+            try:
+                time_zone_offset = int(self.get_argument("time_zone_offset", '0'))
+            except:
+                time_zone_offset = 0
+            months = self.get_argument('months', "")
+            months = int(months) if months.isdigit() else 2
+            self.return_success(get_months_residential_static_summary(time_zone_offset, months=months))
         elif _url == "country_summary":
             try:
                 after_ts = int(self.get_argument("after", None))
@@ -265,7 +282,7 @@ class TrafficProxiesUsageApiHandler(WebBaseHandler):
         else:
             self.send_error(404)
             return
-        if _url2 == "24h_summary":
+        if _url2 in ("24h_summary", "hours_summary"): 
             try:
                 time_zone_offset = int(self.get_argument("time_zone_offset", '0'))
             except:
@@ -283,7 +300,7 @@ class TrafficProxiesUsageApiHandler(WebBaseHandler):
                     'values': list(proxies_summary.values())[::-1]
                 }
             })
-        elif _url2 == "days_summary" or _url2 == "30d_summary":
+        elif _url2 in ["days_summary", "30d_summary"]:
             try:
                 time_zone_offset = int(self.get_argument("time_zone_offset", '0'))
             except:
@@ -303,6 +320,14 @@ class TrafficProxiesUsageApiHandler(WebBaseHandler):
                     'values': list(proxies_summary.values())[::-1]
                 }
             })
+        elif _url2 == "months_summary":
+            try:
+                time_zone_offset = int(self.get_argument("time_zone_offset", '0'))
+            except:
+                time_zone_offset = 0
+            months = self.get_argument('months', "")
+            months = int(months) if months.isdigit() else 2
+            self.return_success(get_months_traffic_summary(time_zone_offset, payway=payway, months=months))
         elif _url2 == "only_country_summary":
             try:
                 time_zone_offset = int(self.get_argument("time_zone_offset", '0'))
@@ -383,6 +408,24 @@ class StaticPrivateProxyInventorySummaryHandler(WebBaseHandler):
             self.send_error(404)
 
 
+class MonthsContrastApiHandler(WebBaseHandler):
+    def get(self, _url):
+        aid = self.check_header()
+        if not aid:
+            self.return_error(constants.ERR_TOKEN_ERROR)
+            return
+        months = self.get_argument('months', "2")
+        months = int(months) if months.isdigit() else 2
+        time_zone_offset = self.get_argument("time_zone_offset", '0')
+        time_zone_offset = int(time_zone_offset) if time_zone_offset.isdigit() else 2 
+        if _url == "used":
+            self.return_success(get_used_months_contrast(months, time_zone_offset=time_zone_offset))
+        elif _url == "charge":
+            self.return_success(get_charge_months_contrast(months, time_zone_offset=time_zone_offset))
+        else:
+            self.send_error(404)
+
+
 class ProxyForwardDataHandler(WebBaseHandler):
     def get(self, _url):
         aid = self.check_header()
@@ -398,3 +441,4 @@ class ProxyForwardDataHandler(WebBaseHandler):
             self.return_success({'result': get_proxy_forward_data(after_ts, before_ts)})
         else:
             self.send_error(404)
+

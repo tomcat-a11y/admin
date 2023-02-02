@@ -99,6 +99,25 @@
                                         </div>
                                     </div>
                                 </div>
+                                <div class="col-12 mb-4" style="height: 700px;">
+                                    <div class="card" style="height: 100%">
+                                        <div class="card-header">
+                                            <i class="fas fa-chart-bar mr-1"></i>
+                                            PTC月消耗对比
+                                        </div>
+                                        <div class="card-body">
+                                            <div class="row mb-3 ml-2">
+                                                <div class="col-md-8">
+                                                    <label for="selectMonthsOfUsedContrast">对比</label>
+                                                    <input id="selectMonthsOfUsedContrast" type="number" value="2" min="2" style="width: 50px;">
+                                                    <label for="selectMonthsOfUsedContrast">月的数据</label>
+                                                    <button class="btn btn-primary btn-sm ml-2" onclick="loadMonthsUsedContrastSummary()" type="button">提交</button>
+                                                </div>
+                                            </div>
+                                            <div id="echartMonthsUsedContrastValue" style="height: 85%" class="chart-div"></div>
+                                        </div>
+                                    </div>
+                                </div>
                             </div>
                         </div>
 
@@ -172,6 +191,25 @@
                                         </div>
                                     </div>
                                 </div>
+                                <div class="col-12 mb-4" style="height: 700px;">
+                                    <div class="card" style="height: 100%">
+                                        <div class="card-header">
+                                            <i class="fas fa-chart-bar mr-1"></i>
+                                            月收入对比
+                                        </div>
+                                        <div class="card-body">
+                                            <div class="row mb-3 ml-2">
+                                                <div class="col-md-8">
+                                                    <label for="selectMonthsOfChargeContrast">对比</label>
+                                                    <input id="selectMonthsOfChargeContrast" type="number" value="2" min="2" style="width: 50px;">
+                                                    <label for="selectMonthsOfChargeContrast">月的数据</label>
+                                                    <button class="btn btn-primary btn-sm ml-2" onclick="loadMonthsChargeContrastSummary()" type="button">提交</button>
+                                                </div>
+                                            </div>
+                                            <div id="echartMonthsChargeContrastValue" style="height: 85%" class="chart-div"></div>
+                                        </div>
+                                    </div>
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -200,13 +238,45 @@
                                                     <select id="selectDynamicTrafficUnit" onchange="changeTrafficUnit(this, 'dynamic_traffic_data_unit_of_days', drawDynamicTrafficProxySummaryEChart)">
                                                         <option value="B">B</option>
                                                         <option value="KB">KB</option>
-                                                        <option value="MB" selected>MB</option>
-                                                        <option value="GB">GB</option>
+                                                        <option value="MB">MB</option>
+                                                        <option value="GB" selected>GB</option>
                                                     </select>
                                                 </div>
 
                                             </div>
                                             <div id="echartDynamicTraffic" class="chart-div"></div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-xl-6 mb-4" style="height: 600px;">
+                                    <div class="card" style="height: 100%">
+                                        <div class="card-header">
+                                            <i class="fas fa-chart-bar mr-1"></i>
+                                            <strong>动态流量代理</strong> 月天用量汇总
+                                        </div>
+                                        <div class="card-body">
+                                            <div class="row mb-3 ml-2">
+                                                <div class="col-md-8">
+                                                    <label for="selectMonthsOfDynamicTraffic">汇总</label>
+                                                    <input id="selectMonthsOfDynamicTraffic" type="number" value="2"
+                                                           style="width: 50px;">
+                                                    <label for="selectMonthsOfDynamicTraffic">月的数据</label>
+                                                    <button class="btn btn-primary btn-sm ml-2"
+                                                            onclick="loadDynamicTrafficProxyMonthsSummary();">提交
+                                                    </button>
+                                                </div>
+                                                <div class="col-md-4 text-md-right mt-2 mb-2 mt-md-0 mb-md-0">
+                                                    <label for="selectMonthsDynamicTrafficUnit">流量单位:</label>
+                                                    <select id="selectMonthsDynamicTrafficUnit" onchange="changeTrafficUnit(this, 'dynamic_traffic_data_unit_of_months', drawMonthsDynamicTrafficProxySummaryEChart)">
+                                                        <option value="B">B</option>
+                                                        <option value="KB">KB</option>
+                                                        <option value="MB">MB</option>
+                                                        <option value="GB" selected>GB</option>
+                                                    </select>
+                                                </div>
+
+                                            </div>
+                                            <div id="echartMonthsDynamicTraffic" class="chart-div"></div>
                                         </div>
                                     </div>
                                 </div>
@@ -220,10 +290,10 @@
                                         <div class="card-body">
                                             <div class="row mb-3 ml-2">
                                                 <div class="col-md-8">
-                                                    <label for="selectDaysOfStaticDataCenterTraffic">汇总</label>
-                                                    <input id="selectDaysOfStaticDataCenterTraffic" type="number" value="7"
+                                                    <label for="selectDaysOfStaticTraffic">汇总</label>
+                                                    <input id="selectDaysOfStaticTraffic" type="number" value="7"
                                                            style="width: 50px;">
-                                                    <label for="selectDaysOfStaticDataCenterTraffic">天的数据</label>
+                                                    <label for="selectDaysOfStaticTraffic">天的数据</label>
                                                     <button class="btn btn-primary btn-sm ml-2"
                                                             onclick="loadStaticTrafficProxyDaysSummary();">提交
                                                     </button>
@@ -243,6 +313,40 @@
                                         </div>
                                     </div>
                                 </div>
+
+                                <div class="col-xl-6 mb-4" style="height: 600px;">
+                                    <div class="card" style="height: 100%">
+                                        <div class="card-header">
+                                            <i class="fas fa-chart-bar mr-1"></i>
+                                            <strong>静态流量(住宅)代理</strong> N月用量汇总
+                                        </div>
+                                        <div class="card-body">
+                                            <div class="row mb-3 ml-2">
+                                                <div class="col-md-8">
+                                                    <label for="selectMonthsOfStaticTraffic">汇总</label>
+                                                    <input id="selectMonthsOfStaticTraffic" type="number" value="2"
+                                                           style="width: 50px;">
+                                                    <label for="selectMonthsOfStaticTraffic">月的数据</label>
+                                                    <button class="btn btn-primary btn-sm ml-2"
+                                                            onclick="loadStaticTrafficProxyMonthsSummary();">提交
+                                                    </button>
+                                                </div>
+                                                <div class="col-md-4 text-md-right mt-2 mb-2 mt-md-0 mb-md-0">
+                                                    <label for="selectMonthsStaticTrafficUnit">流量单位:</label>
+                                                    <select id="selectMonthsStaticTrafficUnit" onchange="changeTrafficUnit(this, 'static_traffic_data_unit_of_months', drawMonthsStaticTrafficProxySummaryEChart)">
+                                                        <option value="B">B</option>
+                                                        <option value="KB">KB</option>
+                                                        <option value="MB">MB</option>
+                                                        <option value="GB" selected>GB</option>
+                                                    </select>
+                                                </div>
+
+                                            </div>
+                                            <div id="echartMonthsStaticTraffic" class="chart-div"></div>
+                                        </div>
+                                    </div>
+                                </div>
+
                                 <div class="col-xl-6 mb-4" style="height: 600px;">
                                     <div class="card" style="height: 100%">
                                         <div class="card-header">
@@ -252,10 +356,10 @@
                                         <div class="card-body">
                                             <div class="row mb-3 ml-2">
                                                 <div class="col-md-8">
-                                                    <label for="selectDaysOfStaticTraffic">汇总</label>
-                                                    <input id="selectDaysOfStaticTraffic" type="number" value="7"
+                                                    <label for="selectDaysOfStaticDataCenterTraffic">汇总</label>
+                                                    <input id="selectDaysOfStaticDataCenterTraffic" type="number" value="7"
                                                            style="width: 50px;">
-                                                    <label for="selectDaysOfStaticTraffic">天的数据</label>
+                                                    <label for="selectDaysOfStaticDataCenterTraffic">天的数据</label>
                                                     <button class="btn btn-primary btn-sm ml-2"
                                                             onclick="loadStaticTrafficProxyDaysSummary();">提交
                                                     </button>
@@ -272,6 +376,38 @@
                                                 </div>
                                             </div>
                                             <div id="echartStaticDataCenterTraffic" class="chart-div"></div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="col-xl-6 mb-4" style="height: 600px;">
+                                    <div class="card" style="height: 100%">
+                                        <div class="card-header">
+                                            <i class="fas fa-chart-bar mr-1"></i>
+                                            <strong>静态流量(数据中心)代理</strong> N月用量汇总
+                                        </div>
+                                        <div class="card-body">
+                                            <div class="row mb-3 ml-2">
+                                                <div class="col-md-8">
+                                                    <label for="selectMonthsOfStaticDataCenterTraffic">汇总</label>
+                                                    <input id="selectMonthsOfStaticDataCenterTraffic" type="number" value="2" style="width: 50px;">
+                                                    <label for="selectMonthsOfStaticDataCenterTraffic">月的数据</label>
+                                                    <button class="btn btn-primary btn-sm ml-2"
+                                                            onclick="loadStaticDataCenterTrafficProxyMonthsSummary();">提交
+                                                    </button>
+                                                </div>
+                                                <div class="col-md-4 text-md-right mt-2 mb-2 mt-md-0 mb-md-0">
+                                                    <label for="selectMonthsStaticDataCenterTrafficUnit">流量单位:</label>
+                                                    <select id="selectMonthsStaticDataCenterTrafficUnit" onchange="changeTrafficUnit(this, 'dynamic_traffic_data_unit_of_months', drawMonthsDynamicTrafficProxySummaryEChart)">
+                                                        <option value="B">B</option>
+                                                        <option value="KB">KB</option>
+                                                        <option value="MB">MB</option>
+                                                        <option value="GB" selected>GB</option>
+                                                    </select>
+                                                </div>
+
+                                            </div>
+                                            <div id="echartMonthsStaticDataCenterTraffic" class="chart-div"></div>
                                         </div>
                                     </div>
                                 </div>
@@ -346,6 +482,28 @@
                                         </div>
                                     </div>
                                 </div>
+
+                                <div class="col-xl-6 mb-4" style="height: 600px;">
+                                    <div class="card" style="height: 100%">
+                                        <div class="card-header">
+                                            <i class="fas fa-chart-bar mr-1"></i>
+                                            <strong>静态独享住宅IP代理</strong> N月用量汇总
+                                        </div>
+                                        <div class="card-body">
+                                            <div class="row mb-3 ml-2">
+                                                <div class="col-md-8">
+                                                    <label for="selectMonthsOfPrivateStaticIP">汇总</label>
+                                                    <input id="selectMonthsOfPrivateStaticIP" type="number" value="2" style="width: 50px;">
+                                                    <label for="selectMonthsOfPrivateStaticIP">月的数据</label>
+                                                    <button class="btn btn-primary btn-sm ml-2" onclick="loadPrivateStaticIPMonthsSummary()">提交
+                                                    </button>
+                                                </div>
+                                            </div>
+                                            <div id="echartMonthsPrivateStaticIP" class="chart-div"></div>
+                                        </div>
+                                    </div>
+                                </div>
+
                                 <div class="col-xl-6 mb-4" style="height: 600px;">
                                     <div class="card" style="height: 100%">
                                         <div class="card-header">
@@ -363,6 +521,26 @@
                                                 </div>
                                             </div>
                                             <div id="echartSharedStaticIP" class="chart-div"></div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-xl-6 mb-4" style="height: 600px;">
+                                    <div class="card" style="height: 100%">
+                                        <div class="card-header">
+                                            <i class="fas fa-chart-bar mr-1"></i>
+                                            <strong>静态独享数据中心IP代理</strong> N月用量汇总
+                                        </div>
+                                        <div class="card-body">
+                                            <div class="row mb-3 ml-2">
+                                                <div class="col-md-8">
+                                                    <label for="selectMonthsOfSharedStaticIP">汇总</label>
+                                                    <input id="selectMonthsOfSharedStaticIP" type="number" value="2" style="width: 50px;">
+                                                    <label for="selectMonthsOfSharedStaticIP">月的数据</label>
+                                                    <button class="btn btn-primary btn-sm ml-2" onclick="loadSharedStaticIPMonthsSummary()">提交
+                                                    </button>
+                                                </div>
+                                            </div>
+                                            <div id="echartMonthsSharedStaticIP" class="chart-div"></div>
                                         </div>
                                     </div>
                                 </div>
@@ -496,6 +674,8 @@
 
     var echartDaysUseValue = echarts.init(document.getElementById("echartDaysUseValue"));
     var echartMonthsUseValue = echarts.init(document.getElementById("echartMonthsUseValue"));
+    var echartMonthsUsedContrastValue = echarts.init(document.getElementById("echartMonthsUsedContrastValue"));
+    var echartMonthsChargeContrastValue = echarts.init(document.getElementById("echartMonthsChargeContrastValue"));
 
     const datepicker_days_use_after = $("#datepicker_days_use_after").datepicker({
         todayHighlight: true,
@@ -587,13 +767,18 @@
 
 
     var echartDynamicTraffic = echarts.init(document.getElementById("echartDynamicTraffic"));
+    var echartMonthsDynamicTraffic = echarts.init(document.getElementById("echartMonthsDynamicTraffic"));
     var echartStaticTraffic = echarts.init(document.getElementById("echartStaticTraffic"));
+    var echartMonthsStaticTraffic = echarts.init(document.getElementById("echartMonthsStaticTraffic"));
     var echartStaticDataCenterTraffic = echarts.init(document.getElementById("echartStaticDataCenterTraffic"));
+    var echartMonthsStaticDataCenterTraffic = echarts.init(document.getElementById("echartMonthsStaticDataCenterTraffic"));
 
     // var echartDynamicIP = echarts.init(document.getElementById("echartDynamicIP"));
     // var echartStaticIP = echarts.init(document.getElementById("echartStaticIP"));
     var echartPrivateStaticIP = echarts.init(document.getElementById("echartPrivateStaticIP"));
+    var echartMonthsPrivateStaticIP = echarts.init(document.getElementById("echartMonthsPrivateStaticIP"));
     var echartSharedStaticIP = echarts.init(document.getElementById("echartSharedStaticIP"));
+    var echartMonthsSharedStaticIP = echarts.init(document.getElementById("echartMonthsSharedStaticIP"));
 
     var echartClientForwardUsageHours = echarts.init(document.getElementById("echartClientForwardUsageHours"));
     var echartClientForwardUsageDays = echarts.init(document.getElementById("echartClientForwardUsageDays"));
@@ -602,8 +787,11 @@
     var echartExtensionUsageMonths = echarts.init(document.getElementById("echartExtensionUsageMonths"));
 
     let DynamicTrafficData = {'traffic': {'labels': [], 'values': []}, 'proxies': {'labels': [], 'values': []}}
+    let MonthsDynamicTrafficData = {}
     let StaticTrafficData = {'traffic': {'labels': [], 'values': []}, 'proxies': {'labels': [], 'values': []}}
+    let MonthsStaticTrafficData = {}
     let StaticDataCenterTrafficData = {'traffic': {'labels': [], 'values': []}, 'proxies': {'labels': [], 'values': []}}
+    let MonthsStaticDataCenterTrafficData = {}
 
     document.getElementById("selectDynamicTrafficUnit").value = (sessionStorage.getItem("dynamic_traffic_data_unit_of_days") ? sessionStorage.getItem("dynamic_traffic_data_unit_of_days") : "MB")
     document.getElementById("selectStaticTrafficUnit").value = (sessionStorage.getItem("static_traffic_data_unit_of_days") ? sessionStorage.getItem("static_traffic_data_unit_of_days") : "MB")
@@ -621,16 +809,19 @@
 
     loadDaysUseValueSummary();
     loadMonthsUseValueSummary();
+    loadMonthsUsedContrastSummary();
     chartLoaded.ptcCost = true;
 
     $('#nav-ptc-cost-tab').on('shown.bs.tab', function (e) {
         if (!chartLoaded.ptcCost) {
             loadDaysUseValueSummary();
             loadMonthsUseValueSummary();
+            loadMonthsUsedContrastSummary();
             chartLoaded.ptcCost = true;
         } else {
             echartDaysUseValue.resize();
             echartMonthsUseValue.resize();
+            echartMonthsUsedContrastValue.resize();
         }
     })
 
@@ -638,23 +829,31 @@
         if (!chartLoaded.charge) {
             loadDaysChargeSummary();
             loadMonthsChargeSummary();
+            loadMonthsChargeContrastSummary();
             chartLoaded.charge = true;
         } else {
             echartDaysCharge.resize();
             echartMonthsCharge.resize();
+            echartMonthsChargeContrastValue.resize();
         }
     })
 
     $('#nav-traffic-proxy-tab').on('shown.bs.tab', function (e) {
         if (!chartLoaded.trafficProxy) {
             loadDynamicTrafficProxyDaysSummary();
+            loadDynamicTrafficProxyMonthsSummary();
             loadStaticTrafficProxyDaysSummary();
+            loadStaticTrafficProxyMonthsSummary();
             loadStaticDataCenterTrafficProxyDaysSummary();
+            loadStaticDataCenterTrafficProxyMonthsSummary();
             chartLoaded.trafficProxy = true;
         } else {
             echartDynamicTraffic.resize();
+            echartMonthsDynamicTraffic.resize();
             echartStaticTraffic.resize();
+            echartMonthsStaticTraffic.resize();
             echartStaticDataCenterTraffic.resize();
+            echartMonthsStaticDataCenterTraffic.resize();
         }
     })
 
@@ -663,13 +862,17 @@
             // loadDynamicIPDaysData();
             // loadStaticIPDaysSummary();
             loadPrivateStaticIPDaysSummary();
+            loadPrivateStaticIPMonthsSummary();
             loadSharedStaticIPDaysSummary();
+            loadSharedStaticIPMonthsSummary();
             chartLoaded.ipProxy = true;
         } else {
             // echartDynamicIP.resize();
             // echartStaticIP.resize();
             echartPrivateStaticIP.resize();
+            echartMonthsPrivateStaticIP.resize();
             echartSharedStaticIP.resize();
+            echartMonthsSharedStaticIP.resize();
         }
     })
 
@@ -716,19 +919,19 @@
         }).then(res => {
             console.log(res);
             if (res.data.code === 0) {
-                let labels = [], sum_data = [], // dynamic_ip_data = [], static_ip_data = [],
+                let labels = [], sum_data = [], dynamic_ip_data = [], // static_ip_data = [],
                     dynamic_traffic_data = [], static_traffic_data = [], static_data_center_traffic_data = [],
                     static_private_data_center_ip_data = [], static_private_residential_ip_data = []
-                let total_sum = 0, // dynamic_ip_sum = 0, static_ip_sum = 0,
+                let total_sum = 0, dynamic_ip_sum = 0, // static_ip_sum = 0,
                     dynamic_traffic_sum = 0, static_traffic_sum = 0, static_data_center_traffic_sum = 0,
                     static_private_data_center_ip_sum = 0, static_private_residential_ip_sum = 0
                 let summary = res.data.data.summary;
                 Object.keys(summary).forEach(key => {
                     labels.push(key);
 
-                    // let dynamic_ip_value = summary[key].dynamic_ip ? (summary[key].dynamic_ip).toFixed(3) / 1000 : 0;
-                    // dynamic_ip_data.push(dynamic_ip_value);
-                    // dynamic_ip_sum += dynamic_ip_value
+                    let dynamic_ip_value = summary[key].dynamic_ip ? (summary[key].dynamic_ip).toFixed(3) / 1000 : 0;
+                    dynamic_ip_data.push(dynamic_ip_value);
+                    dynamic_ip_sum += dynamic_ip_value
                     // let static_ip_value = summary[key].static_ip ? (summary[key].static_ip).toFixed(3) / 1000 : 0;
                     // static_ip_data.push(static_ip_value);
                     // static_ip_sum += static_ip_value
@@ -751,13 +954,13 @@
                     static_data_center_traffic_data.push(static_data_center_traffic_value);
                     static_data_center_traffic_sum += static_data_center_traffic_value
 
-                    let total = //dynamic_ip_value + static_ip_value +
+                    let total = dynamic_ip_value + // static_ip_value +
                         static_private_data_center_ip_value + static_private_residential_ip_value +
                         dynamic_traffic_value + static_traffic_value + static_data_center_traffic_value
                     sum_data.push((total).toFixed(3));
                     total_sum += total;
                 })
-                drawDaysUseValueEChart(labels, sum_data, // dynamic_ip_data, static_ip_data,
+                drawDaysUseValueEChart(labels, sum_data, dynamic_ip_data, // static_ip_data,
                     dynamic_traffic_data, static_traffic_data, static_data_center_traffic_data,
                     static_private_data_center_ip_data, static_private_residential_ip_data);
                 document.getElementById("daysUseText").innerHTML = "<strong>" + _after_date + "</strong> 至 <strong>" + _before_date +
@@ -765,7 +968,8 @@
                     "PTC</strong> 静态流量(住宅)： <strong>" + (static_traffic_sum).toFixed(3) + "</strong>" +
                     "PTC</strong> 静态流量(数据中心)： <strong>" + (static_data_center_traffic_sum).toFixed(3) +
                     "PTC</strong> 静态IP(数据中心)： <strong>" + (static_private_data_center_ip_sum).toFixed(3) +
-                    "PTC</strong> 静态IP(住宅)： <strong>" + (static_private_residential_ip_sum).toFixed(3) + "PTC</strong>"
+                    "PTC</strong> 静态IP(住宅)： <strong>" + (static_private_residential_ip_sum).toFixed(3) + "PTC</strong>" +
+                    "PTC</strong> 动态IP： <strong>" + (dynamic_ip_sum).toFixed(3) + "PTC</strong>"
             } else {
                 console.log(res.data.msg);
             }
@@ -788,19 +992,19 @@
         }).then(res => {
             console.log(res);
             if (res.data.code === 0) {
-                 let labels = [], sum_data = [], // dynamic_ip_data = [], static_ip_data = [],
+                 let labels = [], sum_data = [], dynamic_ip_data = [], // static_ip_data = [],
                     dynamic_traffic_data = [], static_traffic_data = [], static_data_center_traffic_data = [],
                     static_private_data_center_ip_data = [], static_private_residential_ip_data = []
-                let total_sum = 0, // dynamic_ip_sum = 0, static_ip_sum = 0,
+                let total_sum = 0, dynamic_ip_sum = 0, // static_ip_sum = 0,
                     dynamic_traffic_sum = 0, static_traffic_sum = 0, static_data_center_traffic_sum = 0,
                     static_private_data_center_ip_sum = 0, static_private_residential_ip_sum = 0
                 let summary = res.data.data.summary;
                 Object.keys(summary).forEach(key => {
                     labels.push(key);
 
-                    // let dynamic_ip_value = summary[key].dynamic_ip ? (summary[key].dynamic_ip).toFixed(3) / 1000 : 0;
-                    // dynamic_ip_data.push(dynamic_ip_value);
-                    // dynamic_ip_sum += dynamic_ip_value
+                    let dynamic_ip_value = summary[key].dynamic_ip ? (summary[key].dynamic_ip).toFixed(3) / 1000 : 0;
+                    dynamic_ip_data.push(dynamic_ip_value);
+                    dynamic_ip_sum += dynamic_ip_value
                     // let static_ip_value = summary[key].static_ip ? (summary[key].static_ip).toFixed(3) / 1000 : 0;
                     // static_ip_data.push(static_ip_value);
                     // static_ip_sum += static_ip_value
@@ -823,13 +1027,13 @@
                     static_data_center_traffic_data.push(static_data_center_traffic_value);
                     static_data_center_traffic_sum += static_data_center_traffic_value
 
-                    let total = //dynamic_ip_value + static_ip_value +
+                    let total = dynamic_ip_value + // static_ip_value +
                         static_private_data_center_ip_value + static_private_residential_ip_value +
                         dynamic_traffic_value + static_traffic_value + static_data_center_traffic_value
                     sum_data.push((total).toFixed(3));
                     total_sum += total;
                 })
-                drawMonthsUseValueEChart(labels, sum_data, // dynamic_ip_data, static_ip_data,
+                drawMonthsUseValueEChart(labels, sum_data, dynamic_ip_data, //static_ip_data,
                     dynamic_traffic_data, static_traffic_data, static_data_center_traffic_data,
                     static_private_data_center_ip_data, static_private_residential_ip_data);
                 document.getElementById("monthsUseText").innerHTML = "<strong>" + _after_month + "</strong> 至 <strong>" + _before_month +
@@ -837,7 +1041,29 @@
                     "PTC</strong> 静态流量(住宅)： <strong>" + (static_traffic_sum).toFixed(3) + "</strong>" +
                     "PTC</strong> 静态流量(数据中心)： <strong>" + (static_data_center_traffic_sum).toFixed(3) +
                     "PTC</strong> 静态IP(数据中心)： <strong>" + (static_private_data_center_ip_sum).toFixed(3) +
-                    "PTC</strong> 静态IP(住宅)： <strong>" + (static_private_residential_ip_sum).toFixed(3) + "PTC</strong>"
+                    "PTC</strong> 静态IP(住宅)： <strong>" + (static_private_residential_ip_sum).toFixed(3) + "PTC</strong>" +
+                    "PTC</strong> 动态： <strong>" + (dynamic_ip_sum).toFixed(3) + "PTC</strong>"
+            } else {
+                console.log(res.data.msg);
+            }
+        }).catch(err => {
+            console.log(err);
+        })
+    }
+
+
+    function loadMonthsUsedContrastSummary() {
+        let params = {
+            time_zone_offset: new Date().getTimezoneOffset().toString(),
+            months: document.getElementById('selectMonthsOfUsedContrast').value,
+        }
+        axios.get("/api/months_contrast/used", {
+            params: params,
+            headers: {token: login_token}
+        }).then(res => {
+            console.log(res);
+            if (res.data.code === 0) {
+                drawMonthsUseContrastEChart(res.data.data);
             } else {
                 console.log(res.data.msg);
             }
@@ -921,6 +1147,26 @@
         })
     }
 
+    function loadMonthsChargeContrastSummary() {
+        let params = {
+            time_zone_offset: new Date().getTimezoneOffset().toString(),
+            months: document.getElementById('selectMonthsOfChargeContrast').value,
+        }
+        axios.get("/api/months_contrast/charge", {
+            params: params,
+            headers: {token: login_token}
+        }).then(res => {
+            console.log(res);
+            if (res.data.code === 0) {
+                drawMonthsChargeContrastEChart(res.data.data);
+            } else {
+                console.log(res.data.msg);
+            }
+        }).catch(err => {
+            console.log(err);
+        })
+    }
+
 
     function loadDynamicTrafficProxyDaysSummary() {
         let days = document.getElementById("selectDaysOfDynamicTraffic").value
@@ -937,6 +1183,24 @@
                 _data['proxies']["values"] = res.data.data.proxies.values;
                 DynamicTrafficData = _data
                 drawDynamicTrafficProxySummaryEChart();
+            } else {
+                console.log(res.data.msg);
+            }
+        }).catch(err => {
+            console.log(err);
+        })
+    }
+
+    function loadDynamicTrafficProxyMonthsSummary() {
+        let months = document.getElementById("selectMonthsOfDynamicTraffic").value
+        let time_zone_offset = new Date().getTimezoneOffset().toString();
+        axios.get("/api/record/proxy/traffic/dynamic/months_summary?months=" + months + "&time_zone_offset=" + time_zone_offset, {
+            headers: {token: login_token}
+        }).then(res => {
+            console.log(res);
+            if (res.data.code === 0) {
+                MonthsDynamicTrafficData = res.data.data
+                drawMonthsDynamicTrafficProxySummaryEChart();
             } else {
                 console.log(res.data.msg);
             }
@@ -968,6 +1232,26 @@
         })
     }
 
+
+    function loadStaticTrafficProxyMonthsSummary() {
+        let months = document.getElementById("selectMonthsOfStaticTraffic").value
+        let time_zone_offset = new Date().getTimezoneOffset().toString();
+        axios.get("/api/record/proxy/traffic/static/months_summary?months=" + months + "&time_zone_offset=" + time_zone_offset, {
+            headers: {token: login_token}
+        }).then(res => {
+            console.log(res);
+            if (res.data.code === 0) {
+                MonthsStaticTrafficData = res.data.data;
+                drawMonthsStaticTrafficProxySummaryEChart();
+            } else {
+                console.log(res.data.msg);
+            }
+        }).catch(err => {
+            console.log(err);
+        })
+    }
+
+
    function loadStaticDataCenterTrafficProxyDaysSummary() {
         let days = document.getElementById("selectDaysOfStaticDataCenterTraffic").value
         let time_zone_offset = new Date().getTimezoneOffset().toString();
@@ -991,6 +1275,23 @@
         })
     }
 
+    function loadStaticDataCenterTrafficProxyMonthsSummary() {
+        let months = document.getElementById("selectMonthsOfStaticDataCenterTraffic").value
+        let time_zone_offset = new Date().getTimezoneOffset().toString();
+        axios.get("/api/record/proxy/traffic/static-data-center/months_summary?months=" + months + "&time_zone_offset=" + time_zone_offset, {
+            headers: {token: login_token}
+        }).then(res => {
+            console.log(res);
+            if (res.data.code === 0) {
+                MonthsStaticDataCenterTrafficData = res.data.data
+                drawMonthsStaticDataCenterTrafficProxySummaryEChart();
+            } else {
+                console.log(res.data.msg);
+            }
+        }).catch(err => {
+            console.log(err);
+        })
+    }
 
     function loadDynamicIPDaysData() {
         let time_zone_offset = new Date().getTimezoneOffset().toString();
@@ -1052,6 +1353,23 @@
         })
     }
 
+    function loadPrivateStaticIPMonthsSummary() {
+        let time_zone_offset = new Date().getTimezoneOffset().toString();
+        let months = document.getElementById("selectMonthsOfPrivateStaticIP").value
+        axios.get("/api/record/proxy/static/residential_months_summary?months=" + months + "&time_zone_offset=" + time_zone_offset, {
+            headers: {token: login_token}
+        }).then(res => {
+            console.log(res);
+            if (res.data.code === 0) {
+                drawPrivateStaticIPMonthsEChart(res.data.data)
+            } else {
+                console.log(res.data.msg);
+            }
+        }).catch(err => {
+            console.log(err);
+        })
+    }
+
 
     function loadSharedStaticIPDaysSummary() {
         let time_zone_offset = new Date().getTimezoneOffset().toString();
@@ -1062,6 +1380,23 @@
             console.log(res);
             if (res.data.code === 0) {
                 drawSharedStaticIPDaysEChart(res.data.data.labels, res.data.data.values)
+            } else {
+                console.log(res.data.msg);
+            }
+        }).catch(err => {
+            console.log(err);
+        })
+    }
+
+    function loadSharedStaticIPMonthsSummary() {
+        let time_zone_offset = new Date().getTimezoneOffset().toString();
+        let months = document.getElementById("selectMonthsOfSharedStaticIP").value
+        axios.get("/api/record/proxy/static/data_center_months_summary?months=" + months + "&time_zone_offset=" + time_zone_offset, {
+            headers: {token: login_token}
+        }).then(res => {
+            console.log(res);
+            if (res.data.code === 0) {
+                drawSharedStaticIPMonthsEChart(res.data.data)
             } else {
                 console.log(res.data.msg);
             }
@@ -1179,7 +1514,7 @@
     }
 
 
-    function drawDaysUseValueEChart(labels, sum_values, // dynamic_ip_values, static_ip_values,
+    function drawDaysUseValueEChart(labels, sum_values, dynamic_ip_values, // static_ip_values,
                                     dynamic_traffic_values, static_traffic_values, static_data_center_traffic_values,
                                     static_private_data_center_ip_values, static_private_residential_ip_values) {
         let option = {
@@ -1194,7 +1529,7 @@
             },
             legend: {
                 data: [
-                    '总量', // '动态IP', '静态IP',
+                    '总量', '动态IP', // '静态IP',
                     '动态流量', '静态流量(住宅)', '静态流量(数据中心)',
                     '静态IP(数据中心)', '静态IP(住宅)'
                 ]
@@ -1222,18 +1557,18 @@
                     normal: {color: '#73c0de'}
                 },
                 data: sum_values
-            // }, {
-            //     name: "动态IP",
-            //     type: "bar",
-            //     stack: "总量",
-            //     // barWidth: 10,
-            //     itemStyle: {
-            //         normal: {color: '#fac858'}
-            //     },
-            //     emphasis: {
-            //         focus: 'series'
-            //     },
-            //     data: dynamic_ip_values
+            }, {
+                name: "动态IP",
+                type: "bar",
+                stack: "总量",
+                // barWidth: 10,
+                itemStyle: {
+                    normal: {color: '#e98b33'}
+                },
+                emphasis: {
+                    focus: 'series'
+                },
+                data: dynamic_ip_values
             // }, {
             //     name: "静态IP",
             //     type: "bar",
@@ -1318,7 +1653,7 @@
     }
 
 
-    function drawMonthsUseValueEChart(labels, sum_values, // dynamic_ip_values, static_ip_values,
+    function drawMonthsUseValueEChart(labels, sum_values, dynamic_ip_values,  // static_ip_values,
                                       dynamic_traffic_values, static_traffic_values, static_data_center_traffic_values,
                                       static_private_data_center_ip_values, static_private_residential_ip_values) {
         let option = {
@@ -1333,7 +1668,7 @@
             },
             legend: {
                 data: [
-                    '总量', // '动态IP', '静态IP',
+                    '总量', '动态IP',  // '静态IP',
                     '动态流量', '静态流量(住宅)', '静态流量(数据中心)',
                     '静态IP(数据中心)', '静态IP(住宅)'
                 ]
@@ -1361,19 +1696,18 @@
                     normal: {color: '#73c0de'}
                 },
                 data: sum_values
-            // }, {
-            //     name: "动态IP",
-            //     type: "bar",
-            //     stack: "总量",
-            //     // barWidth: 10,
-            //     itemStyle: {
-            //         normal: {color: '#fac858'}
-            //     },
-            //     emphasis: {
-            //         focus: 'series'
-            //     },
-            //     data: dynamic_ip_values
-            //
+            }, {
+                name: "动态IP",
+                type: "bar",
+                stack: "总量",
+                // barWidth: 10,
+                itemStyle: {
+                    normal: {color: '#e98b33'}
+                },
+                emphasis: {
+                    focus: 'series'
+                },
+                data: dynamic_ip_values
             // }, {
             //     name: "静态IP",
             //     type: "bar",
@@ -1456,6 +1790,73 @@
         })
         echartMonthsUseValue.resize();
     }
+
+
+    function drawMonthsUseContrastEChart(data) {
+        let months_keys = Object.keys(data);
+        let series_data = months_keys.map(k => {
+            let value_list = Object.values(data[k]);
+            let end_idx = 31;
+            for(let i = 31; i >= 0; i--) {
+                if (value_list[i]) {
+                    end_idx = i;
+                    break;
+                } 
+            }
+            let res_data = [], s = 0;
+            for (let [idx, v] of value_list.entries()) {
+                if (idx > end_idx) {
+                    res_data.push(null);
+                } else {
+                    s += v;
+                    res_data.push(s.toFixed(3));
+                }
+            }
+            
+            return {
+                name: k,
+                type: 'line',
+                data: res_data
+            }
+        })
+        let option = {
+            tooltip: {
+                trigger: 'axis',
+                axisPointer: {
+                    type: 'cross',
+                    crossStyle: {
+                        color: '#BBB'
+                    }
+                }
+            },
+            legend: {
+                data: months_keys
+            },
+            xAxis: [{
+                type: 'category',
+                data: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31]
+            }],
+            yAxis: [{
+                type: "value",
+                name: "PTC",
+                min: 0,
+                axisLabel: {
+                    show: true,
+                    interval: 'auto',
+                    formatter: '{value}'
+                },
+                show: true
+            }],
+            series: series_data
+        }
+        echartMonthsUsedContrastValue.clear()
+        echartMonthsUsedContrastValue.setOption(option)
+        window.addEventListener("resize", () => {
+            echartMonthsUsedContrastValue.resize()
+        })
+        echartMonthsUsedContrastValue.resize();
+    }
+
 
 
     function drawDaysChargeEChart(labels, sum, credit_card_sum, alipay_sum) {
@@ -1596,6 +1997,73 @@
     }
 
 
+    function drawMonthsChargeContrastEChart(data) {
+        let months_keys = Object.keys(data);
+        let series_data = months_keys.map(k => {
+            let value_list = Object.values(data[k]);
+            let end_idx = 31;
+            for(let i = 31; i >= 0; i--) {
+                if (value_list[i]) {
+                    end_idx = i;
+                    break;
+                } 
+            }
+            let res_data = [], s = 0;
+            for (let [idx, v] of value_list.entries()) {
+                if (idx > end_idx) {
+                    res_data.push(null);
+                } else {
+                    s += v;
+                    res_data.push(s);
+                }
+            }
+            
+            return {
+                name: k,
+                type: 'line',
+                data: res_data
+            }
+        })
+        let option = {
+            tooltip: {
+                trigger: 'axis',
+                axisPointer: {
+                    type: 'cross',
+                    crossStyle: {
+                        color: '#BBB'
+                    }
+                }
+            },
+            legend: {
+                data: months_keys
+            },
+            xAxis: [{
+                type: 'category',
+                data: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31]
+            }],
+            yAxis: [{
+                type: "value",
+                name: "$",
+                min: 0,
+                axisLabel: {
+                    show: true,
+                    interval: 'auto',
+                    formatter: '{value}'
+                },
+                show: true
+            }],
+            series: series_data
+        }
+        echartMonthsChargeContrastValue.clear()
+        echartMonthsChargeContrastValue.setOption(option)
+        window.addEventListener("resize", () => {
+            echartMonthsChargeContrastValue.resize()
+        })
+        echartMonthsChargeContrastValue.resize();
+    }
+
+
+
     function drawDynamicTrafficProxySummaryEChart() {
         console.log(DynamicTrafficData)
         let unit = sessionStorage.getItem("dynamic_traffic_data_unit_of_days")
@@ -1679,6 +2147,95 @@
             echartDynamicTraffic.resize()
         })
         echartDynamicTraffic.resize();
+    }
+
+    function drawMonthsDynamicTrafficProxySummaryEChart() {
+        console.log(MonthsDynamicTrafficData)
+        let unit = sessionStorage.getItem("dynamic_traffic_data_unit_of_months")
+        if (unit === null) {
+            unit = "GB"
+            sessionStorage.setItem("dynamic_traffic_data_unit_of_months", unit)
+        } else {
+            unit = unit.toUpperCase()
+        }
+        var _rate = 1024 * 1024;    // mb
+        var _round = 4
+        switch (unit) {
+            case "B":
+                _rate = 1;
+                _round = 0;
+                break;
+            case "KB":
+                _rate = 1024;
+                _round = 2;
+                break;
+            case "GB":
+                _rate = 1024 * 1024 * 1024;
+                _round = 4;
+                break;
+        }
+        let months_keys = Object.keys(MonthsDynamicTrafficData);
+        let series_data = months_keys.map(k => {
+            let value_list = Object.values(MonthsDynamicTrafficData[k]);
+            let end_idx = 31;
+            for(let i = 31; i >= 0; i--) {
+                if (value_list[i]) {
+                    end_idx = i;
+                    break;
+                } 
+            }
+            let res_data = [], s = 0;
+            for (let [idx, v] of value_list.entries()) {
+                if (idx > end_idx) {
+                    res_data.push(null);
+                } else {
+                    s += v;
+                    res_data.push((s / _rate).toFixed(_round));
+                }
+            }
+            
+            return {
+                name: k,
+                type: 'line',
+                data: res_data
+            }
+        })
+        let option = {
+            tooltip: {
+                trigger: 'axis',
+                axisPointer: {
+                    type: 'cross',
+                    crossStyle: {
+                        color: '#BBB'
+                    }
+                }
+            },
+            legend: {
+                data: months_keys
+            },
+            xAxis: [{
+                type: 'category',
+                data: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31]
+            }],
+            yAxis: [{
+                type: "value",
+                name: unit,
+                min: 0,
+                axisLabel: {
+                    show: true,
+                    interval: 'auto',
+                    formatter: '{value}'
+                },
+                show: true
+            }],
+            series: series_data
+        }
+        echartMonthsDynamicTraffic.clear()
+        echartMonthsDynamicTraffic.setOption(option)
+        window.addEventListener("resize", () => {
+            echartMonthsDynamicTraffic.resize()
+        })
+        echartMonthsDynamicTraffic.resize();
     }
 
     function drawStaticTrafficProxySummaryEChart() {
@@ -1766,6 +2323,96 @@
         echartStaticTraffic.resize();
     }
 
+    function drawMonthsStaticTrafficProxySummaryEChart() {
+        console.log(MonthsStaticTrafficData)
+        let unit = sessionStorage.getItem("static_traffic_data_unit_of_months")
+        if (unit === null) {
+            unit = "GB"
+            sessionStorage.setItem("static_traffic_data_unit_of_months", unit)
+        } else {
+            unit = unit.toUpperCase()
+        }
+        var _rate = 1024 * 1024;    // mb
+        var _round = 4
+        switch (unit) {
+            case "B":
+                _rate = 1;
+                _round = 0;
+                break;
+            case "KB":
+                _rate = 1024;
+                _round = 2;
+                break;
+            case "GB":
+                _rate = 1024 * 1024 * 1024;
+                _round = 4;
+                break;
+        }
+        let months_keys = Object.keys(MonthsStaticTrafficData);
+        let series_data = months_keys.map(k => {
+            let value_list = Object.values(MonthsStaticTrafficData[k]);
+            let end_idx = 31;
+            for(let i = 31; i >= 0; i--) {
+                if (value_list[i]) {
+                    end_idx = i;
+                    break;
+                } 
+            }
+            let res_data = [], s = 0;
+            for (let [idx, v] of value_list.entries()) {
+                if (idx > end_idx) {
+                    res_data.push(null);
+                } else {
+                    s += v;
+                    res_data.push((s / _rate).toFixed(_round));
+                }
+            }
+            
+            return {
+                name: k,
+                type: 'line',
+                data: res_data
+            }
+        })
+        let option = {
+            tooltip: {
+                trigger: 'axis',
+                axisPointer: {
+                    type: 'cross',
+                    crossStyle: {
+                        color: '#BBB'
+                    }
+                }
+            },
+            legend: {
+                data: months_keys
+            },
+            xAxis: [{
+                type: 'category',
+                data: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31]
+            }],
+            yAxis: [{
+                type: "value",
+                name: unit,
+                min: 0,
+                axisLabel: {
+                    show: true,
+                    interval: 'auto',
+                    formatter: '{value}'
+                },
+                show: true
+            }],
+            series: series_data
+        }
+        echartMonthsStaticTraffic.clear()
+        echartMonthsStaticTraffic.setOption(option)
+        window.addEventListener("resize", () => {
+            echartMonthsStaticTraffic.resize()
+        })
+        echartMonthsStaticTraffic.resize();
+    }
+
+
     function drawStaticDataCenterTrafficProxySummaryEChart() {
         let unit = sessionStorage.getItem("static_data_center_traffic_data_unit_of_days")
         if (unit === null) {
@@ -1849,6 +2496,96 @@
         })
         echartStaticDataCenterTraffic.resize();
     }
+
+    function drawMonthsStaticDataCenterTrafficProxySummaryEChart() {
+        console.log(MonthsStaticDataCenterTrafficData)
+        let unit = sessionStorage.getItem("static_data_center_traffic_data_unit_of_months")
+        if (unit === null) {
+            unit = "GB"
+            sessionStorage.setItem("static_data_center_traffic_data_unit_of_months", unit)
+        } else {
+            unit = unit.toUpperCase()
+        }
+        var _rate = 1024 * 1024;    // mb
+        var _round = 4
+        switch (unit) {
+            case "B":
+                _rate = 1;
+                _round = 0;
+                break;
+            case "KB":
+                _rate = 1024;
+                _round = 2;
+                break;
+            case "GB":
+                _rate = 1024 * 1024 * 1024;
+                _round = 4;
+                break;
+        }
+        let months_keys = Object.keys(MonthsStaticDataCenterTrafficData);
+        let series_data = months_keys.map(k => {
+            let value_list = Object.values(MonthsStaticDataCenterTrafficData[k]);
+            let end_idx = 31;
+            for(let i = 31; i >= 0; i--) {
+                if (value_list[i]) {
+                    end_idx = i;
+                    break;
+                } 
+            }
+            let res_data = [], s = 0;
+            for (let [idx, v] of value_list.entries()) {
+                if (idx > end_idx) {
+                    res_data.push(null);
+                } else {
+                    s += v;
+                    res_data.push((s / _rate).toFixed(_round));
+                }
+            }
+            
+            return {
+                name: k,
+                type: 'line',
+                data: res_data
+            }
+        })
+        let option = {
+            tooltip: {
+                trigger: 'axis',
+                axisPointer: {
+                    type: 'cross',
+                    crossStyle: {
+                        color: '#BBB'
+                    }
+                }
+            },
+            legend: {
+                data: months_keys
+            },
+            xAxis: [{
+                type: 'category',
+                data: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31]
+            }],
+            yAxis: [{
+                type: "value",
+                name: unit,
+                min: 0,
+                axisLabel: {
+                    show: true,
+                    interval: 'auto',
+                    formatter: '{value}'
+                },
+                show: true
+            }],
+            series: series_data
+        }
+        echartMonthsStaticDataCenterTraffic.clear()
+        echartMonthsStaticDataCenterTraffic.setOption(option)
+        window.addEventListener("resize", () => {
+            echartMonthsStaticDataCenterTraffic.resize()
+        })
+        echartMonthsStaticDataCenterTraffic.resize();
+    }
+
 
     function drawDynamicIPSummaryEchart(labels, normal_values, refund_values) {
         let sum_values = new Array(labels.length), rate_values = new Array(labels.length);
@@ -2064,6 +2801,71 @@
         echartPrivateStaticIP.resize();
     }
 
+    function drawPrivateStaticIPMonthsEChart(data) {
+        let months_keys = Object.keys(data);
+        let series_data = months_keys.map(k => {
+            let value_list = Object.values(data[k]);
+            let end_idx = 31;
+            for(let i = 31; i >= 0; i--) {
+                if (value_list[i]) {
+                    end_idx = i;
+                    break;
+                } 
+            }
+            let res_data = [], s = 0;
+            for (let [idx, v] of value_list.entries()) {
+                if (idx > end_idx) {
+                    res_data.push(null);
+                } else {
+                    s += v;
+                    res_data.push(s);
+                }
+            }
+            
+            return {
+                name: k,
+                type: 'line',
+                data: res_data
+            }
+        })
+        let option = {
+            tooltip: {
+                trigger: 'axis',
+                axisPointer: {
+                    type: 'cross',
+                    crossStyle: {
+                        color: '#BBB'
+                    }
+                }
+            },
+            legend: {
+                data: months_keys
+            },
+            xAxis: [{
+                type: 'category',
+                data: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31]
+            }],
+            yAxis: [{
+                type: "value",
+                name: "$",
+                min: 0,
+                axisLabel: {
+                    show: true,
+                    interval: 'auto',
+                    formatter: '{value}'
+                },
+                show: true
+            }],
+            series: series_data
+        }
+        echartMonthsPrivateStaticIP.clear()
+        echartMonthsPrivateStaticIP.setOption(option)
+        window.addEventListener("resize", () => {
+            echartMonthsPrivateStaticIP.resize()
+        })
+        echartMonthsPrivateStaticIP.resize();
+    }
+
 
     function drawSharedStaticIPDaysEChart(labels, values) {
         console.log(values)
@@ -2114,6 +2916,71 @@
             echartSharedStaticIP.resize()
         })
         echartSharedStaticIP.resize();
+    }
+
+    function drawSharedStaticIPMonthsEChart(data) {
+        let months_keys = Object.keys(data);
+        let series_data = months_keys.map(k => {
+            let value_list = Object.values(data[k]);
+            let end_idx = 31;
+            for(let i = 31; i >= 0; i--) {
+                if (value_list[i]) {
+                    end_idx = i;
+                    break;
+                } 
+            }
+            let res_data = [], s = 0;
+            for (let [idx, v] of value_list.entries()) {
+                if (idx > end_idx) {
+                    res_data.push(null);
+                } else {
+                    s += v;
+                    res_data.push(s);
+                }
+            }
+            
+            return {
+                name: k,
+                type: 'line',
+                data: res_data
+            }
+        })
+        let option = {
+            tooltip: {
+                trigger: 'axis',
+                axisPointer: {
+                    type: 'cross',
+                    crossStyle: {
+                        color: '#BBB'
+                    }
+                }
+            },
+            legend: {
+                data: months_keys
+            },
+            xAxis: [{
+                type: 'category',
+                data: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31]
+            }],
+            yAxis: [{
+                type: "value",
+                name: "$",
+                min: 0,
+                axisLabel: {
+                    show: true,
+                    interval: 'auto',
+                    formatter: '{value}'
+                },
+                show: true
+            }],
+            series: series_data
+        }
+        echartMonthsSharedStaticIP.clear()
+        echartMonthsSharedStaticIP.setOption(option)
+        window.addEventListener("resize", () => {
+            echartMonthsSharedStaticIP.resize()
+        })
+        echartMonthsSharedStaticIP.resize();
     }
 
 

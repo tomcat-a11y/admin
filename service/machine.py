@@ -22,8 +22,7 @@ class MachineApiHandler(WebBaseHandler):
         """
         代理机器登入
         """
-        ip_address = self.request.headers.get("X-Forwarded-For", self.request.remote_ip)
-        ip_address = ip_address.split(',')[0].strip()
+        ip_address = self.get_client_ip()
         big_int_ip_address = int(ipaddress.ip_address(ip_address))
         machine_system = self.get_argument("system", "windows")
         machine_supplier = self.get_argument("supplier", "911")
@@ -32,7 +31,7 @@ class MachineApiHandler(WebBaseHandler):
             err = constants.ERR_ARGUMENT_TYPE
             self.write({'code': err[0], 'msg': err[1] + ":supplier", 'data': {}})
             return
-        (forward_port_start, forward_port_end) = (5001, 5100) if machine_supplier == "911" else (0, 0)
+        (forward_port_start, forward_port_end) = (5001, 5250) if machine_supplier == "911" else (0, 0)
         vm_name, public_ip = (db.redis.hget(f"winserver_{ip_address}", "name"),
                               db.redis.hget(f"winserver_{ip_address}", "public_ip"))
         vm_name, public_ip = vm_name.decode("utf-8") if vm_name else "", public_ip.decode("utf-8") if public_ip else ""
@@ -42,8 +41,12 @@ class MachineApiHandler(WebBaseHandler):
         if res_id:
             self.machines_use_condition()
             account_obj = get_911_account(res_id)
-            self.feishu.sendText(f"机器: {ip_address} 连入到服务器, 分配911账号: {account_obj['username']}")
-            self.return_success({'id': res_id, 'username': account_obj['username'], 'password': account_obj['password']})
+            self.feishu.sendText(f"机器: {ip_address} 连入到服务器, 分配922账号: {account_obj['username']}")
+            self.return_success({'id': res_id, 
+                                 'email': account_obj['username'], 
+                                 'password': account_obj['password'],
+                                 'port_start': forward_port_start, 
+                                 'port_end': forward_port_end})
         else:
             err = constants.ERR_INTERNAL_ERROR
             self.return_error(err)
