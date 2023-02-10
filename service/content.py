@@ -888,28 +888,13 @@ class ClientForwardUsageDataApiHandler(WebBaseHandler):
         if _url == "hours":
             hours = self.get_argument('hours', "")
             hours = int(hours) if hours.isdigit() else 24
-            try:
-                res = self.data_collector_celery.send_task(
-                    "tasks.get_hours_client_forward_data_task",
-                    kwargs={'hours': hours, 'time_zone_offset': time_zone_offset},
-                    expires=int(timedelta(minutes=2).total_seconds()))
-                res_data = res.get(timeout=int(timedelta(minutes=4).total_seconds()))
-                self.return_success(res_data)
-            except:
-                traceback.print_exc()
-                self.return_error(err=constants.ERR_TIMEOUT_ERROR)
+            res_data = get_hours_client_forward_usage_value(time_zone_offset, hours)
+            self.return_success(res_data)
         elif _url == "days":
-            after_date, before_date = self.get_argument('after_date', ""), self.get_argument('before_date', "")
-            try:
-                res = self.data_collector_celery.send_task(
-                    "tasks.get_days_client_forward_data_task",
-                    kwargs={'after_date': after_date, 'before_date': before_date, 'time_zone_offset': time_zone_offset},
-                    expires=int(timedelta(minutes=2).total_seconds()))
-                res_data = res.get(timeout=int(timedelta(minutes=4).total_seconds()))
-                self.return_success(res_data)
-            except:
-                traceback.print_exc()
-                self.return_error(err=constants.ERR_TIMEOUT_ERROR)
+            days = self.get_argument('days', "")
+            days = int(days) if days.isdigit() else 30
+            res_data = get_days_client_forward_usage_value(time_zone_offset, days)
+            self.return_success(res_data)
         else:
             self.write_error(404)
 
