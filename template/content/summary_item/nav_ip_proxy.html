@@ -1,0 +1,653 @@
+<div class="nav-body">
+    <div class="row">
+<!--                                <div class="col-xl-6 mb-4" style="height: 600px;">-->
+<!--                                    <div class="card" style="height: 100%">-->
+<!--                                        <div class="card-header">-->
+<!--                                            <i class="fas fa-chart-bar mr-1"></i>-->
+<!--                                            <strong>动态IP代理</strong> N天用量汇总-->
+<!--                                        </div>-->
+<!--                                        <div class="card-body">-->
+<!--                                            <div class="row mb-3 ml-2">-->
+<!--                                                <div class="col-md-8">-->
+<!--                                                    <label for="selectDaysOfDynamicIP">汇总</label>-->
+<!--                                                    <input id="selectDaysOfDynamicIP" type="number" value="7"-->
+<!--                                                           style="width: 50px;">-->
+<!--                                                    <label for="selectDaysOfDynamicIP">天的数据</label>-->
+<!--                                                    <button class="btn btn-primary btn-sm ml-2"-->
+<!--                                                            onclick="loadDynamicIPDaysData()">提交-->
+<!--                                                    </button>-->
+<!--                                                </div>-->
+<!--                                            </div>-->
+<!--                                            <div id="echartDynamicIP" class="chart-div"></div>-->
+<!--                                        </div>-->
+<!--                                    </div>-->
+<!--                                </div>-->
+<!--                                <div class="col-xl-6 mb-4" style="height: 600px;">-->
+<!--                                    <div class="card" style="height: 100%">-->
+<!--                                        <div class="card-header">-->
+<!--                                            <i class="fas fa-chart-bar mr-1"></i>-->
+<!--                                            <strong>静态共享IP代理</strong> N天用量汇总-->
+<!--                                        </div>-->
+<!--                                        <div class="card-body">-->
+<!--                                            <div class="row mb-3 ml-2">-->
+<!--                                                <div class="col-md-8">-->
+<!--                                                    <label for="selectDaysOfStaticIP">汇总</label>-->
+<!--                                                    <input id="selectDaysOfStaticIP" type="number" value="7" style="width: 50px;">-->
+<!--                                                    <label for="selectDaysOfStaticIP">天的数据</label>-->
+<!--                                                    <button class="btn btn-primary btn-sm ml-2"-->
+<!--                                                            onclick="loadStaticIPDaysSummary()">提交-->
+<!--                                                    </button>-->
+<!--                                                </div>-->
+<!--                                            </div>-->
+<!--                                            <div id="echartStaticIP" class="chart-div"></div>-->
+<!--                                        </div>-->
+<!--                                    </div>-->
+<!--                                </div>-->
+
+        <div class="col-xl-6 mb-4" style="height: 600px;">
+            <div class="card" style="height: 100%">
+                <div class="card-header">
+                    <i class="fas fa-chart-bar mr-1"></i>
+                    <strong>静态独享住宅IP代理</strong> N天用量汇总
+                </div>
+                <div class="card-body">
+                    <div class="row mb-3 ml-2">
+                        <div class="col-md-8">
+                            <label for="selectDaysOfPrivateStaticIP">汇总</label>
+                            <input id="selectDaysOfPrivateStaticIP" type="number" value="7" style="width: 50px;">
+                            <label for="selectDaysOfPrivateStaticIP">天的数据</label>
+                            <button class="btn btn-primary btn-sm ml-2" onclick="loadPrivateStaticIPDaysSummary()">提交
+                            </button>
+                        </div>
+                    </div>
+                    <div id="echartPrivateStaticIP" class="chart-div"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-6 mb-4" style="height: 600px;">
+            <div class="card" style="height: 100%">
+                <div class="card-header">
+                    <i class="fas fa-chart-bar mr-1"></i>
+                    <strong>静态独享住宅IP代理</strong> N月用量汇总
+                </div>
+                <div class="card-body">
+                    <div class="row mb-3 ml-2">
+                        <div class="col-md-8">
+                            <label for="selectMonthsOfPrivateStaticIP">汇总</label>
+                            <input id="selectMonthsOfPrivateStaticIP" type="number" value="2" style="width: 50px;">
+                            <label for="selectMonthsOfPrivateStaticIP">月的数据</label>
+                            <button class="btn btn-primary btn-sm ml-2" onclick="loadPrivateStaticIPMonthsSummary()">提交
+                            </button>
+                        </div>
+                    </div>
+                    <div id="echartMonthsPrivateStaticIP" class="chart-div"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-6 mb-4" style="height: 600px;">
+            <div class="card" style="height: 100%">
+                <div class="card-header">
+                    <i class="fas fa-chart-bar mr-1"></i>
+                    <strong>静态独享数据中心IP代理</strong> N天用量汇总
+                </div>
+                <div class="card-body">
+                    <div class="row mb-3 ml-2">
+                        <div class="col-md-8">
+                            <label for="selectDaysOfSharedStaticIP">汇总</label>
+                            <input id="selectDaysOfSharedStaticIP" type="number" value="7" style="width: 50px;">
+                            <label for="selectDaysOfSharedStaticIP">天的数据</label>
+                            <button class="btn btn-primary btn-sm ml-2" onclick="loadSharedStaticIPDaysSummary()">提交
+                            </button>
+                        </div>
+                    </div>
+                    <div id="echartSharedStaticIP" class="chart-div"></div>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-6 mb-4" style="height: 600px;">
+            <div class="card" style="height: 100%">
+                <div class="card-header">
+                    <i class="fas fa-chart-bar mr-1"></i>
+                    <strong>静态独享数据中心IP代理</strong> N月用量汇总
+                </div>
+                <div class="card-body">
+                    <div class="row mb-3 ml-2">
+                        <div class="col-md-8">
+                            <label for="selectMonthsOfSharedStaticIP">汇总</label>
+                            <input id="selectMonthsOfSharedStaticIP" type="number" value="2" style="width: 50px;">
+                            <label for="selectMonthsOfSharedStaticIP">月的数据</label>
+                            <button class="btn btn-primary btn-sm ml-2" onclick="loadSharedStaticIPMonthsSummary()">提交
+                            </button>
+                        </div>
+                    </div>
+                    <div id="echartMonthsSharedStaticIP" class="chart-div"></div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<script>
+    // var echartDynamicIP = echarts.init(document.getElementById("echartDynamicIP"));
+    // var echartStaticIP = echarts.init(document.getElementById("echartStaticIP"));
+    var echartPrivateStaticIP = echarts.init(document.getElementById("echartPrivateStaticIP"));
+    var echartMonthsPrivateStaticIP = echarts.init(document.getElementById("echartMonthsPrivateStaticIP"));
+    var echartSharedStaticIP = echarts.init(document.getElementById("echartSharedStaticIP"));
+    var echartMonthsSharedStaticIP = echarts.init(document.getElementById("echartMonthsSharedStaticIP"));
+
+
+    function loadDynamicIPDaysData() {
+        let time_zone_offset = new Date().getTimezoneOffset().toString();
+        let days = document.getElementById("selectDaysOfDynamicIP").value
+        axios.get("/api/911/summary/days?days=" + days + "&time_zone_offset=" + time_zone_offset, {
+            headers: {token: login_token}
+        }).then(res => {
+            console.log(res);
+            if (res.data.code === 0) {
+                const normal = res.data.data.normal, refund = res.data.data.refund;
+                let labels = [], normal_values = [], refund_values = [];
+                Object.keys(normal).forEach(res => {
+                    labels.push(res.split(" ")[0]);
+                    normal_values.push(res in normal ? normal[res] : 0)
+                    refund_values.push(res in refund ? refund[res] : 0)
+                })
+                drawDynamicIPSummaryEchart(labels.reverse(), normal_values.reverse(), refund_values.reverse())
+            } else {
+                console.log(res.data.msg);
+            }
+        }).catch(err => {
+            console.log(err);
+        })
+    }
+
+
+    function loadStaticIPDaysSummary() {
+        let time_zone_offset = new Date().getTimezoneOffset().toString();
+        let days = document.getElementById("selectDaysOfStaticIP").value
+        axios.get("/api/record/proxy/static/days_summary?days=" + days + "&time_zone_offset=" + time_zone_offset, {
+            headers: {token: login_token}
+        }).then(res => {
+            console.log(res);
+            if (res.data.code === 0) {
+                drawStaticIPDaysEChart(res.data.data.labels, res.data.data.values)
+            } else {
+                console.log(res.data.msg);
+            }
+        }).catch(err => {
+            console.log(err);
+        })
+    }
+
+
+    function loadPrivateStaticIPDaysSummary() {
+        let time_zone_offset = new Date().getTimezoneOffset().toString();
+        let days = document.getElementById("selectDaysOfPrivateStaticIP").value
+        axios.get("/api/record/proxy/static/residential_days_summary?days=" + days + "&time_zone_offset=" + time_zone_offset, {
+            headers: {token: login_token}
+        }).then(res => {
+            console.log(res);
+            if (res.data.code === 0) {
+                drawPrivateStaticIPDaysEChart(res.data.data.labels, res.data.data.values)
+            } else {
+                console.log(res.data.msg);
+            }
+        }).catch(err => {
+            console.log(err);
+        })
+    }
+
+    function loadPrivateStaticIPMonthsSummary() {
+        let time_zone_offset = new Date().getTimezoneOffset().toString();
+        let months = document.getElementById("selectMonthsOfPrivateStaticIP").value
+        axios.get("/api/record/proxy/static/residential_months_summary?months=" + months + "&time_zone_offset=" + time_zone_offset, {
+            headers: {token: login_token}
+        }).then(res => {
+            console.log(res);
+            if (res.data.code === 0) {
+                drawPrivateStaticIPMonthsEChart(res.data.data)
+            } else {
+                console.log(res.data.msg);
+            }
+        }).catch(err => {
+            console.log(err);
+        })
+    }
+
+
+    function loadSharedStaticIPDaysSummary() {
+        let time_zone_offset = new Date().getTimezoneOffset().toString();
+        let days = document.getElementById("selectDaysOfSharedStaticIP").value
+        axios.get("/api/record/proxy/static/data_center_days_summary?days=" + days + "&time_zone_offset=" + time_zone_offset, {
+            headers: {token: login_token}
+        }).then(res => {
+            console.log(res);
+            if (res.data.code === 0) {
+                drawSharedStaticIPDaysEChart(res.data.data.labels, res.data.data.values)
+            } else {
+                console.log(res.data.msg);
+            }
+        }).catch(err => {
+            console.log(err);
+        })
+    }
+
+    function loadSharedStaticIPMonthsSummary() {
+        let time_zone_offset = new Date().getTimezoneOffset().toString();
+        let months = document.getElementById("selectMonthsOfSharedStaticIP").value
+        axios.get("/api/record/proxy/static/data_center_months_summary?months=" + months + "&time_zone_offset=" + time_zone_offset, {
+            headers: {token: login_token}
+        }).then(res => {
+            console.log(res);
+            if (res.data.code === 0) {
+                drawSharedStaticIPMonthsEChart(res.data.data)
+            } else {
+                console.log(res.data.msg);
+            }
+        }).catch(err => {
+            console.log(err);
+        })
+    }
+ 
+
+
+    function drawDynamicIPSummaryEchart(labels, normal_values, refund_values) {
+        let sum_values = new Array(labels.length), rate_values = new Array(labels.length);
+        for (let i = 0; i < labels.length; i++) {
+            sum_values[i] = normal_values[i] + refund_values[i];
+            rate_values[i] = sum_values[i] === 0 ? 0 : (refund_values[i] / sum_values[i] * 100).toFixed(2);
+        }
+        let option = {
+            tooltip: {
+                trigger: 'axis',
+                axisPointer: {
+                    type: 'cross',
+                    crossStyle: {
+                        color: '#BBB'
+                    }
+                }
+            },
+            legend: {
+                data: ['总量', '正常', '退款', '退款率(%)']
+            },
+            xAxis: [{
+                type: 'category',
+                data: labels
+            }],
+            yAxis: [{
+                type: "value",
+                name: "代理数量",
+                min: 0,
+                axisLabel: {
+                    show: true,
+                    interval: 'auto',
+                    formatter: '{value}'
+                },
+                show: true
+            }, {
+                type: "value",
+                name: "退款率",
+                min: 0,
+                splitLine: {
+                    show: false
+                },
+                axisLabel: {
+                    show: true,
+                    interval: 'auto',
+                    formatter: '{value}%'
+                },
+                show: true
+            }],
+            series: [{
+                name: '总量',
+                type: 'bar',
+                barWidth: 3,
+                itemStyle: {
+                    normal: {color: '#73c0de'}
+                },
+                data: sum_values
+            }, {
+                name: "退款",
+                type: "bar",
+                stack: "总量",
+                // barWidth: 10,
+                itemStyle: {
+                    normal: {color: '#fac858'}
+                },
+                emphasis: {
+                    focus: 'series'
+                },
+                data: refund_values
+
+            }, {
+                name: "正常",
+                type: "bar",
+                stack: "总量",
+                // barWidth: 10,
+                itemStyle: {
+                    normal: {color: '#91cc75'}
+                },
+                emphasis: {
+                    focus: 'series'
+                },
+                data: normal_values
+            }, {
+                name: '退款率(%)',
+                smooth: true,
+                type: 'line',
+                yAxisIndex: 1,
+                itemStyle: {
+                    normal: {color: '#ee6666'}
+                },
+                data: rate_values,
+            }]
+        }
+        echartDynamicIP.setOption(option)
+        window.addEventListener("resize", () => {
+            echartDynamicIP.resize()
+        })
+        echartDynamicIP.resize();
+    }
+
+
+    function drawStaticIPDaysEChart(labels, values) {
+        console.log(values)
+        let option = {
+            tooltip: {
+                trigger: 'axis',
+                axisPointer: {
+                    type: 'cross',
+                    crossStyle: {
+                        color: '#BBB'
+                    }
+                }
+            },
+            legend: {
+                data: ['共享代理个数', '共享代理天数', '私有代理个数', '私有代理天数']
+            },
+            xAxis: [{
+                type: 'category',
+                data: labels,
+            }],
+            yAxis: [{
+                type: "value",
+                name: "数量、天数",
+                min: 0,
+                axisLabel: {
+                    show: true,
+                    interval: 'auto',
+                    formatter: '{value}'
+                },
+                show: true
+            }],
+            series: [{
+                name: '共享代理个数',
+                type: 'bar',
+                color: '#fac858',
+                data: values.map(i => i['snum']),
+            }, {
+                name: '共享代理天数',
+                type: 'line',
+                color: '#f2cb6b',
+                smooth: true,
+                // yAxisIndex: 1,
+                data: values.map(i => i['ssum']),
+            }, {
+                name: '私有代理个数',
+                type: 'bar',
+                color: '#8b9ad3',
+                data: values.map(i => i['pnum']),
+            }, {
+                name: '私有代理天数',
+                type: 'line',
+                smooth: true,
+                color: '#5a6fc0',
+                // yAxisIndex: 1,
+                data: values.map(i => i['psum']),
+            }]
+        }
+        echartStaticIP.setOption(option)
+        window.addEventListener("resize", () => {
+            echartStaticIP.resize()
+        })
+        echartStaticIP.resize();
+    }
+
+
+    function drawPrivateStaticIPDaysEChart(labels, values) {
+        console.log(values)
+        let option = {
+            tooltip: {
+                trigger: 'axis',
+                axisPointer: {
+                    type: 'cross',
+                    crossStyle: {
+                        color: '#BBB'
+                    }
+                }
+            },
+            legend: {
+                data: ['个数', '天数']
+            },
+            xAxis: [{
+                type: 'category',
+                data: labels,
+            }],
+            yAxis: [{
+                type: "value",
+                name: "数量、天数",
+                min: 0,
+                axisLabel: {
+                    show: true,
+                    interval: 'auto',
+                    formatter: '{value}'
+                },
+                show: true
+            }],
+            series: [{
+                name: '个数',
+                type: 'bar',
+                // color: '#fac858',
+                data: values.map(i => i['num']),
+            }, {
+                name: '天数',
+                type: 'line',
+                // color: '#f2cb6b',
+                smooth: true,
+                // yAxisIndex: 1,
+                data: values.map(i => i['sum'])
+            }]
+        }
+        echartPrivateStaticIP.setOption(option)
+        window.addEventListener("resize", () => {
+            echartPrivateStaticIP.resize()
+        })
+        echartPrivateStaticIP.resize();
+    }
+
+    function drawPrivateStaticIPMonthsEChart(data) {
+        let months_keys = Object.keys(data);
+        let series_data = months_keys.map(k => {
+            let value_list = Object.values(data[k]);
+            let end_idx = 31;
+            for(let i = 31; i >= 0; i--) {
+                if (value_list[i]) {
+                    end_idx = i;
+                    break;
+                } 
+            }
+            let res_data = [], s = 0;
+            for (let [idx, v] of value_list.entries()) {
+                if (idx > end_idx) {
+                    res_data.push(null);
+                } else {
+                    s += v;
+                    res_data.push(s);
+                }
+            }
+            
+            return {
+                name: k,
+                type: 'line',
+                data: res_data
+            }
+        })
+        let option = {
+            tooltip: {
+                trigger: 'axis',
+                axisPointer: {
+                    type: 'cross',
+                    crossStyle: {
+                        color: '#BBB'
+                    }
+                }
+            },
+            legend: {
+                data: months_keys
+            },
+            xAxis: [{
+                type: 'category',
+                data: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31]
+            }],
+            yAxis: [{
+                type: "value",
+                name: "$",
+                min: 0,
+                axisLabel: {
+                    show: true,
+                    interval: 'auto',
+                    formatter: '{value}'
+                },
+                show: true
+            }],
+            series: series_data
+        }
+        echartMonthsPrivateStaticIP.clear()
+        echartMonthsPrivateStaticIP.setOption(option)
+        window.addEventListener("resize", () => {
+            echartMonthsPrivateStaticIP.resize()
+        })
+        echartMonthsPrivateStaticIP.resize();
+    }
+
+
+    function drawSharedStaticIPDaysEChart(labels, values) {
+        console.log(values)
+        let option = {
+            tooltip: {
+                trigger: 'axis',
+                axisPointer: {
+                    type: 'cross',
+                    crossStyle: {
+                        color: '#BBB'
+                    }
+                }
+            },
+            legend: {
+                data: ['个数', '天数']
+            },
+            xAxis: [{
+                type: 'category',
+                data: labels,
+            }],
+            yAxis: [{
+                type: "value",
+                name: "数量、天数",
+                min: 0,
+                axisLabel: {
+                    show: true,
+                    interval: 'auto',
+                    formatter: '{value}'
+                },
+                show: true
+            }],
+            series: [{
+                name: '个数',
+                type: 'bar',
+                // color: '#fac858',
+                data: values.map(i => i['num']),
+            }, {
+                name: '天数',
+                type: 'line',
+                // color: '#f2cb6b',
+                smooth: true,
+                // yAxisIndex: 1,
+                data: values.map(i => i['sum'])
+            }]
+        }
+        echartSharedStaticIP.setOption(option)
+        window.addEventListener("resize", () => {
+            echartSharedStaticIP.resize()
+        })
+        echartSharedStaticIP.resize();
+    }
+
+    function drawSharedStaticIPMonthsEChart(data) {
+        let months_keys = Object.keys(data);
+        let series_data = months_keys.map(k => {
+            let value_list = Object.values(data[k]);
+            let end_idx = 31;
+            for(let i = 31; i >= 0; i--) {
+                if (value_list[i]) {
+                    end_idx = i;
+                    break;
+                } 
+            }
+            let res_data = [], s = 0;
+            for (let [idx, v] of value_list.entries()) {
+                if (idx > end_idx) {
+                    res_data.push(null);
+                } else {
+                    s += v;
+                    res_data.push(s);
+                }
+            }
+            
+            return {
+                name: k,
+                type: 'line',
+                data: res_data
+            }
+        })
+        let option = {
+            tooltip: {
+                trigger: 'axis',
+                axisPointer: {
+                    type: 'cross',
+                    crossStyle: {
+                        color: '#BBB'
+                    }
+                }
+            },
+            legend: {
+                data: months_keys
+            },
+            xAxis: [{
+                type: 'category',
+                data: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31]
+            }],
+            yAxis: [{
+                type: "value",
+                name: "$",
+                min: 0,
+                axisLabel: {
+                    show: true,
+                    interval: 'auto',
+                    formatter: '{value}'
+                },
+                show: true
+            }],
+            series: series_data
+        }
+        echartMonthsSharedStaticIP.clear()
+        echartMonthsSharedStaticIP.setOption(option)
+        window.addEventListener("resize", () => {
+            echartMonthsSharedStaticIP.resize()
+        })
+        echartMonthsSharedStaticIP.resize();
+    }
+ 
+
+</script>

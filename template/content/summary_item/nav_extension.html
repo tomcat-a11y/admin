@@ -1,0 +1,254 @@
+<div class="nav-body">
+    <div class="row">
+        <div class="col-xl-6 mb-4" style="height: 600px;">
+            <div class="card" style="height: 100%">
+                <div class="card-header">
+                    <i class="fas fa-chart-bar mr-1"></i>
+                    <strong>浏览器扩展插件</strong> N天汇总
+                </div>
+                <div class="card-body">
+                    <div class="row mb-3 ml-2">
+                        <div class="col-md-8">
+                            <label for="selectDaysOfExtensionUsage">汇总</label>
+                            <input id="selectDaysOfExtensionUsage" type="number" value="7" style="width: 50px;">
+                            <label for="selectDaysOfExtensionUsage">天的数据</label>
+                            <input type="checkbox" class="ml-2" id="excludeInternalDaysOfExtensionUsage" checked>
+                            <label for="excludeInternalDaysOfExtensionUsage">排除内部账号</label>
+                            <button class="btn btn-primary btn-sm ml-2" onclick="loadExtensionUsageDaysSummary()">提交</button>
+                        </div>
+                    </div>
+                    <div id="echartExtensionUsageDays" class="chart-div"></div>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-6 mb-4" style="height: 600px;">
+            <div class="card" style="height: 100%">
+                <div class="card-header">
+                    <i class="fas fa-chart-bar mr-1"></i>
+                    <strong>浏览器扩展插件</strong> N月汇总
+                </div>
+                <div class="card-body">
+                    <div class="row mb-3 ml-2">
+                        <div class="col-md-8">
+                            <label for="selectMonthsOfExtensionUsage">汇总</label>
+                            <input id="selectMonthsOfExtensionUsage" type="number" value="7" style="width: 50px;">
+                            <label for="selectMonthsOfExtensionUsage">月的数据</label>
+                            <input type="checkbox" class="ml-2" id="excludeInternalMonthsOfExtensionUsage" checked>
+                            <label for="excludeInternalDaysOfExtensionUsage">排除内部账号</label>
+                            <button class="btn btn-primary btn-sm ml-2" onclick="loadExtensionUsageDaysSummary()">提交</button>
+                        </div>
+                    </div>
+                    <div id="echartExtensionUsageMonths" class="chart-div"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+
+    var echartExtensionUsageDays = echarts.init(document.getElementById("echartExtensionUsageDays"));
+    var echartExtensionUsageMonths = echarts.init(document.getElementById("echartExtensionUsageMonths"));
+
+    function loadExtensionUsageDaysSummary() {
+        let time_zone_offset = new Date().getTimezoneOffset().toString();
+        let days = document.getElementById("selectDaysOfExtensionUsage").value
+        let show_internal = !document.getElementById("excludeInternalDaysOfExtensionUsage").checked
+        axios.get("/api/extension_usage/days?days=" + days + "&show_internal=" + show_internal + "&time_zone_offset=" + time_zone_offset, {
+            headers: {token: login_token}
+        }).then(res => {
+            console.log(res);
+            if (res.data.code === 0) {
+                let labels = [], download_num = [], click_num = [], download_reqs = [], click_reqs = [];
+                Object.keys(res.data.data).reverse().forEach(key => {
+                    labels.push(key);
+                    download_num.push(res.data.data[key].download_num);
+                    click_num.push(res.data.data[key].click_num);
+                    download_reqs.push(res.data.data[key].download_reqs);
+                    click_reqs.push(res.data.data[key].click_reqs);
+                })
+               drawExtensionUsageDaysEChart(labels, download_num, click_num, download_reqs, click_reqs);
+            } else {
+                console.log(res.data.msg);
+            }
+        }).catch(err => {
+            console.log(err);
+        })
+    }
+
+
+    function loadExtensionUsageMonthsSummary() {
+        let time_zone_offset = new Date().getTimezoneOffset().toString();
+        let months = document.getElementById("selectMonthsOfExtensionUsage").value
+        let show_internal = !document.getElementById("excludeInternalMonthsOfExtensionUsage").checked
+        axios.get("/api/extension_usage/months?days=" + months + "&show_internal=" + show_internal + "&time_zone_offset=" + time_zone_offset, {
+            headers: {token: login_token}
+        }).then(res => {
+            console.log(res);
+            if (res.data.code === 0) {
+                let labels = [], download_num = [], click_num = [], download_reqs = [], click_reqs = [];
+                Object.keys(res.data.data).reverse().forEach(key => {
+                    labels.push(key);
+                    download_num.push(res.data.data[key].download_num);
+                    click_num.push(res.data.data[key].click_num);
+                    download_reqs.push(res.data.data[key].download_reqs);
+                    click_reqs.push(res.data.data[key].click_reqs);
+                })
+               drawExtensionUsageMonthsEChart(labels, download_num, click_num, download_reqs, click_reqs);
+            } else {
+                console.log(res.data.msg);
+            }
+        }).catch(err => {
+            console.log(err);
+        })
+    }
+
+
+    function drawExtensionUsageDaysEChart(labels, download_num_values,  click_num_values, download_reqs_values,  click_reqs_values) {
+        let option = {
+            tooltip: {
+                trigger: 'axis',
+                axisPointer: {
+                    type: 'cross',
+                    crossStyle: {
+                        color: '#BBB'
+                    }
+                }
+            },
+            legend: {
+                data: ['下载频率', '下载人数', '使用频率', '使用人数']
+            },
+            xAxis: [{
+                type: 'category',
+                data: labels,
+            }],
+            yAxis: [{
+                type: "value",
+                name: "人数",
+                min: 0,
+                axisLabel: {
+                    show: true,
+                    interval: 'auto',
+                    formatter: '{value}'
+                },
+                show: true
+            }, {
+                type: "value",
+                name: "频率(次)",
+                min: 0,
+                splitLine: {
+                    show: false,
+                },
+                axisLabel: {
+                    show: true,
+                    interval: 'auto',
+                    formatter: '{value}'
+                },
+                show: true
+            }],
+            series: [{
+                name: '下载人数',
+                type: 'bar',
+                // smooth: true,
+                data: download_num_values
+            }, {
+                name: '下载频率',
+                type: 'line',
+                smooth: true,
+                yAxisIndex: 1,
+                data: download_reqs_values
+            },{
+                name: '使用人数',
+                type: 'bar',
+                // smooth: true,
+                data: click_num_values
+            }, {
+                name: '使用频率',
+                type: 'line',
+                smooth: true,
+                yAxisIndex: 1,
+                data: click_reqs_values
+            }]
+        }
+        echartExtensionUsageDays.setOption(option)
+        window.addEventListener("resize", () => {
+            echartExtensionUsageDays.resize()
+        })
+        echartExtensionUsageDays.resize();
+    }
+
+
+    function drawExtensionUsageMonthsEChart(labels, download_num_values,  click_num_values, download_reqs_values,  click_reqs_values) {
+        let option = {
+            tooltip: {
+                trigger: 'axis',
+                axisPointer: {
+                    type: 'cross',
+                    crossStyle: {
+                        color: '#BBB'
+                    }
+                }
+            },
+            legend: {
+                data: ['下载频率', '下载人数', '使用频率', '使用人数']
+            },
+            xAxis: [{
+                type: 'category',
+                data: labels,
+            }],
+            yAxis: [{
+                type: "value",
+                name: "人数",
+                min: 0,
+                axisLabel: {
+                    show: true,
+                    interval: 'auto',
+                    formatter: '{value}'
+                },
+                show: true
+            }, {
+                type: "value",
+                name: "频率(次)",
+                min: 0,
+                splitLine: {
+                    show: false,
+                },
+                axisLabel: {
+                    show: true,
+                    interval: 'auto',
+                    formatter: '{value}'
+                },
+                show: true
+            }],
+            series: [{
+                name: '下载人数',
+                type: 'bar',
+                // smooth: true,
+                data: download_num_values
+            }, {
+                name: '下载频率',
+                type: 'line',
+                smooth: true,
+                yAxisIndex: 1,
+                data: download_reqs_values
+            },{
+                name: '使用人数',
+                type: 'bar',
+                // smooth: true,
+                data: click_num_values
+            }, {
+                name: '使用频率',
+                type: 'line',
+                smooth: true,
+                yAxisIndex: 1,
+                data: click_reqs_values
+            }]
+        }
+        echartExtensionUsageMonths.setOption(option)
+        window.addEventListener("resize", () => {
+            echartExtensionUsageMonths.resize()
+        })
+        echartExtensionUsageMonths.resize();
+    }
+
+</script>

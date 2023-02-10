@@ -434,11 +434,17 @@ class ProxyForwardDataHandler(WebBaseHandler):
             return
         if _url == 'domain':
             try:
-                after_ts = int(self.get_argument('after_ts', "0")) or None
-                before_ts = int(self.get_argument('before_ts', "0")) or None
+                after_ts, before_ts = int(self.get_argument('after_ts', "0")), int(self.get_argument('before_ts', "0"))
             except:
-                self.return_error(constants.ERR_ARGUMENT_TYPE)
-            self.return_success({'result': get_proxy_forward_data(after_ts, before_ts)})
+                self.return_error(constants.ERR_ARGUMENT_TYPE, 'date')
+            order_by_traffic = self.get_bool_argument('order_by_traffic', False)
+            desc = self.get_bool_argument('desc', True)
+            try:
+                start, end = int(self.get_argument('start', "1")), int(self.get_argument('end', "10"))
+            except:
+                self.return_error(constants.ERR_ARGUMENT_TYPE, 'N start or end')
+            self.return_success({'result': get_proxy_forward_data(after_ts, before_ts, order_by_traffic, desc, end, 
+                                                                  start)})
         else:
             self.send_error(404)
 

@@ -61,6 +61,7 @@ route_pattern = [
     ("/api/record/charge/(.*)", ChargeRecordApiHandler),
     ("/api/record/proxy/static/(.*)", StaticProxiesRecordApiHandler),
     ("/api/record/proxy/traffic/(.*)/(.*)", TrafficProxiesUsageApiHandler),
+    ("/api/record/proxy/forward_data/(.*)", ProxyForwardDataHandler),
     ("/api/usage/proxies/(.*)", ProxiesUsageApiHandler),
     ("/api/search/proxy", SearchProxyApiHandler),
     ("/api/machines/(.*)", MachinesListApiHandler),

@@ -1,0 +1,420 @@
+<div class="nav-body">
+    <div class="row">
+        <div class="col-12 mb-4" style="height: 1000px;">
+            <div class="card" style="height: 100%">
+                <div class="card-header">
+                    <i class="fas fa-chart-bar mr-1"></i>
+                    域名访问量统计
+                </div>
+                <div class="card-body">
+                    <div>
+                        <form>
+                            <div class="form-row w-100">
+                                <div class="form-group col-md-5">
+                                    <label>时间范围</label>
+                                    <div class="input-group input-group-sm mb-3">
+                                        <input id="inputDomainAfter" type="text" class="form-control">
+                                        <div class="input-group-prepend">
+                                            <span class="input-group-text">~</span>
+                                        </div>
+                                        <input id="inputDomainBefore" type="text" class="form-control">
+                                    </div>
+                                </div>
+                                <div class="form-group col-md-2">
+                                    <label for="inputDomainOrderBy">排序依据</label>
+                                    <select id="inputDomainOrderBy" class="form-control form-control-sm">
+                                        <option selected value="1">流量</option>
+                                        <option value="0">频率</option>
+                                    </select>
+                                </div>
+                                <div class="form-group col-md-2">
+                                    <label for="inputDomainDesc">排序顺序</label>
+                                    <select id="inputDomainDesc" class="form-control form-control-sm">
+                                        <option selected value="1">降序</option>
+                                        <option value="0">升序</option>
+                                    </select>
+                                </div>
+                                <div class="form-group col-md-3">
+                                    <label>显示位</label>
+                                    <div class="input-group input-group-sm mb-3">
+                                        <input id="inputDomainStart" type="number" class="form-control" value="1">
+                                        <div class="input-group-prepend">
+                                            <span class="input-group-text">~</span>
+                                        </div>
+                                        <input id="inputDomainEnd" type="number" class="form-control" value="100">
+                                    </div>
+                                </div>
+                            </div>
+                            <div class=" d-flex justify-content-end" style="margin-top: -20px; margin-right: 10px;">
+                                <button type="button" class="btn btn-primary mb-2" onclick="loadProxyForwardDomainData();">提交</button>
+                            </div>                            
+                        </form>
+                    </div>
+                    <div id="echartProxyForwardDomain" class="chart-div" style=" height: 90%;"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+
+var echartProxyForwardDomain = echarts.init(document.getElementById('echartProxyForwardDomain'));
+
+const inputDomainAfter = $("#inputDomainAfter").datepicker({
+    todayHighlight: true,
+    language: 'zh-CN',
+    format: 'yyyy-mm-dd',
+    autoclose: true,
+});
+inputDomainAfter.datepicker('setDate', new Date(today - 7 * 24 * 3600 * 1000));
+
+const inputDomainBefore = $("#inputDomainBefore").datepicker({
+    todayHighlight: true,
+    language: 'zh-CN',
+    format: 'yyyy-mm-dd',
+    autoclose: true,
+});
+inputDomainBefore.datepicker('setDate', today);
+
+
+function loadProxyForwardDomainData(){
+    var params = {
+        after_ts: ((new Date(document.getElementById('inputDomainAfter').value)).getTime() / 1000).toFixed(0),
+        before_ts: ((new Date(document.getElementById('inputDomainBefore').value)).getTime() / 1000 + 24 * 3600).toFixed(0),
+        order_by_traffic: document.getElementById('inputDomainOrderBy').value,
+        desc: document.getElementById('inputDomainDesc').value,
+        start: document.getElementById('inputDomainStart').value,  
+        end: document.getElementById('inputDomainEnd').value,
+    }
+    axios.get("/api/record/proxy/forward_data/domain", {
+        headers: {token: login_token}, params: params,
+    }).then(res => {
+        console.log(res);
+        if (res.data.code === 0) {
+            drawProxyForwardDomainEChart(res.data.data.result);
+        } else {
+            console.log(res.data.msg);
+        }
+    }).catch(err => {
+        console.log(err);
+    })
+}
+
+
+function drawProxyForwardDomainEChart(data) {
+    let traffic_rate = 1024 * 1024 * 1024, traffic_round = 2;
+    let count_rate = 10000, count_round = 0;
+
+    let addr_list = [], total_counter_list = [], total_usage_list = [], 
+    dynamic_ip_cond_freq_list = [], dynamic_ip_cond_usage_list = [],
+    static_ip_iproyal_cond_freq_list = [], static_ip_iproyal_cond_usage_list = [],
+    static_ip_instant_freq_list = [], static_ip_instant_usage_list = [],
+    static_traffic_residential_freq_list = [], static_traffic_residential_usage_list = [],
+    static_traffic_data_center_freq_list = [], static_traffic_data_center_usage_list = [],
+    dynamic_traffic_lum_freq_list = [], dynamic_traffic_lum_usage_list = [],
+    dynamic_traffic_oxy_freq_list = [], dynamic_traffic_oxy_usage_list = [];
+    
+    data.forEach(item => {
+        addr_list.push(item._id);
+        total_counter_list.push((item.total_counter / count_rate).toFixed(count_round));
+        total_usage_list.push((item.total_usage / traffic_rate).toFixed(traffic_round));
+
+        dynamic_ip_cond_freq_list.push(item.dynamic_ip_cond_freq);
+        dynamic_ip_cond_usage_list.push(item.dynamic_ip_cond_usage);
+
+        static_ip_iproyal_cond_freq_list.push(item.static_ip_iproyal_cond_freq);
+        static_ip_iproyal_cond_usage_list.push(item.static_ip_iproyal_cond_usage);
+
+        static_ip_instant_freq_list.push(item.static_ip_instant_freq);
+        static_ip_instant_usage_list.push(item.static_ip_instant_usage);
+
+        static_traffic_residential_freq_list.push(item.static_traffic_residential_freq);
+        static_traffic_residential_usage_list.push(item.static_traffic_residential_usage);
+
+        static_traffic_data_center_freq_list.push(item.static_traffic_data_center_freq);
+        static_traffic_data_center_usage_list.push(item.static_traffic_data_center_usage);
+
+        dynamic_traffic_lum_freq_list.push(item.dynamic_traffic_lum_freq);
+        dynamic_traffic_lum_usage_list.push(item.dynamic_traffic_lum_usage);
+
+        dynamic_traffic_oxy_freq_list.push(item.dynamic_traffic_oxy_freq);
+        dynamic_traffic_oxy_usage_list.push(item.dynamic_traffic_oxy_usage);
+    })
+    
+    
+    let option = {
+        tooltip: {
+            trigger: 'axis',
+        },
+        legend: {
+            data: ['总共', '动态IP', '静态住宅IP', '静态机房IP', '静态流量(住宅)', '静态流量(机房)', '动态流量(oxy)', '动态流量(oxy)']
+        },
+        toolbox: {
+            feature: {
+              dataZoom: {
+                yAxisIndex: 'none'
+              },
+              restore: {},
+              saveAsImage: {}
+            }
+        },
+        title: [{
+            left: 'left',
+            text: '频率(万次)'
+        }, {
+            left: 'left',
+            text: '流量(GB)',
+            top: '50%' 
+        }],
+        grid: [{ bottom: '55%' }, { top: '55%' }],
+        xAxis: [{
+            type: 'category',
+            boundaryGap: false,
+            gridIndex: 0,
+            data: addr_list
+        }, {
+            type: 'category',
+            boundaryGap: false,
+            gridIndex: 1,
+            data: addr_list
+        }],
+        yAxis: [{
+            type: 'value',
+            gridIndex: 0,
+            boundaryGap: [0, '100%']
+        },{
+            type: 'value',
+            gridIndex: 1,
+            boundaryGap: [0, '100%']
+        }],   
+        dataZoom: [
+            {
+              type: 'inside',
+              start: 0,
+              end: 10,
+              xAxisIndex: [0, 1]
+            },
+            {
+              start: 0,
+              end: 10
+            }
+        ],
+        series: [
+            {
+                name: '总共',
+                type: 'line',
+                label: {
+                    show: false,
+                    position: 'top'
+                },
+                lineStyle: {
+                    color: 'rgba(0, 0, 0, 0.0)',
+                },
+                itemStyle: {
+                    color: '#DDDDDD',
+                },
+                data: total_counter_list
+            },
+            {
+                name: '动态IP',
+                type: 'bar',
+                stack: 'freq',
+                lineStyle: {
+                    type: 'dashed'
+                },
+                itemStyle: {
+                    color: "#92d1f0"
+                },
+                data: dynamic_ip_cond_freq_list
+            },
+            {
+                name: '静态住宅IP',
+                type: 'bar',
+                stack: 'freq',
+                lineStyle: {
+                    type: 'dashed'
+                },
+                itemStyle: {
+                    color: "#59a076"
+                },
+                data: static_ip_iproyal_cond_freq_list
+            },
+            {
+                name: '静态机房IP',
+                type: 'bar',
+                stack: 'freq',
+                lineStyle: {
+                    type: 'dashed'
+                },
+                itemStyle: {
+                    color: "#f09765"
+                },
+                data: static_ip_instant_freq_list
+            },
+            {
+                name: '静态流量(住宅)',
+                type: 'bar',
+                stack: 'freq',
+                lineStyle: {
+                    type: 'dashed'
+                },
+                itemStyle: {
+                    color: "#de6e6a"
+                },
+                data: static_traffic_residential_freq_list
+            },
+            {
+                name: '静态流量(机房)',
+                type: 'bar',
+                stack: 'freq',
+                lineStyle: {
+                    type: 'dashed'
+                },
+                itemStyle: {
+                    color: "#f2ca6b"
+                },
+                data: static_traffic_data_center_freq_list
+            },
+            {
+                name: '动态流量(lum)',
+                type: 'bar',
+                stack: 'freq',
+                lineStyle: {
+                    type: 'dashed'
+                },
+                itemStyle: {
+                    color: "#f2ca6b"
+                },
+                data: dynamic_traffic_lum_freq_list
+            },
+            {
+                name: '动态流量(oxy)',
+                type: 'bar',
+                stack: 'freq',
+                lineStyle: {
+                    type: 'dashed'
+                },
+                itemStyle: {
+                    color: "#5a6fc0"
+                },
+                data: dynamic_traffic_oxy_freq_list
+            },
+
+            
+            {
+                name: '总共',
+                type: 'line',
+                label: {
+                    show: false,
+                    position: 'top'
+                },
+                lineStyle: {
+                    color: 'rgba(0, 0, 0, 0.0)',
+                },
+                itemStyle: {
+                    color: '#DDDDDD',
+                },
+                xAxisIndex: 1, yAxisIndex: 1,
+                data: total_usage_list
+            },
+            {
+                name: '动态IP',
+                type: 'bar',
+                stack: 'usage',
+                itemStyle: {
+                    color: "#92d1f0"
+                },
+                xAxisIndex: 1, yAxisIndex: 1,
+                data: dynamic_ip_cond_usage_list
+            },
+            {
+                name: '静态住宅IP',
+                type: 'bar',
+                stack: 'usage',
+                lineStyle: {
+                    type: 'dashed'
+                },
+                itemStyle: {
+                    color: "#59a076"
+                },
+                xAxisIndex: 1, yAxisIndex: 1,
+                data: static_ip_iproyal_cond_usage_list
+            },
+            {
+                name: '静态机房IP',
+                type: 'bar',
+                stack: 'usage',
+                lineStyle: {
+                    type: 'dashed'
+                },
+                itemStyle: {
+                    color: "#f09765"
+                },
+                xAxisIndex: 1, yAxisIndex: 1,
+                data: static_ip_instant_usage_list
+            },
+            {
+                name: '静态流量(住宅)',
+                type: 'bar',
+                stack: 'usage',
+                lineStyle: {
+                    type: 'dashed'
+                },
+                itemStyle: {
+                    color: "#de6e6a"
+                },
+                xAxisIndex: 1, yAxisIndex: 1,
+                data: static_traffic_residential_usage_list
+            },
+            {
+                name: '静态流量(机房)',
+                type: 'bar',
+                stack: 'usage',
+                lineStyle: {
+                    type: 'dashed'
+                },
+                itemStyle: {
+                    color: "#f2ca6b"
+                },
+                xAxisIndex: 1, yAxisIndex: 1,
+                data: static_traffic_data_center_usage_list
+            },
+            {
+                name: '动态流量(lum)',
+                type: 'bar',
+                stack: 'usage',
+                lineStyle: {
+                    type: 'dashed'
+                },
+                itemStyle: {
+                    color: "#f2ca6b"
+                },
+                xAxisIndex: 1, yAxisIndex: 1,
+                data: dynamic_traffic_lum_usage_list
+            },
+            {
+                name: '动态流量(oxy)',
+                type: 'bar',
+                stack: 'usage',
+                lineStyle: {
+                    type: 'dashed'
+                },
+                itemStyle: {
+                    color: "#5a6fc0"
+                },
+                xAxisIndex: 1, yAxisIndex: 1,
+                data: dynamic_traffic_oxy_usage_list
+            },
+
+        ]
+    }
+
+    echartProxyForwardDomain.clear()
+    echartProxyForwardDomain.setOption(option)
+    window.addEventListener("resize", () => {
+        echartProxyForwardDomain.resize()
+    })
+    echartProxyForwardDomain.resize();
+}
+</script>

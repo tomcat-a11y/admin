@@ -850,39 +850,120 @@ def change_iproyal_ceilings(_id, num):
 
 
 # @cache(120)
-def get_proxy_forward_data(after_ts: int = int(time.time()), before_ts: int = None):
-    before_ts = before_ts or (after_ts - timedelta(days=30).total_seconds())
+def get_proxy_forward_data(after_ts: int = None, before_ts: int = None, order_by_traffic: bool = False,
+                           desc: bool = True, start: int = 1, end: int = 10):
+    before_ts = int(before_ts or time.time())
+    after_ts = int(after_ts or (before_ts - timedelta(days=30).total_seconds()))
+    start, end = (start, end) if start <= end else (end, start)
+    if start <= 0 or start == end:
+        return [] 
+    offset, limit = start - 1, end - start + 1 
+    suppliers_kv = {s['name']: s['id'] for s in db.mysql.query("""-- sql
+        SELECT id, name FROM t_proxy_suppliers 
+    """)}
     """ 
-    db.forward_data.aggregate([
-        {'$group': {
-            '_id': "$remote_addr", 
-            'total': {'$sum': "$counter"}, 
-            'static_traffic_residential': {'$sum': {'$cond': {'if': {'$and': [{'is_static': true}, {'is_traffic': true}, {'data_center': false}]}, 'then': "$counter", 'else': 0}}},
-            'static_traffic_data_center': {'$sum': {'$cond': {'if': {'$and': [{'is_static': true}, {'is_traffic': true}, {'data_center': true}]}, 'then': "$counter", 'else': 0}}}
-        }},
-        {'$sort': {'total': 1}}
-    ])
+        db.proxy_forward.aggregate([
+            {'$project': {
+                'remote_addr': 1,
+                'usage': 1,
+                'static_traffic_residential_cond': {'$cond': {
+                    'if': {'$and': [{'$eq': ['$is_static', 1]}, {'$ne': ['$la_id', 0]}, {'$eq': ['$data_center', 0]}]}, 
+                    'then': {'c': 1, 'u': "$usage"}, 'else': {'c': 0, 'u': 0}}
+                },
+                'static_traffic_data_center_cond': {'$cond': {
+                    'if': {'$and': [{'$eq': ['$is_static', 1]}, {'$ne': ['$is_traffic', 0]}, {'$eq': ['$data_center', 1]}]},  
+                    'then': {'c': 1, 'u': "$usage"}, 'else': {'c': 0, 'u': 0}}
+                },
+            }},
+            {'$group': {
+                '_id': "$remote_addr",
+                'total_counter': {'$sum': 1},
+                'total_usage': {'$sum': "$usage"},
+                'static_traffic_residential_freq': {'$sum': "$static_traffic_residential_cond.c"},
+                'static_traffic_residential_usage': {'$sum': "$static_traffic_residential_cond.u"},
+                'static_traffic_data_center_freq': {'$sum': "$static_traffic_data_center_cond.c"},
+                'static_traffic_data_center_usage': {'$sum': "$static_traffic_data_center_cond.u"},
+            }},
+            {'$sort': {'total_counter': -1}},
+            {$skip: 0},    
+            {$limit: 10},
+        ])
     """
-    result = db.mongo['forward_data'].aggregate([
-        {'$match': {'ts': {'$gte': before_ts, '$lte': after_ts}}},
-        {'$group': {
-            'domain': "$remote_addr",
-            'total': {'$sum': "$counter"},
-            'dynamic_traffic': {
-                '$sum': {'$cond': {'if': {'$is_static': False, '$is_traffic': True}, 'then': "$counter", 'else': 0}}},
-            'static_traffic': {'$sum': {'$cond': {
-                'if': {'$is_static': True, '$is_traffic': True, '$data_center': False}, 'then': "$counter", 'else': 0
-            }}},
-            'static_traffic_data_center': {'$sum': {'$cond': {
-                'if': {'$is_static': True, '$is_traffic': True, '$data_center': True}, 'then': "$counter", 'else': 0
-            }}},
-            'static_ip_residential': {'$sum': {'$cond': {
-                'if': {'$is_static': True, '$is_traffic': False, '$data_center': False}, 'then': "$counter", 'else': 0
-            }}},
-            'static_ip_data_center': {'$sum': {'$cond': {
-                'if': {'$is_static': True, '$is_traffic': False, '$data_center': True}, 'then': "$counter", 'else': 0
-            }}},
+    result = db.mongo['proxy_forward'].aggregate([
+        {'$match': {'timestamp': {'$gte': after_ts, '$lte': before_ts}}},
+        {'$project': {
+            'remote_addr': 1,
+            'usage': 1,
+            # 动态IP (922/911)
+            'dynamic_ip_cond': {'$cond': {
+                'if': {'$and': [{'$eq': ['$is_static', 0]}, {'$eq': ['$la_id', 0]}, {'$eq': ['$data_center', 0]},
+                                {'$in': ['$ps_id', [suppliers_kv['911'], 0]]}]},
+                'then': {'c': 1, 'u': "$usage"}, 'else': {'c': 0, 'u': 0}}
+            },
+            # 静态IP（iproyal_residential）
+            'static_ip_iproyal_cond': {'$cond': {
+                'if': {'$and': [{'$eq': ['$is_static', 1]}, {'$eq': ['$la_id', 0]}, {'$eq': ['$data_center', 0]},
+                                {'$in': ['$supplier', [suppliers_kv["iproyal_residential"],]]}]},
+                'then': {'c': 1, 'u': "$usage"}, 'else': {'c': 0, 'u': 0}}
+            },
+            # 静态IP（instant_proxy）
+            'static_ip_instant_cond': {'$cond': {
+                'if': {'$and': [{'$eq': ['$is_static', 1]}, {'$eq': ['$la_id', 0]}, {'$eq': ['$data_center', 0]},
+                                {'$in': ['$supplier', [suppliers_kv["instant_proxy"],]]}]},
+                'then': {'c': 1, 'u': "$usage"}, 'else': {'c': 0, 'u': 0}}
+            },
+            # 静态流量（住宅）
+            'static_traffic_residential_cond': {'$cond': {
+                'if': {'$and': [{'$eq': ['$is_static', 1]}, {'$ne': ['$la_id', 0]}, {'$eq': ['$data_center', 0]},
+                                {'$in': ['$supplier', [suppliers_kv["luminati"],]]}]},
+                'then': {'c': 1, 'u': "$usage"}, 'else': {'c': 0, 'u': 0}}
+            },
+            # 静态流量（机房）
+            'static_traffic_data_center_cond': {'$cond': {
+                'if': {'$and': [{'$eq': ['$is_static', 1]}, {'$ne': ['$la_id', 0]}, {'$eq': ['$data_center', 1]},
+                                {'$in': ['$supplier', [suppliers_kv["luminati"],]]}]},
+                'then': {'c': 1, 'u': "$usage"}, 'else': {'c': 0, 'u': 0}}
+            },
+            # 动态流量（luminati）
+            'dynamic_traffic_lum_cond': {'$cond': {
+                'if': {'$and': [{'$eq': ['$is_static', 0]}, {'$ne': ['$la_id', 0]}, {'$eq': ['$data_center', 0]},
+                                {'$in': ['$supplier', [suppliers_kv["luminati"],]]}]},
+                'then': {'c': 1, 'u': "$usage"}, 'else': {'c': 0, 'u': 0}}
+            },
+            # 动态流量（oxylabs）
+            'dynamic_traffic_oxy_cond': {'$cond': {
+                'if': {'$and': [{'$eq': ['$is_static', 0]}, {'$eq': ['$la_id', 0]}, {'$eq': ['$data_center', 0]},
+                                {'$in': ['$supplier', [suppliers_kv["oxylabs"],]]}]},
+                'then': {'c': 1, 'u': "$usage"}, 'else': {'c': 0, 'u': 0}}
+            },
         }},
-        {'$sort': {'total': -1}},
+        {'$group': {
+            '_id': "$remote_addr",
+            'total_counter': {'$sum': 1},
+            'total_usage': {'$sum': "$usage"},
+            # 动态IP（911、922）
+            'dynamic_ip_cond_freq': {'$sum': "dynamic_ip_cond.c"},
+            'dynamic_ip_cond_usage': {'$sum': "dynamic_ip_cond.u"},
+            # 静态IP（住宅）
+            'static_ip_iproyal_cond_freq': {'$sum': "static_ip_iproyal_cond.c"},
+            'static_ip_iproyal_cond_usage': {'$sum': "static_ip_iproyal_cond.u"},
+            # 静态IP（机房）
+            'static_ip_instant_freq': {'$sum': "$static_ip_instant_cond.c"},
+            'static_ip_instant_usage': {'$sum': "static_ip_instant_cond.u"},
+            # 静态流量（住宅）
+            'static_traffic_residential_freq': {'$sum': "$static_traffic_residential_cond.c"},
+            'static_traffic_residential_usage': {'$sum': "$static_traffic_residential_cond.u"},
+            # 静态流量（机房）
+            'static_traffic_data_center_freq': {'$sum': "$static_traffic_data_center_cond.c"},
+            'static_traffic_data_center_usage': {'$sum': "$static_traffic_data_center_cond.u"},
+            # 动态流量（luminati）
+            'dynamic_traffic_lum_freq': {'$sum': "$dynamic_traffic_lum_cond.c"},
+            'dynamic_traffic_lum_usage': {'$sum': "$dynamic_traffic_lum_cond.u"},
+            # 动态流量（oxylabs）
+            'dynamic_traffic_oxy_freq': {'$sum': "$dynamic_traffic_oxy_cond.c"},
+            'dynamic_traffic_oxy_usage': {'$sum': "$dynamic_traffic_oxy_cond.u"},
+        }},
+        {'$sort': {'total_usage' if order_by_traffic else 'total_counter': -1 if desc else 1}},
+        {'$skip': offset}, {'$limit': limit}
     ])
-    return result
+    return list(result)

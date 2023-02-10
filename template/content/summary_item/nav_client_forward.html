@@ -1,0 +1,266 @@
+<div class="nav-body">
+    <div class="row">
+        <div class="col-xl-6 mb-4" style="height: 600px;">
+            <div class="card" style="height: 100%">
+                <div class="card-header">
+                    <i class="fas fa-chart-bar mr-1"></i>
+                    <strong>辅助工具</strong> N小时用量汇总
+                </div>
+                <div class="card-body">
+                    <div class="row mb-3 ml-2">
+                        <div class="col-md-8">
+                            <label for="selectHoursOfClientForwardUsage">汇总</label>
+                            <input id="selectHoursOfClientForwardUsage" type="number" value="12"
+                                   style="width: 50px;">
+                            <label for="selectHoursOfClientForwardUsage">小时的数据</label>
+                            <button class="btn btn-primary btn-sm ml-2"
+                                    onclick="loadClientForwardUsageHoursSummary()">提交
+                            </button>
+                        </div>
+                    </div>
+                    <div id="echartClientForwardUsageHours" class="chart-div"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-6 mb-4" style="height: 600px;">
+            <div class="card" style="height: 100%">
+                <div class="card-header">
+                    <i class="fas fa-chart-bar mr-1"></i>
+                    <strong>辅助工具</strong> N天用量汇总
+                </div>
+                <div class="card-body">
+                    <div class="col-md-11 col-8 d-md-flex justify-content-md-center mb-1">
+                        <div class="col-md-1 col-4 text-md-right" style="min-width: 10px;"></div>
+                        <div class="d-flex mt-1">
+                            <div class="input-group input-group-sm date">
+                                <input id="datepicker_days_client_forward_after" type="text" class="form-control-sm" style="width: 80%; max-width: 200px;">
+                                <div class="input-group-append" onclick="document.getElementById('datepicker_days_client_forward_after').focus()">
+                                    <span class="input-group-text"><i class="fa fa-calendar"></i></span>
+                                </div>
+                            </div>
+                            <label for="datepicker_days_client_forward_after" class="text-center" style="min-width: 50px; margin: 0 5px; ">至</label>
+                        </div>
+                        <div class="d-flex mt-1">
+                            <div class="input-group input-group-sm date">
+                                <input id="datepicker_days_client_forward_before" type="text" class="form-control-sm" style="width: 80%; max-width: 200px;">
+                                <div class="input-group-append" onclick="document.getElementById('datepicker_days_client_forward_before').focus()">
+                                    <span class="input-group-text"><i class="fa fa-calendar"></i></span>
+                                </div>
+                            </div>
+                            <button class="btn btn-sm btn-outline-secondary" style="min-width: 50px; margin: 0 5px;" onclick="loadClientForwardUsageDaysSummary()">提交</button>
+                        </div>
+                    </div>
+                    <div id="echartClientForwardUsageDays" class="chart-div"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+
+
+    const datepicker_days_client_forward_after = $("#datepicker_days_client_forward_after").datepicker({
+        todayHighlight: true,
+        language: 'zh-CN',
+        format: 'yyyy-mm-dd',
+        autoclose: true,
+    });
+    datepicker_days_client_forward_after.datepicker('setDate', new Date(today - 7 * 24 * 3600 * 1000));
+
+    const datepicker_days_client_forward_before = $("#datepicker_days_client_forward_before").datepicker({
+        todayHighlight: true,
+        language: 'zh-CN',
+        format: 'yyyy-mm-dd',
+        autoclose: true,
+    });
+    datepicker_days_client_forward_before.datepicker('setDate', today);
+
+
+    var echartClientForwardUsageHours = echarts.init(document.getElementById("echartClientForwardUsageHours"));
+    var echartClientForwardUsageDays = echarts.init(document.getElementById("echartClientForwardUsageDays"));
+
+
+    function loadClientForwardUsageHoursSummary() {
+        let time_zone_offset = new Date().getTimezoneOffset().toString();
+        let hours = document.getElementById("selectHoursOfClientForwardUsage").value
+        let now_year = (new Date()).getFullYear();
+        axios.get("/api/client_forward_usage/hours?hours=" + hours + "&time_zone_offset=" + time_zone_offset, {
+            headers: {token: login_token}
+        }).then(res => {
+            console.log(res);
+            if (res.data.code === 0) {
+                let labels = [], reqs = [], ips = []
+                Object.keys(res.data.data).forEach(key => {
+                    labels.push(key.replace(now_year + "-", "").replaceAll("-", "."));
+                    reqs.push(res.data.data[key].req_num);
+                    ips.push(res.data.data[key].ip_num);
+                })
+                drawClientForwardUsageHoursEChart(labels, reqs, ips)
+            } else {
+                console.log(res.data.msg);
+            }
+        }).catch(err => {
+            console.log(err);
+        })
+    }
+
+
+    function loadClientForwardUsageDaysSummary() {
+        let _after_date = document.getElementById('datepicker_days_client_forward_after').value
+        let _before_date = document.getElementById('datepicker_days_client_forward_before').value
+        let params = {
+            time_zone_offset: new Date().getTimezoneOffset().toString(),
+            after_date: _after_date,
+            before_date: _before_date,
+        }
+        axios.get("/api/client_forward_usage/days", {
+            params: params,
+            headers: {token: login_token}
+        }).then(res => {
+            console.log(res);
+            if (res.data.code === 0) {
+                let labels = [], reqs = [], ips = []
+                Object.keys(res.data.data).forEach(key => {
+                    labels.push(key);
+                    reqs.push(res.data.data[key].req_num);
+                    ips.push(res.data.data[key].ip_num);
+                })
+                drawClientForwardUsageDaysEChart(labels, reqs, ips)
+            } else {
+                console.log(res.data.msg);
+            }
+        }).catch(err => {
+            console.log(err);
+        })
+    }
+
+
+    function drawClientForwardUsageHoursEChart(labels, req_values, ip_values) {
+        let option = {
+            tooltip: {
+                trigger: 'axis',
+                axisPointer: {
+                    type: 'cross',
+                    crossStyle: {
+                        color: '#BBB'
+                    }
+                }
+            },
+            legend: {
+                data: ['使用频率', '使用人数']
+            },
+            xAxis: [{
+                type: 'category',
+                data: labels,
+            }],
+            yAxis: [{
+                type: "value",
+                name: "人数",
+                min: 0,
+                axisLabel: {
+                    show: true,
+                    interval: 'auto',
+                    formatter: '{value}'
+                },
+                show: true
+            }, {
+                type: "value",
+                name: "频率(次)",
+                min: 0,
+                splitLine: {
+                    show: false,
+                },
+                axisLabel: {
+                    show: true,
+                    interval: 'auto',
+                    formatter: '{value}'
+                },
+                show: true
+            }],
+            series: [{
+                name: '使用人数',
+                type: 'bar',
+                // smooth: true,
+                data: ip_values
+            }, {
+                name: '使用频率',
+                type: 'line',
+                smooth: true,
+                yAxisIndex: 1,
+                data: req_values
+            }]
+        }
+        echartClientForwardUsageHours.setOption(option)
+        window.addEventListener("resize", () => {
+            echartClientForwardUsageHours.resize()
+        })
+        echartClientForwardUsageHours.resize();
+    }
+
+
+    function drawClientForwardUsageDaysEChart(labels, req_values, ip_values) {
+        let option = {
+            tooltip: {
+                trigger: 'axis',
+                axisPointer: {
+                    type: 'cross',
+                    crossStyle: {
+                        color: '#BBB'
+                    }
+                }
+            },
+            legend: {
+                data: ['使用频率', '使用人数']
+            },
+            xAxis: [{
+                type: 'category',
+                data: labels,
+            }],
+            yAxis: [{
+                type: "value",
+                name: "人数",
+                min: 0,
+                axisLabel: {
+                    show: true,
+                    interval: 'auto',
+                    formatter: '{value}'
+                },
+                show: true
+            }, {
+                type: "value",
+                name: "频率(次)",
+                min: 0,
+                splitLine: {
+                    show: false,
+                },
+                axisLabel: {
+                    show: true,
+                    interval: 'auto',
+                    formatter: '{value}'
+                },
+                show: true
+            }],
+            series: [{
+                name: '使用人数',
+                type: 'bar',
+                // smooth: true,
+                data: ip_values
+            }, {
+                name: '使用频率',
+                type: 'line',
+                smooth: true,
+                yAxisIndex: 1,
+                data: req_values
+            }]
+        }
+        echartClientForwardUsageDays.setOption(option)
+        window.addEventListener("resize", () => {
+            echartClientForwardUsageDays.resize()
+        })
+        echartClientForwardUsageDays.resize();
+    }
+
+
+</script>
