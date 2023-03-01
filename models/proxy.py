@@ -863,11 +863,12 @@ def get_proxy_forward_data(after_ts: int = None, before_ts: int = None, order_by
     """)}
     """ 
         db.proxy_forward.aggregate([
+            {'$match': {'timestamp': {'$gte': 1676258478}}},
             {'$project': {
                 'remote_addr': 1,
                 'usage': 1,
                 'static_traffic_residential_cond': {'$cond': {
-                    'if': {'$and': [{'$eq': ['$is_static', 1]}, {'$ne': ['$la_id', 0]}, {'$eq': ['$data_center', 0]}]}, 
+                    'if': {'$and': [{'$eq': ['$is_static', 1]}, {'$ne': ['$is_traffic', 0]}, {'$eq': ['$data_center', 0]}]}, 
                     'then': {'c': 1, 'u': "$usage"}, 'else': {'c': 0, 'u': 0}}
                 },
                 'static_traffic_data_center_cond': {'$cond': {
@@ -888,6 +889,20 @@ def get_proxy_forward_data(after_ts: int = None, before_ts: int = None, order_by
             {$skip: 0},    
             {$limit: 10},
         ])
+        
+        db.proxy_forward.aggregate([
+            {'$match': {'timestamp': {'$gte': 1676258478}}},
+            {'$group': {
+                '_id': {
+                    'is_static': "$is_static",
+                    'is_traffic': {'$eq': ["$la_id", 0]},
+                    'data_center': "$data_center"
+                },
+                'c': {
+                    '$sum': 1
+                }
+            }}
+        ])
     """
     result = db.mongo['proxy_forward'].aggregate([
         {'$match': {'timestamp': {'$gte': after_ts, '$lte': before_ts}}},
@@ -903,37 +918,37 @@ def get_proxy_forward_data(after_ts: int = None, before_ts: int = None, order_by
             # 静态IP（iproyal_residential）
             'static_ip_iproyal_cond': {'$cond': {
                 'if': {'$and': [{'$eq': ['$is_static', 1]}, {'$eq': ['$la_id', 0]}, {'$eq': ['$data_center', 0]},
-                                {'$in': ['$supplier', [suppliers_kv["iproyal_residential"],]]}]},
+                                {'$in': ['$ps_id', [suppliers_kv["iproyal_residential"],]]}]},
                 'then': {'c': 1, 'u': "$usage"}, 'else': {'c': 0, 'u': 0}}
             },
             # 静态IP（instant_proxy）
             'static_ip_instant_cond': {'$cond': {
-                'if': {'$and': [{'$eq': ['$is_static', 1]}, {'$eq': ['$la_id', 0]}, {'$eq': ['$data_center', 0]},
-                                {'$in': ['$supplier', [suppliers_kv["instant_proxy"],]]}]},
+                'if': {'$and': [{'$eq': ['$is_static', 1]}, {'$eq': ['$la_id', 0]}, {'$eq': ['$data_center', 1]},
+                                {'$in': ['$ps_id', [suppliers_kv["instant_proxy"],]]}]},
                 'then': {'c': 1, 'u': "$usage"}, 'else': {'c': 0, 'u': 0}}
             },
             # 静态流量（住宅）
             'static_traffic_residential_cond': {'$cond': {
                 'if': {'$and': [{'$eq': ['$is_static', 1]}, {'$ne': ['$la_id', 0]}, {'$eq': ['$data_center', 0]},
-                                {'$in': ['$supplier', [suppliers_kv["luminati"],]]}]},
+                                {'$in': ['$ps_id', [suppliers_kv["luminati"],]]}]},
                 'then': {'c': 1, 'u': "$usage"}, 'else': {'c': 0, 'u': 0}}
             },
             # 静态流量（机房）
             'static_traffic_data_center_cond': {'$cond': {
                 'if': {'$and': [{'$eq': ['$is_static', 1]}, {'$ne': ['$la_id', 0]}, {'$eq': ['$data_center', 1]},
-                                {'$in': ['$supplier', [suppliers_kv["luminati"],]]}]},
+                                {'$in': ['$ps_id', [suppliers_kv["luminati"],]]}]},
                 'then': {'c': 1, 'u': "$usage"}, 'else': {'c': 0, 'u': 0}}
             },
             # 动态流量（luminati）
             'dynamic_traffic_lum_cond': {'$cond': {
                 'if': {'$and': [{'$eq': ['$is_static', 0]}, {'$ne': ['$la_id', 0]}, {'$eq': ['$data_center', 0]},
-                                {'$in': ['$supplier', [suppliers_kv["luminati"],]]}]},
+                                {'$in': ['$ps_id', [suppliers_kv["luminati"],]]}]},
                 'then': {'c': 1, 'u': "$usage"}, 'else': {'c': 0, 'u': 0}}
             },
             # 动态流量（oxylabs）
             'dynamic_traffic_oxy_cond': {'$cond': {
-                'if': {'$and': [{'$eq': ['$is_static', 0]}, {'$eq': ['$la_id', 0]}, {'$eq': ['$data_center', 0]},
-                                {'$in': ['$supplier', [suppliers_kv["oxylabs"],]]}]},
+                'if': {'$and': [{'$eq': ['$is_static', 0]}, {'$ne': ['$la_id', 0]}, {'$eq': ['$data_center', 0]},
+                                {'$in': ['$ps_id', [suppliers_kv["oxylabs"],]]}]},
                 'then': {'c': 1, 'u': "$usage"}, 'else': {'c': 0, 'u': 0}}
             },
         }},
@@ -942,14 +957,14 @@ def get_proxy_forward_data(after_ts: int = None, before_ts: int = None, order_by
             'total_counter': {'$sum': 1},
             'total_usage': {'$sum': "$usage"},
             # 动态IP（911、922）
-            'dynamic_ip_cond_freq': {'$sum': "dynamic_ip_cond.c"},
-            'dynamic_ip_cond_usage': {'$sum': "dynamic_ip_cond.u"},
+            'dynamic_ip_cond_freq': {'$sum': "$dynamic_ip_cond.c"},
+            'dynamic_ip_cond_usage': {'$sum': "$dynamic_ip_cond.u"},
             # 静态IP（住宅）
-            'static_ip_iproyal_cond_freq': {'$sum': "static_ip_iproyal_cond.c"},
-            'static_ip_iproyal_cond_usage': {'$sum': "static_ip_iproyal_cond.u"},
+            'static_ip_iproyal_cond_freq': {'$sum': "$static_ip_iproyal_cond.c"},
+            'static_ip_iproyal_cond_usage': {'$sum': "$static_ip_iproyal_cond.u"},
             # 静态IP（机房）
             'static_ip_instant_freq': {'$sum': "$static_ip_instant_cond.c"},
-            'static_ip_instant_usage': {'$sum': "static_ip_instant_cond.u"},
+            'static_ip_instant_usage': {'$sum': "$static_ip_instant_cond.u"},
             # 静态流量（住宅）
             'static_traffic_residential_freq': {'$sum': "$static_traffic_residential_cond.c"},
             'static_traffic_residential_usage': {'$sum': "$static_traffic_residential_cond.u"},
@@ -967,3 +982,4 @@ def get_proxy_forward_data(after_ts: int = None, before_ts: int = None, order_by
         {'$skip': offset}, {'$limit': limit}
     ])
     return list(result)
+

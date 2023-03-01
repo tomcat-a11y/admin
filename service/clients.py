@@ -13,14 +13,43 @@ class ClientsApiHandler(WebBaseHandler):
     def get(self, _url:str):
         aid = self.check_header()
         if aid:
-            if _url.lower() == "all":
+            if _url.lower() == "list":
+                uid = self.get_argument("uid", "")
+                uid = int(uid) if uid.isdigit() else uid
+                email = self.get_argument('email', None)
+                sort = self.get_argument("sort", "").lower()
+                try:
+                    after_ts = int(self.get_argument("after", None))
+                except:
+                    after_ts = None
+                try:
+                    before_ts = int(self.get_argument("before", None))
+                except:
+                    before_ts = None
+                try:
+                    offset = int(self.get_argument('offset', '0')) 
+                except:
+                    offset = 1
+                try:
+                    limit = int(self.get_argument('limit', 20))
+                except:
+                    limit = 20
+                res = get_users_list(uid, email, sort, after_ts, before_ts, offset, limit)
+                res_uids = [u['uid'] for u in res['result']]
+                user_currency_sum = {
+                    currency['uid']: {
+                        'currency_sum': int(currency['currency_sum']),
+                        'value_sum': int(currency['value_sum'])
+                    }  for currency in get_user_currency_sum_by_uid(res_uids)}
+                self.return_success({'total': res['total'], 'clients': res['result'], 'currency': user_currency_sum})
+            elif _url.lower() == "all":
                 user_currency_sum = {
                     currency['uid']: {
                         'currency_sum': currency['currency_sum'],
                         'value_sum': currency['value_sum']
                     } for currency in get_user_currency_sum()}
                 user_last_login_time = { i['uid']: i['last_time'] for i in get_user_last_type_time("login")}
-                def dule_clinet_data(x):
+                def handle_client_data(x):
                     currency = user_currency_sum.get(x['uid'], {})
                     x['currency_sum'] = int(currency.get('currency_sum', 0))
                     x['value_sum'] = int(currency.get('value_sum', 0))
@@ -35,7 +64,7 @@ class ClientsApiHandler(WebBaseHandler):
                 except:
                     before_ts = None
                 sort = self.get_argument("sort", "").lower()
-                users_list = [dule_clinet_data(i) for i in get_all_users(sort, after_ts, before_ts)]
+                users_list = [handle_client_data(i) for i in get_all_users(sort, after_ts, before_ts)]
                 self.return_success({'clients': users_list})
             elif _url.lower() == "uid":
                 uid = self.get_argument("uid", "")

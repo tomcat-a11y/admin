@@ -16,6 +16,46 @@ from utils import loggers, cache
 log = loggers.use("mysql", os.path.join(BASE_DIR, "log/clients.log"))
 
 
+def get_users_list(uid: int = None, email_like: str = None, sort:str=None, 
+                   after_ts: int = None, before_ts: int = None, offset: int = 0, limit: int = 20):
+    total = db.mysql.get(""" SELECT COUNT(1) AS total FROM t_users WHERE deleted_on = 0 """)['total']
+    if sort not in ('applying_api', 'applied_api', 'applying_vm', 'applied_vm', 'applying_paypal', 'applied_paypal'):
+        sort = "all"
+    sql = """-- sql
+        SELECT t_users.uid, t_users.name, t_users.email, t_users.created_on, t_users_info.balance, 
+        t_users.super_sell, t_users.apply_use_api, t_users.use_api, t_users.free_911, t_users.subid, ref,
+        t_users.register_ip as ip_address, t_inv.email as inv_e, apply_win_vm, apply_paypal FROM t_users 
+        LEFT JOIN t_users_info ON t_users.uid = t_users_info.uid 
+        LEFT JOIN t_users t_inv ON t_inv.uid = invite_for 
+        WHERE t_users.deleted_on = 0 
+        AND ( %s OR (                                                                       -- 全部
+        (%s AND apply_paypal = 1) OR                                                     -- 已经申请paypal支付
+        (%s AND apply_paypal = 2) OR                                                        -- 正在申请paypal支付    
+        (%s AND apply_win_vm = 1) OR                                                     -- 已经申请远程机器
+        (%s AND apply_win_vm = 2) OR                                                        -- 正在申请远程机器    
+        (%s AND (t_users.apply_use_api = 1 AND t_users.use_api = 0 )) OR                   -- 正在申请api
+        (%s AND t_users.use_api = 1) ))                                                    -- 已申请api
+    """
+    param = [sort == "all", sort == "applied_paypal", sort == "applying_paypal", sort == "applied_vm", 
+             sort == "applying_vm", sort == "applying_api", sort == "applied_api",]
+    if uid:
+        sql += " AND (t_users.uid = %s OR invite_for = %s) "
+        param.extend((uid, uid))
+    if email_like:
+        sql += " AND (t_user.uid LIKE %s OR t_inv.email LIKE %s) "
+        param.extend((f"%%{email_like}%%", f"%%{email_like}%%"))
+    if after_ts is not None: 
+        sql += " AND t_users.created_on >= %s "
+        param.append(after_ts)
+    if before_ts is not None: 
+        sql += " AND t_users.created_on <= %s "
+        param.append(before_ts)
+    sql += " LIMIT %s OFFSET %s "
+    param.extend((limit, offset))
+    res = db.mysql.query(sql, *param)
+    return {'total': total, 'result': res}
+    
+
 def get_all_users(sort:str=None, after_ts: int = None, before_ts: int = None):
     before_ts = int(time.time()) if before_ts is None else int(before_ts)  # 默认 当前时间
     after_ts = int(time.time() - 60 * 60 * 24 * 30 * 30) if after_ts is None else int(after_ts)  # 默认 900天前
@@ -58,11 +98,12 @@ def get_user_currency_sum() -> list:
 
 
 def get_user_currency_sum_by_uid(uid):
-    return db.mysql.get("""
+    uid = (uid,) if isinstance(uid, int) else uid
+    return db.mysql.query("""
         SELECT uid, SUM(receive_currency) AS currency_sum, 
         SUM(CASE type WHEN '+' THEN amount ELSE -amount END) AS value_sum FROM t_ip_orders 
         WHERE deleted_on = 0 AND status = 1 AND valid = 1 AND is_inner = 0 
-        AND currency_type != '' AND uid = %s GROUP BY uid 
+        AND currency_type != '' AND uid in %s GROUP BY uid 
     """, uid)
 
 
@@ -70,6 +111,15 @@ def get_user_last_type_time(type:str) -> list:
     return db.mysql.query("SELECT uid ,MAX(t_user_logs.created_on) as last_time FROM t_user_logs "
                           "LEFT JOIN t_log_types ON t_log_types.id = t_user_logs.log_type_id "
                           "WHERE t_user_logs.deleted_on = 0 AND type = %s GROUP BY uid", type)
+
+
+def get_user_last_type_time_by_uid(uid, log_type:str) -> list:
+    uid = (uid,) if isinstance(uid, int) else uid
+    return db.mysql.query("""-- sql
+        SELECT uid ,MAX(t_user_logs.created_on) as last_time FROM t_user_logs 
+        LEFT JOIN t_log_types ON t_log_types.id = t_user_logs.log_type_id 
+        WHERE t_user_logs.deleted_on = 0 AND uid IN %s AND type = %s GROUP BY uid
+    """, uid, log_type)
 
 
 def delete_users(uids) -> bool:

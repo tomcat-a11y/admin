@@ -166,7 +166,7 @@ class HealthReportApiHandler(WebBaseHandler):
                     machine_ip = self.request.remote_ip
                     proxy_ip = str(ipaddress.ip_address(p_ip.get('ip_addr', 0)))
                     ## 发送飞书
-                    tz = datetime.timezone(datetime.timedelta(hours=8))  # UTC+8
+                    tz = datetime.timezone(timedelta(hours=8))  # UTC+8
                     dt = datetime.datetime.fromtimestamp(time.time(), tz)
                     dt_str = dt.strftime("%Y-%m-%d %H:%M:%S")
                     msg = f"{machine_ip}机器 代理IP:{proxy_ip} \n" \

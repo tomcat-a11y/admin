@@ -76,48 +76,58 @@
                 <button style="float:right; border-radius: 5px;" onclick="loadClients()">刷新 <i class="fa">&#xf021</i></button>
             </div>
             <div class="card-body">
-                <!-- 时间范围选择 -->
-                <div class="mb-3 mt-2 d-flex justify-content-center">
-                    <div class="col-md-1 col-4 text-md-right" style="min-width: 220px;"><label class="m-1">时间筛选 : </label></div>
-                    <div class="d-flex mt-1">
-                        <div class="input-group input-group-sm date">
-                            <input id="datepicker_after" type="text" class="form-control-sm" style="width: 80%; max-width: 200px;">
-                            <div class="input-group-append" onclick="document.getElementById('datepicker_after').focus()">
-                                <span class="input-group-text"><i class="fa fa-calendar"></i></span>
+                <div>
+                    <form>
+                        <div class="form-row w-100">
+                            <div class="form-group col-md-2">
+                                <label for="inputUid">用户ID:</label>
+                                <input id="inputUid" class="form-control form-control-sm">
+                            </div>
+                            <div class="form-group col-md-2">
+                                <label for="inputEmail">用户邮箱:</label>
+                                <input id="inputEmail" class="form-control form-control-sm">
+                            </div>
+                            <div class="form-group col-md-4">
+                                <label>注册时间:</label>
+                                <div class="input-group input-group-sm mb-3">
+                                    <input id="datepicker_after" type="text" class="form-control">
+                                    <div class="input-group-prepend">
+                                        <span class="input-group-text">~</span>
+                                    </div>
+                                    <input id="datepicker_before" type="text" class="form-control">
+                                </div>
+                            </div>
+                            <div class="form-group col-md-2">
+                                <label for="sortSelect">状态:</label>
+                                <select id="sortSelect" class="form-control form-control-sm">
+                                    <option value="">全部</option>
+                                    <option value="applying_api">正在申请使用API</option>
+                                    <!-- <option value="applying_vm">正在申请使用远程服务</option> -->
+                                    <!-- <option value="applying_paypal">正在申请使用PayPal</option> -->
+                                    <option value="applied_api">允许使用API</option>
+                                    <!-- <option value="applied_vm">允许使用远程服务</option> -->
+                                    <!-- <option value="applied_paypal">允许使用PayPal</option> -->
+                                </select>
+                            </div>
+                            <div class="form-group col-md-1">
+                                <label>&nbsp;</label>
+                                <div class=" d-flex justify-content-start">
+                                    <button type="button" class="btn btn-primary btn-sm" onclick="chooseDate();">提交</button>
+                                </div> 
                             </div>
                         </div>
-                        <label for="datepicker_after" class="text-center" style="min-width: 50px; margin: 0 5px; ">至</label>
-                    </div>
-                    <div class="d-flex mt-1">
-                        <div class="input-group input-group-sm date">
-                            <input id="datepicker_before" type="text" class="form-control-sm" style="width: 80%; max-width: 200px;">
-                            <div class="input-group-append"  onclick="document.getElementById('datepicker_before').focus()">
-                                <span class="input-group-text"><i class="fa fa-calendar"></i></span>
-                            </div>
-                        </div>
-                        <button class="btn btn-sm btn-outline-secondary" style="min-width: 50px; margin: 0 5px;" onclick="chooseDate()">提交</button>
-                    </div>
-                    <div class="ml-5">
-                        <label for="sortSelect" style="width: 100px; text-align: end;"> 筛选：</label>
-                        <select id="sortSelect" class="float-right form-control-sm" onchange="onSortChange(this)">
-                            <option value="">全部</option>
-                            <option value="applying_api">正在申请使用API</option>
-                            <option value="applying_vm">正在申请使用远程服务</option>
-                            <option value="applying_paypal">正在申请使用PayPal</option>
-                            <option value="applied_api">允许使用API</option>
-                            <option value="applied_vm">允许使用远程服务</option>
-                            <option value="applied_paypal">允许使用PayPal</option>
-                        </select>
-                    </div>
+                                                   
+                    </form>
                 </div>
+
                 <!-- 表格 -->
                 <div class="table-responsive">
                     <table class="table table-bordered" id="_dataTable" width="100%" cellspacing="0">
                         <thead>
                             <tr>
-                                <th width="8"></th>
+                                <th width="10">ID</th>
                                 <th>用户邮箱 / 用户名</th>
-                                <th>最后登录时间</th>
+                                <!-- <th>最后登录时间</th> -->
                                 <th>注册时间</th>
                                 <th width="120">注册IP</th>
                                 <th width="50">渠道</th>
@@ -125,19 +135,11 @@
                                 <th>充值金额($)</th>
                                 <th>充值总额(PTC)</th>
                                 <th>余额</th>
-                                <th width="70">状态</th>
                                 <th width="400">操作</th>
                             </tr>
                         </thead>
                         <tbody></tbody>
                     </table>
-                    <div>
-                        <button class="bottom-control-btn" type="button" onclick="setSuperSell(0)">批量关闭多卖</button>
-                        <button class="bottom-control-btn" type="button" onclick="setSuperSell(1)">批量开启多卖</button>
-                        <button class="bottom-control-btn" type="button" onclick="setFree911Sell(0)">批量关闭免费911</button>
-                        <button class="bottom-control-btn" type="button" onclick="setFree911Sell(1)">批量开启免费911</button>
-                        <button class="bottom-control-btn" type="button" onclick="deleteClients()">批量注销用户</button>
-                    </div>
                 </div>
             </div>
         </div>
@@ -260,9 +262,8 @@
     let login_token = getCookie("admin_login_token")    //在cookie中得到 login_token
     let data_table =  $('#_dataTable').DataTable({
         "columns": [
-            {"orderable":false}, null, null, null, null, null, null, null, null, null, null, {"orderable":false}
+            {"orderable":false}, null, null, null, null, null, null, null, null, {"orderable":false}
         ],
-        "order": [[ 3, 'desc' ]],
         "language":{
             "sProcessing": "处理中...",
             "sLengthMenu": "显示 _MENU_ 项结果",
@@ -276,7 +277,26 @@
                 "sNext": "下一页",
                 "sLast": "末页"
             },
-        }
+        },
+        "bProcessing" : true, //是否显示加载
+        "sAjaxSource" : '/api/clients/list', //请求资源路径
+        "serverSide": true, //开启服务器处理模式
+        "searching" : false, //结果搜索
+        "displayLength" : 20,//每页显示条数
+		"lengthMenu" : [20, 50, 100],
+        "fnServerData": (sSource, aoData, fnCallback) => {
+            $.ajax( { 
+                'type' : 'get', 
+                "url": sSource, 
+                "headers": { "token": login_token },
+                "dataType": "json", 
+                "data": loadClientsParams(aoData),
+                "success": res => { 
+                    console.log(res);
+                    fnCallback(res);
+                }
+            }); 
+        }, 
     });
 
 
@@ -295,9 +315,6 @@
 
     let sort = "";
     var value = 0;
-    let before_date = new Date();
-    let after_date = new Date(before_date.getFullYear(), before_date.getMonth() - 6, before_date.getDate());  // 默认显示6个月内
-    // let after_date = new Date(before_date - 7 * 24 * 3600 * 1000);    // 默认显示7天内
 
 
     const datepicker_after = $("#datepicker_after").datepicker({
@@ -306,7 +323,6 @@
         format: 'yyyy-mm-dd',
         autoclose: true,
     });
-    datepicker_after.datepicker('setDate', after_date);
 
     const datepicker_before = $("#datepicker_before").datepicker({
         todayHighlight: true,
@@ -314,9 +330,8 @@
         format: 'yyyy-mm-dd',
         autoclose: true,
     });
-    datepicker_before.datepicker('setDate', before_date)
 
-    loadClients();
+    // loadClients();
     loadAccount();
     loadBlacklist();
 
@@ -355,15 +370,44 @@
             "</div>")
     }
 
+
+    function loadClientsParams(aoData) {
+        console.log(aoData);
+        let offset = -1, limit = -1;
+        for(let i = 0; i < aoData.length; i++) {
+            if (aoData[i].name == "iDisplayLength") limit = aoData[i].value;
+            if (aoData[i].name == "iDisplayStart") offset = aoData[i].value; 
+            if (offset >= 0 && limit >= 0) break;
+        }
+        return {
+            'uid': document.getElementById('inputUid').value,
+            'email': document.getElementById('inputEmail').value,
+            'sort': document.getElementById('sortSelect').value,
+            'offset': offset, 
+            'limit': limit
+        };
+    }
+
     function loadClients() {
-        let after_ts = new Date(after_date.getFullYear(), after_date.getMonth(), after_date.getDate(), 0, 0, 0).getTime()
-        let before_ts = new Date(before_date.getFullYear(), before_date.getMonth(), before_date.getDate(), 24, 0, 0).getTime()
-        axios.get("/api/clients/all?after=" + parseInt(after_ts / 1000) + "&before=" + parseInt(before_ts / 1000) + "&sort=" + sort,
-            {headers: {token: login_token}}).then(res => {
+        let params = {
+            'uid': document.getElementById('inputUid').value,
+            'email': document.getElementById('inputEmail').value,
+            'sort': document.getElementById('sortSelect').value
+        }
+        let after_date = document.getElementById('datepicker_after').value
+        let before_date = document.getElementById('datepicker_before').value
+        if (after_date) params['after'] = parseInt(new Date(after_date).getTime() / 1000)
+        if (before_date) params['before'] = parseInt(new Date(before_date).getTime() / 1000)
+        
+        axios.get("/api/clients/list", {
+            headers: {token: login_token}, params: params
+        }).then(res => {
             if (res.data.code === 0) {
                 console.log(res)
                 data_table.clear();
+                let currency = res.data.data.currency;
                 let rows_data = res.data.data.clients.map(item => {
+                    /*
                     let btn_super_sell = statusBtnTemplate(item.super_sell ? {
                         label: "911多卖", color: "limegreen", now_txt: "开", set_txt: "关",
                         fun: "changeSuperSellSubmit([\"" + item.uid + "\"], 0, \"" + item.email + "\")"
@@ -378,6 +422,7 @@
                         label: "免费911", color: "orange", now_txt: "关", set_txt: "开",
                         fun: "changeFree911Submit([\"" + item.uid + "\"], 1, \"" + item.email + "\")"
                     })
+                    */
                     let btn_use_api = statusBtnTemplate(item.use_api ? {
                         label: "开放接口", color: "limegreen", now_txt: "开", set_txt: "关",
                         fun: "changeUseApi([\"" + item.uid + "\"], 0, \"" + item.email + "\")"
@@ -385,6 +430,7 @@
                         label: "开放接口", color: "red", now_txt: "申请中", set_txt: "开",
                         fun: "changeUseApi([\"" + item.uid + "\"], 1, \"" + item.email + "\")"
                     } : {label: "开放接口", color: "orange", now_txt: "关"})
+                    /*
                     let btn_use_vm = statusBtnTemplate(item.apply_win_vm === 1 ? {
                         label: "远程服务", color: "limegreen", now_txt: "开", set_txt: "关",
                         fun: "changeUseWinVM([\"" + item.uid + "\"], 0, \"" + item.email + "\")"
@@ -399,26 +445,27 @@
                         label: "PayPal", color: "red", now_txt: "申请中", set_txt: "开",
                         fun: "changeApplyPaypal([\"" + item.uid + "\"], 1, \"" + item.email + "\")"
                     } : {label: "PayPal", color: "orange", now_txt: "关"})
-                    let client_status =   btn_super_sell + btn_use_api + btn_use_vm + btn_free_911 + btn_apply_paypal
+                    */
+                    let client_status = btn_use_api
+                    let user_currency = currency[item.id];
                     let control_data = "<div>" +
                         "<button type='button' onclick='showChargeModal(" + item.uid + ", \"" + item.email + "\"," + item.balance + ")' class='control-btn'>改变余额</button>" +
                         "<button type='button' onclick='oneClickInsertBlacklist(\"" + item.email +"\")' class='control-btn'>拉黑此用户</button>" +
                         "<button type='button' onclick='oneClickInsertBlacklist(\"" + item.email.split("@")[item.email.split("@").length - 1] +"\")' class='control-btn'>拉黑此邮箱</button>" +
                         "</div>"
                     return [
-                        "<input type='checkbox' name='ChooseClients' value='" + item.uid + "_" + item.email + "'/>",
+                        item.uid,
                         "<div>" + item.email + "<span class='ml-1'>(" + item.name + ")</span></div>" +
                         "<div style='font-size: small; color: gray;'>" + (item.inv_e ? "邀请人:" + item.inv_e : "" ) + "</div>",
-                        "<span style='font-size: small;'>" + (item.last_login_time ? formatDate(item.last_login_time * 1000) : "") + "</span>",
+                        // "<span style='font-size: small;'>" + (item.last_login_time ? formatDate(item.last_login_time * 1000) : "") + "</span>",
                         "<span style='font-size: small;'>" + formatDate(item.created_on * 1000) + "</span>",
                         "<span style='font-size: small;'>" + item.ip_address + "</span>",
                         "<span style='font-size: small;'>" + item.subid + "</span>",
                         "<span style='font-size: small;'>" + item.ref + "</span>",
-                        item.currency_sum,
-                        (item.value_sum / 1000).toFixed(3),
+                        user_currency ? user_currency.currency_sum : 0,
+                        user_currency ? (user_currency.value_sum / 1000).toFixed(3) : 0,
                         (item.balance / 1000).toFixed(3),
-                        client_status,
-                        control_data
+                        client_status + control_data
                     ];
                 })
                 data_table.rows.add(rows_data).draw();

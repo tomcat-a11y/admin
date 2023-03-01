@@ -120,26 +120,26 @@ function drawProxyForwardDomainEChart(data) {
         total_counter_list.push((item.total_counter / count_rate).toFixed(count_round));
         total_usage_list.push((item.total_usage / traffic_rate).toFixed(traffic_round));
 
-        dynamic_ip_cond_freq_list.push(item.dynamic_ip_cond_freq);
-        dynamic_ip_cond_usage_list.push(item.dynamic_ip_cond_usage);
+        dynamic_ip_cond_freq_list.push((item.dynamic_ip_cond_freq / count_rate).toFixed(count_round));
+        dynamic_ip_cond_usage_list.push((item.dynamic_ip_cond_usage / traffic_rate).toFixed(traffic_round));
 
-        static_ip_iproyal_cond_freq_list.push(item.static_ip_iproyal_cond_freq);
-        static_ip_iproyal_cond_usage_list.push(item.static_ip_iproyal_cond_usage);
+        static_ip_iproyal_cond_freq_list.push((item.static_ip_iproyal_cond_freq / count_rate).toFixed(count_round));
+        static_ip_iproyal_cond_usage_list.push((item.static_ip_iproyal_cond_usage / traffic_rate).toFixed(traffic_round));
 
-        static_ip_instant_freq_list.push(item.static_ip_instant_freq);
-        static_ip_instant_usage_list.push(item.static_ip_instant_usage);
+        static_ip_instant_freq_list.push((item.static_ip_instant_freq / count_rate).toFixed(count_round));
+        static_ip_instant_usage_list.push((item.static_ip_instant_usage / traffic_rate).toFixed(traffic_round));
 
-        static_traffic_residential_freq_list.push(item.static_traffic_residential_freq);
-        static_traffic_residential_usage_list.push(item.static_traffic_residential_usage);
+        static_traffic_residential_freq_list.push((item.static_traffic_residential_freq / count_rate).toFixed(count_round));
+        static_traffic_residential_usage_list.push((item.static_traffic_residential_usage / traffic_rate).toFixed(traffic_round));
 
-        static_traffic_data_center_freq_list.push(item.static_traffic_data_center_freq);
-        static_traffic_data_center_usage_list.push(item.static_traffic_data_center_usage);
+        static_traffic_data_center_freq_list.push((item.static_traffic_data_center_freq / count_rate).toFixed(count_round));
+        static_traffic_data_center_usage_list.push((item.static_traffic_data_center_usage / traffic_rate).toFixed(traffic_round));
 
-        dynamic_traffic_lum_freq_list.push(item.dynamic_traffic_lum_freq);
-        dynamic_traffic_lum_usage_list.push(item.dynamic_traffic_lum_usage);
+        dynamic_traffic_lum_freq_list.push((item.dynamic_traffic_lum_freq / count_rate).toFixed(count_round));
+        dynamic_traffic_lum_usage_list.push((item.dynamic_traffic_lum_usage / traffic_rate).toFixed(traffic_round));
 
-        dynamic_traffic_oxy_freq_list.push(item.dynamic_traffic_oxy_freq);
-        dynamic_traffic_oxy_usage_list.push(item.dynamic_traffic_oxy_usage);
+        dynamic_traffic_oxy_freq_list.push((item.dynamic_traffic_oxy_freq / count_rate).toFixed(count_round));
+        dynamic_traffic_oxy_usage_list.push((item.dynamic_traffic_oxy_usage / traffic_rate).toFixed(traffic_round));
     })
     
     
@@ -155,8 +155,6 @@ function drawProxyForwardDomainEChart(data) {
               dataZoom: {
                 yAxisIndex: 'none'
               },
-              restore: {},
-              saveAsImage: {}
             }
         },
         title: [{
@@ -284,7 +282,7 @@ function drawProxyForwardDomainEChart(data) {
                     type: 'dashed'
                 },
                 itemStyle: {
-                    color: "#f2ca6b"
+                    color: "##9eca7f"
                 },
                 data: dynamic_traffic_lum_freq_list
             },
