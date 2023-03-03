@@ -73,7 +73,7 @@
             <div class="card-header">
                 <i class="fa fa-users"></i>
                 用户列表
-                <button style="float:right; border-radius: 5px;" onclick="loadClients()">刷新 <i class="fa">&#xf021</i></button>
+                <button style="float:right; border-radius: 5px;" onclick="refreshClients()">刷新 <i class="fa">&#xf021</i></button>
             </div>
             <div class="card-body">
                 <div>
@@ -262,7 +262,7 @@
     let login_token = getCookie("admin_login_token")    //在cookie中得到 login_token
     let data_table =  $('#_dataTable').DataTable({
         "columns": [
-            {"orderable":false}, null, null, null, null, null, null, null, null, {"orderable":false}
+        {"orderable":false}, {"orderable":false}, {"orderable":false}, {"orderable":false}, {"orderable":false}, {"orderable":false}, {"orderable":false}, {"orderable":false}, {"orderable":false}, {"orderable":false}
         ],
         "language":{
             "sProcessing": "处理中...",
@@ -293,7 +293,14 @@
                 "data": loadClientsParams(aoData),
                 "success": res => { 
                     console.log(res);
-                    fnCallback(res);
+                    if (res.code == 0) {
+                        fnCallback({
+                            iTotalDisplayRecords: res.data.total,
+                            aaData: loadClientsResult(res.data)
+                        });
+                    } else {
+                        showErrorTip(res.msg);
+                    }
                 }
             }); 
         }, 
@@ -372,20 +379,97 @@
 
 
     function loadClientsParams(aoData) {
-        console.log(aoData);
+        // console.log(aoData);
         let offset = -1, limit = -1;
         for(let i = 0; i < aoData.length; i++) {
             if (aoData[i].name == "iDisplayLength") limit = aoData[i].value;
             if (aoData[i].name == "iDisplayStart") offset = aoData[i].value; 
             if (offset >= 0 && limit >= 0) break;
         }
-        return {
+        let data = {
             'uid': document.getElementById('inputUid').value,
             'email': document.getElementById('inputEmail').value,
             'sort': document.getElementById('sortSelect').value,
             'offset': offset, 
             'limit': limit
         };
+        let after = document.getElementById("datepicker_after").value, 
+            before = document.getElementById("datepicker_before").value;
+        if (after != "") data['after'] = parseInt((new Date(after)).getTime() / 1000);
+        if (before != "") data['before'] = parseInt((new Date(before)).getTime() / 1000);
+        return data;
+    }
+
+    function refreshClients(){
+        data_table.ajax.reload();
+    }
+
+    function loadClientsResult(res) {
+        console.log(res)
+        let currency = res.currency;
+        let rows_data = res.clients.map(item => {
+            /*
+            let btn_super_sell = statusBtnTemplate(item.super_sell ? {
+                label: "911多卖", color: "limegreen", now_txt: "开", set_txt: "关",
+                fun: "changeSuperSellSubmit([\"" + item.uid + "\"], 0, \"" + item.email + "\")"
+            } : {
+                label: "911多卖", color: "orange", now_txt: "关", set_txt: "开",
+                fun: "changeSuperSellSubmit([\"" + item.uid + "\"], 1, \"" + item.email + "\")"
+            })
+            let btn_free_911 = statusBtnTemplate(item.free_911 ? {
+                label: "免费911", color: "limegreen", now_txt: "开", set_txt: "关",
+                fun: "changeFree911Submit([\"" + item.uid + "\"], 0, \"" + item.email + "\")"
+            } : {
+                label: "免费911", color: "orange", now_txt: "关", set_txt: "开",
+                fun: "changeFree911Submit([\"" + item.uid + "\"], 1, \"" + item.email + "\")"
+            })
+            */
+            let btn_use_api = statusBtnTemplate(item.use_api ? {
+                label: "开放接口", color: "limegreen", now_txt: "开", set_txt: "关",
+                fun: "changeUseApi([\"" + item.uid + "\"], 0, \"" + item.email + "\")"
+            } : item.apply_use_api ? {
+                label: "开放接口", color: "red", now_txt: "申请中", set_txt: "开",
+                fun: "changeUseApi([\"" + item.uid + "\"], 1, \"" + item.email + "\")"
+            } : {label: "开放接口", color: "orange", now_txt: "关"})
+            /*
+            let btn_use_vm = statusBtnTemplate(item.apply_win_vm === 1 ? {
+                label: "远程服务", color: "limegreen", now_txt: "开", set_txt: "关",
+                fun: "changeUseWinVM([\"" + item.uid + "\"], 0, \"" + item.email + "\")"
+            } : item.apply_win_vm === 2 ? {
+                label: "远程服务", color: "red", now_txt: "申请中", set_txt: "开",
+                fun: "changeUseWinVM([\"" + item.uid + "\"], 1, \"" + item.email + "\")"
+            } : {label: "远程服务", color: "orange", now_txt: "关"})
+            let btn_apply_paypal = statusBtnTemplate(item.apply_paypal === 1 ? {
+                label: "PayPal", color: "limegreen", now_txt: "开", set_txt: "关",
+                fun: "changeApplyPaypal([\"" + item.uid + "\"], 0, \"" + item.email + "\")"
+            } : item.apply_paypal === 2 ? {
+                label: "PayPal", color: "red", now_txt: "申请中", set_txt: "开",
+                fun: "changeApplyPaypal([\"" + item.uid + "\"], 1, \"" + item.email + "\")"
+            } : {label: "PayPal", color: "orange", now_txt: "关"})
+            */
+            let client_status = btn_use_api
+            let user_currency = currency[item.id];
+            let control_data = "<div>" +
+                "<button type='button' onclick='showChargeModal(" + item.uid + ", \"" + item.email + "\"," + item.balance + ")' class='control-btn'>改变余额</button>" +
+                "<button type='button' onclick='oneClickInsertBlacklist(\"" + item.email +"\")' class='control-btn'>拉黑此用户</button>" +
+                "<button type='button' onclick='oneClickInsertBlacklist(\"" + item.email.split("@")[item.email.split("@").length - 1] +"\")' class='control-btn'>拉黑此邮箱</button>" +
+                "</div>"
+            return [
+                item.uid,
+                "<div>" + item.email + "<span class='ml-1'>(" + item.name + ")</span></div>" +
+                "<div style='font-size: small; color: gray;'>" + (item.inv_e ? "邀请人:" + item.inv_e : "" ) + "</div>",
+                // "<span style='font-size: small;'>" + (item.last_login_time ? formatDate(item.last_login_time * 1000) : "") + "</span>",
+                "<span style='font-size: small;'>" + formatDate(item.created_on * 1000) + "</span>",
+                "<span style='font-size: small;'>" + item.ip_address + "</span>",
+                "<span style='font-size: small;'>" + item.subid + "</span>",
+                "<span style='font-size: small;'>" + item.ref + "</span>",
+                user_currency ? user_currency.currency_sum : 0,
+                user_currency ? (user_currency.value_sum / 1000).toFixed(3) : 0,
+                (item.balance / 1000).toFixed(3),
+                client_status + control_data
+            ];
+        })
+        return rows_data
     }
 
     function loadClients() {

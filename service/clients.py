@@ -40,7 +40,7 @@ class ClientsApiHandler(WebBaseHandler):
                     currency['uid']: {
                         'currency_sum': int(currency['currency_sum']),
                         'value_sum': int(currency['value_sum'])
-                    }  for currency in get_user_currency_sum_by_uid(res_uids)}
+                    }  for currency in get_user_currency_sum_by_uid(res_uids)} if res_uids else {}
                 self.return_success({'total': res['total'], 'clients': res['result'], 'currency': user_currency_sum})
             elif _url.lower() == "all":
                 user_currency_sum = {

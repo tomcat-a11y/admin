@@ -42,7 +42,7 @@ def get_users_list(uid: int = None, email_like: str = None, sort:str=None,
         sql += " AND (t_users.uid = %s OR invite_for = %s) "
         param.extend((uid, uid))
     if email_like:
-        sql += " AND (t_user.uid LIKE %s OR t_inv.email LIKE %s) "
+        sql += " AND (t_users.email LIKE %s OR t_inv.email LIKE %s) "
         param.extend((f"%%{email_like}%%", f"%%{email_like}%%"))
     if after_ts is not None: 
         sql += " AND t_users.created_on >= %s "
@@ -50,8 +50,9 @@ def get_users_list(uid: int = None, email_like: str = None, sort:str=None,
     if before_ts is not None: 
         sql += " AND t_users.created_on <= %s "
         param.append(before_ts)
-    sql += " LIMIT %s OFFSET %s "
+    sql += " ORDER BY uid DESC LIMIT %s OFFSET %s "
     param.extend((limit, offset))
+    print(sql,param)
     res = db.mysql.query(sql, *param)
     return {'total': total, 'result': res}
     
