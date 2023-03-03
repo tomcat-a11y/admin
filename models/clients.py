@@ -18,7 +18,6 @@ log = loggers.use("mysql", os.path.join(BASE_DIR, "log/clients.log"))
 
 def get_users_list(uid: int = None, email_like: str = None, sort:str=None, 
                    after_ts: int = None, before_ts: int = None, offset: int = 0, limit: int = 20):
-    total = db.mysql.get(""" SELECT COUNT(1) AS total FROM t_users WHERE deleted_on = 0 """)['total']
     if sort not in ('applying_api', 'applied_api', 'applying_vm', 'applied_vm', 'applying_paypal', 'applied_paypal'):
         sort = "all"
     sql = """-- sql
@@ -36,23 +35,48 @@ def get_users_list(uid: int = None, email_like: str = None, sort:str=None,
         (%s AND (t_users.apply_use_api = 1 AND t_users.use_api = 0 )) OR                   -- 正在申请api
         (%s AND t_users.use_api = 1) ))                                                    -- 已申请api
     """
+    
     param = [sort == "all", sort == "applied_paypal", sort == "applying_paypal", sort == "applied_vm", 
              sort == "applying_vm", sort == "applying_api", sort == "applied_api",]
+    total_sql = """-- sql
+        SELECT COUNT(1) AS total FROM t_users 
+        LEFT JOIN t_users_info ON t_users.uid = t_users_info.uid 
+        LEFT JOIN t_users t_inv ON t_inv.uid = invite_for 
+        WHERE t_users.deleted_on = 0 
+        AND ( %s OR (                                                                       -- 全部
+        (%s AND apply_paypal = 1) OR                                                     -- 已经申请paypal支付
+        (%s AND apply_paypal = 2) OR                                                        -- 正在申请paypal支付    
+        (%s AND apply_win_vm = 1) OR                                                     -- 已经申请远程机器
+        (%s AND apply_win_vm = 2) OR                                                        -- 正在申请远程机器    
+        (%s AND (t_users.apply_use_api = 1 AND t_users.use_api = 0 )) OR                   -- 正在申请api
+        (%s AND t_users.use_api = 1) ))                                                    -- 已申请api
+    """
+    total_param = [sort == "all", sort == "applied_paypal", sort == "applying_paypal", sort == "applied_vm", 
+                   sort == "applying_vm", sort == "applying_api", sort == "applied_api",]
     if uid:
         sql += " AND (t_users.uid = %s OR invite_for = %s) "
+        total_sql += " AND (t_users.uid = %s OR invite_for = %s) "
         param.extend((uid, uid))
+        total_param.extend((uid, uid))
     if email_like:
         sql += " AND (t_users.email LIKE %s OR t_inv.email LIKE %s) "
+        total_sql += " AND (t_users.email LIKE %s OR t_inv.email LIKE %s) "
         param.extend((f"%%{email_like}%%", f"%%{email_like}%%"))
+        total_param.extend((f"%%{email_like}%%", f"%%{email_like}%%"))
     if after_ts is not None: 
         sql += " AND t_users.created_on >= %s "
+        total_sql += " AND t_users.created_on >= %s "
         param.append(after_ts)
+        total_param.append(after_ts)
     if before_ts is not None: 
         sql += " AND t_users.created_on <= %s "
+        total_sql += " AND t_users.created_on <= %s "
         param.append(before_ts)
+        total_param.append(before_ts)
     sql += " ORDER BY uid DESC LIMIT %s OFFSET %s "
     param.extend((limit, offset))
     print(sql,param)
+    total = db.mysql.get(total_sql, *total_param)['total']
     res = db.mysql.query(sql, *param)
     return {'total': total, 'result': res}
     

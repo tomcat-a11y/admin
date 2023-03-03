@@ -283,7 +283,7 @@
         "serverSide": true, //开启服务器处理模式
         "searching" : false, //结果搜索
         "displayLength" : 20,//每页显示条数
-		"lengthMenu" : [20, 50, 100],
+		"lengthMenu" : [2, 20, 50, 100],
         "fnServerData": (sSource, aoData, fnCallback) => {
             $.ajax( { 
                 'type' : 'get', 
@@ -448,7 +448,7 @@
             } : {label: "PayPal", color: "orange", now_txt: "关"})
             */
             let client_status = btn_use_api
-            let user_currency = currency[item.id];
+            let user_currency = currency[item.uid];
             let control_data = "<div>" +
                 "<button type='button' onclick='showChargeModal(" + item.uid + ", \"" + item.email + "\"," + item.balance + ")' class='control-btn'>改变余额</button>" +
                 "<button type='button' onclick='oneClickInsertBlacklist(\"" + item.email +"\")' class='control-btn'>拉黑此用户</button>" +
