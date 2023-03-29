@@ -103,7 +103,7 @@ class ClientsApiHandler(WebBaseHandler):
                     self.return_error(err, ":uid")
                     return
                 try:
-                    value = int(self.get_argument("value", None))
+                    value = int(float(self.get_argument("value", None)))
                 except ValueError:
                     err = constants.ERR_ARGUMENT_TYPE
                     self.return_error(err, ":value")

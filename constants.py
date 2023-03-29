@@ -69,6 +69,8 @@ PAY_METHODS = {
     501: "CoinPayments(LTCT)",
     502: "CoinPayments(BTC)",
     503: "CoinPayments(USDT)",
+    600: "ChinaGpay",
+    601: "Alipay", # (ChinaGpay)
 }
 
 

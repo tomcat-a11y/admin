@@ -83,7 +83,7 @@ def get_all_ip_order(after_ts: int = None, before_ts: int = None) -> list:
     before_ts = int(time.time()) if before_ts is None else int(before_ts)  # 默认 当前时间
     after_ts = int(time.time() - 60 * 60 * 24 * 30) if after_ts is None else int(after_ts)  # 默认 30天前
     return db.mysql.query("""
-        SELECT CAST(orderid AS CHAR) as order_id,  t_ip_orders.created_on, t_users.uid, email, t_ip_orders.type, currency_type, t_ip_orders.currency, 
+        SELECT CAST(orderid AS CHAR) as orderid,  t_ip_orders.created_on, t_users.uid, email, t_ip_orders.type, currency_type, t_ip_orders.currency, 
         pay_order, value, t_ip_orders.extra_value, amount, balance, is_inner, note, en_note, text, pay_method FROM t_ip_orders 
         LEFT JOIN t_users ON t_users.uid = t_ip_orders.uid 
         LEFT JOIN t_payways ON t_payways.payway = t_ip_orders.payway 
