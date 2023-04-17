@@ -10,19 +10,19 @@ import calendar
 import db
 import pandas as pd
 from constants import BASE_DIR
-from utils import loggers, cache
+from utils import loggers, cache, timing_decorator
 
 log = loggers.use("mysql", os.path.join(BASE_DIR, "log/ip_order.log"))
 
-
+@timing_decorator
 def get_payway_by_id(payway_id: int) -> dict:
     return db.mysql.get("SELECT * FROM t_payways WHERE id = %s AND deleted_on = 0", payway_id)
 
-
+@timing_decorator
 def get_payway(payway: str) -> dict:
     return db.mysql.get("SELECT * FROM t_payways WHERE payway = %s AND deleted_on = 0", payway)
 
-
+@timing_decorator
 def set_ip_order(
     uid: int,
     type: str,
@@ -121,7 +121,7 @@ def set_ip_order(
         log.error(traceback.format_exc())
         return 0
 
-
+@timing_decorator
 def get_all_ip_order(after_ts: int = None, before_ts: int = None) -> list:
     before_ts = int(time.time()) if before_ts is None else int(before_ts)  # 默认 当前时间
     after_ts = int(time.time() - 60 * 60 * 24 * 30) if after_ts is None else int(after_ts)  # 默认 30天前
@@ -138,7 +138,7 @@ def get_all_ip_order(after_ts: int = None, before_ts: int = None) -> list:
         before_ts,
     )
 
-
+@timing_decorator
 def get_amount_record() -> dict:
     value = db.mysql.get(
         """
@@ -172,7 +172,7 @@ def get_amount_record() -> dict:
         "is_inner": int(is_inner),
     }
 
-
+@timing_decorator
 def get_currency_record() -> dict:
     total = db.mysql.get("SELECT SUM(receive_currency) FROM t_ip_orders WHERE deleted_on = 0 AND status = 1 AND valid = 1")[
         "SUM(receive_currency)"
@@ -181,6 +181,7 @@ def get_currency_record() -> dict:
 
 
 @cache(120)
+@timing_decorator
 def get_days_currency_record(
     after_date: datetime.date = None, before_date: datetime.date = None, time_zone_offset: int = 0
 ) -> dict:
@@ -237,7 +238,7 @@ def get_days_currency_record(
     #     """
     #     SELECT FROM_UNIXTIME(created_on - %s,'%%Y-%%m-%%d') AS date,
     #     SUM(IF(pay_method = 101, receive_currency, 0)) AS credit_card_sum,  -- Stripe(credit card)
-    #     SUM(IF(pay_method = 601, receive_currency, 0)) AS alipay_sum,       -- Alipay
+    #     SUM(IF(pay_method = 601, receive_currency, 0)) AS alipay_sum,       -- Alipa
     #     SUM(receive_currency) AS sum
     #     FROM t_ip_orders
     #     WHERE deleted_on = 0 AND status = 1 AND valid = 1
@@ -260,6 +261,7 @@ def get_days_currency_record(
 
 
 @cache(120)
+@timing_decorator
 def get_months_currency_record(
     after_month: datetime.date = None, before_month: datetime.date = None, time_zone_offset: int = 0
 ) -> dict:
@@ -320,6 +322,7 @@ def set_user_traffic_proxy_expired(uid, expired=True):
 
 
 @cache(120)
+@timing_decorator
 def get_order_data(order_id):
     return db.mysql.get(
         """
@@ -334,6 +337,7 @@ def get_order_data(order_id):
 
 
 @cache(120)
+@timing_decorator
 def get_order_info_by_py_order(pay_order: str):
     return db.mysql.get(
         """
@@ -344,6 +348,7 @@ def get_order_info_by_py_order(pay_order: str):
 
 
 @cache(128)
+@timing_decorator
 def get_days_use_value(
     after_date: datetime.date = None, before_date: datetime.date = None, is_exclude: bool = True, time_zone_offset: int = 0
 ) -> dict:
