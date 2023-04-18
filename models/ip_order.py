@@ -204,10 +204,11 @@ def get_days_currency_by_cache(day: datetime.date = None, time_zone_offset: int 
     if db.redis.exists(key):
         return db.redis.hgetall(key)
     else:
-        data = get_days_currency_by_db(day)
-        data_dict = {"sum": data[0], "credit_card_sum": data[1], "alipay_sum": data[2]}
+        data = next(iter(get_days_currency_by_db(day)), None)
+        data_dict = {"sum": 0, "credit_card_sum": 0, "alipay_sum": 0, **data}
         db.redis.hmset(key, data_dict)
-        return data
+        return data_dict
+
 
 
 def get_days_currency_by_db(day: datetime.date = None, tz_offset: int = 0) -> currency_return_interface:
