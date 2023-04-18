@@ -149,10 +149,10 @@ class DecimalEncoder(json.JSONEncoder):
 logger = get_logger(__name__)
 
 
-def timing_decorator(func=None, logger=None):
-    if logger is None:
+def timing_decorator(func=None, loggerName=None):
+    if loggerName is None:
         module_name = inspect.getmodule(func).__name__
-        logger = logging.getLogger(module_name)
+        logger = get_logger(module_name)
 
     @functools.wraps(func)
     def wrapper(*args, **kwargs):

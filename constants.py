@@ -23,6 +23,9 @@ DESTROY_IP_URL = ""
 DESTROY_IP_USERNAME = ""
 DESTROY_IP_PASSWORD = ""
 
+""" 缓存 """
+CURRENCY_CACHE_PREFIX_KEY = "currency_day_cache_prefix_"
+
 """ 报警 """
 PROXY_ALIVE = 180
 
