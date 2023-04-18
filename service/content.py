@@ -843,6 +843,7 @@ class UseValueDataApiHandler(WebBaseHandler):
                 after_date, before_date = None, None
             summary = get_days_use_value(after_date, before_date, time_zone_offset=time_zone_offset)
             self.return_success({"summary": summary})
+
         elif _url == "months":
             time_zone_offset = self.get_argument("time_zone_offset", "0")
             time_zone_offset = int(time_zone_offset) if time_zone_offset.isdigit() else 0
@@ -855,6 +856,7 @@ class UseValueDataApiHandler(WebBaseHandler):
                 after_month, before_month = None, None
             summary = get_months_use_value(after_month, before_month, time_zone_offset=time_zone_offset)
             self.return_success({"summary": summary})
+
         else:
             self.write_error(404)
 

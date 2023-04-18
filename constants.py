@@ -25,8 +25,14 @@ DESTROY_IP_PASSWORD = ""
 
 """ 缓存 """
 # 收入汇总的缓存
-CURRENCY_CACHE_PREFIX_KEY = "currency_cache:day_"  # 按天缓存前缀
+CURRENCY_DAY_CACHE_PREFIX_KEY = "currency_cache:day_"  # 按天缓存前缀
 CURRENCY_MONTH_CACHE_PREFIX_KEY = "currency_cache:month_"  # 按月缓存前缀
+
+USE_VALUE_DAY_PREFIX_KEY = "use_value_cache:day_"  # 按天使用PTC的缓存
+USE_VALUE_MONTH_PREFIX_KEY = "use_value_cache:month_"  # 按月使用PTC的缓存
+
+CACHE_TIME = 60
+
 
 """ 报警 """
 PROXY_ALIVE = 180

@@ -149,22 +149,31 @@ class DecimalEncoder(json.JSONEncoder):
 logger = get_logger(__name__)
 
 
-def timing_decorator(func=None, loggerName=None):
-    if loggerName is None:
-        module_name = inspect.getmodule(func).__name__
-        logger = get_logger(module_name)
 
-    @functools.wraps(func)
-    def wrapper(*args, **kwargs):
+class TimingDecorator:
+    def __init__(self, func=None, logger_name=None):
+        self.func = func
+        self.logger_name = logger_name
+        self.logger = None
+
+    def __call__(self, *args, **kwargs):
+        if self.logger is None:
+            self.logger = get_logger(self.logger_name or inspect.getmodule(self.func).__name__)
+
         start_time = time.time()
-        result = func(*args, **kwargs)
+        result = self.func(*args, **kwargs)
         end_time = time.time()
 
         # 检查函数返回值是否为None
         if result is None:
             result = 'None'
 
-        logger.info(f"Function {func.__name__} took {end_time - start_time:.4f} seconds to run. Result: {result}")
+        self.logger.info(f"Function {self.func.__name__} took {end_time - start_time:.4f} seconds to run. Result: {result}")
         return result
 
-    return wrapper
+def timing_decorator(func=None, logger_name=None):
+    if func is None:
+        return functools.partial(TimingDecorator, logger_name=logger_name)
+    else:
+        return TimingDecorator(func, logger_name)
+
