@@ -1,4 +1,4 @@
-#/usr/bin/env python
+# /usr/bin/env python
 # -*- coding:utf-8 -*-
 
 # Copyright 2020
@@ -8,10 +8,10 @@
 import os.path
 
 LOCAL_NETWORK = "http"
-LOCAL_HOST = ""    # 本网站的域名
+LOCAL_HOST = ""  # 本网站的域名
 
-EXPORT_HOST = ""         # 服务器的域名
-EXPORT_PORT = {'http': 2222, 'socket': 3333}    # 代理端口（http:2222， socket：3333）
+EXPORT_HOST = ""  # 服务器的域名
+EXPORT_PORT = {"http": 2222, "socket": 3333}  # 代理端口（http:2222， socket：3333）
 REQUEST_MACHINE_URL = "http://{machine_ip}:8080/v1/proxy"
 
 VM_TIME_LIMIT = 20
@@ -24,7 +24,9 @@ DESTROY_IP_USERNAME = ""
 DESTROY_IP_PASSWORD = ""
 
 """ 缓存 """
-CURRENCY_CACHE_PREFIX_KEY = "currency_day_cache_prefix_"
+# 收入汇总的缓存
+CURRENCY_CACHE_PREFIX_KEY = "currency_cache:day_"  # 按天缓存前缀
+CURRENCY_MONTH_CACHE_PREFIX_KEY = "currency_cache:month_"  # 按月缓存前缀
 
 """ 报警 """
 PROXY_ALIVE = 180
@@ -41,7 +43,7 @@ IPV4_ONLY = True
 
 """ 全局配置常量 """
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
-STATIC_DIR = os.path.join(BASE_DIR, 'static')
+STATIC_DIR = os.path.join(BASE_DIR, "static")
 TEMPLATE_DIR = os.path.join(BASE_DIR, "template")
 
 SETTINGS_FILE = "settings.yaml"
@@ -73,7 +75,7 @@ PAY_METHODS = {
     502: "CoinPayments(BTC)",
     503: "CoinPayments(USDT)",
     600: "ChinaGpay",
-    601: "Alipay", # (ChinaGpay)
+    601: "Alipay",  # (ChinaGpay)
 }
 
 
@@ -111,12 +113,20 @@ ERR_AREA_ERROR = (4001, "选择地区有误", "Wrong selecting location")
 ERR_MACHINE_DEFICIENCY = (4002, "当前没有可用的机器，请稍后重试。", "There are currently no available machines, please try again later.")
 ERR_NEW_PROXY_FREQUENTLY = (4003, "生成代理过于频繁，请1秒后重试。", "The proxy is generated too frequently. Please try again in 1 second.")
 ERR_NEW_PROXY_FAILED = (4004, "没有对应地区/IP的代理", "There is no proxy corresponding to the region/IP.")
-ERR_NO_THIS_USER_TOKEN = (4005, "没有此代理记录，请核实代理账号用户和密码。", "No such record, please verify the proxy account user and password.")
+ERR_NO_THIS_USER_TOKEN = (
+    4005,
+    "没有此代理记录，请核实代理账号用户和密码。",
+    "No such record, please verify the proxy account user and password.",
+)
 
 """ open api 相关 """
 ERR_API_TOKEN_ERROR = (5001, "API token有误，请核实后再提交。", "Wrong api-key")
-ERR_API_TOKEN_TO_MORE = (5002, "创建失败，API token达到最大允许创建数量。", "Creation failed, API token reached the maximum allowable number of creation.")
-ERR_NO_API_TOKEN= (5003, "不存在此API token", "Api-key does not exist")
+ERR_API_TOKEN_TO_MORE = (
+    5002,
+    "创建失败，API token达到最大允许创建数量。",
+    "Creation failed, API token reached the maximum allowable number of creation.",
+)
+ERR_NO_API_TOKEN = (5003, "不存在此API token", "Api-key does not exist")
 
 """ 代理机器相关 """
 ERR_MACHINE_NEVER_ENTER = (10001, "机器没有连上过服务器", "machine never login")
@@ -127,11 +137,15 @@ ERR_MACHINE_NOT_ALLOW_TO_CONNECT = (1004, "机器不允许连入服务器", "mac
 """ win虚拟机相关 """
 ERR_VM_CREATE_FAILED = (20001, "远程云虚拟机创建失败", "Failed to create remote cloud virtual machine")
 ERR_CREATED_VM_SUSPENDED = (20002, "远程创建云虚拟机功能暂停使用", "The remote virtual machine creation function is suspended")
-ERR_VM_CREATE_LIMIT = (20003, "创建远程云虚拟机数量达到个人上限", "The number of remote cloud virtual machines created reaches the personal limit")
+ERR_VM_CREATE_LIMIT = (
+    20003,
+    "创建远程云虚拟机数量达到个人上限",
+    "The number of remote cloud virtual machines created reaches the personal limit",
+)
 ERR_VM_CREATING_WAIT = (20004, "另外一台远程云虚拟机正在创建中，请稍后。", "Another remote cloud virtual machine is being created, please wait.")
 ERR_VM_NOT_EXIST = (20005, "虚拟机不存在", "This virtual machine does not exist")
 ERR_VM_STARTING = (20006, "虚拟机正处于开机状态", "The virtual machine is powering on")
 ERR_VM_SHUTDOWN = (20006, "虚拟机正处于关机状态", "The virtual machine is powering off")
 ERR_VM_FREED = (20007, "虚拟机已被释放", "The virtual machine is freed")
-ERR_VM_STATUS_NOT_CHANGE = (20008,"状态无效改变", "You don't have to change the state")
+ERR_VM_STATUS_NOT_CHANGE = (20008, "状态无效改变", "You don't have to change the state")
 ERR_VM_NOT_FOUND = (20009, "机器不存在", "machine not found")

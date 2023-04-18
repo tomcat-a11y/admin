@@ -1,5 +1,7 @@
+import json
 import os
 import traceback
+from decimal import Decimal
 
 import pytz
 import time
@@ -29,19 +31,19 @@ def get_payway(payway: str) -> dict:
 
 @timing_decorator
 def set_ip_order(
-        uid: int,
-        type: str,
-        currency_type: str,
-        currency: int,
-        payway: str,
-        pay_order: str,
-        value: int,
-        extra_value: int = 0,
-        receive_currency: int = 0,
-        status: int = 0,
-        checksum: bool = True,
-        valid: bool = False,
-        is_inner: bool = False,
+    uid: int,
+    type: str,
+    currency_type: str,
+    currency: int,
+    payway: str,
+    pay_order: str,
+    value: int,
+    extra_value: int = 0,
+    receive_currency: int = 0,
+    status: int = 0,
+    checksum: bool = True,
+    valid: bool = False,
+    is_inner: bool = False,
 ) -> int:
     """
 
@@ -182,10 +184,9 @@ def get_amount_record() -> dict:
 
 @timing_decorator
 def get_currency_record() -> dict:
-    total = \
-        db.mysql.get("SELECT SUM(receive_currency) FROM t_ip_orders WHERE deleted_on = 0 AND status = 1 AND valid = 1")[
-            "SUM(receive_currency)"
-        ]
+    total = db.mysql.get("SELECT SUM(receive_currency) FROM t_ip_orders WHERE deleted_on = 0 AND status = 1 AND valid = 1")[
+        "SUM(receive_currency)"
+    ]
     return {"total": int(total)}
 
 
@@ -196,19 +197,47 @@ from redis import Redis
 db.redis: Redis
 
 
+# 汇总 / 每日
+@timing_decorator
+def get_days_currency_record(
+    after_date: datetime.date = None, before_date: datetime.date = None, time_zone_offset: int = 0
+) -> dict:
+    before_date = before_date or datetime.date.today()
+    temp_date = after_date or (before_date - relativedelta(days=7))  # 默认7天
+    date_dict = {}
+    tz_offset = time_zone_offset * 60
+    while temp_date <= before_date:
+        date_dict[str(temp_date)] = get_days_currency_by_cache(temp_date, tz_offset)
+        temp_date += datetime.timedelta(days=1)
+    return date_dict
+
+
 def get_days_currency_by_cache(day: datetime.date = None, time_zone_offset: int = 0) -> currency_return_interface:
     """
     return {"sum": 0, "credit_card_sum": 0, "alipay_sum": 0}
     """
     key = f"{constants.CURRENCY_CACHE_PREFIX_KEY}{time_zone_offset}_{day.strftime('%Y-%m-%d')}"
-    if db.redis.exists(key):
-        return db.redis.hgetall(key)
-    else:
+    # 如果查询的日期是今天，则不进行缓存查询，并且尝试删除一下缓存
+    if day == datetime.date.today():
+        try:
+            db.redis.delete(key)
+        except Exception as e:
+            pass
+        data_dict = {"sum": 0.0, "credit_card_sum": 0.0, "alipay_sum": 0.0}
         data = next(iter(get_days_currency_by_db(day)), None)
-        data_dict = {"sum": 0, "credit_card_sum": 0, "alipay_sum": 0, **data}
-        db.redis.hmset(key, data_dict)
+        data_dict.update({k: round(float(v.__float__()), 2) if isinstance(v, Decimal) else v for k, v in data.items()})
         return data_dict
 
+    if db.redis.exists(key):
+        return {k.decode(): float(v) if k != b"date" else v.decode() for k, v in db.redis.hgetall(key).items()}
+
+    else:
+        data = next(iter(get_days_currency_by_db(day)), None)
+        data_dict = {"sum": 0.0, "credit_card_sum": 0.0, "alipay_sum": 0.0}
+        if data is not None:
+            data_dict.update({k: round(float(v.__float__()), 2) if isinstance(v, Decimal) else v for k, v in data.items()})
+        db.redis.hmset(key, data_dict)
+        return data_dict
 
 
 def get_days_currency_by_db(day: datetime.date = None, tz_offset: int = 0) -> currency_return_interface:
@@ -233,101 +262,94 @@ def get_days_currency_by_db(day: datetime.date = None, tz_offset: int = 0) -> cu
     return group
 
 
-@timing_decorator
-def get_days_currency_record(after_date: datetime.date = None,
-                             before_date: datetime.date = None,
-                             time_zone_offset: int = 0) -> dict:
-    before_date = before_date or datetime.date.today()
-    temp_date = after_date or (before_date - relativedelta(days=7))  # 默认7天
-    date_dict = {}
-    while temp_date <= before_date:
-        date_dict[str(temp_date)] = {"sum": 0, "credit_card_sum": 0, "alipay_sum": 0}
-        tz_offset = time_zone_offset * 60
-        date_dict[str(temp_date)] = get_days_currency_by_cache(temp_date, tz_offset)
-        temp_date += datetime.timedelta(days=1)
-    return date_dict
-
-
-# @cache(120)
-# @timing_decorator
-# def get_days_currency_record(
-#         after_date: datetime.date = None, before_date: datetime.date = None, time_zone_offset: int = 0
-# ) -> dict:
-#     before_date = before_date or datetime.date.today()
-#     temp_date = after_date = after_date or (before_date - relativedelta(days=7))  # 默认7天
-#     date_dict = {}
-#     while temp_date <= before_date:
-#         date_dict[str(temp_date)] = {"sum": 0, "credit_card_sum": 0, "alipay_sum": 0}
-#         temp_date += relativedelta(days=1)
-#     tz_offset = time_zone_offset * 60
-#
-#     group = db.mysql.query(
-#         """
-#         SELECT FROM_UNIXTIME(created_on - %s,'%%Y-%%m-%%d') AS date,
-#         SUM(IF(pay_method = 101, receive_currency, 0)) AS credit_card_sum,  -- Stripe(credit card)
-#         SUM(IF(pay_method = 601, receive_currency, 0)) AS alipay_sum,       -- Alipa
-#         SUM(receive_currency) AS sum
-#         FROM t_ip_orders
-#         WHERE deleted_on = 0 AND status = 1 AND valid = 1
-#         AND FROM_UNIXTIME(created_on - %s,'%%Y-%%m-%%d') BETWEEN %s AND %s
-#         GROUP BY FROM_UNIXTIME(created_on - %s,'%%Y-%%m-%%d');
-#     """,
-#         tz_offset,
-#         tz_offset,
-#         str(after_date),
-#         str(before_date),
-#         tz_offset,
-#     )
-#     for g in group:
-#         date_dict[g["date"]] = {
-#             "sum": int(g["sum"]),
-#             "credit_card_sum": int(g["credit_card_sum"]),
-#             "alipay_sum": int(g["alipay_sum"]),
-#         }
-#     return date_dict
-
-
-@cache(120)
+# 汇总 / 月度
 @timing_decorator
 def get_months_currency_record(
-        after_month: datetime.date = None, before_month: datetime.date = None, time_zone_offset: int = 0
-) -> dict:
+    after_month: datetime.date = None, before_month: datetime.date = None, time_zone_offset: int = 0
+) -> currency_return_interface:
     before_month = before_month or datetime.date.today()
     before_month = datetime.date(
-        year=before_month.year, month=before_month.month,
-        day=calendar.monthrange(before_month.year, before_month.month)[1]
+        year=before_month.year, month=before_month.month, day=calendar.monthrange(before_month.year, before_month.month)[1]
     )
     after_month = after_month or (before_month - relativedelta(months=6))  # 默认6个月
     temp_month = after_month = datetime.date(year=after_month.year, month=after_month.month, day=1)
     month_dict = {}
-    while temp_month <= before_month:
-        month_dict[f"{temp_month.year}-{temp_month.month:02d}"] = {"sum": 0, "credit_card_sum": 0, "alipay_sum": 0}
-        temp_month += relativedelta(months=1)
     tz_offset = time_zone_offset * 60
+    while temp_month <= before_month:
+        month_dict[f"{temp_month.year}-{temp_month.month:02d}"] = get_months_currency_by_cache(temp_month, tz_offset)
+        temp_month += relativedelta(months=1)
+    return month_dict
+
+
+def get_months_currency_by_cache(month: datetime.date = None, time_zone_offset: int = 0) -> dict:
+    """
+    Get monthly currency data from cache.
+
+    Args:
+        after_month: A datetime.date object representing the start of the time range to query.
+        before_month: A datetime.date object representing the end of the time range to query.
+        time_zone_offset: The offset of the timezone, in hours.
+
+    Returns:
+        A dictionary containing the monthly currency data.
+    """
+
+    key = f"{constants.CURRENCY_MONTH_CACHE_PREFIX_KEY}{time_zone_offset}_{month.strftime('%Y-%m')}"
+    if month.month == datetime.date.today().month:
+        try:
+            db.redis.delete(key)
+        except Exception:
+            pass
+        data_dict = {"sum": 0, "credit_card_sum": 0, "alipay_sum": 0}
+        data = next(iter(get_months_currency_by_db(month)), None)
+        data_dict.update({k: round(float(v.__float__()), 2) if isinstance(v, Decimal) else v for k, v in data.items()})
+        return data_dict
+
+    if db.redis.exists(key):
+        return {k.decode(): float(v) if k != b"month" else v.decode() for k, v in db.redis.hgetall(key).items()}
+    else:
+        data = next(iter(get_months_currency_by_db(month)), None)
+        data_dict = {"sum": 0, "credit_card_sum": 0, "alipay_sum": 0}
+        if data is not None:
+            data_dict.update({k: round(float(v.__float__()), 2) if isinstance(v, Decimal) else v for k, v in data.items()})
+        db.redis.hmset(key, data_dict)
+        return data_dict
+
+
+def get_months_currency_by_db(after_month: datetime.date = None, tz_offset: int = 0):
+    """
+    Get monthly currency data from the database.
+
+    Args:
+        after_month: A datetime.date object representing the start of the time range to query.
+        time_zone_offset: The offset of the timezone, in hours.
+
+    Returns:
+        A list of dictionaries containing the monthly currency data.
+    """
+    before_month = after_month + relativedelta(months=1)
+    before_date = datetime.date(
+        year=before_month.year, month=before_month.month, day=calendar.monthrange(before_month.year, before_month.month)[1]
+    )
+    after_date = datetime.date(year=after_month.year, month=after_month.month, day=1)
     group = db.mysql.query(
         """
-            SELECT FROM_UNIXTIME(created_on - %s,'%%Y-%%m') AS month, 
-            SUM(IF(pay_method = 101, receive_currency, 0)) AS credit_card_sum,  -- Stripe(credit card)
-            SUM(IF(pay_method = 601, receive_currency, 0)) AS alipay_sum,       -- Alipay
-            SUM(receive_currency) AS sum
-            FROM t_ip_orders 
-            WHERE deleted_on = 0 AND status = 1 AND valid = 1  
-            AND FROM_UNIXTIME(created_on - %s,'%%Y-%%m-%%d') BETWEEN %s AND %s
-            GROUP BY FROM_UNIXTIME(created_on - %s,'%%Y-%%m');
+        SELECT FROM_UNIXTIME(created_on - %s,'%%Y-%%m') AS month, 
+        SUM(IF(pay_method = 101, receive_currency, 0)) AS credit_card_sum,  -- Stripe(credit card)
+        SUM(IF(pay_method = 601, receive_currency, 0)) AS alipay_sum,       -- Alipay
+        SUM(receive_currency) AS sum
+        FROM t_ip_orders 
+        WHERE deleted_on = 0 AND status = 1 AND valid = 1  
+        AND FROM_UNIXTIME(created_on - %s,'%%Y-%%m-%%d') BETWEEN %s AND %s
+        GROUP BY FROM_UNIXTIME(created_on - %s,'%%Y-%%m');
         """,
         tz_offset,
         tz_offset,
-        str(after_month),
-        str(before_month),
+        str(after_date),
+        str(before_date),
         tz_offset,
     )
-    for g in group:
-        month_dict[g["month"]] = {
-            "sum": int(g["sum"]),
-            "credit_card_sum": int(g["credit_card_sum"]),
-            "alipay_sum": int(g["alipay_sum"]),
-        }
-    return month_dict
+    return group
 
 
 def set_user_traffic_proxy_expired(uid, expired=True):
@@ -378,8 +400,7 @@ def get_order_info_by_py_order(pay_order: str):
 @cache(128)
 @timing_decorator
 def get_days_use_value(
-        after_date: datetime.date = None, before_date: datetime.date = None, is_exclude: bool = True,
-        time_zone_offset: int = 0
+    after_date: datetime.date = None, before_date: datetime.date = None, is_exclude: bool = True, time_zone_offset: int = 0
 ) -> dict:
     before_date = before_date or datetime.date.today()
     temp_date = after_date = after_date or (before_date - relativedelta(days=7))  # 默认7天
@@ -458,13 +479,11 @@ def get_days_use_value(
 
 @cache(128)
 def get_months_use_value(
-        after_month: datetime.date = None, before_month: datetime.date = None, is_exclude: bool = True,
-        time_zone_offset: int = 0
+    after_month: datetime.date = None, before_month: datetime.date = None, is_exclude: bool = True, time_zone_offset: int = 0
 ) -> dict:
     before_month = before_month or datetime.date.today()
     before_month = datetime.date(
-        year=before_month.year, month=before_month.month,
-        day=calendar.monthrange(before_month.year, before_month.month)[1]
+        year=before_month.year, month=before_month.month, day=calendar.monthrange(before_month.year, before_month.month)[1]
     )
     after_month = after_month or (before_month - relativedelta(months=6))  # 默认6个月
     temp_month = after_month = datetime.date(year=after_month.year, month=after_month.month, day=1)
@@ -544,7 +563,7 @@ def get_months_use_value(
 @cache(120)
 def get_days_retention_rate_by_charge(days: int = 5, time_zone_offset: int = 0) -> dict:
     today = (
-            datetime.datetime.now(pytz.timezone("Etc/GMT+0")) - relativedelta(minutes=time_zone_offset)
+        datetime.datetime.now(pytz.timezone("Etc/GMT+0")) - relativedelta(minutes=time_zone_offset)
     ).date()  # date.today()
     days_dict = {
         datetime.date.isoformat(today + relativedelta(days=-i)): {"num": 0, "one_charge": 0, "more_charge": 0}
@@ -577,7 +596,7 @@ def get_days_retention_rate_by_charge(days: int = 5, time_zone_offset: int = 0) 
 @cache(120)
 def get_months_retention_rate_by_charge(months: int = 6, time_zone_offset: int = 0) -> dict:
     today = (
-            datetime.datetime.now(pytz.timezone("Etc/GMT+0")) - relativedelta(minutes=time_zone_offset)
+        datetime.datetime.now(pytz.timezone("Etc/GMT+0")) - relativedelta(minutes=time_zone_offset)
     ).date()  # date.today()
     d = today - relativedelta(months=months)
     months_start = datetime.date(d.year, d.month, 1)
@@ -612,7 +631,7 @@ def get_months_retention_rate_by_charge(months: int = 6, time_zone_offset: int =
 @cache(120)
 def get_used_months_contrast(months: int = 2, time_zone_offset: int = 0, is_exclude: bool = True):
     today = (
-            datetime.datetime.now(pytz.timezone("Etc/GMT+0")) - relativedelta(minutes=time_zone_offset)
+        datetime.datetime.now(pytz.timezone("Etc/GMT+0")) - relativedelta(minutes=time_zone_offset)
     ).date()  # date.today()
     months_dict = {
         (today + relativedelta(months=-i)).strftime("%Y-%m"): {i + 1: None for i in range(31)} for i in range(months)
@@ -655,7 +674,7 @@ def get_used_months_contrast(months: int = 2, time_zone_offset: int = 0, is_excl
 @cache(120)
 def get_charge_months_contrast(months: int = 2, time_zone_offset: int = 0):
     today = (
-            datetime.datetime.now(pytz.timezone("Etc/GMT+0")) - relativedelta(minutes=time_zone_offset)
+        datetime.datetime.now(pytz.timezone("Etc/GMT+0")) - relativedelta(minutes=time_zone_offset)
     ).date()  # date.today()
     months_dict = {
         (today + relativedelta(months=-i)).strftime("%Y-%m"): {i + 1: None for i in range(31)} for i in range(months)
