@@ -13,7 +13,7 @@ from redis import Redis
 from libs.torndb import Connection
 
 mysql = None            # type: Optional[Connection]
-redis = None            # type: Optional[Redis]
+redis:Redis = None            # type: Optional[Redis]
 redis_cluster = None
 redis_cluster_ring = None
 mongo = None            # type: Optional[Database]

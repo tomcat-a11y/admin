@@ -31,8 +31,13 @@ CURRENCY_MONTH_CACHE_PREFIX_KEY = "currency_cache:month_"  # 按月缓存前缀
 USE_VALUE_DAY_PREFIX_KEY = "use_value_cache:day_"  # 按天使用PTC的缓存
 USE_VALUE_MONTH_PREFIX_KEY = "use_value_cache:month_"  # 按月使用PTC的缓存
 
-CACHE_TIME = 60
+TRAFFIC_24H_SUMMARY_PREFIX_KEY = "traffic_summary:24h_"  # 24小时汇总
+TRAFFIC_DAY_SUMMARY_PREFIX_KEY = "traffic_summary:day_"  # 日汇总
+TRAFFIC_MONTHS_SUMMARY_PREFIX_KEY = "traffic_summary:months_"  # 月汇总
 
+TRAFFIC_DAY_PROXIES_PREFIX_KEY = "traffic_proxies:day_"  # 日汇总
+
+CACHE_EXPIRE_TIME = 60
 
 """ 报警 """
 PROXY_ALIVE = 180
@@ -59,7 +64,6 @@ ADMIN_INIT_PWD = ""
 REWARD_USER_CHARGE_PAYWAY = "user_charge_reward"
 REWARD_WITHDRAWAL_PAYWAY = "reward_withdrawal"
 
-
 """ 支付方式常量 """
 PAY_METHODS = {
     100: "Stripe",
@@ -84,7 +88,6 @@ PAY_METHODS = {
     601: "Alipay",  # (ChinaGpay)
 }
 
-
 """ 协议相关 """
 ERR_PROTOCOL_ERROR = (-1001, "协议解析错误", "Protocol parsing error")
 ERR_INTERNAL_ERROR = (500, "内部错误", "Internal error")
@@ -104,9 +107,9 @@ ERR_TOKEN_ERROR = (2004, "身份认证失败", "Identity authentication failed")
 ERR_LOGOUT_ERROR = (2006, "退出登录失败", "Logout failed")
 ERR_BLACKLIST_HAVING = (2007, "黑名单已存在此邮箱", "This email exists in the blacklist")
 ERR_BLACKLIST_NOT_HAVING = (2007, "黑名单不存在此邮箱", "This email not exists in the blacklist")
-ERR_EMAIL_BLACKED = (2008, "你的邮箱账号行为有异常，请联系我们寻求帮助。", "Your email has abnormal behavior, please message us for help.")
+ERR_EMAIL_BLACKED = (
+2008, "你的邮箱账号行为有异常，请联系我们寻求帮助。", "Your email has abnormal behavior, please message us for help.")
 ERR_ERROR_INVITATION_CODE = (2011, "邀请码不存在", "invitation code error")
-
 
 """ 账单相关 """
 ERR_CHARGE_ERROR = (3001, "充值失败", "Recharge failed")
@@ -116,8 +119,10 @@ ERR_NOT_PAYWAY = (3004, "没有此支付方式", "No such payment method")
 
 """ 代理相关 """
 ERR_AREA_ERROR = (4001, "选择地区有误", "Wrong selecting location")
-ERR_MACHINE_DEFICIENCY = (4002, "当前没有可用的机器，请稍后重试。", "There are currently no available machines, please try again later.")
-ERR_NEW_PROXY_FREQUENTLY = (4003, "生成代理过于频繁，请1秒后重试。", "The proxy is generated too frequently. Please try again in 1 second.")
+ERR_MACHINE_DEFICIENCY = (
+4002, "当前没有可用的机器，请稍后重试。", "There are currently no available machines, please try again later.")
+ERR_NEW_PROXY_FREQUENTLY = (
+4003, "生成代理过于频繁，请1秒后重试。", "The proxy is generated too frequently. Please try again in 1 second.")
 ERR_NEW_PROXY_FAILED = (4004, "没有对应地区/IP的代理", "There is no proxy corresponding to the region/IP.")
 ERR_NO_THIS_USER_TOKEN = (
     4005,
@@ -142,13 +147,15 @@ ERR_MACHINE_NOT_ALLOW_TO_CONNECT = (1004, "机器不允许连入服务器", "mac
 
 """ win虚拟机相关 """
 ERR_VM_CREATE_FAILED = (20001, "远程云虚拟机创建失败", "Failed to create remote cloud virtual machine")
-ERR_CREATED_VM_SUSPENDED = (20002, "远程创建云虚拟机功能暂停使用", "The remote virtual machine creation function is suspended")
+ERR_CREATED_VM_SUSPENDED = (
+20002, "远程创建云虚拟机功能暂停使用", "The remote virtual machine creation function is suspended")
 ERR_VM_CREATE_LIMIT = (
     20003,
     "创建远程云虚拟机数量达到个人上限",
     "The number of remote cloud virtual machines created reaches the personal limit",
 )
-ERR_VM_CREATING_WAIT = (20004, "另外一台远程云虚拟机正在创建中，请稍后。", "Another remote cloud virtual machine is being created, please wait.")
+ERR_VM_CREATING_WAIT = (
+20004, "另外一台远程云虚拟机正在创建中，请稍后。", "Another remote cloud virtual machine is being created, please wait.")
 ERR_VM_NOT_EXIST = (20005, "虚拟机不存在", "This virtual machine does not exist")
 ERR_VM_STARTING = (20006, "虚拟机正处于开机状态", "The virtual machine is powering on")
 ERR_VM_SHUTDOWN = (20006, "虚拟机正处于关机状态", "The virtual machine is powering off")

@@ -16,7 +16,6 @@ from redis import Redis
 from constants import BASE_DIR
 from utils import loggers, cache, timing_decorator
 
-db.redis: Redis
 
 log = loggers.use("mysql", os.path.join(BASE_DIR, "log/ip_order.log"))
 
@@ -224,7 +223,8 @@ def get_days_currency_by_cache(day: datetime.date = None, time_zone_offset: int 
             pass
         data_dict = {"sum": 0.0, "credit_card_sum": 0.0, "alipay_sum": 0.0}
         data = next(iter(get_days_currency_by_db(day)), None)
-        data_dict.update({k: round(float(v.__float__()), 2) if isinstance(v, Decimal) else v for k, v in data.items()})
+        if data is not None:
+            data_dict.update({k: round(float(v.__float__()), 2) if isinstance(v, Decimal) else v for k, v in data.items()})
         return data_dict
 
     if db.redis.exists(key):
@@ -233,6 +233,7 @@ def get_days_currency_by_cache(day: datetime.date = None, time_zone_offset: int 
     else:
         data = next(iter(get_days_currency_by_db(day)), None)
         data_dict = {"sum": 0.0, "credit_card_sum": 0.0, "alipay_sum": 0.0}
+        log.info(f"get_days_currency_by_cache: {key} data:{data}")
         if data is not None:
             data_dict.update(
                 {k: round(float(v.__float__()), 2) if isinstance(v, Decimal) else v for k, v in data.items()})
@@ -449,8 +450,8 @@ def get_days_user_value_by_cache(day, tz_offset, is_exclude):
             data_dict.update(
                 {k: round(float(v.__float__()), 2) if isinstance(v, Decimal) else v for k, v in data.items()})
         db.redis.hmset(key, data_dict)
-        if day.day == datetime.date.today():
-            db.redis.expire(key, constants.CACHE_TIME)
+        if int(day.day) == int(datetime.date.today().day):
+            db.redis.expire(key, constants.CACHE_EXPIRE_TIME)
         return data_dict
 
 
@@ -558,7 +559,7 @@ def get_months_use_value_by_cache(month: datetime.date, tz_offset: int = 0, is_e
         db.redis.hmset(key, data_dict)
 
         if int(month.month) == int(datetime.date.today().month):
-            db.redis.expire(key, constants.CACHE_TIME)
+            db.redis.expire(key, constants.CACHE_EXPIRE_TIME)
         return data_dict
 
 

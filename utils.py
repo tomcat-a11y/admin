@@ -168,7 +168,7 @@ class TimingDecorator:
         if result is None:
             result = 'None'
 
-        self.logger.info(f"Function {self.func.__name__} took {end_time - start_time:.4f} seconds to run. Result: {result}")
+        self.logger.info(f"Function {self.func.__name__} took {end_time - start_time:.4f} seconds to run.")
         return result
 
 def timing_decorator(func=None, logger_name=None):
