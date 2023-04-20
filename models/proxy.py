@@ -1042,13 +1042,17 @@ def _get_months_traffic_summary_from_cache(time_zone_offset: int, payway: str, m
     for month, days_dict in months_dict.items():
         key = f"{constants.TRAFFIC_MONTHS_SUMMARY_PREFIX_KEY}{time_zone_offset}_{payway}_{is_exclude}_{month}"
         if db.redis.exists(key):
-            data_dict[month] = {k.decode(): float(v) for k, v in db.redis.hgetall(key).items()}
+            # Convert "None" strings back to None values
+            data_dict[month] = {k.decode(): float(v) if v != b"None" else None for k, v in db.redis.hgetall(key).items()}
         else:
             months_data = _get_traffic_summary_for_month_from_db(time_zone_offset, payway, month, is_exclude)
             for day, traffic in months_data.items():
                 days_dict[day] = traffic
-            db.redis.hmset(key, {k: str(v) for k, v in days_dict.items() if v is not None})
-            data_dict[month] = days_dict
+            # Convert None values to "None" string
+            values = {k: str(v) if v is not None else "None" for k, v in days_dict.items()}
+            db.redis.hmset(key, values)
+            # Convert "None" strings to None values
+            data_dict[month] = {k.decode(): float(v) if v != "None" else None for k, v in values.items()}
         current_month = date.today().strftime("%Y-%m")
         if month == current_month:
             db.redis.expire(key, constants.CACHE_EXPIRE_TIME)
