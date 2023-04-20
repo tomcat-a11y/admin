@@ -1048,15 +1048,17 @@ def _get_months_traffic_summary_from_cache(time_zone_offset: int, payway: str, m
             months_data = _get_traffic_summary_for_month_from_db(time_zone_offset, payway, month, is_exclude)
             for day, traffic in months_data.items():
                 days_dict[day] = traffic
-            # Convert None values to "None" string
+            # Convert None values to "None" string and convert integers to string
             values = {k: str(v) if v is not None else "None" for k, v in days_dict.items()}
             db.redis.hmset(key, values)
             # Convert "None" strings to None values
-            data_dict[month] = {k.decode(): float(v) if v != "None" else None for k, v in values.items()}
+            data_dict[month] = {str(k): float(v) if isinstance(v, str) and v != "None" else None for k, v in
+                                values.items()}
         current_month = date.today().strftime("%Y-%m")
         if month == current_month:
             db.redis.expire(key, constants.CACHE_EXPIRE_TIME)
     return data_dict
+
 
 
 def _get_traffic_summary_for_month_from_db(time_zone_offset: int, payway: str, month: str, is_exclude: bool) -> dict:
