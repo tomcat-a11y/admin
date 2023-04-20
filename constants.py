@@ -37,6 +37,11 @@ TRAFFIC_MONTHS_SUMMARY_PREFIX_KEY = "traffic_summary:months_"  # 月汇总
 
 TRAFFIC_DAY_PROXIES_PREFIX_KEY = "traffic_proxies:day_"  # 日汇总
 
+RESIDENTIAL_STATIC_DAY_SUMMARY_PREFIX_KEY = "residential_static_summary:day_"  # 日汇总
+RESIDENTIAL_STATIC_MONTH_SUMMARY_PREFIX_KEY = "residential_static_summary:month_"  # 月汇总
+RESIDENTIAL_STATIC_DAY_DATA_CENTER_PREFIX_KEY = "residential_static_data_center:day_"  # 日汇总
+RESIDENTIAL_STATIC_MONTH_DATA_CENTER_PREFIX_KEY = "residential_static_data_center:month_"  # 月汇总
+
 CACHE_EXPIRE_TIME = 60
 
 """ 报警 """
