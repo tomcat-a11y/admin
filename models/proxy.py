@@ -885,6 +885,21 @@ def get_months_data_center_static_summary_by_db(month: str, tz_offset: int = 0) 
 
 # 静态独享住宅IP代理 N天用量汇总
 @timing_decorator
+def get_days_residential_static_summary(time_zone_offset=0, days=30):
+    today = (datetime.now(pytz.timezone("Etc/GMT+0")) - relativedelta(minutes=time_zone_offset)).date()
+    result = {}
+    for i in range(days + 1):
+        date = today + relativedelta(days=-i)
+        cached_data = get_cached_residential_static_summary(date, time_zone_offset)
+        if cached_data is not None:
+            result[date.isoformat()] = cached_data
+        else:
+            data = query_database_residential_static_summary(date, time_zone_offset)
+            set_cached_residential_static_summary(date, time_zone_offset, data)
+            result[date.isoformat()] = data
+    return result
+
+
 def get_cached_residential_static_summary(date, time_zone_offset):
     cache_key = f"{constants.RESIDENTIAL_STATIC_DAY_SUMMARY_PREFIX_KEY}{date}_{time_zone_offset}"
     cached_data = db.redis.get(cache_key)
@@ -896,9 +911,9 @@ def get_cached_residential_static_summary(date, time_zone_offset):
 def set_cached_residential_static_summary(day, time_zone_offset, data):
     cache_key = f"{constants.RESIDENTIAL_STATIC_DAY_SUMMARY_PREFIX_KEY}{day}_{time_zone_offset}"
     if day == date.today():
-        db.redis.set(cache_key, json.dumps(data), ex=constants.CACHE_EXPIRE_TIME)
+        db.redis.set(cache_key, json.dumps(data, default=lambda x: None), ex=constants.CACHE_EXPIRE_TIME)  # 添加default参数
     else:
-        db.redis.set(cache_key, json.dumps(data))
+        db.redis.set(cache_key, json.dumps(data, default=lambda x: None))  # 添加default参数
 
 
 def query_database_residential_static_summary(date, time_zone_offset):
@@ -920,19 +935,7 @@ def query_database_residential_static_summary(date, time_zone_offset):
     }
 
 
-def get_days_residential_static_summary(time_zone_offset=0, days=30):
-    today = (datetime.now(pytz.timezone("Etc/GMT+0")) - relativedelta(minutes=time_zone_offset)).date()
-    result = {}
-    for i in range(days + 1):
-        date = today + relativedelta(days=-i)
-        cached_data = get_cached_residential_static_summary(date, time_zone_offset)
-        if cached_data:
-            result[date.isoformat()] = cached_data
-        else:
-            data = query_database_residential_static_summary(date, time_zone_offset)
-            set_cached_residential_static_summary(date, time_zone_offset, data)
-            result[date.isoformat()] = data
-    return result
+
 
 
 # @cache(120)
