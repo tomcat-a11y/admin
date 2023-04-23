@@ -40,9 +40,8 @@ class Application(server.Application):
         # db.redis_cluster = self.redis_cluster
 
         # celery 配置
-        # todo 提交代码的时候需要放开
-        # self.celery = constants.celery = Celery('proxy302', **self.config['celery'])
-        # self.data_collector_celery = constants.celery = Celery('task', **self.config['data_collector_celery'])
+        self.celery = constants.celery = Celery('proxy302', **self.config['celery'])
+        self.data_collector_celery = constants.celery = Celery('task', **self.config['data_collector_celery'])
 
         # mongo 配置
         # self.mongo = pymongo.MongoClient(**self.config['mongo'])
