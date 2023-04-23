@@ -643,55 +643,55 @@ def change_user_apply_paypal(uid: int, value: int):
 ## 辅助工具汇总 ##
 
 # 辅助工具 N小时用量汇总
-# def get_hours_client_forward_usage_value(time_zone_offset: int = 0, hours: int = 24) -> dict:
-# now = datetime.now(pytz.timezone('Etc/GMT+0')) - relativedelta(minutes=time_zone_offset)
-# # before_hours_dict = {(now + relativedelta(hours=-i)).strftime('%Y-%m-%d %H'): {} for i in range(hours + 1)}
-# before_hours_dict = {}
-# one_hour_sec, col = 3600, "client_forward_ip_usage"
-# for i in range(hours + 1, -1, -1):
-#     h = now + relativedelta(hours=-i)
-#     key = h.strftime('%m/%d %H:00')
-#     start_ts = (datetime(year=h.year, month=h.month, day=h.day, hour=h.hour, minute=0, second=0, microsecond=0,
-#                          tzinfo=pytz.timezone('Etc/GMT+0')) + relativedelta(minutes=time_zone_offset)).timestamp()
-#     # ips = [i['ip_int'] for i in
-#     #        db.mongo[col].find({'connect_ts': {'$gte': start_ts, '$lt': start_ts + one_hour_sec}})]
-#     # before_hours_dict[key] = {'req_num': len(ips), 'ip_num': len(set(ips))}
-#     filters = {'connect_ts': {'$gte': start_ts, '$lt': start_ts + one_hour_sec}}
-#     before_hours_dict[key] = {
-#         'req_num': db.mongo[col].find(filters).count(),
-#         'ip_num': len(db.mongo[col].distinct('ip_int', filters))
-#     }
-# return before_hours_dict
-
-
-# 辅助工具 N小时用量汇总
 @timing_decorator
 def get_hours_client_forward_usage_value(time_zone_offset: int = 0, hours: int = 24) -> dict:
     now = datetime.now(pytz.timezone("Etc/GMT+0")) - relativedelta(minutes=time_zone_offset)
     before_hours_dict = {}
+    one_hour_sec, col = 3600, "client_forward_ip_usage"
     for i in range(hours + 1, -1, -1):
         h = now + relativedelta(hours=-i)
-        key = h.strftime("%m/%d %H:%M")
-        if h < datetime.now(pytz.timezone("Etc/GMT+0")).replace(minute=0, second=0, microsecond=0) - relativedelta(hours=1):
-            # cache the result of the past hours
-            before_hours_dict[key] = _get_hours_client_forward_usage_value_by_cache(key, time_zone_offset)
-        else:
-            before_hours_dict[key] = _get_hours_client_forward_usage_value_by_db(key, time_zone_offset)
+        key = h.strftime("%m/%d %H:00")
+        start_ts = (
+            datetime(
+                year=h.year,
+                month=h.month,
+                day=h.day,
+                hour=h.hour,
+                minute=0,
+                second=0,
+                microsecond=0,
+                tzinfo=pytz.timezone("Etc/GMT+0"),
+            )
+            + relativedelta(minutes=time_zone_offset)
+        ).timestamp()
+        filters = {"connect_ts": {"$gte": start_ts, "$lt": start_ts + one_hour_sec}}
+        before_hours_dict[key] = {
+            "req_num": db.mongo[col].find(filters).count(),
+            "ip_num": len(db.mongo[col].distinct("ip_int", filters)),
+        }
     return before_hours_dict
 
 
 def _get_hours_client_forward_usage_value_by_cache(key: str, time_zone_offset: int) -> dict:
     cache_key = f"{constants.CLIENT_FORWARD_IP_USAGE_HOURS_PREFIX_KEY}{time_zone_offset}_{key}"
-    if db.redis.exists(cache_key):
-        return {k.decode(): int(v) for k, v in db.redis.hgetall(cache_key).items()}
-    else:
-        data = _get_hours_client_forward_usage_value_by_db(key, time_zone_offset)
-        db.redis.hmset(cache_key, data)
-        return data
+    cached_data = db.redis.hgetall(cache_key)
+    if cached_data:
+        data = {k.decode(): int(v) for k, v in cached_data.items()}
+        if data.get("req_num", 0) > 0:
+            if key == datetime.now(pytz.timezone("Etc/GMT+0")).strftime("%m/%d %H:00"):
+                # set expiry time for current hour cache
+                db.redis.expire(cache_key, constants.CACHE_EXPIRE_TIME)  # cache for one hour
+            return data
+    data = _get_hours_client_forward_usage_value_by_db(key, time_zone_offset)
+    db.redis.hmset(cache_key, data)
+    if key == datetime.now(pytz.timezone("Etc/GMT+0")).strftime("%m/%d %H:00"):
+        # set expiry time for current hour cache
+        db.redis.expire(cache_key, constants.CACHE_EXPIRE_TIME)  # cache for one hour
+    return data
 
 
 def _get_hours_client_forward_usage_value_by_db(key: str, time_zone_offset: int) -> dict:
-    start_time = datetime.strptime(key, "%m/%d %H:%M")
+    start_time = datetime.strptime(key, "%m/%d %H:00")
     end_time = start_time + relativedelta(minutes=59)
     start_ts = (start_time + relativedelta(minutes=time_zone_offset)).timestamp()
     end_ts = (end_time + relativedelta(minutes=time_zone_offset)).timestamp()
@@ -703,38 +703,35 @@ def _get_hours_client_forward_usage_value_by_db(key: str, time_zone_offset: int)
 #  辅助工具 N天用量汇总
 @timing_decorator
 def get_days_client_forward_usage_value(time_zone_offset: int = 0, days: int = 30) -> dict:
-    today = (datetime.now(pytz.timezone("Etc/GMT+0")) - relativedelta(minutes=time_zone_offset)).date()
+    today = (datetime.now(pytz.timezone("Etc/GMT+0")) - relativedelta(minutes=time_zone_offset)).date()  # date.today()
+    # before_days_dict = {date.isoformat(today + relativedelta(days=-i)): {} for i in range(days + 1)}
     before_days_dict = {}
     one_day_sec, col = 86400, "client_forward_ip_usage"
     for i in range(days + 1, -1, -1):
         d = today + relativedelta(days=-i)
         key = date.isoformat(d)
-        before_days_dict[key] = _get_days_client_forward_usage_value_by_cache(key, time_zone_offset)
+        start_ts = (
+            datetime(
+                year=d.year,
+                month=d.month,
+                day=d.day,
+                hour=0,
+                minute=0,
+                second=0,
+                microsecond=0,
+                tzinfo=pytz.timezone("Etc/GMT+0"),
+            )
+            + relativedelta(minutes=time_zone_offset)
+        ).timestamp()
+        # ips = [i['ip_int'] for i in
+        #        db.mongo[col].find({'connect_ts': {'$gte': start_ts, '$lt': start_ts + one_day_sec}})]
+        # before_days_dict[key] = {'req_num': len(ips), 'ip_num': len(set(ips))}
+        filters = {"connect_ts": {"$gte": start_ts, "$lt": start_ts + one_day_sec}}
+        before_days_dict[key] = {
+            "req_num": db.mongo[col].find(filters).count(),
+            "ip_num": len(db.mongo[col].distinct("ip_int", filters)),
+        }
     return before_days_dict
-
-
-def _get_days_client_forward_usage_value_by_cache(key: str, time_zone_offset: int) -> dict:
-    cache_key = f"{constants.CLIENT_FORWARD_IP_USAGE_DAY_PREFIX_KEY}{time_zone_offset}_{key}"
-    if db.redis.exists(cache_key):
-        return {k.decode(): int(v) for k, v in db.redis.hgetall(cache_key).items()}
-    else:
-        data = _get_days_client_forward_usage_value_by_db(key, time_zone_offset)
-        if key == datetime.now(pytz.timezone("Etc/GMT+0")).strftime("%Y-%m-%d"):
-            db.redis.hmset(cache_key, data)
-            db.redis.hmset(cache_key, constants.CACHE_EXPIRE_TIME)
-        else:
-            db.redis.hmset(cache_key, data)
-        return data
-
-
-def _get_days_client_forward_usage_value_by_db(key: str, time_zone_offset: int) -> dict:
-    start_time = datetime.strptime(key, "%Y-%m-%d")
-    end_time = start_time + relativedelta(days=1)
-    start_ts = (start_time + relativedelta(minutes=time_zone_offset)).timestamp()
-    end_ts = (end_time + relativedelta(minutes=time_zone_offset)).timestamp()
-    col = "client_forward_ip_usage"
-    filters = {"connect_ts": {"$gte": start_ts, "$lt": end_ts}}
-    return {"req_num": db.mongo[col].find(filters).count(), "ip_num": len(db.mongo[col].distinct("ip_int", filters))}
 
 
 def list_announcements():

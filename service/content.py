@@ -229,8 +229,8 @@ class ChargeRecordApiHandler(WebBaseHandler):
                     time_zone_offset = 0
                 after_date, before_date = self.get_argument("after_date", None), self.get_argument("before_date", None)
                 try:
-                    after_date = after_date and datetime.strptime(after_date, "%Y-%m-%d").date()
-                    before_date = before_date and datetime.strptime(before_date, "%Y-%m-%d").date()
+                    after_date = after_date and datetime.datetime.strptime(after_date, "%Y-%m-%d").date()
+                    before_date = before_date and datetime.datetime.strptime(before_date, "%Y-%m-%d").date()
                 except Exception:
                     after_date, before_date = None, None
                 summary = get_days_currency_record(after_date, before_date, time_zone_offset)
@@ -243,8 +243,8 @@ class ChargeRecordApiHandler(WebBaseHandler):
                 after_month = self.get_argument("after_month", None)
                 before_month = self.get_argument("before_month", None)
                 try:
-                    after_month = after_month and datetime.strptime(f"{after_month}-01", "%Y-%m-%d").date()
-                    before_month = before_month and datetime.strptime(f"{before_month}-01", "%Y-%m-%d").date()
+                    after_month = after_month and datetime.datetime.strptime(f"{after_month}-01", "%Y-%m-%d").date()
+                    before_month = before_month and datetime.datetime.strptime(f"{before_month}-01", "%Y-%m-%d").date()
                 except Exception:
                     after_month, before_month = None, None
                 summary = get_months_currency_record(after_month, before_month, time_zone_offset)
@@ -837,8 +837,8 @@ class UseValueDataApiHandler(WebBaseHandler):
             time_zone_offset = int(time_zone_offset) if time_zone_offset.isdigit() else 0
             after_date, before_date = self.get_argument("after_date", None), self.get_argument("before_date", None)
             try:
-                after_date = after_date and datetime.strptime(after_date, "%Y-%m-%d").date()
-                before_date = before_date and datetime.strptime(before_date, "%Y-%m-%d").date()
+                after_date = after_date and datetime.datetime.strptime(after_date, "%Y-%m-%d").date()
+                before_date = before_date and datetime.datetime.strptime(before_date, "%Y-%m-%d").date()
             except Exception:
                 after_date, before_date = None, None
             summary = get_days_use_value(after_date, before_date, time_zone_offset=time_zone_offset)
@@ -850,8 +850,8 @@ class UseValueDataApiHandler(WebBaseHandler):
             after_month = self.get_argument("after_month", None)
             before_month = self.get_argument("before_month", None)
             try:
-                after_month = after_month and datetime.strptime(f"{after_month}-01", "%Y-%m-%d").date()
-                before_month = before_month and datetime.strptime(f"{before_month}-01", "%Y-%m-%d").date()
+                after_month = after_month and datetime.datetime.strptime(f"{after_month}-01", "%Y-%m-%d").date()
+                before_month = before_month and datetime.datetime.strptime(f"{before_month}-01", "%Y-%m-%d").date()
             except Exception:
                 after_month, before_month = None, None
             summary = get_months_use_value(after_month, before_month, time_zone_offset=time_zone_offset)

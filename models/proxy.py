@@ -135,13 +135,13 @@ def get_machines_by_ps_id(ps_id: int) -> list:
 
 
 def get_all_user_tokens(
-        after_ts: int = None,
-        before_ts: int = None,
-        is_static: bool = None,
-        is_traffic: bool = None,
-        is_api: bool = None,
-        source_in: list = None,
-        is_data_center: bool = None,
+    after_ts: int = None,
+    before_ts: int = None,
+    is_static: bool = None,
+    is_traffic: bool = None,
+    is_api: bool = None,
+    source_in: list = None,
+    is_data_center: bool = None,
 ) -> list:
     before_ts = int(time.time()) if before_ts is None else int(before_ts)  # 默认 当前时间
     after_ts = int(time.time() - 60 * 60 * 24 * 30) if after_ts is None else int(after_ts)  # 默认 30天前
@@ -228,8 +228,7 @@ def get_911_machines_condition() -> dict:
                     machine["id"],
                 )
             ]
-            free_ports = list(
-                set(range(machine["forward_port_end"], machine["forward_port_start"] + 1)) - set(using_ports))
+            free_ports = list(set(range(machine["forward_port_end"], machine["forward_port_start"] + 1)) - set(using_ports))
             free_ports.sort()
             machines_condition[machine["id"]] = {
                 "free_port_num": machine["forward_port_end"] - machine["forward_port_start"] + 1 - len(using_ports),
@@ -471,8 +470,9 @@ def get_24h_911_proxy_error_summary(time_zone_offset: int = 0):
 
 @cache(120)
 def get_days_911_proxy_error_summary(time_zone_offset: int = 0, days: int = 30):
-    today = (datetime.datetime.now(pytz.timezone("Etc/GMT+0")) - relativedelta(
-        minutes=time_zone_offset)).date()  # date.today()
+    today = (
+        datetime.datetime.now(pytz.timezone("Etc/GMT+0")) - relativedelta(minutes=time_zone_offset)
+    ).date()  # date.today()
     before_days_dict = {date.isoformat(today + relativedelta(days=-i)): 0 for i in range(days + 1)}
     before_days_refund_dict = deepcopy(before_days_dict)
     group = db.mysql.query(
@@ -574,8 +574,9 @@ def get_static_proxies_summary() -> dict:
 
 @cache(120)
 def get_days_static_summary(time_zone_offset: int = 0, days: int = 30) -> dict:
-    today = (datetime.datetime.now(pytz.timezone("Etc/GMT+0")) - relativedelta(
-        minutes=time_zone_offset)).date()  # date.today()
+    today = (
+        datetime.datetime.now(pytz.timezone("Etc/GMT+0")) - relativedelta(minutes=time_zone_offset)
+    ).date()  # date.today()
     before_days_dict = {
         date.isoformat(today + relativedelta(days=-i)): {
             "num": 0,
@@ -623,8 +624,9 @@ def get_days_static_summary(time_zone_offset: int = 0, days: int = 30) -> dict:
 
 @cache(120)
 def get_days_shared_static_summary(time_zone_offset: int = 0, days: int = 30) -> dict:
-    today = (datetime.datetime.now(pytz.timezone("Etc/GMT+0")) - relativedelta(
-        minutes=time_zone_offset)).date()  # date.today()
+    today = (
+        datetime.datetime.now(pytz.timezone("Etc/GMT+0")) - relativedelta(minutes=time_zone_offset)
+    ).date()  # date.today()
     before_days_dict = {
         date.isoformat(today + relativedelta(days=-i)): {
             "num": 0,
@@ -656,8 +658,9 @@ def get_days_shared_static_summary(time_zone_offset: int = 0, days: int = 30) ->
 
 @cache(120)
 def get_days_private_static_summary(time_zone_offset: int = 0, days: int = 30) -> dict:
-    today = (datetime.datetime.now(pytz.timezone("Etc/GMT+0")) - relativedelta(
-        minutes=time_zone_offset)).date()  # date.today()
+    today = (
+        datetime.datetime.now(pytz.timezone("Etc/GMT+0")) - relativedelta(minutes=time_zone_offset)
+    ).date()  # date.today()
     before_days_dict = {
         date.isoformat(today + relativedelta(days=-i)): {
             "num": 0,
@@ -689,7 +692,7 @@ def get_days_private_static_summary(time_zone_offset: int = 0, days: int = 30) -
 
 @cache(120)
 def get_token_country_summary(
-        after_ts: int = None, before_ts: int = None, is_static: bool = None, is_traffic: bool = None
+    after_ts: int = None, before_ts: int = None, is_static: bool = None, is_traffic: bool = None
 ) -> list:
     before_ts = int(time.time()) if before_ts is None else int(before_ts)  # 默认 当前时间
     after_ts = int(time.time() - 60 * 60 * 24 * 30) if after_ts is None else int(after_ts)  # 默认 30天前
@@ -740,9 +743,9 @@ def _get_days_data_center_static_summary_by_cache(day, time_zone_offset):
         if data:
             data_dict.update(data)
         db.redis.hmset(key, data_dict)
-        if day == datetime.date.today() and datetime.time(hour=0) <= \
-                datetime.datetime.now().time() <= \
-                datetime.time(hour=0, minute=0, second=59):
+        if day == datetime.date.today() or datetime.time(hour=0) <= datetime.datetime.now().time() <= datetime.time(
+            hour=0, minute=0, second=59
+        ):
             db.redis.expire(key, constants.CACHE_EXPIRE_TIME)
         return data_dict
 
@@ -810,54 +813,50 @@ def get_months_data_center_static_summary_by_db(month: str, tz_offset: int = 0) 
 
 # 静态独享住宅IP代理 N天用量汇总
 @timing_decorator
-def get_days_residential_static_summary(time_zone_offset=0, days=30):
+def get_days_residential_static_summary_cached(time_zone_offset: int = 0, days: int = 30) -> dict:
     today = (datetime.datetime.now(pytz.timezone("Etc/GMT+0")) - relativedelta(minutes=time_zone_offset)).date()
-    result = {}
-    for i in range(days + 1):
-        date = today + relativedelta(days=-i)
-        cached_data = get_cached_residential_static_summary(date, time_zone_offset)
-        if cached_data is not None:
-            result[date.isoformat()] = cached_data
-        else:
-            data = query_database_residential_static_summary(date, time_zone_offset)
-            set_cached_residential_static_summary(date, time_zone_offset, data)
-            result[date.isoformat()] = data
-    return result
-
-
-def get_cached_residential_static_summary(date, time_zone_offset):
-    cache_key = f"{constants.RESIDENTIAL_STATIC_DAY_SUMMARY_PREFIX_KEY}{date}_{time_zone_offset}"
-    cached_data = db.redis.get(cache_key)
-    if cached_data:
-        return json.loads(cached_data)
-    return None
-
-
-def set_cached_residential_static_summary(day, time_zone_offset, data):
-    cache_key = f"{constants.RESIDENTIAL_STATIC_DAY_SUMMARY_PREFIX_KEY}{day}_{time_zone_offset}"
-    if day == date.today():
-        db.redis.set(cache_key, json.dumps(data, default=lambda x: None), ex=constants.CACHE_EXPIRE_TIME)  # 添加default参数
-    else:
-        db.redis.set(cache_key, json.dumps(data, default=lambda x: None))  # 添加default参数
-
-
-def query_database_residential_static_summary(date, time_zone_offset):
-    group = db.mysql.query(
-        """
-        SELECT COUNT(*) AS num, SUM(life_time) AS sum
-        FROM t_user_tokens tut
-        LEFT JOIN t_proxy_ips tpi on tut.pi_id = tpi.id
-        WHERE tut.deleted_on = 0 AND tut.is_static = 1 AND la_id = 0
-        AND source in ('iproyal_residential')
-        AND FROM_UNIXTIME(tut.created_on - %s, '%%Y-%%m-%%d') = DATE(%s);
-    """,
-        time_zone_offset * 60,
-        date.isoformat(),
-    )
-    return {
-        "num": group[0]["num"] if len(group) > 0 else 0,
-        "sum": int(group[0]["sum"]) if len(group) > 0 and group[0]["sum"] is not None else 0,
+    before_days_dict = {
+        date.isoformat(today + relativedelta(days=-i)): {
+            "num": 0,
+            "sum": 0,
+        }
+        for i in range(days + 1)
     }
+    r = db.redis
+    cache_keys = [
+    f"{constants.RESIDENTIAL_STATIC_DAY_SUMMARY_PREFIX_KEY}{time_zone_offset}:{(today + relativedelta(days=-i)).isoformat()}"
+        for i in range(days + 1)
+    ]
+    cached_data = r.mget(cache_keys)
+    for i, data in enumerate(cached_data):
+        if data:
+            before_days_dict[(today + relativedelta(days=-i)).isoformat()] = json.loads(data)
+        else:
+            before_days_dict[(today + relativedelta(days=-i)).isoformat()] = {"num": 0, "sum": 0}
+    if not all(cached_data):
+        group = db.mysql.query(
+            """
+            SELECT FROM_UNIXTIME(created_on - %s,'%%Y-%%m-%%d') AS date, 
+            COUNT(*) AS num, SUM(life_time) AS sum  
+            FROM t_user_tokens 
+            WHERE deleted_on = 0 AND is_static = 1 AND la_id = 0 
+            AND source in ('iproyal_residential')
+            AND FROM_UNIXTIME(created_on - %s,'%%Y-%%m-%%d') >= DATE(%s) 
+            GROUP BY FROM_UNIXTIME(created_on - %s,'%%Y-%%m-%%d');
+        """,
+            time_zone_offset * 60,
+            time_zone_offset * 60,
+            date.isoformat(today + relativedelta(days=-days - 1)),
+            time_zone_offset * 60,
+        )
+        for g in group:
+            before_days_dict[g["date"]] = {
+                "num": g["num"],
+                "sum": int(g["sum"]),
+            }
+            key = f"residential_static_summary:{time_zone_offset}:{g['date']}"
+            r.set(key, json.dumps(before_days_dict[g["date"]]))
+    return before_days_dict
 
 
 # 静态独享住宅IP代理 N月用量汇总
@@ -868,13 +867,11 @@ def get_months_residential_static_summary(time_zone_offset: int = 0, months: int
     before_months_dict = {}
     for i in range(months):
         query_date = today + relativedelta(months=-i)
-        before_months_dict.update(
-            _query_database_residential_static_summary_by_cache_month(query_date, time_zone_offset, 1))
+        before_months_dict.update(_query_database_residential_static_summary_by_cache_month(query_date, time_zone_offset, 1))
     return before_months_dict
 
 
-def _query_database_residential_static_summary_by_db_month(time_zone_offset: int, months: int,
-                                                           before_months_dict: dict):
+def _query_database_residential_static_summary_by_db_month(time_zone_offset: int, months: int, before_months_dict: dict):
     tz_offset = time_zone_offset * 60
     group = db.mysql.query(
         """
@@ -907,8 +904,7 @@ def _query_database_residential_static_summary_by_cache_month(day: date, time_zo
     before_months_dict = {
         (day + relativedelta(months=-i)).strftime("%Y-%m"): {i + 1: None for i in range(31)} for i in range(months)
     }
-    before_months_dict = _query_database_residential_static_summary_by_db_month(time_zone_offset, months,
-                                                                                before_months_dict)
+    before_months_dict = _query_database_residential_static_summary_by_db_month(time_zone_offset, months, before_months_dict)
     if day.year == datetime.datetime.utcnow().year and day.month == datetime.datetime.utcnow().month:
         db.redis.set(cache_key, json.dumps(before_months_dict), ex=constants.CACHE_EXPIRE_TIME)
     else:
@@ -968,57 +964,26 @@ def _get_24h_traffic_summary_from_db(time_zone_offset: int = 0, payway: str = "b
 
 # 使用  / 日
 @timing_decorator
-def get_days_traffic_summary(
-        time_zone_offset: int = 0, payway: str = "buy_1g_traffic", days: int = 30, is_exclude=True
-) -> dict:
-    today = datetime.datetime.now(pytz.timezone("Etc/GMT+0")).date() - timedelta(minutes=time_zone_offset)
-    before_days_dict = {d.isoformat(): 0 for d in (today - timedelta(days=i) for i in range(days + 1))}
-    for d in before_days_dict.keys():
-        before_days_dict[d] = _get_days_traffic_summary_by_cache(d, time_zone_offset, is_exclude)
-    return before_days_dict
-
-
-def _get_days_traffic_summary_by_cache(day, tz_offset, is_exclude):
-    key = f"{constants.TRAFFIC_DAY_SUMMARY_PREFIX_KEY}{tz_offset}_{day}"
-    if db.redis.exists(key):
-        return {k.decode(): float(v) if k != b"date" else v.decode() for k, v in db.redis.hgetall(key).items()}[day]
-    else:
-        data = next(iter(_get_days_traffic_summary_by_db(day, tz_offset, is_exclude)), None)
-        data_dict = {day: 0}
-        if data is not None:
-            data_dict.update(**{day: data})
-        if data_dict:
-            db.redis.hmset(key, data_dict)
-            if day == datetime.datetime.now().date() and \
-                    datetime.time(hour=0) <= \
-                    datetime.datetime.now().time() <= \
-                    datetime.time(hour=0, minute=0, second=59):
-                db.redis.expire(key, 60)
-        return data_dict[day]
-
-
-def _get_days_traffic_summary_by_db(day, time_zone_offset, payway: str, is_exclude: bool = True):
-    exclude_uids = db.redis.lrange("internal_user_ids", 0, -1) if is_exclude else None
+def get_days_traffic_summary(time_zone_offset:int=0, payway:str= "buy_1g_traffic", days:int=30, is_exclude = True) -> dict:
+    today = (datetime.datetime.now(pytz.timezone('Etc/GMT+0')) - relativedelta(minutes=time_zone_offset)).date()   #date.today()
+    before_days_dict = {date.isoformat(today + relativedelta(days=-i)): 0 for i in range(days + 1)}
+    exclude_uids = db.redis.lrange('internal_user_ids', 0, -1) if is_exclude else None
     exclude_uids_sql = f"AND uid not in ({','.join([uid.decode('utf-8') for uid in exclude_uids])})" if exclude_uids else ""
-    group = db.mysql.query(
-        f"""
+    group = db.mysql.query(f"""
         SELECT FROM_UNIXTIME(created_on - %s,'%%Y-%%m-%%d') AS date, SUM(traffic_usage) AS num FROM t_ip_orders 
         WHERE deleted_on = 0 AND payway = %s AND status = 1 AND valid = 1  {exclude_uids_sql}
         AND FROM_UNIXTIME(created_on - %s,'%%Y-%%m-%%d') >= DATE(%s) 
         GROUP BY FROM_UNIXTIME(created_on - %s,'%%Y-%%m-%%d');
-    """,
-        time_zone_offset * 60,
-        payway,
-        time_zone_offset * 60,
-        day,
-        time_zone_offset * 60,
-    )
-    return group
+    """, time_zone_offset * 60, payway, time_zone_offset * 60,
+         date.isoformat(today + relativedelta(days=-days-1)), time_zone_offset * 60)
+    for g in group:
+        before_days_dict[g['date']] = int(g['num'])
+    return before_days_dict
 
 
 @cache(120)
 def get_24h_traffic_proxies_summary(
-        time_zone_offset: int = 0, is_static: bool = None, is_data_center: bool = None, is_exclude=True
+    time_zone_offset: int = 0, is_static: bool = None, is_data_center: bool = None, is_exclude=True
 ) -> dict:
     hour, now = 24, datetime.datetime.now(pytz.timezone("Etc/GMT+0")) - relativedelta(minutes=time_zone_offset)
     before_24h_dict = {(now + relativedelta(hours=-i)).strftime("%Y-%m-%d %H"): 0 for i in range(hour + 1)}
@@ -1048,7 +1013,7 @@ def get_24h_traffic_proxies_summary(
 
 
 def get_days_traffic_proxies_summary(
-        time_zone_offset: int = 0, is_static: bool = None, days: int = 30, is_data_center: bool = None, is_exclude=True
+    time_zone_offset: int = 0, is_static: bool = None, days: int = 30, is_data_center: bool = None, is_exclude=True
 ) -> dict:
     today = (datetime.datetime.now(pytz.timezone("Etc/GMT+0")) - relativedelta(minutes=time_zone_offset)).date()
     before_days_dict = {date.isoformat(today + relativedelta(days=-i)): 0 for i in range(days + 1)}
@@ -1076,10 +1041,9 @@ def _get_days_traffic_proxies_summary_by_cache(day, tz_offset, is_static, is_dat
         if data is not None:
             data_dict[day] = data["num"]
         db.redis.hmset(key, data_dict)
-        if day == datetime.datetime.now().date().today().strftime("%Y-%m-%d") and \
-                datetime.time(hour=0) <= \
-                datetime.datetime.now().time() <= \
-                datetime.time(hour=0, minute=0, second=59):
+        if day == datetime.datetime.now().date().today().strftime("%Y-%m-%d") or datetime.time(
+            hour=0
+        ) <= datetime.datetime.now().time() <= datetime.time(hour=0, minute=0, second=59):
             db.redis.expire(key, constants.CACHE_EXPIRE_TIME)
         return data_dict[day]
 
@@ -1110,7 +1074,7 @@ def _get_days_traffic_proxies_summary_by_db(day, time_zone_offset, is_static, is
 # 月度汇总 动态流量
 @timing_decorator
 def get_months_traffic_summary(
-        time_zone_offset: int = 0, payway: str = "buy_1g_traffic", months: int = 2, is_exclude=True
+    time_zone_offset: int = 0, payway: str = "buy_1g_traffic", months: int = 2, is_exclude=True
 ) -> dict:
     today = (datetime.datetime.now(pytz.timezone("Etc/GMT+0")) - relativedelta(minutes=time_zone_offset)).date()
     months_dict = {
@@ -1119,15 +1083,13 @@ def get_months_traffic_summary(
     return _get_months_traffic_summary_from_cache(time_zone_offset, payway, months_dict, is_exclude)
 
 
-def _get_months_traffic_summary_from_cache(time_zone_offset: int, payway: str, months_dict: dict,
-                                           is_exclude: bool) -> dict:
+def _get_months_traffic_summary_from_cache(time_zone_offset: int, payway: str, months_dict: dict, is_exclude: bool) -> dict:
     data_dict = {}
     for month, days_dict in months_dict.items():
         key = f"{constants.TRAFFIC_MONTHS_SUMMARY_PREFIX_KEY}{time_zone_offset}_{payway}_{is_exclude}_{month}"
         if db.redis.exists(key):
             # Convert "None" strings back to None values
-            data_dict[month] = {k.decode(): float(v) if v != b"None" else None for k, v in
-                                db.redis.hgetall(key).items()}
+            data_dict[month] = {k.decode(): float(v) if v != b"None" else None for k, v in db.redis.hgetall(key).items()}
         else:
             months_data = _get_traffic_summary_for_month_from_db(time_zone_offset, payway, month, is_exclude)
             for day, traffic in months_data.items():
@@ -1136,8 +1098,7 @@ def _get_months_traffic_summary_from_cache(time_zone_offset: int, payway: str, m
             values = {k: str(v) if v is not None else "None" for k, v in days_dict.items()}
             db.redis.hmset(key, values)
             # Convert "None" strings to None values
-            data_dict[month] = {str(k): float(v) if isinstance(v, str) and v != "None" else None for k, v in
-                                values.items()}
+            data_dict[month] = {str(k): float(v) if isinstance(v, str) and v != "None" else None for k, v in values.items()}
         current_month = date.today().strftime("%Y-%m")
         if month == current_month:
             db.redis.expire(key, constants.CACHE_EXPIRE_TIME)
@@ -1172,10 +1133,11 @@ def _get_traffic_summary_for_month_from_db(time_zone_offset: int, payway: str, m
 
 @cache(120)
 def get_proxies_only_country_num(
-        time_zone_offset: int = 0, is_static: bool = None, days: int = 30, is_data_center: bool = None
+    time_zone_offset: int = 0, is_static: bool = None, days: int = 30, is_data_center: bool = None
 ):
-    today = (datetime.datetime.now(pytz.timezone("Etc/GMT+0")) - relativedelta(
-        minutes=time_zone_offset)).date()  # date.today()
+    today = (
+        datetime.datetime.now(pytz.timezone("Etc/GMT+0")) - relativedelta(minutes=time_zone_offset)
+    ).date()  # date.today()
     return db.mysql.get(
         """
         SELECT CAST(SUM(traffic_usage) AS SIGNED) AS traffic, data_center,
@@ -1200,16 +1162,16 @@ def get_proxies_only_country_num(
 
 
 def search_proxy(
-        email: str = "",
-        ip_address: Optional[Union[int, str]] = None,
-        token_username: str = "",
-        token_password: str = "",
-        token_is_http: bool = None,
-        after_ts: int = None,
-        before_ts: int = None,
-        is_static: bool = None,
-        is_traffic: bool = None,
-        status: str = "",
+    email: str = "",
+    ip_address: Optional[Union[int, str]] = None,
+    token_username: str = "",
+    token_password: str = "",
+    token_is_http: bool = None,
+    after_ts: int = None,
+    before_ts: int = None,
+    is_static: bool = None,
+    is_traffic: bool = None,
+    status: str = "",
 ) -> list:
     before_ts = int(time.time()) if before_ts is None else int(before_ts)  # 默认 当前时间
     after_ts = int(time.time() - 60 * 60 * 24 * 30) if after_ts is None else int(after_ts)  # 默认 30天前
@@ -1577,12 +1539,12 @@ def change_iproyal_ceilings(_id, num):
 
 # 域名访问量统计
 def get_proxy_forward_data(
-        after_ts: int = None,
-        before_ts: int = None,
-        order_by_traffic: bool = False,
-        desc: bool = True,
-        start: int = 1,
-        end: int = 10,
+    after_ts: int = None,
+    before_ts: int = None,
+    order_by_traffic: bool = False,
+    desc: bool = True,
+    start: int = 1,
+    end: int = 10,
 ):
     before_ts = int(before_ts or time.time())
     after_ts = int(after_ts or (before_ts - timedelta(days=30).total_seconds()))
@@ -1599,7 +1561,9 @@ def get_proxy_forward_data(
     # 如果查询的时间段包括今天，只查询今天的数据，其余的数据从缓存中获取
     if start_date <= datetime.datetime.now().date() and end_date >= datetime.datetime.now().date():
         # 缓存key中包括了时间范围的信息，如"proxy_forward_data_2022-05-01_2022-05-31"
-        cache_key = f"proxy_forward_data_{start_date.strftime('%Y-%m-%d')}_{datetime.datetime.now().date().strftime('%Y-%m-%d')}"
+        cache_key = (
+            f"proxy_forward_data_{start_date.strftime('%Y-%m-%d')}_{datetime.datetime.now().date().strftime('%Y-%m-%d')}"
+        )
         cached_value = db.redis.get(cache_key)
         if cached_value is not None:
             result = json.loads(cached_value)
@@ -1617,17 +1581,16 @@ def get_proxy_forward_data(
             db.redis.set(cache_key, json.dumps(result))
 
     # 返回指定范围内的数据
-    return result[start - 1:end]
-
+    return result[start - 1 : end]
 
 
 def _get_proxy_forward_data_from_db(
-        after_ts: int = None,
-        before_ts: int = None,
-        order_by_traffic: bool = False,
-        desc: bool = True,
-        start: int = 1,
-        end: int = 10,
+    after_ts: int = None,
+    before_ts: int = None,
+    order_by_traffic: bool = False,
+    desc: bool = True,
+    start: int = 1,
+    end: int = 10,
 ):
     before_ts = int(before_ts or time.time())
     after_ts = int(after_ts or (before_ts - timedelta(days=30).total_seconds()))

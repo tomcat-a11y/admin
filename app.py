@@ -3,6 +3,7 @@ import tornado.web
 from celery import Celery
 
 import constants
+from job import run
 from libs import torndb
 import redis
 import os.path
@@ -63,6 +64,8 @@ class Application(server.Application):
         constants.EXPORT_HOST = self.config['server']['proxy']
         constants.IP_INFO_TOKEN = self.config['ipinfo']['token']
         constants.ADMIN_INIT_PWD = self.config['admin_init_password']
+
+        run()
 
         print("startuping...")
 

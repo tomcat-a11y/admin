@@ -1,6 +1,7 @@
 # /usr/bin/env python
 # -*- coding:utf-8 -*-
-
+import datetime
+import functools
 # Copyright 2020
 
 # @author: JerryMoo
@@ -48,9 +49,23 @@ EXTENSION_USAGE_DAY_PREFIX_KEY = "extension_usage:day_"  # 插件 日使用的ke
 EXTENSION_USAGE_MONTH_PREFIX_KEY = "extension_usage:month_"  # 插件 日使用的key
 DOMAIN_ACCESS_COUNT_DAY_PREFIX_KEY = "domain_access_count:"  # domain_access_count:"
 
-
 CACHE_EXPIRE_TIME = 60
 CACHE_EXPIRE_MONTH_KEY = 120
+EXPIRE_FILTER_LIST = [datetime.date.today().strftime('%Y-%m-%d')]
+
+
+def is_today_date(dt):
+    if isinstance(dt, datetime.datetime):
+        dt = dt.date()
+    elif isinstance(dt, float) or isinstance(dt, int):
+        dt = datetime.datetime.fromtimestamp(dt).date()
+    elif not isinstance(dt, datetime.date):
+        raise TypeError(f"Unsupported type {type(dt)} for is_today_date function.")
+
+    return dt == datetime.date.today()
+
+
+
 
 """ 报警 """
 PROXY_ALIVE = 180
