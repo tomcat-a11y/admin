@@ -5,6 +5,8 @@ import os
 import re
 import time
 import traceback
+from typing import Dict, Union
+
 import pytz
 import constants
 import db
@@ -15,7 +17,6 @@ from redis import Redis
 
 from constants import BASE_DIR
 from utils import loggers, cache, timing_decorator
-
 
 log = loggers.use("mysql", os.path.join(BASE_DIR, "log/ip_order.log"))
 
@@ -32,19 +33,19 @@ def get_payway(payway: str) -> dict:
 
 @timing_decorator
 def set_ip_order(
-        uid: int,
-        type: str,
-        currency_type: str,
-        currency: int,
-        payway: str,
-        pay_order: str,
-        value: int,
-        extra_value: int = 0,
-        receive_currency: int = 0,
-        status: int = 0,
-        checksum: bool = True,
-        valid: bool = False,
-        is_inner: bool = False,
+    uid: int,
+    type: str,
+    currency_type: str,
+    currency: int,
+    payway: str,
+    pay_order: str,
+    value: int,
+    extra_value: int = 0,
+    receive_currency: int = 0,
+    status: int = 0,
+    checksum: bool = True,
+    valid: bool = False,
+    is_inner: bool = False,
 ) -> int:
     """
 
@@ -185,10 +186,9 @@ def get_amount_record() -> dict:
 
 @timing_decorator
 def get_currency_record() -> dict:
-    total = \
-        db.mysql.get("SELECT SUM(receive_currency) FROM t_ip_orders WHERE deleted_on = 0 AND status = 1 AND valid = 1")[
-            "SUM(receive_currency)"
-        ]
+    total = db.mysql.get("SELECT SUM(receive_currency) FROM t_ip_orders WHERE deleted_on = 0 AND status = 1 AND valid = 1")[
+        "SUM(receive_currency)"
+    ]
     return {"total": int(total)}
 
 
@@ -198,7 +198,7 @@ currency_return_interface = {"sum": 0, "credit_card_sum": 0, "alipay_sum": 0}
 # 汇总 / 每日
 @timing_decorator
 def get_days_currency_record(
-        after_date: datetime.date = None, before_date: datetime.date = None, time_zone_offset: int = 0
+    after_date: datetime.date = None, before_date: datetime.date = None, time_zone_offset: int = 0
 ) -> dict:
     before_date = before_date or datetime.date.today()
     temp_date = after_date or (before_date - relativedelta(days=7))  # 默认7天
@@ -210,35 +210,30 @@ def get_days_currency_record(
     return date_dict
 
 
-def get_days_currency_by_cache(day: datetime.date = None, time_zone_offset: int = 0) -> currency_return_interface:
+def get_days_currency_by_cache(day: datetime.date = None, time_zone_offset: int = 0) -> Dict[str, Union[float, str]]:
     """
-    return {"sum": 0, "credit_card_sum": 0, "alipay_sum": 0}
+    Return {"sum": 0.0, "credit_card_sum": 0.0, "alipay_sum": 0.0}
     """
     key = f"{constants.CURRENCY_DAY_CACHE_PREFIX_KEY}{time_zone_offset}_{day.strftime('%Y-%m-%d')}"
-    # 如果查询的日期是今天，则不进行缓存查询，并且尝试删除一下缓存
-    if day == datetime.date.today():
-        try:
-            db.redis.delete(key)
-        except Exception as e:
-            pass
-        data_dict = {"sum": 0.0, "credit_card_sum": 0.0, "alipay_sum": 0.0}
-        data = next(iter(get_days_currency_by_db(day)), None)
-        if data is not None:
-            data_dict.update({k: round(float(v.__float__()), 2) if isinstance(v, Decimal) else v for k, v in data.items()})
-        return data_dict
 
     if db.redis.exists(key):
-        return {k.decode(): float(v) if k != b"date" else v.decode() for k, v in db.redis.hgetall(key).items()}
-
+        data = db.redis.hgetall(key)
     else:
         data = next(iter(get_days_currency_by_db(day)), None)
-        data_dict = {"sum": 0.0, "credit_card_sum": 0.0, "alipay_sum": 0.0}
-        log.info(f"get_days_currency_by_cache: {key} data:{data}")
         if data is not None:
-            data_dict.update(
-                {k: round(float(v.__float__()), 2) if isinstance(v, Decimal) else v for k, v in data.items()})
-        db.redis.hmset(key, data_dict)
-        return data_dict
+            data = {k: float(v) if isinstance(v, Decimal) else v for k, v in data.items()}
+            db.redis.hmset(key, data)
+            if day == datetime.date.today() and \
+                    datetime.time(hour=0) <= \
+                    datetime.datetime.now().time() <= datetime.time(hour=0, minute=0, second=59):
+                db.redis.expire(key, 60)
+
+    return {
+        "sum": round(float(data.get("sum", 0.0)), 2),
+        "credit_card_sum": round(float(data.get("credit_card_sum", 0.0)), 2),
+        "alipay_sum": round(float(data.get("alipay_sum", 0.0)), 2),
+        "date": day.strftime("%Y-%m-%d"),
+    }
 
 
 def get_days_currency_by_db(day: datetime.date = None, tz_offset: int = 0) -> currency_return_interface:
@@ -266,12 +261,11 @@ def get_days_currency_by_db(day: datetime.date = None, tz_offset: int = 0) -> cu
 # 汇总 / 月度
 @timing_decorator
 def get_months_currency_record(
-        after_month: datetime.date = None, before_month: datetime.date = None, time_zone_offset: int = 0
+    after_month: datetime.date = None, before_month: datetime.date = None, time_zone_offset: int = 0
 ) -> currency_return_interface:
     before_month = before_month or datetime.date.today()
     before_month = datetime.date(
-        year=before_month.year, month=before_month.month,
-        day=calendar.monthrange(before_month.year, before_month.month)[1]
+        year=before_month.year, month=before_month.month, day=calendar.monthrange(before_month.year, before_month.month)[1]
     )
     after_month = after_month or (before_month - relativedelta(months=6))  # 默认6个月
     temp_month = after_month = datetime.date(year=after_month.year, month=after_month.month, day=1)
@@ -313,8 +307,7 @@ def get_months_currency_by_cache(month: datetime.date = None, time_zone_offset: 
         data = next(iter(get_months_currency_by_db(month)), None)
         data_dict = {"sum": 0, "credit_card_sum": 0, "alipay_sum": 0}
         if data is not None:
-            data_dict.update(
-                {k: round(float(v.__float__()), 2) if isinstance(v, Decimal) else v for k, v in data.items()})
+            data_dict.update({k: round(float(v.__float__()), 2) if isinstance(v, Decimal) else v for k, v in data.items()})
         db.redis.hmset(key, data_dict)
         return data_dict
 
@@ -332,8 +325,7 @@ def get_months_currency_by_db(after_month: datetime.date = None, tz_offset: int 
     """
     before_month = after_month + relativedelta(months=1)
     before_date = datetime.date(
-        year=before_month.year, month=before_month.month,
-        day=calendar.monthrange(before_month.year, before_month.month)[1]
+        year=before_month.year, month=before_month.month, day=calendar.monthrange(before_month.year, before_month.month)[1]
     )
     after_date = datetime.date(year=after_month.year, month=after_month.month, day=1)
     group = db.mysql.query(
@@ -404,8 +396,7 @@ def get_order_info_by_py_order(pay_order: str):
 # PTC 日消耗
 @timing_decorator
 def get_days_use_value(
-        after_date: datetime.date = None, before_date: datetime.date = None, is_exclude: bool = True,
-        time_zone_offset: int = 0
+    after_date: datetime.date = None, before_date: datetime.date = None, is_exclude: bool = True, time_zone_offset: int = 0
 ) -> dict:
     before_date = before_date or datetime.date.today()
     temp_date = after_date = after_date or (before_date - relativedelta(days=7))  # 默认7天
@@ -423,7 +414,8 @@ def get_days_use_value(
             "static_traffic": 0,
             "static_data_center_traffic": 0,
         }
-        date_dict[str(temp_date)] = get_days_user_value_by_cache(temp_date, tz_offset, is_exclude)
+        result = get_days_user_value_by_cache(temp_date, tz_offset, is_exclude)
+        date_dict[str(temp_date)] = result
         temp_date += relativedelta(days=1)
 
     return date_dict
@@ -447,11 +439,12 @@ def get_days_user_value_by_cache(day, tz_offset, is_exclude):
             "static_data_center_traffic": 0,
         }
         if data is not None:
-            data_dict.update(
-                {k: round(float(v.__float__()), 2) if isinstance(v, Decimal) else v for k, v in data.items()})
+            data_dict.update({k: round(float(v.__float__()), 2) if isinstance(v, Decimal) else v for k, v in data.items()})
         db.redis.hmset(key, data_dict)
         if int(day.day) == int(datetime.date.today().day):
-            db.redis.expire(key, constants.CACHE_EXPIRE_TIME)
+            if datetime.datetime.now().time() >= datetime.time(hour=0):
+                db.redis.expire(key, constants.CACHE_EXPIRE_TIME)
+            return data_dict
         return data_dict
 
 
@@ -505,16 +498,15 @@ def get_days_user_value_by_db(day, tz_offset, is_exclude: bool):
         tz_offset,
     )
 
+
 # PTC 消耗 月度
 @timing_decorator
 def get_months_use_value(
-        after_month: datetime.date = None, before_month: datetime.date = None, is_exclude: bool = True,
-        time_zone_offset: int = 0
+    after_month: datetime.date = None, before_month: datetime.date = None, is_exclude: bool = True, time_zone_offset: int = 0
 ) -> dict:
     before_month = before_month or datetime.date.today()
     before_month = datetime.date(
-        year=before_month.year, month=before_month.month,
-        day=calendar.monthrange(before_month.year, before_month.month)[1]
+        year=before_month.year, month=before_month.month, day=calendar.monthrange(before_month.year, before_month.month)[1]
     )
     after_month = after_month or (before_month - relativedelta(months=6))  # 默认6个月
     temp_month = after_month = datetime.date(year=after_month.year, month=after_month.month, day=1)
@@ -531,8 +523,9 @@ def get_months_use_value(
             "static_traffic": 0,
             "static_data_center_traffic": 0,
         }
-        month_dict[f"{temp_month.year}-{temp_month.month:02d}"] = get_months_use_value_by_cache(temp_month, tz_offset,
-                                                                                                is_exclude)
+        month_dict[f"{temp_month.year}-{temp_month.month:02d}"] = get_months_use_value_by_cache(
+            temp_month, tz_offset, is_exclude
+        )
         temp_month += relativedelta(months=1)
     return month_dict
 
@@ -615,11 +608,10 @@ def get_months_use_value_by_db(month: datetime.date, tz_offset: int = 0, is_excl
     return group
 
 
-
 @cache(120)
 def get_days_retention_rate_by_charge(days: int = 5, time_zone_offset: int = 0) -> dict:
     today = (
-            datetime.datetime.now(pytz.timezone("Etc/GMT+0")) - relativedelta(minutes=time_zone_offset)
+        datetime.datetime.now(pytz.timezone("Etc/GMT+0")) - relativedelta(minutes=time_zone_offset)
     ).date()  # date.today()
     days_dict = {
         datetime.date.isoformat(today + relativedelta(days=-i)): {"num": 0, "one_charge": 0, "more_charge": 0}
@@ -652,7 +644,7 @@ def get_days_retention_rate_by_charge(days: int = 5, time_zone_offset: int = 0) 
 @cache(120)
 def get_months_retention_rate_by_charge(months: int = 6, time_zone_offset: int = 0) -> dict:
     today = (
-            datetime.datetime.now(pytz.timezone("Etc/GMT+0")) - relativedelta(minutes=time_zone_offset)
+        datetime.datetime.now(pytz.timezone("Etc/GMT+0")) - relativedelta(minutes=time_zone_offset)
     ).date()  # date.today()
     d = today - relativedelta(months=months)
     months_start = datetime.date(d.year, d.month, 1)
@@ -687,7 +679,7 @@ def get_months_retention_rate_by_charge(months: int = 6, time_zone_offset: int =
 @cache(120)
 def get_used_months_contrast(months: int = 2, time_zone_offset: int = 0, is_exclude: bool = True):
     today = (
-            datetime.datetime.now(pytz.timezone("Etc/GMT+0")) - relativedelta(minutes=time_zone_offset)
+        datetime.datetime.now(pytz.timezone("Etc/GMT+0")) - relativedelta(minutes=time_zone_offset)
     ).date()  # date.today()
     months_dict = {
         (today + relativedelta(months=-i)).strftime("%Y-%m"): {i + 1: None for i in range(31)} for i in range(months)
@@ -730,7 +722,7 @@ def get_used_months_contrast(months: int = 2, time_zone_offset: int = 0, is_excl
 @cache(120)
 def get_charge_months_contrast(months: int = 2, time_zone_offset: int = 0):
     today = (
-            datetime.datetime.now(pytz.timezone("Etc/GMT+0")) - relativedelta(minutes=time_zone_offset)
+        datetime.datetime.now(pytz.timezone("Etc/GMT+0")) - relativedelta(minutes=time_zone_offset)
     ).date()  # date.today()
     months_dict = {
         (today + relativedelta(months=-i)).strftime("%Y-%m"): {i + 1: None for i in range(31)} for i in range(months)
