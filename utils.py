@@ -149,7 +149,6 @@ class DecimalEncoder(json.JSONEncoder):
 logger = get_logger(__name__)
 
 
-
 class TimingDecorator:
     def __init__(self, func=None, logger_name=None):
         self.func = func
@@ -166,14 +165,14 @@ class TimingDecorator:
 
         # 检查函数返回值是否为None
         if result is None:
-            result = 'None'
+            result = "None"
 
         self.logger.info(f"Function {self.func.__name__} took {end_time - start_time:.4f} seconds to run.")
         return result
+
 
 def timing_decorator(func=None, logger_name=None):
     if func is None:
         return functools.partial(TimingDecorator, logger_name=logger_name)
     else:
         return TimingDecorator(func, logger_name)
-

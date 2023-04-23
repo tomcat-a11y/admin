@@ -471,7 +471,8 @@ def get_24h_911_proxy_error_summary(time_zone_offset: int = 0):
 
 @cache(120)
 def get_days_911_proxy_error_summary(time_zone_offset: int = 0, days: int = 30):
-    today = (datetime.datetime.now(pytz.timezone("Etc/GMT+0")) - relativedelta(minutes=time_zone_offset)).date()  # date.today()
+    today = (datetime.datetime.now(pytz.timezone("Etc/GMT+0")) - relativedelta(
+        minutes=time_zone_offset)).date()  # date.today()
     before_days_dict = {date.isoformat(today + relativedelta(days=-i)): 0 for i in range(days + 1)}
     before_days_refund_dict = deepcopy(before_days_dict)
     group = db.mysql.query(
@@ -573,7 +574,8 @@ def get_static_proxies_summary() -> dict:
 
 @cache(120)
 def get_days_static_summary(time_zone_offset: int = 0, days: int = 30) -> dict:
-    today = (datetime.datetime.now(pytz.timezone("Etc/GMT+0")) - relativedelta(minutes=time_zone_offset)).date()  # date.today()
+    today = (datetime.datetime.now(pytz.timezone("Etc/GMT+0")) - relativedelta(
+        minutes=time_zone_offset)).date()  # date.today()
     before_days_dict = {
         date.isoformat(today + relativedelta(days=-i)): {
             "num": 0,
@@ -621,7 +623,8 @@ def get_days_static_summary(time_zone_offset: int = 0, days: int = 30) -> dict:
 
 @cache(120)
 def get_days_shared_static_summary(time_zone_offset: int = 0, days: int = 30) -> dict:
-    today = (datetime.datetime.now(pytz.timezone("Etc/GMT+0")) - relativedelta(minutes=time_zone_offset)).date()  # date.today()
+    today = (datetime.datetime.now(pytz.timezone("Etc/GMT+0")) - relativedelta(
+        minutes=time_zone_offset)).date()  # date.today()
     before_days_dict = {
         date.isoformat(today + relativedelta(days=-i)): {
             "num": 0,
@@ -653,7 +656,8 @@ def get_days_shared_static_summary(time_zone_offset: int = 0, days: int = 30) ->
 
 @cache(120)
 def get_days_private_static_summary(time_zone_offset: int = 0, days: int = 30) -> dict:
-    today = (datetime.datetime.now(pytz.timezone("Etc/GMT+0")) - relativedelta(minutes=time_zone_offset)).date()  # date.today()
+    today = (datetime.datetime.now(pytz.timezone("Etc/GMT+0")) - relativedelta(
+        minutes=time_zone_offset)).date()  # date.today()
     before_days_dict = {
         date.isoformat(today + relativedelta(days=-i)): {
             "num": 0,
@@ -717,67 +721,46 @@ def get_token_country_summary(
 # 静态独享数据中心IP代理 N天用量汇总
 @timing_decorator
 def get_days_data_center_static_summary(time_zone_offset: int = 0, days: int = 30) -> dict:
-    today = (datetime.datetime.now(pytz.timezone("Etc/GMT+0")) - relativedelta(minutes=time_zone_offset)).date()  # date.today()
-    before_days_dict = {
-        date.isoformat(today + relativedelta(days=-i)): {
-            "num": 0,
-            "sum": 0,
-        }
-        for i in range(days + 1)
-    }
-    for i in range(days + 1):
-        day = today + relativedelta(days=-i)
-        before_days_dict[day.isoformat()] = get_days_data_center_static_summary_by_cache(day, time_zone_offset)
-
+    today = (datetime.datetime.now(pytz.timezone("Etc/GMT+0")) - relativedelta(minutes=time_zone_offset)).date()
+    before_days_dict = {day.isoformat(): {} for day in (today + relativedelta(days=-i) for i in range(days + 1))}
+    for day_str in before_days_dict.keys():
+        day = datetime.datetime.strptime(day_str, "%Y-%m-%d").date()
+        before_days_dict[day_str] = _get_days_data_center_static_summary_by_cache(day, time_zone_offset)
     return before_days_dict
 
 
-def get_days_data_center_static_summary_by_cache(day, time_zone_offset):
-    today = datetime.datetime.today()
+def _get_days_data_center_static_summary_by_cache(day, time_zone_offset):
     key = f"{constants.RESIDENTIAL_STATIC_DAY_DATA_CENTER_PREFIX_KEY}{time_zone_offset}_{day.strftime('%Y-%m-%d')}"
-
-    if db.redis.exists(key):
-        return {k.decode(): v.decode() if k == b"date" else int(v) for k, v in db.redis.hgetall(key).items()}
-
+    data = db.redis.hgetall(key)
+    if data:
+        return {k.decode(): v.decode() if k == b"date" else int(v) for k, v in data.items()}
     else:
-        data = get_days_data_center_static_summary_by_db(day, time_zone_offset)
-        data_dict = {
-            "num": 0,
-            "sum": 0,
-        }
+        data = _get_days_data_center_static_summary_by_db(day, time_zone_offset)
+        data_dict = {"num": 0, "sum": 0}
         if data:
             data_dict.update(data)
         db.redis.hmset(key, data_dict)
-        if int(day.day) == int(today.day) and \
-                datetime.time(hour=0) <= \
+        if day == datetime.date.today() and datetime.time(hour=0) <= \
                 datetime.datetime.now().time() <= \
                 datetime.time(hour=0, minute=0, second=59):
             db.redis.expire(key, constants.CACHE_EXPIRE_TIME)
         return data_dict
 
 
-def get_days_data_center_static_summary_by_db(day, time_zone_offset):
-    before_date = day + relativedelta(days=1)
-    group = db.mysql.query(
-        """
-        SELECT FROM_UNIXTIME(tut.created_on - %s,'%%Y-%%m-%%d') AS date,
-        COUNT(*) AS num, SUM(life_time) AS sum  FROM t_user_tokens tut
-        LEFT JOIN t_proxy_ips tpi on tut.pi_id = tpi.id
-        WHERE tut.deleted_on = 0 AND tut.is_static = 1 AND  la_id = 0
-        AND source in ('iproyal_data_center', 'instant_proxy')
-        AND FROM_UNIXTIME(tut.created_on - %s,'%%Y-%%m-%%d') = %s
-        GROUP BY FROM_UNIXTIME(tut.created_on - %s,'%%Y-%%m-%%d');
-        """,
-        time_zone_offset * 60,
-        time_zone_offset * 60,
-        day,
-        time_zone_offset * 60,
-    )
-
-    return {
-        "num": group[0]["num"] if group else 0,
-        "sum": int(group[0]["sum"]) if group else 0,
-    }
+def _get_days_data_center_static_summary_by_db(day, time_zone_offset):
+    date_str = day.strftime("%Y-%m-%d")
+    query = """
+        SELECT FROM_UNIXTIME(tut.created_on - %s, '%%Y-%%m-%%d') AS date,
+        COUNT(*) AS num, SUM(life_time) AS sum
+        FROM t_user_tokens tut
+        LEFT JOIN t_proxy_ips tpi ON tut.pi_id = tpi.id
+        WHERE tut.deleted_on = 0 AND tut.is_static = 1 AND la_id = 0
+        AND source IN ('iproyal_data_center', 'instant_proxy')
+        AND FROM_UNIXTIME(tut.created_on - %s, '%%Y-%%m-%%d') = %s
+        GROUP BY date;
+    """
+    group = db.mysql.query(query, time_zone_offset * 60, time_zone_offset * 60, date_str)
+    return {"num": group[0]["num"] if group else 0, "sum": int(group[0]["sum"]) if group else 0}
 
 
 # 静态独享数据中心IP代理 N月用量汇总
@@ -823,6 +806,7 @@ def get_months_data_center_static_summary_by_db(month: str, tz_offset: int = 0) 
         date_split = i["date"].split("-")
         days_data[int(date_split[2])] = int(i["sum"])
     return days_data
+
 
 # 静态独享住宅IP代理 N天用量汇总
 @timing_decorator
@@ -1190,7 +1174,8 @@ def _get_traffic_summary_for_month_from_db(time_zone_offset: int, payway: str, m
 def get_proxies_only_country_num(
         time_zone_offset: int = 0, is_static: bool = None, days: int = 30, is_data_center: bool = None
 ):
-    today = (datetime.datetime.now(pytz.timezone("Etc/GMT+0")) - relativedelta(minutes=time_zone_offset)).date()  # date.today()
+    today = (datetime.datetime.now(pytz.timezone("Etc/GMT+0")) - relativedelta(
+        minutes=time_zone_offset)).date()  # date.today()
     return db.mysql.get(
         """
         SELECT CAST(SUM(traffic_usage) AS SIGNED) AS traffic, data_center,
@@ -1333,7 +1318,310 @@ def change_iproyal_ceilings(_id, num):
 
 
 # @cache(120)
+# def get_proxy_forward_data(
+#         after_ts: int = None,
+#         before_ts: int = None,
+#         order_by_traffic: bool = False,
+#         desc: bool = True,
+#         start: int = 1,
+#         end: int = 10,
+# ):
+#     before_ts = int(before_ts or time.time())
+#     after_ts = int(after_ts or (before_ts - timedelta(days=30).total_seconds()))
+#     start, end = (start, end) if start <= end else (end, start)
+#     if start <= 0 or start == end:
+#         return []
+#     offset, limit = start - 1, end - start + 1
+#     suppliers_kv = {
+#         s["name"]: s["id"]
+#         for s in db.mysql.query(
+#             """-- sql
+#         SELECT id, name FROM t_proxy_suppliers
+#     """
+#         )
+#     }
+#     """
+#         db.proxy_forward.aggregate([
+#             {'$match': {'timestamp': {'$gte': 1676258478}}},
+#             {'$project': {
+#                 'remote_addr': 1,
+#                 'usage': 1,
+#                 'static_traffic_residential_cond': {'$cond': {
+#                     'if': {'$and': [{'$eq': ['$is_static', 1]}, {'$ne': ['$is_traffic', 0]}, {'$eq': ['$data_center', 0]}]},
+#                     'then': {'c': 1, 'u': "$usage"}, 'else': {'c': 0, 'u': 0}}
+#                 },
+#                 'static_traffic_data_center_cond': {'$cond': {
+#                     'if': {'$and': [{'$eq': ['$is_static', 1]}, {'$ne': ['$is_traffic', 0]}, {'$eq': ['$data_center', 1]}]},
+#                     'then': {'c': 1, 'u': "$usage"}, 'else': {'c': 0, 'u': 0}}
+#                 },
+#             }},
+#             {'$group': {
+#                 '_id': "$remote_addr",
+#                 'total_counter': {'$sum': 1},
+#                 'total_usage': {'$sum': "$usage"},
+#                 'static_traffic_residential_freq': {'$sum': "$static_traffic_residential_cond.c"},
+#                 'static_traffic_residential_usage': {'$sum': "$static_traffic_residential_cond.u"},
+#                 'static_traffic_data_center_freq': {'$sum': "$static_traffic_data_center_cond.c"},
+#                 'static_traffic_data_center_usage': {'$sum': "$static_traffic_data_center_cond.u"},
+#             }},
+#             {'$sort': {'total_counter': -1}},
+#             {$skip: 0},
+#             {$limit: 10},
+#         ])
+#
+#         db.proxy_forward.aggregate([
+#             {'$match': {'timestamp': {'$gte': 1676258478}}},
+#             {'$group': {
+#                 '_id': {
+#                     'is_static': "$is_static",
+#                     'is_traffic': {'$eq': ["$la_id", 0]},
+#                     'data_center': "$data_center"
+#                 },
+#                 'c': {
+#                     '$sum': 1
+#                 }
+#             }}
+#         ])
+#     """
+#     result = db.mongo["proxy_forward"].aggregate(
+#         [
+#             {"$match": {"timestamp": {"$gte": after_ts, "$lte": before_ts}}},
+#             {
+#                 "$project": {
+#                     "remote_addr": 1,
+#                     "usage": 1,
+#                     # 动态IP (922/911)
+#                     "dynamic_ip_cond": {
+#                         "$cond": {
+#                             "if": {
+#                                 "$and": [
+#                                     {"$eq": ["$is_static", 0]},
+#                                     {"$eq": ["$la_id", 0]},
+#                                     {"$eq": ["$data_center", 0]},
+#                                     {"$in": ["$ps_id", [suppliers_kv["911"], 0]]},
+#                                 ]
+#                             },
+#                             "then": {"c": 1, "u": "$usage"},
+#                             "else": {"c": 0, "u": 0},
+#                         }
+#                     },
+#                     # 静态IP（iproyal_residential）
+#                     "static_ip_iproyal_cond": {
+#                         "$cond": {
+#                             "if": {
+#                                 "$and": [
+#                                     {"$eq": ["$is_static", 1]},
+#                                     {"$eq": ["$la_id", 0]},
+#                                     {"$eq": ["$data_center", 0]},
+#                                     {
+#                                         "$in": [
+#                                             "$ps_id",
+#                                             [
+#                                                 suppliers_kv["iproyal_residential"],
+#                                             ],
+#                                         ]
+#                                     },
+#                                 ]
+#                             },
+#                             "then": {"c": 1, "u": "$usage"},
+#                             "else": {"c": 0, "u": 0},
+#                         }
+#                     },
+#                     # 静态IP（instant_proxy）
+#                     "static_ip_instant_cond": {
+#                         "$cond": {
+#                             "if": {
+#                                 "$and": [
+#                                     {"$eq": ["$is_static", 1]},
+#                                     {"$eq": ["$la_id", 0]},
+#                                     {"$eq": ["$data_center", 1]},
+#                                     {
+#                                         "$in": [
+#                                             "$ps_id",
+#                                             [
+#                                                 suppliers_kv["instant_proxy"],
+#                                             ],
+#                                         ]
+#                                     },
+#                                 ]
+#                             },
+#                             "then": {"c": 1, "u": "$usage"},
+#                             "else": {"c": 0, "u": 0},
+#                         }
+#                     },
+#                     # 静态流量（住宅）
+#                     "static_traffic_residential_cond": {
+#                         "$cond": {
+#                             "if": {
+#                                 "$and": [
+#                                     {"$eq": ["$is_static", 1]},
+#                                     {"$ne": ["$la_id", 0]},
+#                                     {"$eq": ["$data_center", 0]},
+#                                     {
+#                                         "$in": [
+#                                             "$ps_id",
+#                                             [
+#                                                 suppliers_kv["luminati"],
+#                                             ],
+#                                         ]
+#                                     },
+#                                 ]
+#                             },
+#                             "then": {"c": 1, "u": "$usage"},
+#                             "else": {"c": 0, "u": 0},
+#                         }
+#                     },
+#                     # 静态流量（机房）
+#                     "static_traffic_data_center_cond": {
+#                         "$cond": {
+#                             "if": {
+#                                 "$and": [
+#                                     {"$eq": ["$is_static", 1]},
+#                                     {"$ne": ["$la_id", 0]},
+#                                     {"$eq": ["$data_center", 1]},
+#                                     {
+#                                         "$in": [
+#                                             "$ps_id",
+#                                             [
+#                                                 suppliers_kv["luminati"],
+#                                             ],
+#                                         ]
+#                                     },
+#                                 ]
+#                             },
+#                             "then": {"c": 1, "u": "$usage"},
+#                             "else": {"c": 0, "u": 0},
+#                         }
+#                     },
+#                     # 动态流量（luminati）
+#                     "dynamic_traffic_lum_cond": {
+#                         "$cond": {
+#                             "if": {
+#                                 "$and": [
+#                                     {"$eq": ["$is_static", 0]},
+#                                     {"$ne": ["$la_id", 0]},
+#                                     {"$eq": ["$data_center", 0]},
+#                                     {
+#                                         "$in": [
+#                                             "$ps_id",
+#                                             [
+#                                                 suppliers_kv["luminati"],
+#                                             ],
+#                                         ]
+#                                     },
+#                                 ]
+#                             },
+#                             "then": {"c": 1, "u": "$usage"},
+#                             "else": {"c": 0, "u": 0},
+#                         }
+#                     },
+#                     # 动态流量（oxylabs）
+#                     "dynamic_traffic_oxy_cond": {
+#                         "$cond": {
+#                             "if": {
+#                                 "$and": [
+#                                     {"$eq": ["$is_static", 0]},
+#                                     {"$ne": ["$la_id", 0]},
+#                                     {"$eq": ["$data_center", 0]},
+#                                     {
+#                                         "$in": [
+#                                             "$ps_id",
+#                                             [
+#                                                 suppliers_kv["oxylabs"],
+#                                             ],
+#                                         ]
+#                                     },
+#                                 ]
+#                             },
+#                             "then": {"c": 1, "u": "$usage"},
+#                             "else": {"c": 0, "u": 0},
+#                         }
+#                     },
+#                 }
+#             },
+#             {
+#                 "$group": {
+#                     "_id": "$remote_addr",
+#                     "total_counter": {"$sum": 1},
+#                     "total_usage": {"$sum": "$usage"},
+#                     # 动态IP（911、922）
+#                     "dynamic_ip_cond_freq": {"$sum": "$dynamic_ip_cond.c"},
+#                     "dynamic_ip_cond_usage": {"$sum": "$dynamic_ip_cond.u"},
+#                     # 静态IP（住宅）
+#                     "static_ip_iproyal_cond_freq": {"$sum": "$static_ip_iproyal_cond.c"},
+#                     "static_ip_iproyal_cond_usage": {"$sum": "$static_ip_iproyal_cond.u"},
+#                     # 静态IP（机房）
+#                     "static_ip_instant_freq": {"$sum": "$static_ip_instant_cond.c"},
+#                     "static_ip_instant_usage": {"$sum": "$static_ip_instant_cond.u"},
+#                     # 静态流量（住宅）
+#                     "static_traffic_residential_freq": {"$sum": "$static_traffic_residential_cond.c"},
+#                     "static_traffic_residential_usage": {"$sum": "$static_traffic_residential_cond.u"},
+#                     # 静态流量（机房）
+#                     "static_traffic_data_center_freq": {"$sum": "$static_traffic_data_center_cond.c"},
+#                     "static_traffic_data_center_usage": {"$sum": "$static_traffic_data_center_cond.u"},
+#                     # 动态流量（luminati）
+#                     "dynamic_traffic_lum_freq": {"$sum": "$dynamic_traffic_lum_cond.c"},
+#                     "dynamic_traffic_lum_usage": {"$sum": "$dynamic_traffic_lum_cond.u"},
+#                     # 动态流量（oxylabs）
+#                     "dynamic_traffic_oxy_freq": {"$sum": "$dynamic_traffic_oxy_cond.c"},
+#                     "dynamic_traffic_oxy_usage": {"$sum": "$dynamic_traffic_oxy_cond.u"},
+#                 }
+#             },
+#             {"$sort": {"total_usage" if order_by_traffic else "total_counter": -1 if desc else 1}},
+#             {"$skip": offset},
+#             {"$limit": limit},
+#         ]
+#     )
+#     return list(result)
+
+
+# 域名访问量统计
 def get_proxy_forward_data(
+        after_ts: int = None,
+        before_ts: int = None,
+        order_by_traffic: bool = False,
+        desc: bool = True,
+        start: int = 1,
+        end: int = 10,
+):
+    before_ts = int(before_ts or time.time())
+    after_ts = int(after_ts or (before_ts - timedelta(days=30).total_seconds()))
+    start, end = (start, end) if start <= end else (end, start)
+    if start <= 0 or start == end:
+        return []
+
+    # 获取今天的时间戳
+    today_ts = int(time.time())
+    # 获取查询的时间段范围
+    start_date = datetime.datetime.fromtimestamp(after_ts).date()
+    end_date = datetime.datetime.fromtimestamp(before_ts).date()
+
+    # 如果查询的时间段包括今天，只查询今天的数据，其余的数据从缓存中获取
+    if start_date <= datetime.datetime.now().date() and end_date >= datetime.datetime.now().date():
+        # 缓存key中包括了时间范围的信息，如"proxy_forward_data_2022-05-01_2022-05-31"
+        cache_key = f"proxy_forward_data_{start_date.strftime('%Y-%m-%d')}_{datetime.datetime.now().date().strftime('%Y-%m-%d')}"
+        cached_value = db.redis.get(cache_key)
+        if cached_value is not None:
+            result = json.loads(cached_value)
+        else:
+            result = _get_proxy_forward_data_from_db(after_ts, today_ts, order_by_traffic, desc)
+            db.redis.set(cache_key, json.dumps(result))
+    else:
+        # 如果查询的时间段不包括今天，则直接从缓存中获取数据
+        cache_key = f"{constants.DOMAIN_ACCESS_COUNT_DAY_PREFIX_KEY}{start_date.strftime('%Y-%m-%d')}_{end_date.strftime('%Y-%m-%d')}"
+        cached_value = db.redis.get(cache_key)
+        if cached_value is not None:
+            result = json.loads(cached_value)
+        else:
+            result = _get_proxy_forward_data_from_db(after_ts, before_ts, order_by_traffic, desc)
+            db.redis.set(cache_key, json.dumps(result))
+
+    # 返回指定范围内的数据
+    return result[start - 1:end]
+
+
+
+def _get_proxy_forward_data_from_db(
         after_ts: int = None,
         before_ts: int = None,
         order_by_traffic: bool = False,
@@ -1355,49 +1643,7 @@ def get_proxy_forward_data(
     """
         )
     }
-    """ 
-        db.proxy_forward.aggregate([
-            {'$match': {'timestamp': {'$gte': 1676258478}}},
-            {'$project': {
-                'remote_addr': 1,
-                'usage': 1,
-                'static_traffic_residential_cond': {'$cond': {
-                    'if': {'$and': [{'$eq': ['$is_static', 1]}, {'$ne': ['$is_traffic', 0]}, {'$eq': ['$data_center', 0]}]}, 
-                    'then': {'c': 1, 'u': "$usage"}, 'else': {'c': 0, 'u': 0}}
-                },
-                'static_traffic_data_center_cond': {'$cond': {
-                    'if': {'$and': [{'$eq': ['$is_static', 1]}, {'$ne': ['$is_traffic', 0]}, {'$eq': ['$data_center', 1]}]},  
-                    'then': {'c': 1, 'u': "$usage"}, 'else': {'c': 0, 'u': 0}}
-                },
-            }},
-            {'$group': {
-                '_id': "$remote_addr",
-                'total_counter': {'$sum': 1},
-                'total_usage': {'$sum': "$usage"},
-                'static_traffic_residential_freq': {'$sum': "$static_traffic_residential_cond.c"},
-                'static_traffic_residential_usage': {'$sum': "$static_traffic_residential_cond.u"},
-                'static_traffic_data_center_freq': {'$sum': "$static_traffic_data_center_cond.c"},
-                'static_traffic_data_center_usage': {'$sum': "$static_traffic_data_center_cond.u"},
-            }},
-            {'$sort': {'total_counter': -1}},
-            {$skip: 0},    
-            {$limit: 10},
-        ])
-        
-        db.proxy_forward.aggregate([
-            {'$match': {'timestamp': {'$gte': 1676258478}}},
-            {'$group': {
-                '_id': {
-                    'is_static': "$is_static",
-                    'is_traffic': {'$eq': ["$la_id", 0]},
-                    'data_center': "$data_center"
-                },
-                'c': {
-                    '$sum': 1
-                }
-            }}
-        ])
-    """
+
     result = db.mongo["proxy_forward"].aggregate(
         [
             {"$match": {"timestamp": {"$gte": after_ts, "$lte": before_ts}}},
