@@ -3,7 +3,6 @@ import tornado.web
 from celery import Celery
 
 import constants
-from job import run
 from libs import torndb
 import redis
 import os.path
