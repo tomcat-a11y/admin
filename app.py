@@ -65,7 +65,6 @@ class Application(server.Application):
         constants.IP_INFO_TOKEN = self.config['ipinfo']['token']
         constants.ADMIN_INIT_PWD = self.config['admin_init_password']
 
-        run()
 
         print("startuping...")
 

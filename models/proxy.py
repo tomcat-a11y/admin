@@ -824,7 +824,7 @@ def get_days_residential_static_summary_cached(time_zone_offset: int = 0, days: 
     }
     r = db.redis
     cache_keys = [
-    f"{constants.RESIDENTIAL_STATIC_DAY_SUMMARY_PREFIX_KEY}{time_zone_offset}:{(today + relativedelta(days=-i)).isoformat()}"
+        f"{constants.RESIDENTIAL_STATIC_DAY_SUMMARY_PREFIX_KEY}{time_zone_offset}:{(today + relativedelta(days=-i)).isoformat()}"
         for i in range(days + 1)
     ]
     cached_data = r.mget(cache_keys)
@@ -964,20 +964,30 @@ def _get_24h_traffic_summary_from_db(time_zone_offset: int = 0, payway: str = "b
 
 # 使用  / 日
 @timing_decorator
-def get_days_traffic_summary(time_zone_offset:int=0, payway:str= "buy_1g_traffic", days:int=30, is_exclude = True) -> dict:
-    today = (datetime.datetime.now(pytz.timezone('Etc/GMT+0')) - relativedelta(minutes=time_zone_offset)).date()   #date.today()
-    before_days_dict = {date.isoformat(today + relativedelta(days=-i)): 0 for i in range(days + 1)}
-    exclude_uids = db.redis.lrange('internal_user_ids', 0, -1) if is_exclude else None
+def get_days_traffic_summary(
+    time_zone_offset: int = 0, payway: str = "buy_1g_traffic", days: int = 30, is_exclude=True
+) -> dict:
+    today = (
+        datetime.datetime.now(pytz.timezone("Etc/GMT+0")) - relativedelta(minutes=time_zone_offset)
+    ).date()  # date.today()
+    before_days_dict = {date.isoformat(today + relativedelta(days=-i)): 0 for i in range(days)}
+    exclude_uids = db.redis.lrange("internal_user_ids", 0, -1) if is_exclude else None
     exclude_uids_sql = f"AND uid not in ({','.join([uid.decode('utf-8') for uid in exclude_uids])})" if exclude_uids else ""
-    group = db.mysql.query(f"""
+    group = db.mysql.query(
+        f"""
         SELECT FROM_UNIXTIME(created_on - %s,'%%Y-%%m-%%d') AS date, SUM(traffic_usage) AS num FROM t_ip_orders 
         WHERE deleted_on = 0 AND payway = %s AND status = 1 AND valid = 1  {exclude_uids_sql}
         AND FROM_UNIXTIME(created_on - %s,'%%Y-%%m-%%d') >= DATE(%s) 
         GROUP BY FROM_UNIXTIME(created_on - %s,'%%Y-%%m-%%d');
-    """, time_zone_offset * 60, payway, time_zone_offset * 60,
-         date.isoformat(today + relativedelta(days=-days-1)), time_zone_offset * 60)
+    """,
+        time_zone_offset * 60,
+        payway,
+        time_zone_offset * 60,
+        date.isoformat(today + relativedelta(days=-days - 1)),
+        time_zone_offset * 60,
+    )
     for g in group:
-        before_days_dict[g['date']] = int(g['num'])
+        before_days_dict[g["date"]] = int(g["num"])
     return before_days_dict
 
 
@@ -1012,43 +1022,14 @@ def get_24h_traffic_proxies_summary(
     return before_24h_dict
 
 
+@timing_decorator
 def get_days_traffic_proxies_summary(
     time_zone_offset: int = 0, is_static: bool = None, days: int = 30, is_data_center: bool = None, is_exclude=True
 ) -> dict:
-    today = (datetime.datetime.now(pytz.timezone("Etc/GMT+0")) - relativedelta(minutes=time_zone_offset)).date()
-    before_days_dict = {date.isoformat(today + relativedelta(days=-i)): 0 for i in range(days + 1)}
-    for d in before_days_dict.keys():
-        before_days_dict[d] = _get_days_traffic_proxies_summary_by_cache(
-            d, time_zone_offset, is_static=is_static, is_data_center=is_data_center, is_exclude=is_exclude
-        )
-    return before_days_dict
-
-
-def _get_days_traffic_proxies_summary_by_cache(day, tz_offset, is_static, is_data_center, is_exclude):
-    key = f"{constants.TRAFFIC_DAY_PROXIES_PREFIX_KEY}{tz_offset}_{is_static}_{is_data_center}_{is_exclude}_{day}"
-    if db.redis.exists(key):
-        return {k.decode(): float(v) if k != b"date" else v.decode() for k, v in db.redis.hgetall(key).items()}[day]
-    else:
-        data = next(
-            iter(
-                _get_days_traffic_proxies_summary_by_db(
-                    day, tz_offset, is_exclude=is_exclude, is_data_center=is_data_center, is_static=is_static
-                )
-            ),
-            None,
-        )
-        data_dict = {day: 0}
-        if data is not None:
-            data_dict[day] = data["num"]
-        db.redis.hmset(key, data_dict)
-        if day == datetime.datetime.now().date().today().strftime("%Y-%m-%d") or datetime.time(
-            hour=0
-        ) <= datetime.datetime.now().time() <= datetime.time(hour=0, minute=0, second=59):
-            db.redis.expire(key, constants.CACHE_EXPIRE_TIME)
-        return data_dict[day]
-
-
-def _get_days_traffic_proxies_summary_by_db(day, time_zone_offset, is_static, is_data_center, is_exclude):
+    today = (
+        datetime.datetime.now(pytz.timezone("Etc/GMT+0")) - relativedelta(minutes=time_zone_offset)
+    ).date()  # date.today()
+    before_days_dict = {date.isoformat(today + relativedelta(days=-i)): 0 for i in range(days)}
     exclude_uids = db.redis.lrange("internal_user_ids", 0, -1) if is_exclude else None
     exclude_uids_sql = f"AND uid not in ({','.join([uid.decode('utf-8') for uid in exclude_uids])})" if exclude_uids else ""
     group = db.mysql.query(
@@ -1057,8 +1038,8 @@ def _get_days_traffic_proxies_summary_by_db(day, time_zone_offset, is_static, is
         WHERE deleted_on = 0 AND la_id > 0 {exclude_uids_sql}
         AND (%s OR t_user_tokens.is_static = %s)
         AND (%s OR t_user_tokens.data_center = %s)
-        AND FROM_UNIXTIME(created_on - %s,'%%Y-%%m-%%d') = %s
-        GROUP BY date;
+        AND FROM_UNIXTIME(created_on - %s,'%%Y-%%m-%%d') >= DATE(%s)
+        GROUP BY FROM_UNIXTIME(created_on - %s,'%%Y-%%m-%%d');
     """,
         time_zone_offset * 60,
         is_static is None,
@@ -1066,9 +1047,12 @@ def _get_days_traffic_proxies_summary_by_db(day, time_zone_offset, is_static, is
         is_data_center is None,
         is_data_center,
         time_zone_offset * 60,
-        day,
+        date.isoformat(today + relativedelta(days=-days - 1)),
+        time_zone_offset * 60,
     )
-    return group
+    for g in group:
+        before_days_dict[g["date"]] = g["num"]
+    return before_days_dict
 
 
 # 月度汇总 动态流量
