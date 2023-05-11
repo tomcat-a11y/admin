@@ -21,6 +21,7 @@ from celery import Celery
 from tornado import template
 
 import constants
+from models import user
 
 
 
@@ -118,8 +119,9 @@ class WebBaseHandler(tornado.web.RequestHandler):
             return None
         uid = self.redis.get(login_token)
         if uid:
-            admin_user = self.db.mysql.get("SELECT * FROM t_admins where aid = %s and deleted_on = 0", uid)
+            admin_user = user.get_admin_by_aid(uid)
             if not admin_user:
+                self.redirect(f"/login")
                 return None
             self.redis.setex(login_token, 86400, uid)  # 刷新token
             return uid
@@ -161,8 +163,9 @@ class WebBaseHandler(tornado.web.RequestHandler):
             return None
         uid = self.redis.get(login_token)
         if uid:
-            admin_user = self.db.mysql.get("SELECT * FROM t_admins where aid = %s and deleted_on = 0", uid)
+            admin_user = user.get_admin_by_aid(uid)
             if not admin_user:
+                self.redirect(f"/login")
                 return None
             self.redis.setex(login_token, 86400, uid)
             return uid
