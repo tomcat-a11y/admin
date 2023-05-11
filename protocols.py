@@ -118,6 +118,9 @@ class WebBaseHandler(tornado.web.RequestHandler):
             return None
         uid = self.redis.get(login_token)
         if uid:
+            admin_user = self.db.mysql.get("SELECT * FROM t_admins where aid = %s and deleted_on = 0", uid)
+            if not admin_user:
+                return None
             self.redis.setex(login_token, 86400, uid)  # 刷新token
             return uid
         # self.render("user/base.html", page="user/login.html", title="登录", data={})  # token无效跳转到未登录页面
@@ -158,6 +161,9 @@ class WebBaseHandler(tornado.web.RequestHandler):
             return None
         uid = self.redis.get(login_token)
         if uid:
+            admin_user = self.db.mysql.get("SELECT * FROM t_admins where aid = %s and deleted_on = 0", uid)
+            if not admin_user:
+                return None
             self.redis.setex(login_token, 86400, uid)
             return uid
         else:
