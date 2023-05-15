@@ -866,7 +866,7 @@ class UseValueDataApiHandler(WebBaseHandler):
             summary_ = query_month_summary(after_month, before_month)
             summary = {}
             for item in summary_:
-                summary[item['date_']] = {'dynamic_ip': item['dynamic_ip'], 'dynamic_traffic': item['dynamic_traffic'], 'static_data_center_traffic': item['static_data_center_traffic'], 'static_private_data_center_ip': item['static_private_data_center_ip'], 'static_private_residential_ip': item['static_private_residential_ip'], 'static_traffic': item['static_traffic']}
+                summary[item['date_']] = {'dynamic_ip': int(item['dynamic_ip']), 'dynamic_traffic': int(item['dynamic_traffic']), 'static_data_center_traffic': int(item['static_data_center_traffic']), 'static_private_data_center_ip': int(item['static_private_data_center_ip']), 'static_private_residential_ip': int(item['static_private_residential_ip']), 'static_traffic': int(item['static_traffic'])}
             self.return_success({"summary": summary})
 
         else:
