@@ -8,6 +8,7 @@ import traceback
 from models.ip_order import get_charge_months_contrast, get_used_months_contrast
 from models.machine import *
 from models.proxy import *
+from models.daily_summary import query_month_contrast
 from protocols import WebBaseHandler
 from utils import loggers
 
@@ -282,7 +283,7 @@ class TrafficProxiesUsageApiHandler(WebBaseHandler):
         else:
             self.send_error(404)
             return
-        if _url2 in ("24h_summary", "hours_summary"): 
+        if _url2 in ("24h_summary", "hours_summary"):
             try:
                 time_zone_offset = int(self.get_argument("time_zone_offset", '0'))
             except:
@@ -369,7 +370,7 @@ class SearchProxyApiHandler(WebBaseHandler):
         )
         # print(result)
         self.return_success({'tokens': result})
-        
+
 
 class StaticPrivateProxyInventorySummaryHandler(WebBaseHandler):
     def get(self, _url):
@@ -417,9 +418,10 @@ class MonthsContrastApiHandler(WebBaseHandler):
         months = self.get_argument('months', "2")
         months = int(months) if months.isdigit() else 2
         time_zone_offset = self.get_argument("time_zone_offset", '0')
-        time_zone_offset = int(time_zone_offset) if time_zone_offset.isdigit() else 2 
+        time_zone_offset = int(time_zone_offset) if time_zone_offset.isdigit() else 2
         if _url == "used":
-            self.return_success(get_used_months_contrast(months, time_zone_offset=time_zone_offset))
+            # self.return_success(get_used_months_contrast(months, time_zone_offset=time_zone_offset))
+            self.return_success(query_month_contrast(months))
         elif _url == "charge":
             self.return_success(get_charge_months_contrast(months, time_zone_offset=time_zone_offset))
         else:
@@ -443,8 +445,7 @@ class ProxyForwardDataHandler(WebBaseHandler):
                 start, end = int(self.get_argument('start', "1")), int(self.get_argument('end', "10"))
             except:
                 self.return_error(constants.ERR_ARGUMENT_TYPE, 'N start or end')
-            self.return_success({'result': get_proxy_forward_data(after_ts, before_ts, order_by_traffic, desc, end, 
+            self.return_success({'result': get_proxy_forward_data(after_ts, before_ts, order_by_traffic, desc, end,
                                                                   start)})
         else:
             self.send_error(404)
-

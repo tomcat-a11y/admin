@@ -1,9 +1,28 @@
 # -*- coding:utf-8 -*-
 import db
 import time
+import datetime
+import pytz
+from dateutil.relativedelta import relativedelta
 
 def query_summary(start_date, end_date):
     return db.mysql.query("SELECT * FROM t_summary where date >= %s and date <= %s order by date ASC", start_date, end_date)
 
 def query_month_summary(start_date, end_date):
     return db.mysql.query("SELECT date_, SUM(dynamic_ip) as dynamic_ip, SUM(dynamic_traffic) as dynamic_traffic, SUM(static_data_center_traffic) as static_data_center_traffic, SUM(static_private_data_center_ip) as static_private_data_center_ip, SUM(static_private_residential_ip) as static_private_residential_ip, SUM(static_traffic) as static_traffic FROM t_summary WHERE date_ >= %s and date_ <= %s GROUP BY date_ ORDER BY date_ ASC", start_date, end_date)
+
+
+def query_month_contrast(months):
+    SHANGHAI_TZ = pytz.timezone("Asia/Shanghai")
+    today = (datetime.datetime.now(SHANGHAI_TZ)).date()
+    months_dict = {}
+    for i in range(months):
+        key = (today + relativedelta(months=-i)).strftime('%Y-%m')
+        months_dict[key] = {}
+    for key, val in months_dict.items():
+        summary = db.mysql.query("SELECT date, total_used_ptc FROM t_summary WHERE  date_ = %s ORDER BY date ASC", key)
+        for item in summary:
+            day_ = item['date'].split('-')[-1]
+            months_dict[key][day_] = item['total_used_ptc']
+
+    return months_dict
