@@ -845,7 +845,10 @@ class UseValueDataApiHandler(WebBaseHandler):
             # except Exception:
             #     after_date, before_date = None, None
             # summary = get_days_use_value(after_date, before_date, time_zone_offset=time_zone_offset)
-            summary = query_summary(after_date, before_date)
+            summary_ = query_summary(after_date, before_date)
+            summary = {}
+            for item in summary_:
+                summary[item['date']] = {"dynamic_ip": item['dynamic_ip'], 'dynamic_traffic': item['dynamic_traffic'], 'static_data_center_traffic': item['static_data_center_traffic'], 'static_private_data_center_ip': item['static_private_data_center_ip'], 'static_private_residential_ip': item['static_private_residential_ip'], 'static_traffic': item['static_traffic']}
             self.return_success({"summary": summary})
 
         elif _url == "months":
