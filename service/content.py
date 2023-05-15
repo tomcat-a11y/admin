@@ -26,7 +26,8 @@ from models.clients import (
     get_months_extension_usage_value,
 )
 from models.daily_summary import (
-        query_summary
+        query_summary,
+        query_month_summary,
         )
 
 
@@ -856,12 +857,16 @@ class UseValueDataApiHandler(WebBaseHandler):
             time_zone_offset = int(time_zone_offset) if time_zone_offset.isdigit() else 0
             after_month = self.get_argument("after_month", None)
             before_month = self.get_argument("before_month", None)
-            try:
-                after_month = after_month and datetime.datetime.strptime(f"{after_month}-01", "%Y-%m-%d").date()
-                before_month = before_month and datetime.datetime.strptime(f"{before_month}-01", "%Y-%m-%d").date()
-            except Exception:
-                after_month, before_month = None, None
-            summary = get_months_use_value(after_month, before_month, time_zone_offset=time_zone_offset)
+            # try:
+            #     after_month = after_month and datetime.datetime.strptime(f"{after_month}-01", "%Y-%m-%d").date()
+            #     before_month = before_month and datetime.datetime.strptime(f"{before_month}-01", "%Y-%m-%d").date()
+            # except Exception:
+            #     after_month, before_month = None, None
+            # summary = get_months_use_value(after_month, before_month, time_zone_offset=time_zone_offset)
+            summary_ = query_month_summary(after_month, before_month)
+            summary = {}
+            for item in summary_:
+                summary[item['date_']] = {'dynamic_ip': item['dynamic_ip'], 'dynamic_traffic': item['dynamic_traffic'], 'static_data_center_traffic': item['static_data_center_traffic'], 'static_private_data_center_ip': item['static_private_data_center_ip'], 'static_private_residential_ip': item['static_private_residential_ip'], 'static_traffic': item['static_traffic']}
             self.return_success({"summary": summary})
 
         else:
