@@ -133,8 +133,9 @@
     function loadDaysUseValueSummary() {
         let _after_date = document.getElementById('datepicker_days_use_after').value
         let _before_date = document.getElementById('datepicker_days_use_before').value
+        let tzOffsetInMinutes = new Date().getTimezoneOffset();
         let params = {
-            time_zone_offset: new Date().getTimezoneOffset().toString(),
+            time_zone_offset: '480',
             after_date: _after_date,
             before_date: _before_date,
         }

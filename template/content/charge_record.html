@@ -55,13 +55,14 @@
                                 </div>
                             </div>
                             <button class="btn btn-sm btn-outline-secondary" style="min-width: 50px; margin: 0 5px;" onclick="chooseDate()">提交</button>
+                            <button class="btn btn-sm btn-outline-secondary" style="min-width: 50px; margin: 0 5px;" onclick="exportToExcel()">导出</button>
                         </div>
                     </div>
                 </div>
                 <div class="table-responsive">
                     <table class="table table-bordered" id="_dataTable" width="100%" cellspacing="0">
                         <thead style="font-size: small;">
-                            <tr>
+                            <tr id="changeInfoTitle"">
                                 <th>订单号</th>
                                 <th>详情</th>
                                 <th>用户邮箱</th>
@@ -77,7 +78,7 @@
                                 <th width="70">充值方式</th>
                             </tr>
                         </thead>
-                        <tbody></tbody>
+                        <tbody id="changeInfo"></tbody>
                     </table>
                 </div>
             </div>
@@ -296,6 +297,46 @@
         }
         loadChargeRecord()
     }
+
+        function exportToExcel() {
+          const tableTitle = [];
+          const thElements = document.querySelectorAll('#changeInfoTitle th[aria-label]');
+          thElements.forEach(th => {
+            const label = th.textContent.trim();
+            if (label !== '操作') { // exclude column with label '操作'
+              tableTitle.push(label);
+            }
+          });
+
+          const tableData = Array.from(data_table.rows().data()) // convert rows to array
+
+    // Convert data to CSV format
+    const csvData = [tableTitle.join(',')];
+    tableData.forEach(row => {
+      const formattedRow = row.map(cell => {
+        // 如果单元格中包含HTML标签，则去除标签并保留文本
+        if (typeof cell === 'string' && cell.includes('<')) {
+          const tempDiv = document.createElement('div');
+          tempDiv.innerHTML = cell;
+          return tempDiv.textContent || tempDiv.innerText || '';
+        } else {
+          return cell;
+        }
+      });
+      const csvRow = formattedRow.join(',');
+      csvData.push(csvRow);
+    });
+
+          // Create Blob object with CSV data
+          const csvBlob = new Blob([csvData.join('\n')], { type: 'text/csv' });
+
+          // Create temporary anchor element with Blob URL and simulate click to download file
+          const downloadLink = document.createElement('a');
+          downloadLink.href = URL.createObjectURL(csvBlob);
+          downloadLink.download = 'table_data.csv';
+          downloadLink.click();
+        }
+
 
     function loadChargeRecord() {
         let after_ts = new Date(after_date.getFullYear(), after_date.getMonth(), after_date.getDate(), 0, 0, 0).getTime()
