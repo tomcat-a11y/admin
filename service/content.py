@@ -25,6 +25,9 @@ from models.clients import (
     get_days_extension_usage_value,
     get_months_extension_usage_value,
 )
+from models.daily_summary import (
+        query_summary
+        )
 
 
 class IndexPageHandler(WebBaseHandler):
@@ -836,12 +839,13 @@ class UseValueDataApiHandler(WebBaseHandler):
             time_zone_offset = self.get_argument("time_zone_offset", "0")
             time_zone_offset = int(time_zone_offset) if time_zone_offset.isdigit() else 0
             after_date, before_date = self.get_argument("after_date", None), self.get_argument("before_date", None)
-            try:
-                after_date = after_date and datetime.strptime(after_date, "%Y-%m-%d").date()
-                before_date = before_date and datetime.strptime(before_date, "%Y-%m-%d").date()
-            except Exception:
-                after_date, before_date = None, None
-            summary = get_days_use_value(after_date, before_date, time_zone_offset=time_zone_offset)
+            # try:
+            #     after_date = after_date and datetime.strptime(after_date, "%Y-%m-%d").date()
+            #     before_date = before_date and datetime.strptime(before_date, "%Y-%m-%d").date()
+            # except Exception:
+            #     after_date, before_date = None, None
+            # summary = get_days_use_value(after_date, before_date, time_zone_offset=time_zone_offset)
+            summary = query_summary(after_date, before_date)
             self.return_success({"summary": summary})
 
         elif _url == "months":
