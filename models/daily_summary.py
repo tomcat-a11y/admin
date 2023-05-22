@@ -22,7 +22,7 @@ def query_month_contrast(months):
     for key, val in months_dict.items():
         summary = db.mysql.query("SELECT date, total_used_ptc FROM t_summary WHERE  date_ = %s ORDER BY date ASC", key)
         for item in summary:
-            day_ = item['date'].split('-')[-1]
+            day_ = int(item['date'].split('-')[-1])
             months_dict[key][day_] = item['total_used_ptc']
 
     return months_dict
