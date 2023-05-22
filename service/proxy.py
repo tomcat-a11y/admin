@@ -236,7 +236,7 @@ class StaticProxiesRecordApiHandler(WebBaseHandler):
                 time_zone_offset = 0
             days = self.get_argument('days', "")
             days = int(days) if days.isdigit() else 30
-            summary = get_days_residential_static_summary(time_zone_offset, days=days)
+            summary = get_days_residential_static_summary_cached(time_zone_offset, days=days)
             self.return_success({'labels': list(summary.keys())[::-1], 'values': list(summary.values())[::-1]})
         elif _url == "residential_months_summary":
             try:

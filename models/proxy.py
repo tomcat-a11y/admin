@@ -30,17 +30,17 @@ def get_ip_by_ip_addr(ip_addr) -> dict:
 def get_user_token_by_username_and_password(username: str, password: str) -> dict:
     return db.mysql.get(
         """
-        SELECT t_user_tokens.created_on, pi_id, CAST(CONV(ip_address, 16, 10) AS SIGNED) AS ip_addr, pm_id,  
-        t_user_tokens.username, t_user_tokens.passwd, network, online, status, health, 
+        SELECT t_user_tokens.created_on, pi_id, CAST(CONV(ip_address, 16, 10) AS SIGNED) AS ip_addr, pm_id,
+        t_user_tokens.username, t_user_tokens.passwd, network, online, status, health,
         t_geo_country.name as country_name, t_geo_country.code as country_code,
         t_geo_state.name as state_name, t_geo_state.code as state_code,
-        t_geo_city.name as city_name  FROM t_user_tokens 
-        LEFT JOIN t_proxy_ips ON t_user_tokens.pi_id = t_proxy_ips.id 
-        LEFT JOIN t_ips ON t_proxy_ips.ip_id = t_ips.id 
-        LEFT JOIN t_geo_country ON t_proxy_ips.country_id = t_geo_country.id 
-        LEFT JOIN t_geo_state ON t_proxy_ips.state_id = t_geo_state.id 
-        LEFT JOIN t_geo_city ON t_proxy_ips.city_id = t_geo_city.id 
-        WHERE t_user_tokens.username = %s AND passwd = %s AND t_proxy_ips.deleted_on = 0 
+        t_geo_city.name as city_name  FROM t_user_tokens
+        LEFT JOIN t_proxy_ips ON t_user_tokens.pi_id = t_proxy_ips.id
+        LEFT JOIN t_ips ON t_proxy_ips.ip_id = t_ips.id
+        LEFT JOIN t_geo_country ON t_proxy_ips.country_id = t_geo_country.id
+        LEFT JOIN t_geo_state ON t_proxy_ips.state_id = t_geo_state.id
+        LEFT JOIN t_geo_city ON t_proxy_ips.city_id = t_geo_city.id
+        WHERE t_user_tokens.username = %s AND passwd = %s AND t_proxy_ips.deleted_on = 0
         AND t_user_tokens.deleted_on = 0 AND network != 'rdp'
     """,
         username,
@@ -51,13 +51,13 @@ def get_user_token_by_username_and_password(username: str, password: str) -> dic
 def get_proxies_by_pm_id(pm_id: int) -> list:
     return db.mysql.query(
         """
-        SELECT t_proxy_ips.id, INET6_NTOA(UNHEX(ip_address)) AS ip_addr, username, password, t_proxy_ips.created_on, 
+        SELECT t_proxy_ips.id, INET6_NTOA(UNHEX(ip_address)) AS ip_addr, username, password, t_proxy_ips.created_on,
         pm_id, port, forward_port, t_geo_country.name AS country_name, t_geo_country.code AS country_code,
-        t_geo_state.name AS state_name, t_geo_state.code AS state_code, t_geo_city.name AS city_name FROM t_proxy_ips 
-        LEFT JOIN t_ips ON t_proxy_ips.ip_id = t_ips.id 
-        LEFT JOIN t_geo_country ON t_proxy_ips.country_id = t_geo_country.id 
-        LEFT JOIN t_geo_state ON t_proxy_ips.state_id = t_geo_state.id 
-        LEFT JOIN t_geo_city ON t_proxy_ips.city_id = t_geo_city.id 
+        t_geo_state.name AS state_name, t_geo_state.code AS state_code, t_geo_city.name AS city_name FROM t_proxy_ips
+        LEFT JOIN t_ips ON t_proxy_ips.ip_id = t_ips.id
+        LEFT JOIN t_geo_country ON t_proxy_ips.country_id = t_geo_country.id
+        LEFT JOIN t_geo_state ON t_proxy_ips.state_id = t_geo_state.id
+        LEFT JOIN t_geo_city ON t_proxy_ips.city_id = t_geo_city.id
         WHERE t_proxy_ips.deleted_on = 0 AND online = 1 AND status = 1 AND pm_id = %s
     """,
         pm_id,
@@ -75,7 +75,7 @@ def change_proxy_status(id: int, online: int, status: int, health: int) -> bool:
     try:
         effect = db.mysql.execute_rowcount(
             """
-            UPDATE t_proxy_ips SET modified_on = %s, online = %s, status = %s, health = %s 
+            UPDATE t_proxy_ips SET modified_on = %s, online = %s, status = %s, health = %s
             WHERE deleted_on = 0 AND id = %s
         """,
             t,
@@ -93,11 +93,11 @@ def change_proxy_status(id: int, online: int, status: int, health: int) -> bool:
 def get_all_machines() -> list:
     return db.mysql.query(
         """
-        SELECT t_proxy_machines.id, CAST(CONV(ip_address, 16, 10) AS SIGNED) AS ip_addr, 
-        t_proxy_machines.created_on, forward_port_start, forward_port_end, 
-        t_proxy_suppliers.name AS suppliers, only_http, self_check, fault FROM t_proxy_machines 
-        LEFT JOIN t_proxy_suppliers ON t_proxy_machines.ps_id = t_proxy_suppliers.id 
-        LEFT JOIN t_ips ON t_proxy_machines.ip_id = t_ips.id 
+        SELECT t_proxy_machines.id, CAST(CONV(ip_address, 16, 10) AS SIGNED) AS ip_addr,
+        t_proxy_machines.created_on, forward_port_start, forward_port_end,
+        t_proxy_suppliers.name AS suppliers, only_http, self_check, fault FROM t_proxy_machines
+        LEFT JOIN t_proxy_suppliers ON t_proxy_machines.ps_id = t_proxy_suppliers.id
+        LEFT JOIN t_ips ON t_proxy_machines.ip_id = t_ips.id
         WHERE t_proxy_machines.deleted_on = 0
     """
     )
@@ -110,10 +110,10 @@ def get_all_suppliers() -> list:
 def get_machines_by_supplier(supplier: str) -> list:
     return db.mysql.query(
         """
-        SELECT t_proxy_machines.id, CAST(CONV(ip_address, 16, 10) AS SIGNED) AS ip_addr, is_linux, forward_port_start, forward_port_end, 
-        t_proxy_suppliers.name as suppliers, only_http, self_check, fault  FROM t_proxy_machines 
-        LEFT JOIN t_proxy_suppliers ON t_proxy_machines.ps_id = t_proxy_suppliers.id 
-        LEFT JOIN t_ips ON t_proxy_machines.ip_id = t_ips.id 
+        SELECT t_proxy_machines.id, CAST(CONV(ip_address, 16, 10) AS SIGNED) AS ip_addr, is_linux, forward_port_start, forward_port_end,
+        t_proxy_suppliers.name as suppliers, only_http, self_check, fault  FROM t_proxy_machines
+        LEFT JOIN t_proxy_suppliers ON t_proxy_machines.ps_id = t_proxy_suppliers.id
+        LEFT JOIN t_ips ON t_proxy_machines.ip_id = t_ips.id
         WHERE t_proxy_machines.deleted_on = 0 AND t_proxy_suppliers.deleted_on = 0 AND t_proxy_suppliers.name = %s
     """,
         supplier,
@@ -123,11 +123,11 @@ def get_machines_by_supplier(supplier: str) -> list:
 def get_machines_by_ps_id(ps_id: int) -> list:
     return db.mysql.query(
         """
-        SELECT t_proxy_machines.id, CAST(CONV(ip_address, 16, 10) AS SIGNED) AS ip_addr, 
-        t_proxy_machines.created_on, forward_port_start, forward_port_end, t_proxy_suppliers.name as suppliers, 
-        only_http, self_check, fault, public_ip, vm_name FROM t_proxy_machines 
-        LEFT JOIN t_proxy_suppliers ON t_proxy_machines.ps_id = t_proxy_suppliers.id 
-        LEFT JOIN t_ips ON t_proxy_machines.ip_id = t_ips.id 
+        SELECT t_proxy_machines.id, CAST(CONV(ip_address, 16, 10) AS SIGNED) AS ip_addr,
+        t_proxy_machines.created_on, forward_port_start, forward_port_end, t_proxy_suppliers.name as suppliers,
+        only_http, self_check, fault, public_ip, vm_name FROM t_proxy_machines
+        LEFT JOIN t_proxy_suppliers ON t_proxy_machines.ps_id = t_proxy_suppliers.id
+        LEFT JOIN t_ips ON t_proxy_machines.ip_id = t_ips.id
         WHERE t_proxy_machines.deleted_on = 0 AND ps_id = %s
     """,
         ps_id,
@@ -154,7 +154,7 @@ def get_all_user_tokens(
         SELECT t_proxy_ips.id, email, t_user_tokens.created_on, t_user_tokens.deleted_on, t_user_tokens.modified_on, is_api,
         t_user_tokens.username, t_user_tokens.passwd, url, t_proxy_ips.forward_port, t_user_tokens.is_static, life_time,
         network, INET6_NTOA(UNHEX(ip_address)) AS ip_addr, pm_id, expired, online, status, health, refund, pm_id,
-        req_usage_amount, resp_usage_amount, traffic_usage, cost, source, data_center, is_deleted, 
+        req_usage_amount, resp_usage_amount, traffic_usage, cost, source, data_center, is_deleted,
         t_proxy_suppliers.name AS supplier,
         t_proxy_ips.created_on as proxy_created_on, t_proxy_ips.modified_on as proxy_modified_on,
         t_proxy_ips.country_id, t_geo_country.name as country_name, t_geo_country.code as country_code,
@@ -167,8 +167,8 @@ def get_all_user_tokens(
         LEFT JOIN t_geo_city ON t_proxy_ips.city_id = t_geo_city.id
         LEFT JOIN t_users ON t_users.uid = t_user_tokens.uid
         LEFT JOIN t_proxy_suppliers ON t_user_tokens.ps_id = t_proxy_suppliers.id
-        WHERE t_proxy_ips.deleted_on = 0 
-        AND (%s OR t_user_tokens.is_static = %s)  -- is static  
+        WHERE t_proxy_ips.deleted_on = 0
+        AND (%s OR t_user_tokens.is_static = %s)  -- is static
         AND (%s OR ((%s AND la_id = 0) OR (%s AND la_id > 0)))  -- is traffic
         AND (%s OR is_api = %s )  -- is api
         AND (%s OR data_center = %s )  -- is data center
@@ -211,7 +211,7 @@ def get_911_machines_condition() -> dict:
     else:
         machines = db.mysql.query(
             """
-            SELECT t_proxy_machines.id AS id, forward_port_start, forward_port_end FROM t_proxy_machines 
+            SELECT t_proxy_machines.id AS id, forward_port_start, forward_port_end FROM t_proxy_machines
             LEFT JOIN t_proxy_suppliers ON t_proxy_machines.ps_id = t_proxy_suppliers.id
             WHERE t_proxy_machines.deleted_on = 0 AND t_proxy_suppliers.name = '911'
         """
@@ -222,7 +222,7 @@ def get_911_machines_condition() -> dict:
                 i["forward_port"]
                 for i in db.mysql.query(
                     """
-                SELECT pm_id, forward_port FROM t_proxy_ips 
+                SELECT pm_id, forward_port FROM t_proxy_ips
                 WHERE deleted_on = 0 AND online = 1 AND status = 1 AND pm_id = %s
             """,
                     machine["id"],
@@ -271,7 +271,7 @@ def get_machine_using_forward_port(machine_id: int) -> list:
     # 满足正在使用的端口的条件： 1 未过期（online = 1）；  2 当初请求开端口时返回成功（status = 1）
     using_port_dicts = db.mysql.query(
         """
-        SELECT forward_port FROM t_proxy_ips WHERE deleted_on = 0 AND online = 1 AND status = 1 AND pm_id = %s 
+        SELECT forward_port FROM t_proxy_ips WHERE deleted_on = 0 AND online = 1 AND status = 1 AND pm_id = %s
     """,
         machine_id,
     )
@@ -284,8 +284,8 @@ def get_24h_summary(time_zone_offset: int = 0) -> dict:
     before_24h_dict = {(now + relativedelta(hours=-i)).strftime("%Y-%m-%d %H"): 0 for i in range(hour + 1)}
     group = db.mysql.query(
         """
-        SELECT FROM_UNIXTIME(created_on - %s,'%%Y-%%m-%%d %%H') AS date_h, COUNT(*) AS num FROM t_user_tokens 
-        WHERE deleted_on = 0 AND t_user_tokens.is_static = 0 AND la_id = 0 
+        SELECT FROM_UNIXTIME(created_on - %s,'%%Y-%%m-%%d %%H') AS date_h, COUNT(*) AS num FROM t_user_tokens
+        WHERE deleted_on = 0 AND t_user_tokens.is_static = 0 AND la_id = 0
         AND FROM_UNIXTIME(created_on - %s,'%%Y-%%m-%%d %%H') >= CAST(%s as datetime)
         GROUP BY FROM_UNIXTIME(created_on - %s,'%%Y-%%m-%%d %%H');
     """,
@@ -329,11 +329,11 @@ def get_911_proxies_unhealthy_time_summary(after_ts: int = None, before_ts: int 
     before_ts = before_ts or int(time.time())
     group = db.mysql.query(
         """
-        SELECT round((t_proxy_ips.modified_on - t_proxy_ips.created_on) / 60) AS sec, COUNT(1) AS num FROM t_proxy_ips 
-        LEFT JOIN t_proxy_machines ON t_proxy_ips.pm_id = t_proxy_machines.id 
-        LEFT JOIN t_proxy_suppliers ON t_proxy_machines.ps_id = t_proxy_suppliers.id 
-        WHERE t_proxy_suppliers.name = '911' AND (t_proxy_ips.online = 0 OR t_proxy_ips.health = 0) 
-        AND t_proxy_ips.status = 1 AND t_proxy_ips.deleted_on = 0 
+        SELECT round((t_proxy_ips.modified_on - t_proxy_ips.created_on) / 60) AS sec, COUNT(1) AS num FROM t_proxy_ips
+        LEFT JOIN t_proxy_machines ON t_proxy_ips.pm_id = t_proxy_machines.id
+        LEFT JOIN t_proxy_suppliers ON t_proxy_machines.ps_id = t_proxy_suppliers.id
+        WHERE t_proxy_suppliers.name = '911' AND (t_proxy_ips.online = 0 OR t_proxy_ips.health = 0)
+        AND t_proxy_ips.status = 1 AND t_proxy_ips.deleted_on = 0
         AND t_proxy_ips.created_on >= %s AND t_proxy_ips.created_on <= %s
         GROUP BY round((t_proxy_ips.modified_on - t_proxy_ips.created_on) / 60)
     """,
@@ -404,7 +404,7 @@ def set_one_sell_setting_value(_type: str, key: str, value) -> bool:
     try:
         effect = db.mysql.execute_rowcount(
             f"""
-            UPDATE t_sell_settings SET modified_on = %s,  {key} = %s 
+            UPDATE t_sell_settings SET modified_on = %s,  {key} = %s
             WHERE deleted_on = 0 AND `type` = %s
         """,
             t,
@@ -450,9 +450,9 @@ def get_24h_911_proxy_error_summary(time_zone_offset: int = 0):
     before_24h_refund_dict = deepcopy(before_24h_dict)
     group = db.mysql.query(
         """
-        SELECT FROM_UNIXTIME(created_on - %s,'%%Y-%%m-%%d %%H') AS date_h, refund, COUNT(1) AS num FROM t_user_tokens 
+        SELECT FROM_UNIXTIME(created_on - %s,'%%Y-%%m-%%d %%H') AS date_h, refund, COUNT(1) AS num FROM t_user_tokens
         WHERE deleted_on = 0 AND t_user_tokens.is_static = 0 AND la_id = 0 AND network != 'rdp'
-        AND FROM_UNIXTIME(created_on - %s,'%%Y-%%m-%%d %%H') >= CAST(%s as datetime) 
+        AND FROM_UNIXTIME(created_on - %s,'%%Y-%%m-%%d %%H') >= CAST(%s as datetime)
         GROUP BY FROM_UNIXTIME(created_on - %s,'%%Y-%%m-%%d %%H'), refund;
     """,
         time_zone_offset * 60,
@@ -477,7 +477,7 @@ def get_days_911_proxy_error_summary(time_zone_offset: int = 0, days: int = 30):
     before_days_refund_dict = deepcopy(before_days_dict)
     group = db.mysql.query(
         """
-        SELECT FROM_UNIXTIME(created_on - %s,'%%Y-%%m-%%d') AS date_h, refund, COUNT(1) AS num FROM t_user_tokens 
+        SELECT FROM_UNIXTIME(created_on - %s,'%%Y-%%m-%%d') AS date_h, refund, COUNT(1) AS num FROM t_user_tokens
         WHERE deleted_on = 0 AND t_user_tokens.is_static = 0 AND la_id = 0 AND network != 'rdp'
         AND FROM_UNIXTIME(created_on - %s,'%%Y-%%m-%%d') >= DATE(%s)
         GROUP BY FROM_UNIXTIME(created_on - %s,'%%Y-%%m-%%d'), refund;
@@ -500,10 +500,10 @@ def get_911_proxy_error_by_country():
     t = int(time.time()) - 60 * 60 * 24 * 7
     group = db.mysql.query(
         """
-    SELECT t_geo_country.code as country, refund, count(1) AS num FROM t_user_tokens 
+    SELECT t_geo_country.code as country, refund, count(1) AS num FROM t_user_tokens
     LEFT JOIN t_proxy_ips ON t_user_tokens.pi_id = t_proxy_ips.id
     LEFT JOIN t_geo_country ON t_proxy_ips.country_id = t_geo_country.id
-    WHERE t_user_tokens.deleted_on = 0 AND port != 0 AND t_geo_country.code is not null 
+    WHERE t_user_tokens.deleted_on = 0 AND port != 0 AND t_geo_country.code is not null
     AND t_user_tokens.created_on >= %s AND t_user_tokens.is_static = 0
     GROUP BY country_id, refund ORDER BY t_proxy_ips.country_id
     """,
@@ -528,10 +528,10 @@ def get_911_proxy_error_by_country():
 def get_static_proxies_total() -> int:
     return db.mysql.get(
         """
-        SELECT COUNT(1) FROM t_proxy_ips 
+        SELECT COUNT(1) FROM t_proxy_ips
         LEFT JOIN t_proxy_machines ON t_proxy_machines.id = t_proxy_ips.pm_id
         LEFT JOIN t_proxy_suppliers ON t_proxy_suppliers.id = t_proxy_machines.ps_id
-        WHERE t_proxy_ips.deleted_on = 0 AND port = 0 AND username != '' AND status = 1 AND t_proxy_ips.ip_id != 0 
+        WHERE t_proxy_ips.deleted_on = 0 AND port = 0 AND username != '' AND status = 1 AND t_proxy_ips.ip_id != 0
         AND t_proxy_suppliers.name IN ('supplier1_http', 'supplier1_socks5')
     """
     )["COUNT(1)"]
@@ -540,10 +540,10 @@ def get_static_proxies_total() -> int:
 def get_healthy_static_proxies_total() -> int:
     return db.mysql.get(
         """
-        SELECT COUNT(1) FROM t_proxy_ips 
+        SELECT COUNT(1) FROM t_proxy_ips
         LEFT JOIN t_proxy_machines ON t_proxy_machines.id = t_proxy_ips.pm_id
         LEFT JOIN t_proxy_suppliers ON t_proxy_suppliers.id = t_proxy_machines.ps_id
-        WHERE t_proxy_ips.deleted_on = 0 AND port = 0 AND username != '' 
+        WHERE t_proxy_ips.deleted_on = 0 AND port = 0 AND username != ''
         AND t_proxy_ips.ip_id != 0 AND status = 1 AND online = 1 AND health =1 AND country_id > 0
         AND t_proxy_suppliers.name IN ('supplier1_http', 'supplier1_socks5')
     """
@@ -554,12 +554,12 @@ def get_healthy_static_proxies_total() -> int:
 def get_static_proxies_summary() -> dict:
     data = db.mysql.query(
         """
-        SELECT t_geo_country.code, health, COUNT(1) FROM t_proxy_ips 
+        SELECT t_geo_country.code, health, COUNT(1) FROM t_proxy_ips
         LEFT JOIN t_geo_country ON t_geo_country.id = country_id
         LEFT JOIN t_proxy_machines ON t_proxy_machines.id = t_proxy_ips.pm_id
         LEFT JOIN t_proxy_suppliers ON t_proxy_suppliers.id = t_proxy_machines.ps_id
-        WHERE t_proxy_ips.deleted_on = 0 AND t_proxy_ips.ip_id != 0 AND port = 0 
-        AND username != '' AND status = 1 AND online = 1 
+        WHERE t_proxy_ips.deleted_on = 0 AND t_proxy_ips.ip_id != 0 AND port = 0
+        AND username != '' AND status = 1 AND online = 1
         AND t_proxy_suppliers.name IN ('supplier1_http', 'supplier1_socks5')
         GROUP BY t_geo_country.code, health
     """
@@ -590,19 +590,19 @@ def get_days_static_summary(time_zone_offset: int = 0, days: int = 30) -> dict:
     }
     group = db.mysql.query(
         """
-        SELECT FROM_UNIXTIME(tut.created_on - %s,'%%Y-%%m-%%d') AS date, 
-        
-        COUNT(IF(source IN ('iproyal_data_center', 'instant_proxy'), 1, NULL)) AS data_center_num, 
+        SELECT FROM_UNIXTIME(tut.created_on - %s,'%%Y-%%m-%%d') AS date,
+
+        COUNT(IF(source IN ('iproyal_data_center', 'instant_proxy'), 1, NULL)) AS data_center_num,
         SUM(IF(source IN ('iproyal_data_center', 'instant_proxy'), life_time, 0)) AS data_center_sum,
 
-        COUNT(IF(source = 'iproyal_residential', 1, NULL)) AS residential_num, 
+        COUNT(IF(source = 'iproyal_residential', 1, NULL)) AS residential_num,
         SUM(IF(source = 'iproyal_residential', life_time, 0)) AS residential_sum,
-        
+
         COUNT(*) AS num, SUM(life_time) AS sum  FROM t_user_tokens tut
         LEFT JOIN t_proxy_ips tpi on tut.pi_id = tpi.id
-        WHERE tut.deleted_on = 0 AND tut.is_static = 1 AND la_id = 0 
+        WHERE tut.deleted_on = 0 AND tut.is_static = 1 AND la_id = 0
         # AND source in ('iproyal_data_center', 'instant_proxy', 'iproyal_residential')
-        AND FROM_UNIXTIME(tut.created_on - %s,'%%Y-%%m-%%d') >= DATE(%s) 
+        AND FROM_UNIXTIME(tut.created_on - %s,'%%Y-%%m-%%d') >= DATE(%s)
         GROUP BY FROM_UNIXTIME(tut.created_on - %s,'%%Y-%%m-%%d');
     """,
         time_zone_offset * 60,
@@ -636,11 +636,11 @@ def get_days_shared_static_summary(time_zone_offset: int = 0, days: int = 30) ->
     }
     group = db.mysql.query(
         """
-        SELECT FROM_UNIXTIME(tut.created_on - %s,'%%Y-%%m-%%d') AS date, 
+        SELECT FROM_UNIXTIME(tut.created_on - %s,'%%Y-%%m-%%d') AS date,
         COUNT(*) AS num, SUM(life_time) AS sum  FROM t_user_tokens tut
         LEFT JOIN t_proxy_ips tpi on tut.pi_id = tpi.id
         WHERE tut.deleted_on = 0 AND tut.is_static = 1 AND  la_id = 0 AND source = ''
-        AND FROM_UNIXTIME(tut.created_on - %s,'%%Y-%%m-%%d') >= DATE(%s) 
+        AND FROM_UNIXTIME(tut.created_on - %s,'%%Y-%%m-%%d') >= DATE(%s)
         GROUP BY FROM_UNIXTIME(tut.created_on - %s,'%%Y-%%m-%%d');
     """,
         time_zone_offset * 60,
@@ -670,11 +670,11 @@ def get_days_private_static_summary(time_zone_offset: int = 0, days: int = 30) -
     }
     group = db.mysql.query(
         """
-        SELECT FROM_UNIXTIME(tut.created_on - %s,'%%Y-%%m-%%d') AS date, 
+        SELECT FROM_UNIXTIME(tut.created_on - %s,'%%Y-%%m-%%d') AS date,
         COUNT(*) AS num, SUM(life_time) AS sum  FROM t_user_tokens tut
         LEFT JOIN t_proxy_ips tpi on tut.pi_id = tpi.id
         WHERE tut.deleted_on = 0 AND tut.is_static = 1 AND  la_id = 0 AND source = 'azure'
-        AND FROM_UNIXTIME(tut.created_on - %s,'%%Y-%%m-%%d') >= DATE(%s) 
+        AND FROM_UNIXTIME(tut.created_on - %s,'%%Y-%%m-%%d') >= DATE(%s)
         GROUP BY FROM_UNIXTIME(tut.created_on - %s,'%%Y-%%m-%%d');
     """,
         time_zone_offset * 60,
@@ -707,9 +707,9 @@ def get_token_country_summary(
         LEFT JOIN t_proxy_ips ON t_proxy_ips.id = t_user_tokens.pi_id
         LEFT JOIN t_geo_country ON t_proxy_ips.country_id = t_geo_country.id
         WHERE t_user_tokens.deleted_on = 0 AND network != 'rdp'
-        AND (%s OR t_user_tokens.is_static = %s)  -- is static  
+        AND (%s OR t_user_tokens.is_static = %s)  -- is static
         AND (%s OR ((%s AND la_id = 0) OR (%s AND la_id > 0)))  -- is traffic
-        AND t_user_tokens.created_on BETWEEN %s AND %s GROUP BY t_geo_country.code ORDER BY sum DESC 
+        AND t_user_tokens.created_on BETWEEN %s AND %s GROUP BY t_geo_country.code ORDER BY sum DESC
     """,
         is_static is None,
         bool(is_static),
@@ -836,13 +836,14 @@ def get_days_residential_static_summary_cached(time_zone_offset: int = 0, days: 
     if not all(cached_data):
         group = db.mysql.query(
             """
-            SELECT FROM_UNIXTIME(created_on - %s,'%%Y-%%m-%%d') AS date, 
-            COUNT(*) AS num, SUM(life_time) AS sum  
-            FROM t_user_tokens 
-            WHERE deleted_on = 0 AND is_static = 1 AND la_id = 0 
+            SELECT FROM_UNIXTIME(tut.created_on - %s,'%%Y-%%m-%%d') AS date,
+            COUNT(*) AS num, SUM(life_time) AS sum
+            FROM t_user_tokens tut
+            LEFT JOIN t_proxy_ips tpi ON tut.pi_id = tpi.id
+            WHERE tut.deleted_on = 0 AND tut.is_static = 1 AND la_id = 0
             AND source in ('iproyal_residential')
-            AND FROM_UNIXTIME(created_on - %s,'%%Y-%%m-%%d') >= DATE(%s) 
-            GROUP BY FROM_UNIXTIME(created_on - %s,'%%Y-%%m-%%d');
+            AND FROM_UNIXTIME(tut.created_on - %s,'%%Y-%%m-%%d') >= DATE(%s)
+            GROUP BY FROM_UNIXTIME(tut.created_on - %s,'%%Y-%%m-%%d');
         """,
             time_zone_offset * 60,
             time_zone_offset * 60,
@@ -945,9 +946,9 @@ def _get_24h_traffic_summary_from_cache(time_zone_offset: int = 0, payway: str =
 def _get_24h_traffic_summary_from_db(time_zone_offset: int = 0, payway: str = "buy_1g_traffic") -> dict:
     before_24h_dict = _generate_hourly_time_dict(time_zone_offset)
     group = db.mysql.query(
-        """ 
+        """
         SELECT FROM_UNIXTIME(created_on - %s,'%%Y-%%m-%%d %%H') AS date_h, SUM(traffic_usage) AS num FROM t_ip_orders
-        WHERE deleted_on = 0 AND payway = %s AND status = 1 AND valid = 1 
+        WHERE deleted_on = 0 AND payway = %s AND status = 1 AND valid = 1
         AND FROM_UNIXTIME(created_on - %s,'%%Y-%%m-%%d %%H') >= CAST(%s as datetime)
         GROUP BY FROM_UNIXTIME(created_on - %s,'%%Y-%%m-%%d %%H');
         """,
@@ -975,9 +976,9 @@ def get_days_traffic_summary(
     exclude_uids_sql = f"AND uid not in ({','.join([uid.decode('utf-8') for uid in exclude_uids])})" if exclude_uids else ""
     group = db.mysql.query(
         f"""
-        SELECT FROM_UNIXTIME(created_on - %s,'%%Y-%%m-%%d') AS date, SUM(traffic_usage) AS num FROM t_ip_orders 
+        SELECT FROM_UNIXTIME(created_on - %s,'%%Y-%%m-%%d') AS date, SUM(traffic_usage) AS num FROM t_ip_orders
         WHERE deleted_on = 0 AND payway = %s AND status = 1 AND valid = 1  {exclude_uids_sql}
-        AND FROM_UNIXTIME(created_on - %s,'%%Y-%%m-%%d') >= DATE(%s) 
+        AND FROM_UNIXTIME(created_on - %s,'%%Y-%%m-%%d') >= DATE(%s)
         GROUP BY FROM_UNIXTIME(created_on - %s,'%%Y-%%m-%%d');
     """,
         time_zone_offset * 60,
@@ -1001,7 +1002,7 @@ def get_24h_traffic_proxies_summary(
     exclude_uids_sql = f"AND uid not in ({','.join([uid.decode('utf-8') for uid in exclude_uids])})" if exclude_uids else ""
     group = db.mysql.query(
         f"""
-        SELECT FROM_UNIXTIME(created_on - %s,'%%Y-%%m-%%d %%H') AS date_h, COUNT(1) AS num FROM t_user_tokens 
+        SELECT FROM_UNIXTIME(created_on - %s,'%%Y-%%m-%%d %%H') AS date_h, COUNT(1) AS num FROM t_user_tokens
         WHERE deleted_on = 0 AND la_id > 0 {exclude_uids_sql}
         AND (%s OR t_user_tokens.is_static = %s)
         AND (%s OR t_user_tokens.data_center = %s)
@@ -1094,10 +1095,10 @@ def _get_traffic_summary_for_month_from_db(time_zone_offset: int, payway: str, m
     exclude_uids_sql = f"AND uid not in ({','.join([uid.decode('utf-8') for uid in exclude_uids])})" if exclude_uids else ""
     tz_offset = time_zone_offset * 60
     query = f"""
-        SELECT FROM_UNIXTIME(created_on - %s,'%%Y-%%m-%%d') AS date, 
-        SUM(traffic_usage) AS num FROM t_ip_orders 
+        SELECT FROM_UNIXTIME(created_on - %s,'%%Y-%%m-%%d') AS date,
+        SUM(traffic_usage) AS num FROM t_ip_orders
         WHERE deleted_on = 0 AND payway = %s AND status = 1 AND valid = 1 {exclude_uids_sql}
-        AND FROM_UNIXTIME(created_on - %s,'%%Y-%%m') = %s 
+        AND FROM_UNIXTIME(created_on - %s,'%%Y-%%m') = %s
         GROUP BY FROM_UNIXTIME(created_on - %s,'%%Y-%%m-%%d');
     """
     data = db.mysql.query(
@@ -1125,12 +1126,12 @@ def get_proxies_only_country_num(
     return db.mysql.get(
         """
         SELECT CAST(SUM(traffic_usage) AS SIGNED) AS traffic, data_center,
-        CAST(SUM(if(only_country, traffic_usage, 0)) AS SIGNED) AS only_country_traffic, 
-        count(1) AS num, COUNT(if(only_country, 1, null)) AS only_country_num FROM t_user_tokens tut 
-        LEFT JOIN t_luminati_accounts tla ON tut.la_id = tla.id 
-        WHERE tut.deleted_on = 0 AND la_id > 0 
+        CAST(SUM(if(only_country, traffic_usage, 0)) AS SIGNED) AS only_country_traffic,
+        count(1) AS num, COUNT(if(only_country, 1, null)) AS only_country_num FROM t_user_tokens tut
+        LEFT JOIN t_luminati_accounts tla ON tut.la_id = tla.id
+        WHERE tut.deleted_on = 0 AND la_id > 0
         AND (%s OR tut.is_static = %s)  -- AND is_api = 0
-        AND (%s OR tut.data_center = %s)  -- AND is_data_center 
+        AND (%s OR tut.data_center = %s)  -- AND is_data_center
         AND FROM_UNIXTIME(tut.created_on - %s,'%%Y-%%m-%%d') >= DATE(%s)
     """,
         is_static is None,
@@ -1167,12 +1168,12 @@ def search_proxy(
     print(token_password)
     return db.mysql.query(
         """
-        SELECT tut.id AS token_id, tpi.id AS proxy_id, email, tut.created_on, tut.deleted_on, tut.is_static, la_id, is_api, 
+        SELECT tut.id AS token_id, tpi.id AS proxy_id, email, tut.created_on, tut.deleted_on, tut.is_static, la_id, is_api,
         tut.username, tut.passwd, url, network, INET6_NTOA(UNHEX(ip_address)) AS ip_addr, life_time, source,
         cost, traffic_usage, req_usage_amount, resp_usage_amount, expired, online, status, health, refund,
         tpi.country_id, tcountry.name as country_name, tcountry.code as country_code,
         tpi.state_id, tstate.name as state_name, tstate.code as state_code,
-        tpi.city_id, tcity.name as city_name FROM t_user_tokens tut 
+        tpi.city_id, tcity.name as city_name FROM t_user_tokens tut
         LEFT JOIN t_users tu ON tut.uid = tu.uid
         LEFT JOIN t_proxy_ips tpi ON tut.pi_id = tpi.id
         LEFT JOIN t_ips ti ON tpi.ip_id = ti.id
@@ -1180,7 +1181,7 @@ def search_proxy(
         LEFT JOIN t_geo_state tstate on tpi.state_id = tstate.id
         LEFT JOIN t_geo_city tcity on tpi.state_id = tcity.id
         WHERE network != 'rdp' -- AND tut.deleted_on = 0
-        AND tut.created_on BETWEEN %s AND %s   
+        AND tut.created_on BETWEEN %s AND %s
         AND (%s OR email = %s)
         AND (%s OR ip_address = %s)
         AND (%s OR tut.is_static = %s)
@@ -1193,7 +1194,7 @@ def search_proxy(
         AND (%s OR (%s AND network IN ('http')))
         AND (%s OR tut.username LIKE %s)
         AND (%s OR tut.passwd LIKE %s)
-        ORDER BY tut.created_on DESC 
+        ORDER BY tut.created_on DESC
     """,
         after_ts,
         before_ts,
@@ -1224,14 +1225,14 @@ def get_static_private_proxy_inventory(source_in: List[str] = None):
     source_in_sql = "" if source_in is None else " AND source in (" + (",".join([f"'{s}'" for s in source_in])) + ") "
     return db.mysql.query(
         f"""
-        SELECT code, 
-            COUNT(1) as sum, 
+        SELECT code,
+            COUNT(1) as sum,
             COUNT(IF(tpi.health AND tpi.online, 1, null)) as health_num,
             COUNT(tut.id) as using_num
-        FROM t_proxy_ips tpi 
-        LEFT JOIN t_user_tokens tut ON tut.pi_id = tpi.id AND tut.expired = 0 
+        FROM t_proxy_ips tpi
+        LEFT JOIN t_user_tokens tut ON tut.pi_id = tpi.id AND tut.expired = 0
         AND tut.is_static = 1 AND tut.la_id = 0 AND tut.refund = 0
-        LEFT JOIN t_geo_country tgc on tpi.country_id = tgc.id  
+        LEFT JOIN t_geo_country tgc on tpi.country_id = tgc.id
         WHERE tpi.status = 1 {source_in_sql} GROUP BY code
     """
     )
@@ -1586,7 +1587,7 @@ def _get_proxy_forward_data_from_db(
         s["name"]: s["id"]
         for s in db.mysql.query(
             """-- sql
-        SELECT id, name FROM t_proxy_suppliers 
+        SELECT id, name FROM t_proxy_suppliers
     """
         )
     }
