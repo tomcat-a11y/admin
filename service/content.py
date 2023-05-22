@@ -232,12 +232,16 @@ class ChargeRecordApiHandler(WebBaseHandler):
                 except:
                     time_zone_offset = 0
                 after_date, before_date = self.get_argument("after_date", None), self.get_argument("before_date", None)
-                try:
-                    after_date = after_date and datetime.datetime.strptime(after_date, "%Y-%m-%d").date()
-                    before_date = before_date and datetime.datetime.strptime(before_date, "%Y-%m-%d").date()
-                except Exception:
-                    after_date, before_date = None, None
-                summary = get_days_currency_record(after_date, before_date, time_zone_offset)
+                # try:
+                #     after_date = after_date and datetime.datetime.strptime(after_date, "%Y-%m-%d").date()
+                #     before_date = before_date and datetime.datetime.strptime(before_date, "%Y-%m-%d").date()
+                # except Exception:
+                #     after_date, before_date = None, None
+                # summary = get_days_currency_record(after_date, before_date, time_zone_offset)
+                summary_ = query_summary(after_date, before_date)
+                summary = {}
+                for item in summary_:
+                    summary[item["date"]] = {"alipay_sum": item['alipay_exchange'], "credit_card_sum": item['stripe_exchange'], "sum": item['exchange']}
                 self.return_success({"summary": summary})
             elif _url.lower() == "months_currency_summary":
                 try:
@@ -246,12 +250,16 @@ class ChargeRecordApiHandler(WebBaseHandler):
                     time_zone_offset = 0
                 after_month = self.get_argument("after_month", None)
                 before_month = self.get_argument("before_month", None)
-                try:
-                    after_month = after_month and datetime.datetime.strptime(f"{after_month}-01", "%Y-%m-%d").date()
-                    before_month = before_month and datetime.datetime.strptime(f"{before_month}-01", "%Y-%m-%d").date()
-                except Exception:
-                    after_month, before_month = None, None
-                summary = get_months_currency_record(after_month, before_month, time_zone_offset)
+                # try:
+                #     after_month = after_month and datetime.datetime.strptime(f"{after_month}-01", "%Y-%m-%d").date()
+                #     before_month = before_month and datetime.datetime.strptime(f"{before_month}-01", "%Y-%m-%d").date()
+                # except Exception:
+                #     after_month, before_month = None, None
+                # summary = get_months_currency_record(after_month, before_month, time_zone_offset)
+                summary_ = query_month_summary(after_month, before_month)
+                summary = {}
+                for item in summary_:
+                    summary[item['date_']] = {"alipay_sum": item['alipay_exchange'], "credit_card_sum": item['stripe_exchange'], "sum": item['exchange']}
                 self.return_success({"summary": summary})
             elif _url.lower() == "amount":
                 amount = get_amount_record()
