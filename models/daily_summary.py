@@ -39,3 +39,5 @@ def query_month_exchange(months):
         for item in summary:
             day_ = int(item['date'].split('-')[-1])
             months_dict[key][day_] = item['exchange']
+
+    return months_dict
