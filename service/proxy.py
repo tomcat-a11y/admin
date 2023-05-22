@@ -8,7 +8,7 @@ import traceback
 from models.ip_order import get_charge_months_contrast, get_used_months_contrast
 from models.machine import *
 from models.proxy import *
-from models.daily_summary import query_month_contrast
+from models.daily_summary import query_month_contrast, query_month_exchange
 from protocols import WebBaseHandler
 from utils import loggers
 
@@ -423,7 +423,8 @@ class MonthsContrastApiHandler(WebBaseHandler):
             # self.return_success(get_used_months_contrast(months, time_zone_offset=time_zone_offset))
             self.return_success(query_month_contrast(months))
         elif _url == "charge":
-            self.return_success(get_charge_months_contrast(months, time_zone_offset=time_zone_offset))
+            # self.return_success(get_charge_months_contrast(months, time_zone_offset=time_zone_offset))
+            self.return_success(query_month_exchange(months))
         else:
             self.send_error(404)
 
