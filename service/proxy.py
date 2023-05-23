@@ -337,14 +337,14 @@ class TrafficProxiesUsageApiHandler(WebBaseHandler):
                 result['traffic']['labels'].append(item['date'])
                 result['proxies']['labels'].append(item['date'])
                 if payway == 'buy_1g_dynamic_traffic':
-                    result['traffic']['values'].append(item['buy_1g_dynamic_traffic_count'])
-                    result['proxies']['values'].append(item['buy_1g_dynamic_traffic_usage'])
+                    result['proxies']['values'].append(item['buy_1g_dynamic_traffic_count'])
+                    result['traffic']['values'].append(item['buy_1g_dynamic_traffic_usage'])
                 elif payway == 'buy_1g_static_traffic':
-                    result['traffic']['values'].append(item['buy_1g_static_traffic_count'])
-                    result['proxies']['values'].append(item['buy_1g_static_traffic_usage'])
+                    result['proxies']['values'].append(item['buy_1g_static_traffic_count'])
+                    result['traffic']['values'].append(item['buy_1g_static_traffic_usage'])
                 elif payway == 'buy_1g_static_data_center_traffic':
-                    result['traffic']['values'].append(item['buy_1g_static_data_center_traffic_count'])
-                    result['proxies']['values'].append(item['buy_1g_static_data_center_traffic_usage'])
+                    result['proxies']['values'].append(item['buy_1g_static_data_center_traffic_count'])
+                    result['traffic']['values'].append(item['buy_1g_static_data_center_traffic_usage'])
             self.return_success(result)
         elif _url2 == "months_summary":
             try:
