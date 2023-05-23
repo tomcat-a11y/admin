@@ -42,5 +42,26 @@ def query_month_exchange(months):
 
     return months_dict
 
+def query_month_usage(months, payway):
+    SHANGHAI_TZ = pytz.timezone("Asia/Shanghai")
+    today = (datetime.datetime.now(SHANGHAI_TZ)).date()
+    months_dict = {}
+    for i in range(months):
+        key = (today + relativedelta(months=-i)).strftime('%Y-%m')
+        months_dict[key] = {}
+    for key, val in months_dict.items():
+        summary = db.mysql.query("SELECT date, buy_1g_dynamic_traffic_usage, buy_1g_static_traffic_usage, buy_1g_static_data_center_traffic_usage  FROM t_summary WHERE  date_ = %s ORDER BY date ASC", key)
+        for item in summary:
+            day_ = int(item['date'].split('-')[-1])
+            if payway == 'buy_1g_dynamic_traffic':
+                months_dict[key][day_] = item['buy_1g_dynamic_traffic_usage']
+            elif payway == 'buy_1g_static_traffic':
+                months_dict[key][day_] = item['buy_1g_static_traffic_usage']
+            elif payway == 'buy_1g_static_data_center_traffic':
+                months_dict[key][day_] = item['buy_1g_static_data_center_traffic_usage']
+
+    return months_dict
+
+
 def query_day_summary(days):
     return db.mysql.query("SELECT * FROM t_summary order by date desc LIMIT %s", days)

@@ -8,7 +8,7 @@ import traceback
 from models.ip_order import get_charge_months_contrast, get_used_months_contrast
 from models.machine import *
 from models.proxy import *
-from models.daily_summary import query_month_contrast, query_month_exchange, query_day_summary, query_summary
+from models.daily_summary import query_month_contrast, query_month_exchange, query_day_summary, query_summary, query_month_usage
 from protocols import WebBaseHandler
 from utils import loggers
 
@@ -353,7 +353,8 @@ class TrafficProxiesUsageApiHandler(WebBaseHandler):
                 time_zone_offset = 0
             months = self.get_argument('months', "")
             months = int(months) if months.isdigit() else 2
-            self.return_success(get_months_traffic_summary(time_zone_offset, payway=payway, months=months))
+            # self.return_success(get_months_traffic_summary(time_zone_offset, payway=payway, months=months))
+            self.return_success(query_month_usage(months, payway))
         elif _url2 == "only_country_summary":
             try:
                 time_zone_offset = int(self.get_argument("time_zone_offset", '0'))

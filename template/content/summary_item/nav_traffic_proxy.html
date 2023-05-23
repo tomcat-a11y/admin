@@ -135,7 +135,7 @@
             <div class="card" style="height: 100%">
                 <div class="card-header">
                     <i class="fas fa-chart-bar mr-1"></i>
-                    <strong>静态流量(数组中心)代理</strong> N天用量汇总
+                    <strong>静态流量(数据中心)代理</strong> N天用量汇总
                 </div>
                 <div class="card-body">
                     <div class="row mb-3 ml-2">
@@ -462,7 +462,7 @@
                 if (value_list[i]) {
                     end_idx = i;
                     break;
-                } 
+                }
             }
             let res_data = [], s = 0;
             for (let [idx, v] of value_list.entries()) {
@@ -473,7 +473,7 @@
                     res_data.push((s / _rate).toFixed(_round));
                 }
             }
-            
+
             return {
                 name: k,
                 type: 'line',
@@ -636,7 +636,7 @@
                 if (value_list[i]) {
                     end_idx = i;
                     break;
-                } 
+                }
             }
             let res_data = [], s = 0;
             for (let [idx, v] of value_list.entries()) {
@@ -647,7 +647,7 @@
                     res_data.push((s / _rate).toFixed(_round));
                 }
             }
-            
+
             return {
                 name: k,
                 type: 'line',
@@ -810,7 +810,7 @@
                 if (value_list[i]) {
                     end_idx = i;
                     break;
-                } 
+                }
             }
             let res_data = [], s = 0;
             for (let [idx, v] of value_list.entries()) {
@@ -821,7 +821,7 @@
                     res_data.push((s / _rate).toFixed(_round));
                 }
             }
-            
+
             return {
                 name: k,
                 type: 'line',
