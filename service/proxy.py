@@ -8,7 +8,7 @@ import traceback
 from models.ip_order import get_charge_months_contrast, get_used_months_contrast
 from models.machine import *
 from models.proxy import *
-from models.daily_summary import query_month_contrast, query_month_exchange
+from models.daily_summary import query_month_contrast, query_month_exchange, query_day_summary, query_summary
 from protocols import WebBaseHandler
 from utils import loggers
 
@@ -308,19 +308,44 @@ class TrafficProxiesUsageApiHandler(WebBaseHandler):
                 time_zone_offset = 0
             days = self.get_argument('days', "")
             days = int(days) if days.isdigit() else 30
-            traffic_summary = get_days_traffic_summary(time_zone_offset, payway=payway, days=days)
-            proxies_summary = get_days_traffic_proxies_summary(time_zone_offset, is_static=is_static, days=days,
-                                                               is_data_center=is_data_center)
-            self.return_success({
-                'traffic': {
-                    'labels': list(traffic_summary.keys())[::-1],
-                    'values': list(traffic_summary.values())[::-1]
-                },
-                'proxies': {
-                    'labels': list(proxies_summary.keys())[::-1],
-                    'values': list(proxies_summary.values())[::-1]
-                }
-            })
+            # traffic_summary = get_days_traffic_summary(time_zone_offset, payway=payway, days=days)
+            # proxies_summary = get_days_traffic_proxies_summary(time_zone_offset, is_static=is_static, days=days,
+            #                                                    is_data_center=is_data_center)
+            # self.return_success({
+            #     'traffic': {
+            #         'labels': list(traffic_summary.keys())[::-1],
+            #         'values': list(traffic_summary.values())[::-1]
+            #     },
+            #     'proxies': {
+            #         'labels': list(proxies_summary.keys())[::-1],
+            #         'values': list(proxies_summary.values())[::-1]
+            #     }
+            # })
+            summary = query_day_summary(days)
+            summary.reverse()
+            result = {
+                    'traffic': {
+                        'labels': [],
+                        'values': [],
+                        },
+                    'proxies': {
+                        'labels': [],
+                        'values': [],
+                        }
+                    }
+            for item in summary:
+                result['traffic']['labels'].append(item['date'])
+                result['proxies']['labels'].append(item['date'])
+                if payway == 'buy_1g_dynamic_traffic':
+                    result['traffic']['values'].append(item['buy_1g_dynamic_traffic_count'])
+                    result['proxies']['values'].append(item['buy_1g_dynamic_traffic_usage'])
+                elif payway == 'buy_1g_static_traffic':
+                    result['traffic']['values'].append(item['buy_1g_static_traffic_count'])
+                    result['proxies']['values'].append(item['buy_1g_static_traffic_usage'])
+                elif payway == 'buy_1g_static_data_center_traffic':
+                    result['traffic']['values'].append(item['buy_1g_static_data_center_traffic_count'])
+                    result['proxies']['values'].append(item['buy_1g_static_data_center_traffic_usage'])
+            self.return_success(result)
         elif _url2 == "months_summary":
             try:
                 time_zone_offset = int(self.get_argument("time_zone_offset", '0'))

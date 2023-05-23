@@ -41,3 +41,6 @@ def query_month_exchange(months):
             months_dict[key][day_] = item['exchange']
 
     return months_dict
+
+def query_day_summary(days):
+    return db.mysql.query("SELECT * FROM t_summary order by date desc LIMIT %s", days)
