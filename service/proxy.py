@@ -8,7 +8,7 @@ import traceback
 from models.ip_order import get_charge_months_contrast, get_used_months_contrast
 from models.machine import *
 from models.proxy import *
-from models.daily_summary import query_month_contrast, query_month_exchange, query_day_summary, query_summary, query_month_usage
+from models.daily_summary import query_month_contrast, query_month_exchange, query_day_summary, query_summary, query_month_usage, query_month_static
 from protocols import WebBaseHandler
 from utils import loggers
 
@@ -219,8 +219,18 @@ class StaticProxiesRecordApiHandler(WebBaseHandler):
                 time_zone_offset = 0
             days = self.get_argument('days', "")
             days = int(days) if days.isdigit() else 30
-            summary = get_days_data_center_static_summary(time_zone_offset, days=days)
-            self.return_success({'labels': list(summary.keys())[::-1], 'values': list(summary.values())[::-1]})
+            # summary = get_days_data_center_static_summary(time_zone_offset, days=days)
+            # self.return_success({'labels': list(summary.keys())[::-1], 'values': list(summary.values())[::-1]})
+            summary = query_day_summary(days)
+            summary.reverse()
+            result = {
+                    'labels': [],
+                    'values': [],
+                    }
+            for item in summary:
+                result['labels'].append(item['date'])
+                result['values'].append({'num': item['static_data_center_count'], 'sum': item['static_data_center_day']})
+            self.return_success(result)
         elif _url == "data_center_months_summary":
             try:
                 time_zone_offset = int(self.get_argument("time_zone_offset", '0'))
@@ -228,7 +238,8 @@ class StaticProxiesRecordApiHandler(WebBaseHandler):
                 time_zone_offset = 0
             months = self.get_argument('months', "")
             months = int(months) if months.isdigit() else 2
-            self.return_success(get_months_data_center_static_summary(time_zone_offset, months=months))
+            # self.return_success(get_months_data_center_static_summary(time_zone_offset, months=months))
+            self.return_success(query_month_static(months, 'static_data_center'))
         elif _url == "residential_days_summary":
             try:
                 time_zone_offset = int(self.get_argument("time_zone_offset", '0'))
@@ -236,8 +247,18 @@ class StaticProxiesRecordApiHandler(WebBaseHandler):
                 time_zone_offset = 0
             days = self.get_argument('days', "")
             days = int(days) if days.isdigit() else 30
-            summary = get_days_residential_static_summary_cached(time_zone_offset, days=days)
-            self.return_success({'labels': list(summary.keys())[::-1], 'values': list(summary.values())[::-1]})
+            # summary = get_days_residential_static_summary_cached(time_zone_offset, days=days)
+            # self.return_success({'labels': list(summary.keys())[::-1], 'values': list(summary.values())[::-1]})
+            summary = query_day_summary(days)
+            summary.reverse()
+            result = {
+                    'labels': [],
+                    'values': [],
+                    }
+            for item in summary:
+                result['labels'].append(item['date'])
+                result['values'].append({'num': item['static_residential_count'],'sum': item['static_residential_day']})
+            self.return_success(result)
         elif _url == "residential_months_summary":
             try:
                 time_zone_offset = int(self.get_argument("time_zone_offset", '0'))
@@ -245,7 +266,8 @@ class StaticProxiesRecordApiHandler(WebBaseHandler):
                 time_zone_offset = 0
             months = self.get_argument('months', "")
             months = int(months) if months.isdigit() else 2
-            self.return_success(get_months_residential_static_summary(time_zone_offset, months=months))
+            # self.return_success(get_months_residential_static_summary(time_zone_offset, months=months))
+            self.return_success(query_month_static(months,'static_residential'))
         elif _url == "country_summary":
             try:
                 after_ts = int(self.get_argument("after", None))

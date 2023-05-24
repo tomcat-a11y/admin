@@ -62,6 +62,23 @@ def query_month_usage(months, payway):
 
     return months_dict
 
+def query_month_static(months, type_):
+    SHANGHAI_TZ = pytz.timezone("Asia/Shanghai")
+    today = (datetime.datetime.now(SHANGHAI_TZ)).date()
+    months_dict = {}
+    for i in range(months):
+        key = (today + relativedelta(months=-i)).strftime('%Y-%m')
+        months_dict[key] = {}
+    for key, val in months_dict.items():
+        summary = db.mysql.query("SELECT date,static_residential_count,static_residential_day,static_data_center_count, static_data_center_day  FROM t_summary WHERE  date_ = %s ORDER BY date ASC", key)
+        for item in summary:
+            day_ = int(item['date'].split('-')[-1])
+            if type_ == 'static_residential':
+                months_dict[key][day_] = item['static_residential_day']
+            elif type_ == 'static_data_center':
+                months_dict[key][day_] = item['static_data_center_day']
+    return months_dict
+
 
 def query_day_summary(days):
     return db.mysql.query("SELECT * FROM t_summary order by date desc LIMIT %s", days)
