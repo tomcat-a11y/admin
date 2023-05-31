@@ -83,6 +83,10 @@ route_pattern = [
     ("/api/reward/setting", RewardUserSettingApiHandler),
     ("/api/reward/orders", RewardUserOrdersApiHandler),
 
+
+    # 修改用户状态
+    ("/api/user/status", UserStatusHandler),
+
     # other
     ("/receipt", ReceiptPageHandler),
     ("/api/receipt", ReceiptApiHandler),

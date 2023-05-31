@@ -34,7 +34,7 @@ def get_users_list(
     sql = """-- sql
         SELECT t_users.uid, t_users.name, t_users.email, t_users.created_on, t_users_info.balance, 
         t_users.super_sell, t_users.apply_use_api, t_users.use_api, t_users.free_911, t_users.subid, ref,
-        t_users.register_ip as ip_address, t_inv.email as inv_e, apply_win_vm, apply_paypal FROM t_users 
+        t_users.register_ip as ip_address, t_inv.email as inv_e, apply_win_vm, apply_paypal,t_users.could_get_special_areas FROM t_users 
         LEFT JOIN t_users_info ON t_users.uid = t_users_info.uid 
         LEFT JOIN t_users t_inv ON t_inv.uid = invite_for 
         WHERE t_users.deleted_on = 0 

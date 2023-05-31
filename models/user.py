@@ -20,6 +20,12 @@ def get_admin_by_aid(aid: int) -> dict:
     return db.mysql.get("SELECT * FROM t_admins WHERE deleted_on = 0 AND aid = %s", aid)
 
 
+def change_user_status(uid:int):
+    row = db.mysql.get("SELECT could_get_special_areas FROM t_users WHERE  uid = %s limit 1", uid)
+    if row:
+        status = 0 if row['could_get_special_areas'] == 1 else 1
+        db.mysql.execute("UPDATE t_users SET could_get_special_areas = %s WHERE uid = %s", status, uid)
+
 def get_admin_by_email(email:str) -> dict:
     return db.mysql.get("SELECT * FROM t_admins WHERE deleted_on = 0 AND email = %s ", email)
 

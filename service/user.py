@@ -116,6 +116,21 @@ class LoginApiHandler(WebBaseHandler):
             self.return_error(err)
 
 
+class UserStatusHandler(WebBaseHandler):
+
+    def put(self):
+        """
+        更新状态
+        """
+        uid = self.get_argument('uid', "")
+        if uid:
+            change_user_status(uid)
+            self.return_success()
+        else:
+            err = constants.ERR_TOKEN_ERROR
+            self.return_error(err)
+
+
 class UserApiHandler(WebBaseHandler):
     def get(self):
         """
