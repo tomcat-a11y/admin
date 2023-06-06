@@ -316,19 +316,19 @@ def add_email_blacklist(email) -> int:
                 email,
             )
         if eb_id:
-            uids = db.mysql.query(
+            db.mysql.execute(
                 f"""
-                SELECT uid FROM t_users WHERE deleted_on = 0 and email LIKE '%%{email}' 
+                update t_users set is_use=false where deleted_on = 0 and email LIKE '%%{email}' 
             """
             )
-            for uid in uids:
-                db.mysql.execute_rowcount(
-                    """
-                    UPDATE t_user_tokens SET deleted_on = %s WHERE deleted_on = 0 AND uid = %s
-                """,
-                    t,
-                    uid["uid"],
-                )
+            # for uid in uids:
+            #     db.mysql.execute_rowcount(
+            #         """
+            #         UPDATE t_user_tokens SET deleted_on = %s WHERE deleted_on = 0 AND uid = %s
+            #     """,
+            #         t,
+            #         uid["uid"],
+            #     )
         return eb_id
     except:
         traceback.print_exc()
@@ -354,20 +354,22 @@ def del_email_blacklist(id):
                 t,
             )
             if eb and eb.get("email", ""):
-                uids = db.mysql.query(
+                # 直接更新对应用户的状态即可
+                db.mysql.execute(
                     f"""
-                    SELECT uid FROM t_users WHERE deleted_on = 0 and email LIKE '%%{eb['email']}' 
+                    update t_users set is_use=true where email LIKE '%%{eb['email']}'
+--                     SELECT uid FROM t_users WHERE deleted_on = 0 and email LIKE '%%{eb['email']}' 
                 """
                 )
-                print(uids)
-                for uid in uids:
-                    db.mysql.execute_rowcount(
-                        """
-                        UPDATE t_user_tokens SET deleted_on = 0 WHERE uid = %s AND deleted_on = %s
-                    """,
-                        uid["uid"],
-                        eb["modified_on"],
-                    )
+                # print(uids)
+                # for uid in uids:
+                #     db.mysql.execute_rowcount(
+                #         """
+                #         UPDATE t_user_tokens SET deleted_on = 0 WHERE uid = %s AND deleted_on = %s
+                #     """,
+                #         uid["uid"],
+                #         eb["modified_on"],
+                #     )
         return effect > 0
     except:
         traceback.print_exc()
