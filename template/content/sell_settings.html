@@ -135,6 +135,17 @@
                         <div>一个静态代理最多卖给 <span class="num_text" id="superSellStaticProxyHowMany" ondblclick="editNumber('superSellStaticProxyHowMany')"></span> 个用户</div>
                     </div>
                 </div>
+
+                <div class="row super_sell_item">
+                    <div class="col-1">购买1天静态代理ip超卖:</div>
+                    <div class="col-1">
+                        <span>状态: <span class="num_text" id="superSellStaticProxyOverSellStatus" ondblclick="editNumber('superSellStaticProxyOverSellStatus')"></span></span>
+                    </div>
+                    <div class="col-4">
+                        <div>1天的静态IP代理最多卖给 <span class="num_text" id="superSellStaticProxyOverHowMany" ondblclick="editNumber('superSellStaticProxyOverHowMany')"></span> 个用户</div>
+                    </div>
+                </div>
+
             </div>
         </div>
 
@@ -216,7 +227,9 @@
                 document.getElementById("staticDataCenterTrafficProxyDeductionProb").innerText = setting.static_data_center_traffic_proxy_deduction.probability;
                 document.getElementById("staticDataCenterTrafficProxyDeductionHowLong").innerText = setting.static_data_center_traffic_proxy_deduction.how_long;
                 document.getElementById("staticDataCenterTrafficProxyDeductionHowMany").innerText = setting.static_data_center_traffic_proxy_deduction.how_many;
+                document.getElementById("superSellStaticProxyOverHowMany").innerText = setting.buy_residential_private_static_ip_1days.how_many;  // 代理ip按一个卖的超卖设置
 
+                document.getElementById("superSellStaticProxyOverSellStatus").innerText = setting.buy_residential_private_static_ip_1days.on_off ? "开" : "关";
                 document.getElementById("superSellUserStatus").innerText = setting.user.on_off ? "开" : "关";
                 document.getElementById("superSellUserProb").innerText = setting.user.probability;
                 document.getElementById("superSellUserHowMany").innerText = setting.user.how_many;
@@ -303,6 +316,10 @@
                         changeSellSetting("machine_port_limit", "how_many", value); break
                     case "coverHowLong":
                         changeSellSetting("cover", "how_long", value); break
+                    case "superSellStaticProxyOverHowMany":
+                        changeSellSetting("buy_residential_private_static_ip_1days", "how_many", value); break
+
+
                     // case "staticProxyHowLong":
                     //     changeSellSetting("static_proxy", "how_long", value); break
                     case "unhealthy911ReportHowLong":
@@ -346,6 +363,8 @@
 
                     case "superSellUserStatus":
                         changeSellSetting("user", "on_off", value); break
+                    case "superSellStaticProxyOverSellStatus":
+                        changeSellSetting("buy_residential_private_static_ip_1days", "on_off", value); break
                     case "superSellUserProb":
                         changeSellSetting("user", "probability", value); break
                     case "superSellUserHowMany":
