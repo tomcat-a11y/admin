@@ -1,5 +1,10 @@
+# -*- coding: utf-8 -*-
 import os
 import time
+from tempfile import NamedTemporaryFile
+
+import pandas as pd
+from openpyxl.reader.excel import load_workbook
 
 import constants
 import ipaddress
@@ -11,8 +16,134 @@ from models.proxy import *
 from models.daily_summary import query_month_contrast, query_month_exchange, query_day_summary, query_summary, query_month_usage, query_month_static
 from protocols import WebBaseHandler
 from utils import loggers
+from datetime import datetime, timedelta, timezone
+
+# 要转换的时间戳
 
 log = loggers.use("service_machine.log", os.path.join(constants.BASE_DIR, "log/service_proxy.log"))
+
+class TokensApiHandler(WebBaseHandler):
+    def get(self):
+        basepath = os.path.join(BASE_DIR,"static","excels")
+        admin_id = self.check_header()
+        if not admin_id:
+            self.return_error(constants.ERR_TOKEN_ERROR)
+        uid = self.get_argument("uid", None)
+        type = self.get_argument("type", None)
+        if not uid:
+            self.return_error(constants.ERR_NO_USER)
+            return
+        td = timedelta(hours=0)
+        tz = timezone(td)
+        self.set_header('Content-Type', 'application/octet-stream')
+        filename = f"tokens_{uid}.xlsx"
+        self.set_header(f'Content-Disposition', f'attachment; filename={filename}')
+
+        if type =="login":
+            records = get_login_records(uid)
+            wb = load_workbook(os.path.join(basepath, "login.xlsx"))
+            self.set_header('Content-Type', 'application/octet-stream')
+            filename = f"login_{uid}.xlsx"
+            self.set_header(f'Content-Disposition', f'attachment; filename={filename}')
+            ws = wb["Sheet1"]
+            i_index = 0
+            for row in ws.iter_rows(min_row=2, max_col=4, max_row=len(records) + 1):
+                row[0].value = records[i_index].id
+                row[1].value = records[i_index].email
+                row[2].value = datetime.fromtimestamp(records[i_index].created_on, tz).strftime('%Y-%m-%d %H:%M:%S')
+                row[3].value = records[i_index].client_ip
+                i_index += 1
+            with NamedTemporaryFile() as tmp:
+                wb.save(tmp.name)
+                tmp.seek(0)
+                stream = tmp.read()
+                self.write(stream)
+
+            self.finish()
+            wb.close()
+            return
+
+
+        records = get_tokens_from_uid(uid)
+        # ID	用户邮箱	IP	代理地址	机器:端口	国家-州/省-城市	网络协议	使用流量	创建/过期时间	剩余/总共期限	状态
+        table_list = []
+
+        # 参数根据要转换的时区来确定，时区是UTC+2 时hours=2， UTC-3时hours=-3
+
+
+        for row in records:
+
+            proxy_url = ":".join(
+                (row['url'],
+                 "3333" if row['network'] == 'socks5' else "2222",
+                 row["username"],
+                 row['passwd']
+                 )
+            )
+            area = ""
+            if row["country_name"]:
+                area += row["country_name"]+f"({row['country_code']})"
+            if row["state_name"]:
+                area += f"-{row['state_name']}"
+            if row["city_name"]:
+                area += f"-{row['city_name']}"
+            if not area:
+                area = "-"
+            dt = datetime.fromtimestamp(row['created_on'], tz)
+            dt = dt.strftime('%Y-%m-%d %H:%M:%S')
+
+            usage = f"{round(row['traffic_usage'] /1000/1000,2)} MB"
+
+            agent_type = "静态流量" if row['is_static'] else "动态流量"
+
+            status_key = "expired,is_deleted,deleted_on".split(",")
+            status = 0
+            for key in status_key:
+                if row[key]:
+                    status += row[key]
+            status_str = "正常" if status ==0 else "已失效"
+            table_list.append(
+                (row["id"],
+                 row['email'],
+                 row['ip_addr'],
+                 proxy_url,
+                 area,
+                 dt,
+                 usage,
+                 f"{round(row['cost']/1000,2)} PTC",
+                 agent_type,
+                 status_str
+                 )
+            )
+        wb = load_workbook(os.path.join(basepath, "template.xlsx"))
+        ws = wb["Sheet1"]
+        index = 0
+        if not table_list:
+            self.return_error(constants.ERR_NOT_EXIT_TOKENS)
+            wb.close()
+            path = os.path.join(basepath, "template.xlsx")
+            with open(path, 'rb') as f:
+                while True:
+                    data = f.read(4096)
+                    if not data:
+                        break
+                    self.write(data)
+            return
+        for row in ws.iter_rows(min_row=2, max_col=len(table_list[0]), max_row=len(table_list)+1):
+            i_index = 0
+            for cell in row:
+                cell.value = table_list[index][i_index]
+                i_index+=1
+            index+=1
+        with NamedTemporaryFile() as tmp:
+            wb.save(tmp.name)
+            tmp.seek(0)
+            stream = tmp.read()
+            self.write(stream)
+
+
+        self.finish()
+        wb.close()
 
 
 class UserTokensApiHandler(WebBaseHandler):

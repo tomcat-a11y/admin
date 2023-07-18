@@ -5,3 +5,4 @@ redis==3.5.3
 tornado==4.5.3
 gevent==20.9.0
 ujson==4.0.1
+openpyxl ==3.1.2

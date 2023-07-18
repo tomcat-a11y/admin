@@ -19,6 +19,7 @@ route_pattern = [
 
     # Proxy api
     ("/api/user_token/(.*)", UserTokensApiHandler),
+    ("/api/tokens", TokensApiHandler),
     # user page
     ("/login", LoginPageHandler),
     ("/register", RegisterPageHandler),

@@ -138,6 +138,7 @@ ERR_BLACKLIST_NOT_HAVING = (2007, "黑名单不存在此邮箱", "This email not
 ERR_EMAIL_BLACKED = (
     2008, "你的邮箱账号行为有异常，请联系我们寻求帮助。", "Your email has abnormal behavior, please message us for help.")
 ERR_ERROR_INVITATION_CODE = (2011, "邀请码不存在", "invitation code error")
+ERR_NOT_EXIT_TOKENS = (2012, "用户不存在相关代理", "invitation code error")
 
 """ 账单相关 """
 ERR_CHARGE_ERROR = (3001, "充值失败", "Recharge failed")

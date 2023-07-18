@@ -456,6 +456,8 @@
                 "<button type='button' onclick='changeUserStatus(" + item.uid  + ")' class='control-btn'>修改用户状态</button>" +
                 "<button type='button' onclick='oneClickInsertBlacklist(\"" + item.email +"\")' class='control-btn'>拉黑此用户</button>" +
                 "<button type='button' onclick='oneClickInsertBlacklist(\"" + item.email.split("@")[item.email.split("@").length - 1] +"\")' class='control-btn'>拉黑此邮箱</button>" +
+                `<button type='button' onclick='downloadUserTokens(${item.uid},"tokens")' class='control-btn'>下载用户代理</button>` +
+                `<button type='button' onclick='downloadUserTokens(${item.uid},"login")' class='control-btn'>下载登录日志</button>` +
                 "</div>"
             return [
                 item.uid,
@@ -474,6 +476,42 @@
             ];
         })
         return rows_data
+    }
+
+    function downloadUserTokens(uid, type="tokens"){
+
+        const fileDownload = (res, filename) => {
+              let blob = new Blob([res.data]); // 将返回的数据通过Blob的构造方法，创建Blob对象
+              if ('msSaveOrOpenBlob' in navigator) {
+                window.navigator.msSaveOrOpenBlob(blob, filename); // 针对浏览器
+              } else {
+                const elink = document.createElement('a'); // 创建a标签
+                elink.download = filename;
+                elink.style.display = 'none';
+                // 创建一个指向blob的url，这里就是点击可以下载文件的根结
+                elink.href = URL.createObjectURL(blob);
+                document.body.appendChild(elink);
+                elink.click();
+                URL.revokeObjectURL(elink.href); //移除链接
+                document.body.removeChild(elink); //移除a标签
+              }
+            }
+
+        let url = `/api/tokens?uid=${uid}&type=${type}`
+
+        axios.get(url,{responseType: 'blob',
+            headers: {token: login_token}
+        })
+      .then((res) => {
+        let split = res.headers['content-disposition'].split("=")
+
+        if (res.status === 200) {
+          fileDownload(res, split[1]);
+        }
+      });
+
+
+
     }
 
     function loadClients() {
