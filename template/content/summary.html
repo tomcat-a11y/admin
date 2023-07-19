@@ -34,6 +34,9 @@
                         <a class="nav-item nav-link" id="nav-visits-tab" data-toggle="tab"
                            href="#nav-visits" role="tab"
                            aria-controls="nav-visits" aria-selected="false">访问量汇总</a>
+                        <a class="nav-item nav-link" id="nav-statistics-tab" data-toggle="tab"
+                           href="#nav-statistics" role="tab"
+                           aria-controls="nav-statistics" aria-selected="false">流量统计对比</a>
                     </div>
                 </nav>
                 <div class="tab-content" id="nav-tabContent">
@@ -57,6 +60,9 @@
                     </div>
                     <div class="tab-pane fade" id="nav-visits" role="tabpanel" aria-labelledby="nav-vistis-tab">
                         {% module Template("content/summary_item/nav_visits.html") %}
+                    </div>
+                    <div class="tab-pane fade" id="nav-statistics" role="tabpanel" aria-labelledby="nav-statistics-tab">
+                        {% module Template("content/summary_item/nav_statistics.html") %}
                     </div>
                 </div>
             </div>

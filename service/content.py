@@ -1,9 +1,15 @@
+import datetime
 from decimal import Decimal
 
+import pandas as pd
 import requests
 import re
+
+from pandas import Int64Dtype
+
 import constants
 import ipaddress
+import numpy as np
 import requests
 from datetime import timedelta
 import db
@@ -910,6 +916,76 @@ class ClientForwardUsageDataApiHandler(WebBaseHandler):
         else:
             self.write_error(404)
 
+class StatisticsUsageDateApiHandler(WebBaseHandler):
+
+    def return_df(self,start,suffix="_suppliers"):
+        records = db.mysql.query("select * from t_traffic_statistic where statistical_time >= %s", start)
+        df = pd.DataFrame(records)
+        df_0 = df[df.is_proxy302 == 0]
+        df_1 = df[df.is_proxy302 == 1]
+        names = {name: name + suffix for name in df_0.columns if name != 'statistical_time'}
+        df_0 = df_0.rename(columns=names)
+        df = df_1.merge(df_0, on='statistical_time')
+        df = df.applymap(lambda x: round(x / 1000 / 1000 / 1000, 2) if isinstance(x, int) else x)
+        df = df.sort_values(["statistical_time"])
+        return df
+
+    def get_days_statistics_usage_value(self,days,suffix="_suppliers") ->dict:
+        start = datetime.datetime.now() - datetime.timedelta(days=days)
+        df = self.return_df(start,suffix)
+        df.statistical_time = df.statistical_time.astype(str)
+
+        return df.to_dict(orient="list")
+
+
+    def get_weeks_statistics_usage_value(self,weeks,suffix) ->dict:
+        today = datetime.datetime.today()
+        monday = today - datetime.timedelta(days=today.weekday())
+        start = monday - datetime.timedelta(weeks=weeks)
+        df:pd.DataFrame = self.return_df(start, suffix)
+        df['statistical_time'] = df['statistical_time'].apply(
+            lambda x:(x - datetime.timedelta(days=x.weekday())).strftime("%m.%d")+"-"+(x + datetime.timedelta(days=6-x.weekday())).strftime("%m.%d")
+        )
+        df = df.groupby("statistical_time").sum().reset_index()
+        df.statistical_time = df.statistical_time.astype(str)
+        return df.to_dict(orient="list")
+
+    def fix(self,records:list,suffix="_suppliers"):
+        tmp = []
+        for a1,a2 in zip(records,records):
+            tmp.append(a1)
+            tmp.append(a2+suffix)
+        return tmp
+
+
+
+    def get(self,_url):
+        aid = self.check_header()
+        if not aid:
+            self.return_error(constants.ERR_TOKEN_ERROR)
+            return
+        title = ["922流量","luminati住宅","oxylab动态","luminati数据中心","iproyal","luminati动态","instantproxies流量"]
+        title = self.fix(title,suffix="_供应商")
+        keys = self.fix(["_922_residential_usage","luminati_isp_usage","oxylab_residential_usage","luminati_datacenter_usage",
+                "iproyal_isp_usage","luminati_residential_usage","instantproxies_usage"], suffix="_suppliers")
+
+        suffix = "_suppliers"
+        if _url == "days":
+            days = self.get_argument("days", "")
+            days = int(days) if days.isdigit() else 7
+            res_data = self.get_days_statistics_usage_value(days,suffix)
+            res_data.update({"title":title,"keys":keys})
+            print(res_data)
+            self.return_success(res_data)
+        elif _url == "weeks":
+            weeks = self.get_argument("weeks", "")
+            weeks = int(weeks) if weeks.isdigit() else 0
+            res_data = self.get_weeks_statistics_usage_value(weeks,suffix)
+            res_data.update({"title": title, "keys": keys})
+            print(res_data)
+            self.return_success(res_data)
+        else:
+            self.write_error(404)
 
 class ExtensionUsageDateApiHandler(WebBaseHandler):
     def get(self, _url):
