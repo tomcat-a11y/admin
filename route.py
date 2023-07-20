@@ -23,6 +23,7 @@ route_pattern = [
     # user page
     ("/login", LoginPageHandler),
     ("/register", RegisterPageHandler),
+    ("/user/menus", InitMenuHandler),
     #user api
     ("/api/login", LoginApiHandler),
     ("/api/user", UserApiHandler),

@@ -164,138 +164,8 @@
         <div id="layoutSidenav">
             <div id="layoutSidenav_nav">
                 <nav class="sb-sidenav accordion sb-sidenav-dark" id="sidenavAccordion">
-                    <div class="sb-sidenav-menu">
-                        <div class="nav">
-                            <a class="nav-link" href="/summary">
-                                <div class="sb-nav-link-icon"> &nbsp;<i class="fas fa-chart-line fa-fw"> &nbsp;</i></div>
-                                汇总
-                            </a>
-<!--                                                        <div class="sb-sidenav-menu-heading">用户</div>-->
-                            <a id="collapse0" class="nav-link collapsed" href="" data-toggle="collapse"
-                               data-target="#collapse0Layouts" aria-expanded="false" aria-controls="collapseLayouts">
-                                <div class="sb-nav-link-icon"> &nbsp;<i class="fa fa-address-book fa-fw"> &nbsp;</i></div>
-                                用户
-                                <div class="sb-sidenav-collapse-arrow"><i class="fas fa-angle-down"></i></div>
-                            </a>
-                            <div class="collapse" id="collapse0Layouts" aria-labelledby="headingOne"
-                                 data-parent="#sidenavAccordion">
-                                <nav class="sb-sidenav-menu-nested nav">
-                                    <a class="nav-link" href="/clients/list">列表</a>
-                                    <a class="nav-link" href="/clients/usage">用量</a>
-                                    <a class="nav-link" href="/clients/analyse">分析</a>
-                                    <a class="nav-link" href="/clients/announcement">公告</a>
-                                    <a class="nav-link" href="/clients/invitation_code">邀请码</a>
-                                </nav>
-                            </div>
-<!--                            <a class="nav-link" href="/charge/record">-->
-<!--                                <div class="sb-nav-link-icon"> &nbsp;<i class="fa fa-credit-card fa-fw"> &nbsp;</i></div>-->
-<!--                                充值记录-->
-<!--                            </a>-->
-                            <a id="collapse1" class="nav-link collapsed" href="" data-toggle="collapse"
-                               data-target="#collapse1Layouts" aria-expanded="false" aria-controls="collapseLayouts">
-                                <div class="sb-nav-link-icon"> &nbsp;<i class="fa fa-credit-card fa-fw"> &nbsp;</i></div>
-                                充值记录
-                                <div class="sb-sidenav-collapse-arrow"><i class="fas fa-angle-down"></i></div>
-                            </a>
-                            <div class="collapse" id="collapse1Layouts" aria-labelledby="headingOne"
-                                 data-parent="#sidenavAccordion">
-                                <nav class="sb-sidenav-menu-nested nav">
-                                    <a class="nav-link" href="/charge/record">列表</a>
-                                    <a class="nav-link" href="/charge/analyse">分析</a>
-                                    <a class="nav-link" href="/charge/rate">留存</a>
-                                </nav>
-                            </div>
-                            <a class="nav-link" href="/reward/users">
-                                <div class="sb-nav-link-icon"> &nbsp;<i class="fas fa-chart-line fa-fw"> &nbsp;</i></div>
-                                商家用户
-                            </a>
-                            <!--                            <div class="sb-sidenav-menu-heading">代理</div>-->
+                    <div class="sb-sidenav-menu" id="sb—test">
 
-                            <a id="collapse2" class="nav-link collapsed" href="" data-toggle="collapse"
-                               data-target="#collapse2Layouts" aria-expanded="false" aria-controls="collapseLayouts">
-                                <div class="sb-nav-link-icon"> &nbsp;<i class="fas fa-rocket fa-fw"> &nbsp;</i></div>
-                                动态流量代理
-                                <div class="sb-sidenav-collapse-arrow"><i class="fas fa-angle-down"></i></div>
-                            </a>
-                            <div class="collapse" id="collapse2Layouts" aria-labelledby="headingOne" data-parent="#sidenavAccordion">
-                                <nav class="sb-sidenav-menu-nested nav">
-                                    <a class="nav-link" href="/proxy/dynamic/traffic/usage">用量</a>
-                                    <a class="nav-link" href="/proxy/dynamic/traffic/data">数据</a>
-                                </nav>
-                            </div>
-                            <a id="collapse3" class="nav-link collapsed" href="" data-toggle="collapse"
-                               data-target="#collapse3Layouts" aria-expanded="false" aria-controls="collapseLayouts">
-                                <div class="sb-nav-link-icon"> &nbsp;<i class="fas fa-plane fa-fw"> &nbsp;</i></div>
-                                静态流量代理
-                                <div class="sb-sidenav-collapse-arrow"><i class="fas fa-angle-down"></i></div>
-                            </a>
-                            <div class="collapse" id="collapse3Layouts" aria-labelledby="headingOne" data-parent="#sidenavAccordion">
-                                <nav class="sb-sidenav-menu-nested nav">
-                                    <a class="nav-link" href="/proxy/static/traffic/usage">用量</a>
-                                    <a class="nav-link" href="/proxy/static/traffic/data">数据</a>
-                                </nav>
-                            </div>
-                            <a id="collapse4" class="nav-link collapsed" href="" data-toggle="collapse"
-                               data-target="#collapse4Layouts" aria-expanded="false" aria-controls="collapseLayouts">
-                                <div class="sb-nav-link-icon"> &nbsp;<i class="fas fa-globe fa-fw"></i></div>
-                                动态代理
-                                <div class="sb-sidenav-collapse-arrow"><i class="fas fa-angle-down"></i></div>
-                            </a>
-                            <div class="collapse" id="collapse4Layouts" aria-labelledby="headingOne" data-parent="#sidenavAccordion">
-                                <nav class="sb-sidenav-menu-nested nav">
-                                    <a class="nav-link" href="/proxy/dynamic/ip/usage">用量</a>
-                                    <a class="nav-link" href="/proxy/dynamic/ip/data">数据</a>
-                                </nav>
-                            </div>
-
-                            <a id="collapse5" class="nav-link collapsed" href="" data-toggle="collapse"
-                               data-target="#collapse5Layouts" aria-expanded="false" aria-controls="collapseLayouts">
-                                <div class="sb-nav-link-icon"> &nbsp;<i class="fas fa-tachometer-alt fa-fw"> &nbsp;</i></div>
-                                静态代理
-                                <div class="sb-sidenav-collapse-arrow"><i class="fas fa-angle-down"></i></div>
-                            </a>
-                            <div class="collapse" id="collapse5Layouts" aria-labelledby="headingOne" data-parent="#sidenavAccordion">
-                                <nav class="sb-sidenav-menu-nested nav">
-                                    <a class="nav-link" href="/proxy/static/ip/usage">用量</a>
-                                    <a class="nav-link" href="/proxy/static/ip/data">数据</a>
-                                </nav>
-                            </div>
-                            <a id="collapse6" class="nav-link collapsed" href="" data-toggle="collapse"
-                               data-target="#collapse6Layouts" aria-expanded="false" aria-controls="collapseLayouts">
-                                <div class="sb-nav-link-icon"> &nbsp;<i class="fas fas fa-desktop fa-fw"> &nbsp;</i></div>
-                                远程服务
-                                <div class="sb-sidenav-collapse-arrow"><i class="fas fa-angle-down"></i></div>
-                            </a>
-                            <div class="collapse" id="collapse6Layouts" aria-labelledby="headingOne" data-parent="#sidenavAccordion">
-                                <nav class="sb-sidenav-menu-nested nav">
-                                    <a class="nav-link" href="/vm/usage">用量</a>
-                                </nav>
-                            </div>
-
-                            <a class="nav-link" href="/machines/list">
-                                <div class="sb-nav-link-icon"> &nbsp;<i class="fa fa-server fa-fw"> &nbsp;</i></div>
-                                机器列表
-                            </a>
-                            <a class="nav-link" href="/settings/sell">
-                                <div class="sb-nav-link-icon"> &nbsp;<i class="fa fa-cogs fa-fw"> &nbsp;</i></div>
-                                规则配置
-                            </a>
-                            <a class="nav-link" href="/information/admin">
-                                <div class="sb-nav-link-icon"> &nbsp;<i class="fa fa-address-card fa-fw"> &nbsp;</i></div>
-                                个人信息
-                            </a>
-                            <a class="nav-link" href="/search_proxy">
-                                <div class="sb-nav-link-icon"> &nbsp;<i class="fas fa-search fa-fw"> &nbsp;</i></div>
-                                代理搜索
-                            </a>
-                            <a class="nav-link" href="/tools">
-                                <div class="sb-nav-link-icon"> &nbsp;<i class="fa fa-wrench fa-fw"> &nbsp;</i></div>
-                                工具
-                            </a>
-                        </div>
-<!--                    <div class="sb-sidenav-footer">-->
-<!--                        <div class="small">Logged in as:</div>-->
-<!--                        Start Bootstrap-->
                     </div>
                 </nav>
             </div>
@@ -322,6 +192,77 @@
             let user_name = getCookie("admin_user_name")
             document.getElementById("userName").innerHTML = user_name;
 
+            let html_content = ""
+
+            url = "/user/menus"
+            let num = 0
+            const data = window.localStorage[`html_content_${user_name}`]
+            let last_time = window.localStorage[`html_content_last_time_${user_name}`]
+            // 字符串转int
+            last_time = parseInt(last_time)
+            if (data && Date.now()-last_time<1000*60*2){
+                html_content = data
+                document.getElementById("sb—test").innerHTML = html_content
+            }else {
+            axios.get(url,{headers: {token: login_token}})
+                .then(function (response) {
+                    let menus = response.data.data.menus
+                    console.log(
+                        menus
+                    )
+                    menus.forEach(
+                        menu =>{
+                            if (menu.href >''){
+                                html_content += `<a class="nav-link"   href="${menu.href}">
+                                <div class="sb-nav-link-icon"> &nbsp;<i class="${menu.icon_class}"> &nbsp;</i></div>
+                                ${menu.name}
+                             </a>`
+
+                        } else {
+                                if (menu.children){
+                                     _str = `<a id="collapse${num}" class="nav-link collapsed" href="" data-toggle="collapse"
+                               data-target="#collapse${num}Layouts" aria-expanded="false" aria-controls="collapseLayouts">
+                                <div class="sb-nav-link-icon"> &nbsp;<i class="fa fa-address-book fa-fw"> &nbsp;</i></div>
+                                ${menu.name}
+                                <div class="sb-sidenav-collapse-arrow"><i class="${menu.icon_class}"></i></div>
+                            </a>
+                            <div class="collapse" id="collapse${num}Layouts" aria-labelledby="headingOne"
+                                 data-parent="#sidenavAccordion">
+                                <nav class="sb-sidenav-menu-nested nav">`
+                                    menu.children.forEach(
+                                        child =>{
+                                            _str += `<a class="nav-link" href="${child.href}">${child.name}</a>`
+                                        }
+                                    )
+                                    _str +=` </nav>
+                            </div>`
+                                    num++
+                                } else{
+                                    _str = `<a class="nav-link" href="${menu.href}">
+                                <div class="sb-nav-link-icon"> &nbsp;<i class="${menu.icon_class}"> &nbsp;</i></div>
+                                ${menu.name}
+                            </a>`
+                                }
+                                html_content += _str
+
+
+                            }
+                        }
+                    )
+                    console.log(html_content)
+
+                    document.getElementById("sb—test").innerHTML = `<div class="nav"> ${html_content} </div> `
+                    window.localStorage.setItem(`html_content_${user_name}`,`<div class="nav"> ${html_content} </div> `)
+                    window.localStorage.setItem(`html_content_last_time_${user_name}`,Date.now())
+
+        })}
+
+
+
+
+
+
+            // document.getElementById("a1").style.display="none";
             (function collapseInit() {
                 [0,1,2,3,4,5,6].forEach(i => {
                     let collapse = $("#collapse" + i + "Layouts")

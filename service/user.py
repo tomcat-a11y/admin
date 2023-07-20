@@ -1,7 +1,9 @@
 import hashlib
+import json
 
 import uuid
 import constants
+import db
 from models.user import *
 from protocols import WebBaseHandler
 from utils import randomString
@@ -10,6 +12,47 @@ from utils import randomString
 class LoginPageHandler(WebBaseHandler):
     def get(self):
         self.render("user/base2.html", page="user/login2.html", title="登录", data={})
+
+
+class InitMenuHandler(WebBaseHandler):
+    def get(self):
+        """
+        初始化菜单
+        """
+        aid = self.check_header()
+        if aid:
+            role = db.mysql.get("select role from t_admins where aid = %s", aid.decode())
+            if not role:
+                err = constants.ERR_NO_USER
+                self.return_error(err)
+                return
+            role = role["role"]
+            m = db.redis.get("admin_menus_%s" % role)
+            if m:
+                self.return_success({'menus': json.loads(m)})
+                return
+            query = "select * from t_menus where id in (select menu_id from t_admin_menus where role_id=%s and is_delete=0) order by sort_id asc"
+            records = db.mysql.query(query, role)
+            level_2 = [dict(i) for i in records if i["level"] == 2]
+            level_2_keys =set([i.get("p_id") for i in level_2])
+            values = {i:[] for i in level_2_keys}
+            menus = []
+            for i in records:
+                tmp = dict(i)
+                if i["level"] == 1:
+                    menus.append(tmp)
+                    if tmp["id"] in level_2_keys:
+                        tmp["children"] = values[tmp["id"]]
+                    else:
+                        tmp["children"] = []
+                if i["level"] == 2:
+                    values[tmp["p_id"]].append(tmp)
+            db.redis.setex("admin_menus_%s" % role, 60 * 60 * 24, json.dumps(menus))
+            self.return_success({'menus': menus})
+            return
+        else:
+            err = constants.ERR_NO_USER
+            self.return_error(err)
 
 
 class RegisterPageHandler(WebBaseHandler):
