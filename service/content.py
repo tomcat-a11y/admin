@@ -34,11 +34,13 @@ from models.daily_summary import (
 class IndexPageHandler(WebBaseHandler):
     def get(self):
         aid = self.check_login()
-        row = db.mysql.get("select * from t_menus where id in (select menu_id from t_admin_menus where role_id=(select role from t_admins where aid=%s) and is_delete=0) order by sort_id asc limit 1", aid.decode())
-        if row:
-            self.redirect(row['href'])
-        else:
-            self.redirect("/summary")
+        log.info(f"aid:{aid}")
+        if aid:
+            row = db.mysql.get("select * from t_menus where href>'' and  id in (select menu_id from t_admin_menus where role_id=(select role from t_admins where aid=%s) and is_delete=0) order by sort_id asc limit 1", aid.decode())
+            if row:
+                self.redirect(row['href'])
+            else:
+                self.redirect("/summary")
 
 class SummaryPageHandler(WebBaseHandler):
     def get(self):
