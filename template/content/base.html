@@ -196,13 +196,13 @@
 
             url = "/user/menus"
             let num = 0
-            const data = window.localStorage[`html_content_${user_name}`]
+            const html_content_data = window.localStorage[`html_content_${user_name}`]
             let last_time = window.localStorage[`html_content_last_time_${user_name}`]
             // 字符串转int
             last_time = parseInt(last_time)
-            if (data && Date.now()-last_time<1000*60*2){
-                html_content = data
-                document.getElementById("sb—test").innerHTML = html_content
+            if (html_content && Date.now()-last_time<1000*60*2){
+                html_content = html_content_data
+                document.getElementById("sb—test").innerHTML = html_content_data
             }else {
             axios.get(url,{headers: {token: login_token}})
                 .then(function (response) {
