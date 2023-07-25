@@ -45,7 +45,7 @@
 <script>
 
     var echartUsageDays = echarts.init(document.getElementById("echartUsageDays"));
-    var echartUsageMonths = echarts.init(document.getElementById("echartUsageMonths"));
+    var echartUsageWeeks = echarts.init(document.getElementById("echartUsageMonths"));
 
     function loadUsageDaysSummary(is_days=true) {
         let url = ""
@@ -57,7 +57,7 @@
         }else {
             let weeks = document.getElementById("selectWeeksOfUsage").value
             url = `/api/statistics_usage/weeks?weeks=${weeks}`
-            echar = echartUsageMonths
+            echar = echartUsageWeeks
         }
         axios.get(url  , {
             headers: {token: login_token}

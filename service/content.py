@@ -937,6 +937,12 @@ class StatisticsUsageDateApiHandler(WebBaseHandler):
 
         return df.to_dict(orient="list")
 
+    @staticmethod
+    def _round(x):
+        try:
+            return round(x,2)
+        except:
+            return x
 
     def get_weeks_statistics_usage_value(self,weeks,suffix) ->dict:
         today = datetime.datetime.today()
@@ -947,6 +953,7 @@ class StatisticsUsageDateApiHandler(WebBaseHandler):
             lambda x:(x - datetime.timedelta(days=x.weekday())).strftime("%m.%d")+"-"+(x + datetime.timedelta(days=6-x.weekday())).strftime("%m.%d")
         )
         df = df.groupby("statistical_time").sum().reset_index()
+        df = df.apply(lambda x: self._round(x))
         df.statistical_time = df.statistical_time.astype(str)
         return df.to_dict(orient="list")
 
@@ -975,14 +982,12 @@ class StatisticsUsageDateApiHandler(WebBaseHandler):
             days = int(days) if days.isdigit() else 7
             res_data = self.get_days_statistics_usage_value(days,suffix)
             res_data.update({"title":title,"keys":keys})
-            print(res_data)
             self.return_success(res_data)
         elif _url == "weeks":
             weeks = self.get_argument("weeks", "")
             weeks = int(weeks) if weeks.isdigit() else 0
             res_data = self.get_weeks_statistics_usage_value(weeks,suffix)
             res_data.update({"title": title, "keys": keys})
-            print(res_data)
             self.return_success(res_data)
         else:
             self.write_error(404)

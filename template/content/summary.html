@@ -80,6 +80,7 @@
         clientForward: false,
         extension: false,
         visits: false,
+        statistics: false,
     }
 
     loadDaysUseValueSummary();
@@ -179,6 +180,17 @@
             chartLoaded.visits = true;
         } else {
             echartProxyForwardDomain.resize();
+        }
+    })
+
+    $('#nav-statistics-tab').on('shown.bs.tab', function (e) {
+        if (!chartLoaded.statistics) {
+            loadUsageDaysSummary();
+            loadUsageDaysSummary(false);
+            chartLoaded.statistics = true;
+        } else {
+            echartUsageDays.resize();
+            echartUsageWeeks.resize();
         }
     })
 
