@@ -621,7 +621,7 @@ class MachinesListApiHandler(WebBaseHandler):
     def request2Destroy(machine_ip_addr_code, pi_id) -> bool:
         try:
             machine_ip_addr = str(ipaddress.ip_address(machine_ip_addr_code))
-            url = constants.REQUEST_MACHINE_URL.format(machine_ip_addr=machine_ip_addr)
+            url = constants.REQUEST_MACHINE_URL.format(machine_ip=machine_ip_addr)
             params = {"task_id": pi_id}
             HEADERS = {"Content-Type": "application/x-www-form-urlencoded"}
             log.info(f"request:  {url}   params: {params}")
