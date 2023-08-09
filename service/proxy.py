@@ -95,9 +95,9 @@ class TokensApiHandler(WebBaseHandler):
             usage = f"{round(row['traffic_usage'] /1000/1000,2)} MB"
 
             agent_type = None
-            if row['is_static'] and row["la_id"]:
+            if row['is_static'] :
                 agent_type = f"static_traffic"
-            if not row["is_static"] and row["la_id"]:
+            if not row["is_static"]:
                 agent_type = f"dynamic_traffic"
             if row["source"]:
                 agent_type = "private_static_ip"
