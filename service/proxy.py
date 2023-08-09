@@ -73,13 +73,13 @@ class TokensApiHandler(WebBaseHandler):
 
         for row in records:
 
-            proxy_url = ":".join(
-                (row['url'],
-                 "3333" if row['network'] == 'socks5' else "2222",
-                 row["username"],
-                 row['passwd']
-                 )
-            )
+            # proxy_url = ":".join(
+            #     (row['url'],
+            #      "3333" if row['network'] == 'socks5' else "2222",
+            #      row["username"],
+            #      row['passwd']
+            #      )
+            # )
             area = ""
             if row["country_name"]:
                 area += row["country_name"]+f"({row['country_code']})"
@@ -106,13 +106,13 @@ class TokensApiHandler(WebBaseHandler):
                 (row["id"],
                  row['email'],
                  row['ip_addr'],
-                 proxy_url,
+                 # proxy_url,
                  area,
                  dt,
                  usage,
                  f"{round(row['cost']/1000,2)} PTC",
                  agent_type,
-                 status_str
+                 # status_str
                  )
             )
         wb = load_workbook(os.path.join(basepath, "template.xlsx"))
