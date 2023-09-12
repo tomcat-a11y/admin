@@ -147,10 +147,13 @@
             if (res.data.code === 0) {
                 let labels = [], sum_data = [], dynamic_ip_data = [], // static_ip_data = [],
                     dynamic_traffic_data = [], static_traffic_data = [], static_data_center_traffic_data = [],
-                    static_private_data_center_ip_data = [], static_private_residential_ip_data = []
+                    static_private_data_center_ip_data = [], static_private_residential_ip_data = [],
+                    oracle_data_center_traffic_list = [],oracle_data_center_count_list=[]
                 let total_sum = 0, dynamic_ip_sum = 0, // static_ip_sum = 0,
                     dynamic_traffic_sum = 0, static_traffic_sum = 0, static_data_center_traffic_sum = 0,
-                    static_private_data_center_ip_sum = 0, static_private_residential_ip_sum = 0
+                    static_private_data_center_ip_sum = 0, static_private_residential_ip_sum = 0,
+                    oracle_data_center_traffic = 0,oracle_data_center_count = 0
+
                 let summary = res.data.data.summary;
                 Object.keys(summary).forEach(key => {
                     labels.push(key);
@@ -158,6 +161,8 @@
                     let dynamic_ip_value = summary[key].dynamic_ip ? (summary[key].dynamic_ip).toFixed(3) / 1000 : 0;
                     dynamic_ip_data.push(dynamic_ip_value);
                     dynamic_ip_sum += dynamic_ip_value
+
+
                     // let static_ip_value = summary[key].static_ip ? (summary[key].static_ip).toFixed(3) / 1000 : 0;
                     // static_ip_data.push(static_ip_value);
                     // static_ip_sum += static_ip_value
@@ -180,22 +185,33 @@
                     static_data_center_traffic_data.push(static_data_center_traffic_value);
                     static_data_center_traffic_sum += static_data_center_traffic_value
 
+
+                    let oracle_count = summary[key].oracle_data_center_count ? (summary[key].oracle_data_center_count).toFixed(3) / 1000 : 0;
+                    oracle_data_center_count_list.push(oracle_count);
+                    oracle_data_center_count += oracle_count
+                    let oracle_traffic_value = summary[key].oracle_data_center_traffic ? (summary[key].oracle_data_center_traffic).toFixed(3) / 1000 : 0
+                    oracle_data_center_traffic_list.push(oracle_traffic_value);
+                    oracle_data_center_traffic += oracle_traffic_value
+
                     let total = dynamic_ip_value + // static_ip_value +
                         static_private_data_center_ip_value + static_private_residential_ip_value +
-                        dynamic_traffic_value + static_traffic_value + static_data_center_traffic_value
+                        dynamic_traffic_value + static_traffic_value + static_data_center_traffic_value+
+                        oracle_traffic_value+ oracle_count
                     sum_data.push((total).toFixed(3));
                     total_sum += total;
                 })
-                drawDaysUseValueEChart(labels, sum_data, dynamic_ip_data, // static_ip_data,
+                drawDaysUseValueEChart(true,labels, sum_data, dynamic_ip_data, // static_ip_data,
                     dynamic_traffic_data, static_traffic_data, static_data_center_traffic_data,
-                    static_private_data_center_ip_data, static_private_residential_ip_data);
+                    static_private_data_center_ip_data, static_private_residential_ip_data,oracle_data_center_traffic_list,oracle_data_center_count_list);
                 document.getElementById("daysUseText").innerHTML = "<strong>" + _after_date + "</strong> 至 <strong>" + _before_date +
                     "</strong> 总消耗：<strong>" +  (total_sum).toFixed(3) + "PTC</strong>  动态流量: <strong>" + (dynamic_traffic_sum).toFixed(3) +
                     "PTC</strong> 静态流量(住宅)： <strong>" + (static_traffic_sum).toFixed(3) + "</strong>" +
                     "PTC</strong> 静态流量(数据中心)： <strong>" + (static_data_center_traffic_sum).toFixed(3) +
                     "PTC</strong> 静态IP(数据中心)： <strong>" + (static_private_data_center_ip_sum).toFixed(3) +
                     "PTC</strong> 静态IP(住宅)： <strong>" + (static_private_residential_ip_sum).toFixed(3) + "PTC</strong>" +
-                    "PTC</strong> 动态IP： <strong>" + (dynamic_ip_sum).toFixed(3) + "PTC</strong>"
+                    "PTC</strong> 动态IP： <strong>" + (dynamic_ip_sum).toFixed(3) + "PTC</strong>"+
+                    "PTC</strong> oracle流量： <strong>" + (oracle_data_center_traffic).toFixed(3) + "PTC</strong>"+
+                    "PTC</strong> oracleIP： <strong>" + (oracle_data_center_count).toFixed(3) + "PTC</strong>"
             } else {
                 console.log(res.data.msg);
             }
@@ -218,12 +234,14 @@
         }).then(res => {
             console.log(res);
             if (res.data.code === 0) {
-                 let labels = [], sum_data = [], dynamic_ip_data = [], // static_ip_data = [],
+                let labels = [], sum_data = [], dynamic_ip_data = [], // static_ip_data = [],
                     dynamic_traffic_data = [], static_traffic_data = [], static_data_center_traffic_data = [],
-                    static_private_data_center_ip_data = [], static_private_residential_ip_data = []
+                    static_private_data_center_ip_data = [], static_private_residential_ip_data = [],
+                    oracle_data_center_traffic_list = [],oracle_data_center_count_list=[]
                 let total_sum = 0, dynamic_ip_sum = 0, // static_ip_sum = 0,
                     dynamic_traffic_sum = 0, static_traffic_sum = 0, static_data_center_traffic_sum = 0,
-                    static_private_data_center_ip_sum = 0, static_private_residential_ip_sum = 0
+                    static_private_data_center_ip_sum = 0, static_private_residential_ip_sum = 0,
+                    oracle_data_center_traffic = 0,oracle_data_center_count = 0
                 let summary = res.data.data.summary;
                 Object.keys(summary).forEach(key => {
                     labels.push(key);
@@ -253,22 +271,37 @@
                     static_data_center_traffic_data.push(static_data_center_traffic_value);
                     static_data_center_traffic_sum += static_data_center_traffic_value
 
+                    let oracle_count = summary[key].oracle_data_center_count ? (summary[key].oracle_data_center_count).toFixed(3) / 1000 : 0;
+                    oracle_data_center_count_list.push(oracle_count);
+                    oracle_data_center_count += oracle_count
+                    let oracle_traffic_value = summary[key].oracle_data_center_traffic ? (summary[key].oracle_data_center_traffic).toFixed(3) / 1000 : 0
+                    oracle_data_center_traffic_list.push(oracle_traffic_value);
+                    oracle_data_center_traffic += oracle_traffic_value
+
                     let total = dynamic_ip_value + // static_ip_value +
                         static_private_data_center_ip_value + static_private_residential_ip_value +
-                        dynamic_traffic_value + static_traffic_value + static_data_center_traffic_value
+                        dynamic_traffic_value + static_traffic_value + static_data_center_traffic_value +
+                        oracle_traffic_value+ oracle_count
+
                     sum_data.push((total).toFixed(3));
                     total_sum += total;
                 })
-                drawMonthsUseValueEChart(labels, sum_data, dynamic_ip_data, //static_ip_data,
+
+                drawDaysUseValueEChart(false,labels, sum_data, dynamic_ip_data, // static_ip_data,
                     dynamic_traffic_data, static_traffic_data, static_data_center_traffic_data,
-                    static_private_data_center_ip_data, static_private_residential_ip_data);
+                    static_private_data_center_ip_data, static_private_residential_ip_data,oracle_data_center_traffic_list,oracle_data_center_count_list);
+                // drawMonthsUseValueEChart(labels, sum_data, dynamic_ip_data, //static_ip_data,
+                //     dynamic_traffic_data, static_traffic_data, static_data_center_traffic_data,
+                //     static_private_data_center_ip_data, static_private_residential_ip_data);
                 document.getElementById("monthsUseText").innerHTML = "<strong>" + _after_month + "</strong> 至 <strong>" + _before_month +
                     "</strong> 总消耗：<strong>" +  (total_sum).toFixed(3) + "PTC</strong>  动态流量: <strong>" + (dynamic_traffic_sum).toFixed(3) +
                     "PTC</strong> 静态流量(住宅)： <strong>" + (static_traffic_sum).toFixed(3) + "</strong>" +
                     "PTC</strong> 静态流量(数据中心)： <strong>" + (static_data_center_traffic_sum).toFixed(3) +
                     "PTC</strong> 静态IP(数据中心)： <strong>" + (static_private_data_center_ip_sum).toFixed(3) +
                     "PTC</strong> 静态IP(住宅)： <strong>" + (static_private_residential_ip_sum).toFixed(3) + "PTC</strong>" +
-                    "PTC</strong> 动态： <strong>" + (dynamic_ip_sum).toFixed(3) + "PTC</strong>"
+                    "PTC</strong> 动态： <strong>" + (dynamic_ip_sum).toFixed(3) + "PTC</strong>"+
+                    "PTC</strong> oracle流量： <strong>" + (oracle_data_center_traffic).toFixed(3) + "PTC</strong>"+
+                    "PTC</strong> oracleIP： <strong>" + (oracle_data_center_count).toFixed(3) + "PTC</strong>"
             } else {
                 console.log(res.data.msg);
             }
@@ -300,9 +333,9 @@
 
 
 
-    function drawDaysUseValueEChart(labels, sum_values, dynamic_ip_values, // static_ip_values,
+    function drawDaysUseValueEChart(is_day=true,labels, sum_values, dynamic_ip_values, // static_ip_values,
                                     dynamic_traffic_values, static_traffic_values, static_data_center_traffic_values,
-                                    static_private_data_center_ip_values, static_private_residential_ip_values) {
+                                    static_private_data_center_ip_values, static_private_residential_ip_values,oracle_data_center_traffic_list,oracle_data_center_count_list) {
         let option = {
             tooltip: {
                 trigger: 'axis',
@@ -317,7 +350,7 @@
                 data: [
                     '总量', '动态IP', // '静态IP',
                     '动态流量', '静态流量(住宅)', '静态流量(数据中心)',
-                    '静态IP(数据中心)', '静态IP(住宅)'
+                    '静态IP(数据中心)', '静态IP(住宅)','oracle流量','oracle(ip)'
                 ]
             },
             xAxis: [{
@@ -429,13 +462,51 @@
                 },
                 data: static_private_data_center_ip_values
             },
+                {
+                name: "oracle流量",
+                type: "bar",
+                stack: "总量",
+                // barWidth: 10,
+                itemStyle: {
+                    normal: {color: '#a29efa'}
+                },
+                emphasis: {
+                    focus: 'series'
+                },
+                data: oracle_data_center_traffic_list
+            },
+                {
+                name: "oracle(ip)",
+                type: "bar",
+                stack: "总量",
+                // barWidth: 10,
+                itemStyle: {
+                    normal: {color: '#87fab5'}
+                },
+                emphasis: {
+                    focus: 'series'
+                },
+                data: oracle_data_center_count_list
+            },
             ]
         }
-        echartDaysUseValue.setOption(option)
-        window.addEventListener("resize", () => {
+
+        if (is_day){
+            echartDaysUseValue.setOption(option)
+            window.addEventListener("resize", () => {
             echartDaysUseValue.resize()
         })
-        echartDaysUseValue.resize();
+
+        }else{
+
+        echartMonthsUseValue.setOption(option)
+        window.addEventListener("resize", () => {
+        echartMonthsUseValue.resize()
+
+        })
+        }
+
+
     }
 
 

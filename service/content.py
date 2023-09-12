@@ -856,6 +856,13 @@ class UseValueDataApiHandler(WebBaseHandler):
             time_zone_offset = int(self.get_argument("time_zone_offset", "0"))
         except:
             time_zone_offset = 0
+        def t_int(num):
+            try:
+                res = int(num)
+            except:
+                res = num
+            return res
+
         if _url == "days":
             time_zone_offset = self.get_argument("time_zone_offset", "0")
             time_zone_offset = int(time_zone_offset) if time_zone_offset.isdigit() else 0
@@ -867,9 +874,11 @@ class UseValueDataApiHandler(WebBaseHandler):
             #     after_date, before_date = None, None
             # summary = get_days_use_value(after_date, before_date, time_zone_offset=time_zone_offset)
             summary_ = query_summary(after_date, before_date)
+
             summary = {}
             for item in summary_:
-                summary[item['date']] = {"dynamic_ip": item['dynamic_ip'], 'dynamic_traffic': item['dynamic_traffic'], 'static_data_center_traffic': item['static_data_center_traffic'], 'static_private_data_center_ip': item['static_private_data_center_ip'], 'static_private_residential_ip': item['static_private_residential_ip'], 'static_traffic': item['static_traffic']}
+                item = {k: t_int(v) for k, v in item.items()}
+                summary[item['date']] = item
             self.return_success({"summary": summary})
 
         elif _url == "months":
@@ -886,7 +895,8 @@ class UseValueDataApiHandler(WebBaseHandler):
             summary_ = query_month_summary(after_month, before_month)
             summary = {}
             for item in summary_:
-                summary[item['date_']] = {'dynamic_ip': int(item['dynamic_ip']), 'dynamic_traffic': int(item['dynamic_traffic']), 'static_data_center_traffic': int(item['static_data_center_traffic']), 'static_private_data_center_ip': int(item['static_private_data_center_ip']), 'static_private_residential_ip': int(item['static_private_residential_ip']), 'static_traffic': int(item['static_traffic'])}
+                item = {k:t_int(v) for k,v in item.items()}
+                summary[item['date_']] = item
             self.return_success({"summary": summary})
 
         else:
