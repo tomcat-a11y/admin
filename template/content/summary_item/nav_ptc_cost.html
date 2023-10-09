@@ -178,7 +178,7 @@
                     dynamic_traffic_data.push(dynamic_traffic_value);
                     dynamic_traffic_sum += dynamic_traffic_value
 
-                    let luna_dynamic_value = summary[key].luna_dynamic ? (summary[key].luna_dynamic_traffic_amount).toFixed(3) / 1000 : 0;
+                    let luna_dynamic_value = summary[key].luna_dynamic_traffic_amount ? (summary[key].luna_dynamic_traffic_amount).toFixed(3) / 1000 : 0;
                     luna_dynamic.push(luna_dynamic_value);
                     luna_dynamic_sum += luna_dynamic_value
 
@@ -269,7 +269,7 @@
                     dynamic_traffic_data.push(dynamic_traffic_value);
                     dynamic_traffic_sum += dynamic_traffic_value
 
-                    let luna_dynamic_value = summary[key].luna_dynamic ? (summary[key].luna_dynamic_traffic_amount).toFixed(3) / 1000 : 0;
+                    let luna_dynamic_value = summary[key].luna_dynamic_traffic_amount ? (summary[key].luna_dynamic_traffic_amount).toFixed(3) / 1000 : 0;
                     luna_dynamic.push(luna_dynamic_value);
                     luna_dynamic_sum += luna_dynamic_value
 
@@ -340,6 +340,74 @@
             console.log(err);
         })
     }
+
+
+    function drawMonthsUseContrastEChart(data) {
+        let months_keys = Object.keys(data);
+        let series_data = months_keys.map(k => {
+            let value_list = Object.values(data[k]);
+            let end_idx = 31;
+            for(let i = 31; i >= 0; i--) {
+                if (value_list[i]) {
+                    end_idx = i;
+                    break;
+                }
+            }
+            let res_data = [], s = 0;
+            for (let [idx, v] of value_list.entries()) {
+                if (idx > end_idx) {
+                    res_data.push(null);
+                } else {
+                    s += v;
+                    res_data.push(s.toFixed(3));
+                }
+            }
+
+            return {
+                name: k,
+                type: 'line',
+                data: res_data
+            }
+        })
+        let option = {
+            tooltip: {
+                trigger: 'axis',
+                axisPointer: {
+                    type: 'cross',
+                    crossStyle: {
+                        color: '#BBB'
+                    }
+                }
+            },
+            legend: {
+                data: months_keys
+            },
+            xAxis: [{
+                type: 'category',
+                data: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31]
+            }],
+            yAxis: [{
+                type: "value",
+                name: "PTC",
+                min: 0,
+                axisLabel: {
+                    show: true,
+                    interval: 'auto',
+                    formatter: '{value}'
+                },
+                show: true
+            }],
+            series: series_data
+        }
+        echartMonthsUsedContrastValue.clear()
+        echartMonthsUsedContrastValue.setOption(option)
+        window.addEventListener("resize", () => {
+            echartMonthsUsedContrastValue.resize()
+        })
+        echartMonthsUsedContrastValue.resize();
+    }
+
+
 
 
 
