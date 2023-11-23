@@ -211,7 +211,6 @@
                 document.getElementById("dynamicProxyHowLong").innerText = setting.dynamic_proxy.how_long;
                 document.getElementById("set_s1").innerText = setting.weight_s1.probability;
                 document.getElementById("set_s2").innerText = setting.weight_s2.probability;
-                document.getElementById("set_s3").innerText = setting.weight_s3.probability;
                 document.getElementById("unhealthyTooLongHowLong").innerText = setting.unhealthy_too_long.how_long;
                 document.getElementById("azureQuotaWarnHowMany").innerText = setting.azure_quota_warn.how_many;
                 document.getElementById("machinePortLimitHowMany").innerText = setting.machine_port_limit.how_many;
@@ -400,8 +399,6 @@
                         changeSellSetting("weight_s1", "probability", value); break
                     case "set_s2":
                         changeSellSetting("weight_s2", "probability", value); break
-                    case "set_s3":
-                        changeSellSetting("weight_s3", "probability", value); break
                     case "superSellFree911HowMany":
                         changeSellSetting("free_911", "how_many", value); break
                     case "superSellStaticProxyStatus":
