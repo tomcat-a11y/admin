@@ -118,7 +118,7 @@ class TokensApiHandler(WebBaseHandler):
                  area,
                  dt,
                  usage,
-                 f"{round(row['cost']/1000,2)} PTC",
+                 f"{round(row['cost']/1000,3)} PTC",
                  agent_type,
                  # status_str
                  )
