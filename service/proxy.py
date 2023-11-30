@@ -103,6 +103,8 @@ class TokensApiHandler(WebBaseHandler):
                 agent_type = "private_static_ip"
             if not agent_type:
                 agent_type = "private_static_ip"
+            if row['cost'] == 150:
+                agent_type = 'buy_a_dynamic_ip'
 
             status_key = "expired,is_deleted,deleted_on".split(",")
             status = 0
