@@ -136,7 +136,8 @@ def get_machines_by_ps_id(ps_id: int) -> list:
 
 def get_login_records(uid):
     query = """
-                select t_user_logs.id,email  ,t_user_logs.created_on,client_ip from t_user_logs left join t_users using(uid) where uid = %s and log_type_id=2 order by id desc 
+                         select t_user_logs.id,email  ,t_user_logs.created_on,client_ip from t_user_logs left join t_users using(uid) where
+                 uid = %s and (log_type_id=2 or log_type_id = 12 and msg like '%%POST' )  order by id desc 
 
     """
     return db.mysql.query(query, uid)
@@ -146,7 +147,7 @@ def get_tokens_from_uid(uid:int):
      SELECT t_proxy_ips.id, email, t_user_tokens.created_on, t_user_tokens.deleted_on, t_user_tokens.modified_on, is_api,
         t_user_tokens.username, t_user_tokens.passwd, url, t_proxy_ips.forward_port, t_user_tokens.is_static, life_time,
         network, INET6_NTOA(UNHEX(ip_address)) AS ip_addr, pm_id, expired, online, status, health, refund, pm_id,
-        req_usage_amount, resp_usage_amount, traffic_usage, cost, source, data_center, is_deleted,
+        req_usage_amount, resp_usage_amount, traffic_usage, case when not is_static and la_id=0 then 150 else cost end as cost, source, data_center, is_deleted,
         t_proxy_suppliers.name AS supplier,
         t_proxy_ips.created_on as proxy_created_on, t_proxy_ips.modified_on as proxy_modified_on,
         t_proxy_ips.country_id, t_geo_country.name as country_name, t_geo_country.code as country_code,

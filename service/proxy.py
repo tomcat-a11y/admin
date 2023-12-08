@@ -73,13 +73,13 @@ class TokensApiHandler(WebBaseHandler):
 
         for row in records:
 
-            proxy_url = ":".join(
-                (row['url'],
-                 "3333" if row['network'] == 'socks5' else "2222",
-                 row["username"],
-                 row['passwd']
-                 )
-            )
+            # proxy_url = ":".join(
+            #     (row['url'],
+            #      "3333" if row['network'] == 'socks5' else "2222",
+            #      row["username"],
+            #      row['passwd']
+            #      )
+            # )
             area = ""
             if row["country_name"]:
                 area += row["country_name"]+f"({row['country_code']})"
@@ -94,7 +94,17 @@ class TokensApiHandler(WebBaseHandler):
 
             usage = f"{round(row['traffic_usage'] /1000/1000,2)} MB"
 
-            agent_type = "静态流量" if row['is_static'] else "动态流量"
+            agent_type = None
+            if row['is_static'] :
+                agent_type = f"static_traffic"
+            if not row["is_static"]:
+                agent_type = f"dynamic_traffic"
+            if row["source"]:
+                agent_type = "private_static_ip"
+            if not agent_type:
+                agent_type = "private_static_ip"
+            if row['cost'] == 150:
+                agent_type = 'buy_a_dynamic_ip'
 
             status_key = "expired,is_deleted,deleted_on".split(",")
             status = 0
@@ -106,13 +116,13 @@ class TokensApiHandler(WebBaseHandler):
                 (row["id"],
                  row['email'],
                  row['ip_addr'],
-                 proxy_url,
+                 # proxy_url,
                  area,
                  dt,
                  usage,
-                 f"{round(row['cost']/1000,2)} PTC",
+                 f"{round(row['cost']/1000,3)} PTC",
                  agent_type,
-                 status_str
+                 # status_str
                  )
             )
         wb = load_workbook(os.path.join(basepath, "template.xlsx"))
