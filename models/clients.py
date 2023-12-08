@@ -162,13 +162,12 @@ def get_user_currency_sum() -> list:
 
 
 def get_user_currency_sum_by_uid(uid):
-    uid = (uid,) if isinstance(uid, int) else uid
     return db.mysql.query(
         """
         SELECT uid, SUM(receive_currency) AS currency_sum, 
         SUM(CASE type WHEN '+' THEN amount ELSE -amount END) AS value_sum FROM t_ip_orders 
         WHERE deleted_on = 0 AND status = 1 AND valid = 1 AND is_inner = 0 
-        AND currency_type != '' AND uid in %s GROUP BY uid 
+        AND currency_type != '' AND uid = %s GROUP BY uid 
     """,
         uid,
     )
