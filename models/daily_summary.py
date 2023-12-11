@@ -14,7 +14,7 @@ def query_month_summary(start_date, end_date):
                           " as static_private_data_center_ip, SUM(static_private_residential_ip) as static_private_residential_ip, SUM(static_traffic)"
                           " as static_traffic, SUM(alipay_exchange) as alipay_exchange, SUM(stripe_exchange) as stripe_exchange, SUM(exchange) "
                           "as exchange ,sum(oracle_data_center_count) as oracle_data_center_count,sum(oracle_data_center_traffic) as oracle_data_center_traffic,"
-                          "sum(static_data_center_count) as static_data_center_count,sum(luna_dynamic_traffic_amount) as luna_dynamic_traffic_amount FROM t_summary"
+                          "sum(static_data_center_count) as static_data_center_count,sum(luna_dynamic_traffic_amount) as luna_dynamic_traffic_amount,sum(iproyal_amount) as iproyal_amount FROM t_summary"
                           " WHERE date_ >= %s and date_ <= %s GROUP BY date_ ORDER BY date_ ASC", start_date, end_date)
 
 
