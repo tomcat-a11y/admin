@@ -162,7 +162,8 @@ def get_user_currency_sum() -> list:
 
 
 def get_user_currency_sum_by_uid(uid):
-    uid = (uid,) if not isinstance(uid, list) else [int(i) for i in uid]
+    uid = (uid,) if isinstance(uid, str) else uid
+
     data =  db.mysql.query(
         """
         SELECT uid, SUM(receive_currency) AS currency_sum, 
