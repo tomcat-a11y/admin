@@ -48,7 +48,7 @@ route_pattern = [
     ("/proxy/static/traffic/data", StaticTrafficProxiesUsageDataPageHandler),
     ("/vm/usage", RemoteVMUsagePageHandler),
     ("/machines/list", MachinesListPageHandler),
-    ("/proxy/tokens/setting", MachinesListPageHandler),
+    ("/proxy/tokens/setting", TokenSettingPageHandler),
     ("/information/admin", InformationPageHandler),
     ("/settings/sell", SellSettingsPageHandler),
     ("/search_proxy", SearchProxyPageHandler),
