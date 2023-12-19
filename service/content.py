@@ -192,6 +192,12 @@ class MachinesListPageHandler(WebBaseHandler):
             self.render("content/base.html", page="content/machines_list.html", title="机器列表", data={})
 
 
+class TokenSettingPageHandler(WebBaseHandler):
+    def get(self):
+        aid = self.check_login()
+        if aid:
+            self.render("content/base.html", page="content/token_setting.html", title="代理配置", data={})
+
 class SellSettingsPageHandler(WebBaseHandler):
     def get(self):
         aid = self.check_login()
