@@ -10,23 +10,18 @@
             <div class="card-header">
                 <i class="fa fa-server"></i>
                 代理设置
-                <button style="float:right; border-radius: 5px; margin: 0 5px;" onclick="selectSuppliersChange()">刷新 <i class="fa">&#xf021</i></button>
+                <button style="float:right; border-radius: 5px; margin: 0 5px; " onclick='loadMachines()' >刷新 <i class="fa">&#xf021</i></button>
             </div>
             <div class="card-body">
                 <div class="table-responsive">
                     <table class="table table-bordered" id="_dataTable" width="100%" cellspacing="0">
                         <thead>
                             <tr>
-                                <th width="30">ID</th>
-                                <th>IP</th>
-                                <th>
-                                    <label class="mr-2" for="selectSuppliers">供应商</label>
-                                    <select id="selectSuppliers" style="width: 150px;" onchange="selectSuppliersChange()"></select>
-                                </th>
-                                <th width="180">国家id</th>
                                 <th width="180">国家</th>
                                 <th width="120">当前个数</th>
                                 <th width="70">代理商是否有库存</th>
+                                <th width="70">消耗PTC</th>
+                                <th width="70">使用流量</th>
                                 <th width="400">操作</th>
                             </tr>
                         </thead>
@@ -49,28 +44,10 @@
                 </button>
             </div>
             <div class="modal-body">
-                <table class="table table-bordered" id="showProxiesDataTable" width="100%" cellspacing="0">
-                    <thead>
-                    <tr>
-                        <th width="8"></th>
-                        <th width="30">ID</th>
-                        <th>IP</th>
-                        <th>用户名 : 密码</th>
-                        <th>入库时间</th>
-                        <th width="40">端口</th>
-                        <th>国家 - 州/省 - 城市</th>
-                    </tr>
-                    </thead>
-                    <tbody></tbody>
-                </table>
+
 
             </div>
-            <div class="modal-footer" id="showProxiesModelFooter" hidden>
-                <div id="pmIdDiv" hidden></div>
-                <button type="button" class="btn btn-secondary" onclick="freeMachinePorts()">手动释放选中的代理</button>
-                <button type="button" class="btn btn-secondary" onclick="freeAllMachinePorts()">释放本机器的全部代理</button>
-<!--                <button type="button" class="btn btn-secondary" data-dismiss="modal">关闭</button>-->
-            </div>
+
         </div>
     </div>
 </div>
@@ -79,7 +56,7 @@
     let login_token = getCookie("admin_login_token")
     let data_table =  $('#_dataTable').DataTable({
         "columns": [
-            null, {"orderable":false}, {"orderable":false}, null, {"orderable":false}, {"orderable":false}, null, {"orderable":false}
+             null,null,null,null,null,null
         ],
         "order": [[ 0, 'asc' ]],
         "language":{
@@ -100,225 +77,52 @@
 
 
 
+    loadMachines()
 
 
-    loadSuppliers();
-    // loadMachines();
-
-
-    function loadSuppliers() {
-        axios.get("/api/machines/suppliers", {headers: {token: login_token}}).then(res => {
-            console.log(res)
-            if(res.data.code === 0){
-                let suppliers_select = $("#selectSuppliers");
-                suppliers_select.children().remove()
-                res.data.data.suppliers.forEach(item => {
-                    if (item.name === "911") {
-                        suppliers_select.append("<option selected value='" + item.id + "'>911</option>")
-                        loadMachines(item.id);
-                    }else if (item.name === "aliyun"){
-                        suppliers_select.append("<option value='" + item.id + "'>CN_Proxy</option>")
-                    } else {
-                        suppliers_select.append("<option value='" + item.id + "'>" + item.name + "</option>")
-                    }
-                })
-            } else {
-                console.log(res.data.msg)
-            }
-        }).catch(err => {
-            console.log(err)
-        })
-    }
-    
-    function selectSuppliersChange(){
-        const ps_id = document.getElementById("selectSuppliers").value;
-        loadMachines(ps_id)
-    }
-
-    function loadMachines(ps_id) {
-        axios.get("/api/machines/ps?ps_id=" + ps_id, {headers: {token: login_token}}).then(res => {
-            console.log(res)
-            if (res.data.code === 0) {
-                data_table.clear();
-                let machines_911_data = res.data.data['911'];
-                let rows_data = [];
-                res.data.data.machines.forEach(item => {
-                    let ip_addr_str = item.ip
-                    if ('public_ip' in item && item['public_ip'] != null){
-                        ip_addr_str += "<br><span style='color: #ba8b00; font-size: small'>" + item['public_ip'] + "</span>"
-                    }
-                    let free_port_num = "";
-                    let supplier = item.supplier;
-                    let status = "<span style='color: green;'>正常</span>"
-                    let control_data = "<div>"
-                    if (typeof machines_911_data[item.id] !== 'undefined'){
-                        free_port_num = "<span>" + machines_911_data[item.id]['free_port_num'] + "</span> " +
-                                "<span style='color: gray; font-size: smaller;'> / " + (Number(item.port_end) - Number(item.port_start) + 1) + "</span>"
-                        if (item['fault'] === 1){
-                            status = "<span style='color: red;'>故障</span>"
-                            control_data += "<button class='control-btn' onclick='clearFault(" + item.id + ")'>清除故障</button>"
-                        } else if (item['fault'] === 0) {
-                            control_data += "<button class='control-btn' onclick='makeMachineFault(" + item.id + ")'>标记为故障</button>"
-                        } else if (machines_911_data[item.id]['free_port_num'] <= 0){
-                            status = "<span style='color: orange;'>端口已用完</span>"
-                        }
-                        control_data += "<button class='control-btn' onclick='showPortCondition([" + String(machines_911_data[item.id]['free_port_list']) + "]," + item.port_start + "," + item.port_end + ")'>端口详情</button>"
-                        if (typeof machines_911_data[item.id]['account'] !== 'undefined' && machines_911_data[item.id]['account'] != null){
-                            supplier += "<span style='font-size: 14px; margin-left: 10px;'>(账号: " + machines_911_data[item.id]['account']['username'] +
-                                "  余额: " + (machines_911_data[item.id]['account']['balance'] > 0 ? machines_911_data[item.id]['account']['balance'] : "无数据") +
-                                ")</span></br><span style='font-size: 5px; color: gray;'>[余额更新于:" + formatDate(machines_911_data[item.id]['account']['t'] * 1000) + "]</span>";
-                            if (machines_911_data[item.id]['account']['balance'] != -1 && machines_911_data[item.id]['account']['balance'] < 50){
-                                status = "<span style='color: red;'>余额不足</span>"
-                            }
-                        }
-                    }
-                    if (item.supplier !== "CN_Proxy"){
-                         control_data += "<button class='control-btn' onclick='showMachineProxies(" + item.id + ", \"" + item.supplier + "\")'>查看代理</button>"
-                    }
-                    control_data += "</div>"
-                    rows_data.push([item.id, ip_addr_str, supplier, formatDate(item.created_on * 1000),
-                        item.port_start + " ~ " + item.port_end , free_port_num, status , control_data ]);
-                })
-                data_table.rows.add(rows_data).draw();
-            } else {
-                console.log(res.data.msg)
-            }
-        }).catch(err => {
-            console.log(err)
-        })
-    }
-
-    function showPortCondition(free_ports, port_start, port_end) {
-        let using_ports = [];
-        for (let i = port_start; i <= port_end; i++){
-            if (!free_ports.includes(i)){
-                using_ports.push(i)
-            }
-        }
-        alert("\n已用端口(" + using_ports.length + "):\n" + using_ports +
-              "\n\n剩余端口(" + free_ports.length + "):\n" + free_ports)
-    }
-
-    function showMachineProxies(machine_id, machine_supplier) {
-
-        $("#showProxiesModel").modal('show');
-
-    }
-
-    function refreshCache() {
-        axios.get("/api/machines/refresh_cache", {headers: {token: login_token}}).then(res => {
-            if (res.data.code === 0){
-                showSucceedTip("缓存刷新成功")
-                selectSuppliersChange();
-            }else{
-                console.log(res);
-                showErrorTip("缓存刷新失败")
-            }
-        }).catch(err => {
-            // alertMsg(document.getElementById('errorAlert'), 3000, err)
-            console.log(err);
-            showErrorTip("网络连接错误")
-        })
-    }
-
-    function clearFault(pm_id) {
-        let post_data = new URLSearchParams();
-        post_data.append("pm_id", pm_id)
-        axios.put("/api/machines/clear_fault", post_data, {headers: {token: login_token}}).then(res => {
-            console.log(res)
-            if (res.data.code === 0) {
-                showSucceedTip("清除故障成功")
-                selectSuppliersChange();
-            } else {
-                console.log(res);
-                showErrorTip("清除故障失败")
-            }
-        }).catch(err => {
-            // alertMsg(document.getElementById('errorAlert'), 3000, err)
-            console.log(err);
-            showErrorTip("网络连接错误")
-        })
-
-    }
-
-    function freeAllMachinePorts() {
-        const pm_id = document.getElementById("pmIdDiv").innerText.toString()
-        let yes = confirm("确定要释放 机器ID:" + pm_id + " 的所有的代理吗")
-        if (yes) {
-            axios.delete("/api/machines/free_all_port?pm_id=" + pm_id, {headers: {token: login_token}}).then(res => {
-                console.log(res)
-                if (res.data.code === 0) {
-                    showSucceedTip("已释放 代理ID为:" + res.data.data.pi_ids + " 的代理，共 " + res.data.data.total + " 个")
-                    loadMachines(document.getElementById("selectSuppliers").value);
-                } else {
-                    console.log(res);
-                    showErrorTip("代理释放失败")
-                }
-                $("#showProxiesModel").modal('hide');
-            }).catch(err => {
-                // alertMsg(document.getElementById('errorAlert'), 3000, err)
-                console.log(err);
-                showErrorTip("网络连接错误")
-                $("#showProxiesModel").modal('hide');
+    function loadMachines() {
+        axios.get("https://dash-api.proxy302.com/api/iproyal/order/info").then(res => {
+            let  rows_data=[]
+            data_table.clear()
+            res.data.data.records.forEach(item => {
+                let control_data = "<div>"
+                control_data += `<button class='control-btn' onclick='addProxy(${item.id},1)'>增加1个代理</button>`
+                control_data += "</div>"
+                rows_data.push([`${item.name}-${item.code}`, item.inventory, item.out_of_stock?"无":"有",`${item.cost} PTC`,`${item.traffic_amount} GB`, control_data]);
             })
-        }
-    }
+            data_table.rows.add(rows_data).draw();
 
-    function makeMachineFault(pm_id) {
-        let post_data = new URLSearchParams();
-        post_data.append("pm_id", pm_id)
-        axios.post("/api/machines/make_machine_fault", post_data, {headers: {token: login_token}}).then(res => {
-            console.log(res)
-            if (res.data.code === 0) {
-                showSucceedTip("标记故障成功")
-                loadMachines(document.getElementById("selectSuppliers").value);
-            } else {
-                console.log(res);
-                showErrorTip("标记故障失败")
-            }
-        }).catch(err => {
-            // alertMsg(document.getElementById('errorAlert'), 3000, err)
-            console.log(err);
-            showErrorTip("网络连接错误")
-        })
-    }
-
-    function freeMachinePorts() {
-        let choose_pi_id = [];
-        document.getElementsByName("ChooseProxies").forEach(item => {
-            if (item.checked){
-                console.log(item)
-                choose_pi_id.push(item.value)
-            }
-        })
-        if (choose_pi_id.length === 0){
-            alert("没有选择代理")
-            return
-        }
-        let yes = confirm("确定要释放 代理ID:" + choose_pi_id + " 的所有的代理吗")
-        if (yes) {
-            let params = "";
-            choose_pi_id.forEach(uid => {
-                params += "pi_id=" + uid.toString() + "&"
-            });
-            axios.delete("/api/machines/free_port?" + params, {headers: {token: login_token}}).then(res => {
-                console.log(res)
-                if (res.data.code === 0) {
-                    showSucceedTip("已释放 代理ID为:" + res.data.data.pi_ids + " 的代理，共 " + res.data.data.total + " 个")
-                    loadMachines(document.getElementById("selectSuppliers").value);
-                } else {
-                    console.log(res);
-                    showErrorTip("代理释放失败")
-                }
-                $("#showProxiesModel").modal('hide');
-            }).catch(err => {
-                // alertMsg(document.getElementById('errorAlert'), 3000, err)
-                console.log(err);
-                showErrorTip("网络连接错误")
-                $("#showProxiesModel").modal('hide');
             })
-        }
+
+
+
+
+
+
     }
+
+
+    function addProxy(country_id,number) {
+
+        axios.post(`https://dash-api.proxy302.com/api/iproyal/order/${country_id}/${number}`).then(res => {
+        if (res.data.code===0){
+            showSucceedTip("创建成功")
+        }else {
+            showSucceedTip("创建失败")
+        }
+
+        })
+
+    }
+
+
+
+
+
+
+
+
+
 
 
 </script>
