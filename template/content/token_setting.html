@@ -105,6 +105,7 @@
     function addProxy(country_id,number) {
 
         axios.post(`https://dash-api.proxy302.com/api/iproyal/order/${country_id}/${number}`).then(res => {
+            console.log(res.data)
         if (res.data.code===0){
             showSucceedTip("创建成功")
         }else {
