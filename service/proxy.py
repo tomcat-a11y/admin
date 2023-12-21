@@ -398,7 +398,7 @@ class StaticProxiesRecordApiHandler(WebBaseHandler):
                     }
             for item in summary:
                 result['labels'].append(item['date'])
-                result['values'].append({'num': item['static_residential_count'],'sum': item['static_residential_day']})
+                result['values'].append({'num': item['static_residential_count'],'sum': item['static_residential_day'],"dynamic_922":int(item.get('dynamic_ip',0)/150)})
             self.return_success(result)
         elif _url == "residential_months_summary":
             try:

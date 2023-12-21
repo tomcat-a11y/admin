@@ -429,7 +429,7 @@
                 }
             },
             legend: {
-                data: ['个数', '天数']
+                data: ['个数', '天数','动态ip数']
             },
             xAxis: [{
                 type: 'category',
@@ -447,11 +447,16 @@
                 show: true
             }],
             series: [{
+                name: '动态ip数',
+                type: 'bar',
+                // color: '#fac858',
+                data: values.map(i => i['dynamic_922']),
+            }, {
                 name: '个数',
                 type: 'bar',
                 // color: '#fac858',
                 data: values.map(i => i['num']),
-            }, {
+            },{
                 name: '天数',
                 type: 'line',
                 // color: '#f2cb6b',
