@@ -51,7 +51,7 @@ def get_user_token_by_username_and_password(username: str, password: str) -> dic
 def get_proxies_by_pm_id(pm_id: int) -> list:
     return db.mysql.query(
         """
-        SELECT t_proxy_ips.id, INET6_NTOA(UNHEX(ip_address)) AS ip_addr, username, password, t_proxy_ips.created_on,
+        SELECT t_proxy_ips.id, INET_NTOA(ip_addr) AS ip_addr, username, password, t_proxy_ips.created_on,
         pm_id, port, forward_port, t_geo_country.name AS country_name, t_geo_country.code AS country_code,
         t_geo_state.name AS state_name, t_geo_state.code AS state_code, t_geo_city.name AS city_name FROM t_proxy_ips
         LEFT JOIN t_ips ON t_proxy_ips.ip_id = t_ips.id
@@ -146,7 +146,7 @@ def get_tokens_from_uid(uid:int):
     query = """
      SELECT t_proxy_ips.id, email, t_user_tokens.created_on, t_user_tokens.deleted_on, t_user_tokens.modified_on, is_api,
         t_user_tokens.username, t_user_tokens.passwd, url, t_proxy_ips.forward_port, t_user_tokens.is_static, life_time,
-        network, INET6_NTOA(UNHEX(ip_address)) AS ip_addr, pm_id, expired, online, status, health, refund, pm_id,
+        network, INET_NTOA(ip_addr) AS ip_addr, pm_id, expired, online, status, health, refund, pm_id,
         req_usage_amount, resp_usage_amount, traffic_usage, case when not is_static and la_id=0 then 150 else cost end as cost, source, data_center, is_deleted,
         t_proxy_suppliers.name AS supplier,
         t_proxy_ips.created_on as proxy_created_on, t_proxy_ips.modified_on as proxy_modified_on,
@@ -183,7 +183,7 @@ def get_all_user_tokens(
         f"""
         SELECT t_proxy_ips.id, email, t_user_tokens.created_on, t_user_tokens.deleted_on, t_user_tokens.modified_on, is_api,
         t_user_tokens.username, t_user_tokens.passwd, url, t_proxy_ips.forward_port, t_user_tokens.is_static, life_time,
-        network, INET6_NTOA(UNHEX(ip_address)) AS ip_addr, pm_id, expired, online, status, health, refund, pm_id,
+        network, INET_NTOA(ip_addr) AS ip_addr, pm_id, expired, online, status, health, refund, pm_id,
         req_usage_amount, resp_usage_amount, traffic_usage, cost, source, data_center, is_deleted,
         t_proxy_suppliers.name AS supplier,
         t_proxy_ips.created_on as proxy_created_on, t_proxy_ips.modified_on as proxy_modified_on,
@@ -1199,7 +1199,7 @@ def search_proxy(
     return db.mysql.query(
         """
         SELECT tut.id AS token_id, tpi.id AS proxy_id, email, tut.created_on, tut.deleted_on, tut.is_static, la_id, is_api,
-        tut.username, tut.passwd, url, network, INET6_NTOA(UNHEX(ip_address)) AS ip_addr, life_time, source,
+        tut.username, tut.passwd, url, network, INET_NTOA(ip_addr) AS ip_addr, life_time, source,
         cost, traffic_usage, req_usage_amount, resp_usage_amount, expired, online, status, health, refund,
         tpi.country_id, tcountry.name as country_name, tcountry.code as country_code,
         tpi.state_id, tstate.name as state_name, tstate.code as state_code,

@@ -33,24 +33,28 @@
     </div>
 </main>
 
-<!-- show proxies Modal -->
-<div class="modal fade" id="showProxiesModel" data-backdrop="static" data-keyboard="false" tabindex="-1" role="dialog" aria-labelledby="staticBackdropLabel" aria-hidden="true">
-    <div class="modal-dialog modal-xl modal-dialog-scrollable">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h5 class="modal-title" id="showProxiesModelTitle">。。。</h5>
-                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                    <span aria-hidden="true">&times;</span>
-                </button>
-            </div>
-            <div class="modal-body">
-
-
-            </div>
-
+<div class="modal fade" id="ProxyModal" tabindex="-1" aria-labelledby="ProxyModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="ProxyModalLabel"> 生成代理 </h5>
+          <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+            <span aria-hidden="true">&times;</span>
+          </button>
         </div>
+        <div class="modal-body">
+            <div class="form-group">
+                <label for="recipient-name" class="col-form-label">请输入需要生成的个数: <span style="color: gray; font-size: small;"> "请输入1-20之间的数字" </label>
+                <input type="number" step="1" class="form-control" id="inputIproyalCelling" value="1">
+            </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-dismiss="modal">关闭</button>
+          <button type="button" class="btn btn-primary" id="submitProxy" >提交</button>
+        </div>
+      </div>
     </div>
-</div>
+  </div>
 
 <script>
     let login_token = getCookie("admin_login_token")
@@ -86,7 +90,8 @@
             data_table.clear()
             res.data.data.records.forEach(item => {
                 let control_data = "<div>"
-                control_data += `<button class='control-btn' onclick='addProxy(${item.id},1)'>增加1个代理</button>`
+                // control_data += `<button class='control-btn' onclick='addProxy(${item.id},1)'>增加1个代理</button>`
+                control_data += `<button class='control-btn' onclick='showMade(${item.id})'>增加代理</button>`
                 control_data += "</div>"
                 rows_data.push([`${item.name}-${item.code}`, item.inventory, item.out_of_stock?"无":"有",`${item.cost} PTC`,`${item.traffic_amount} GB`, control_data]);
             })
@@ -101,9 +106,20 @@
 
     }
 
+    function showMade(country_id){
+        document.getElementById("submitProxy").setAttribute("onclick",`addProxy(${country_id})`)
+        $('#ProxyModal').modal('show');
+    }
 
-    function addProxy(country_id,number) {
 
+    function addProxy(country_id) {
+        num_string = document.getElementById("inputIproyalCelling").value
+        number = parseInt(num_string)
+        if (number <=0 || number >20){
+            $('#ProxyModal').modal('hide');
+            alert("请输入0-20之间的数字")
+            return
+        }
         axios.post(`https://dash-api.proxy302.com/api/iproyal/order/${country_id}/${number}`).then(res => {
             console.log(res.data)
         if (res.data.code===0){
@@ -113,6 +129,8 @@
         }
 
         })
+        $('#ProxyModal').modal('hide');
+
 
     }
 
