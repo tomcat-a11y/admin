@@ -1,48 +1,48 @@
 <div class="nav-body">
     <div class="row">
-<!--                                <div class="col-xl-6 mb-4" style="height: 600px;">-->
-<!--                                    <div class="card" style="height: 100%">-->
-<!--                                        <div class="card-header">-->
-<!--                                            <i class="fas fa-chart-bar mr-1"></i>-->
-<!--                                            <strong>动态IP代理</strong> N天用量汇总-->
-<!--                                        </div>-->
-<!--                                        <div class="card-body">-->
-<!--                                            <div class="row mb-3 ml-2">-->
-<!--                                                <div class="col-md-8">-->
-<!--                                                    <label for="selectDaysOfDynamicIP">汇总</label>-->
-<!--                                                    <input id="selectDaysOfDynamicIP" type="number" value="7"-->
-<!--                                                           style="width: 50px;">-->
-<!--                                                    <label for="selectDaysOfDynamicIP">天的数据</label>-->
-<!--                                                    <button class="btn btn-primary btn-sm ml-2"-->
-<!--                                                            onclick="loadDynamicIPDaysData()">提交-->
-<!--                                                    </button>-->
-<!--                                                </div>-->
-<!--                                            </div>-->
-<!--                                            <div id="echartDynamicIP" class="chart-div"></div>-->
-<!--                                        </div>-->
-<!--                                    </div>-->
-<!--                                </div>-->
-<!--                                <div class="col-xl-6 mb-4" style="height: 600px;">-->
-<!--                                    <div class="card" style="height: 100%">-->
-<!--                                        <div class="card-header">-->
-<!--                                            <i class="fas fa-chart-bar mr-1"></i>-->
-<!--                                            <strong>静态共享IP代理</strong> N天用量汇总-->
-<!--                                        </div>-->
-<!--                                        <div class="card-body">-->
-<!--                                            <div class="row mb-3 ml-2">-->
-<!--                                                <div class="col-md-8">-->
-<!--                                                    <label for="selectDaysOfStaticIP">汇总</label>-->
-<!--                                                    <input id="selectDaysOfStaticIP" type="number" value="7" style="width: 50px;">-->
-<!--                                                    <label for="selectDaysOfStaticIP">天的数据</label>-->
-<!--                                                    <button class="btn btn-primary btn-sm ml-2"-->
-<!--                                                            onclick="loadStaticIPDaysSummary()">提交-->
-<!--                                                    </button>-->
-<!--                                                </div>-->
-<!--                                            </div>-->
-<!--                                            <div id="echartStaticIP" class="chart-div"></div>-->
-<!--                                        </div>-->
-<!--                                    </div>-->
-<!--                                </div>-->
+                                <div class="col-xl-6 mb-4" style="height: 600px;">
+                                    <div class="card" style="height: 100%">
+                                        <div class="card-header">
+                                            <i class="fas fa-chart-bar mr-1"></i>
+                                            <strong>动态IP代理</strong> N天用量汇总
+                                        </div>
+                                        <div class="card-body">
+                                            <div class="row mb-3 ml-2">
+                                                <div class="col-md-8">
+                                                    <label for="selectDaysOfDynamicIP">汇总</label>
+                                                    <input id="selectDaysOfDynamicIP" type="number" value="7"
+                                                           style="width: 50px;">
+                                                    <label for="selectDaysOfDynamicIP">天的数据</label>
+                                                    <button class="btn btn-primary btn-sm ml-2"
+                                                            onclick="loadDynamicIPDaysData()">提交
+                                                    </button>
+                                                </div>
+                                            </div>
+                                            <div id="echartDynamicIP" class="chart-div"></div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-xl-6 mb-4" style="height: 600px;">
+                                    <div class="card" style="height: 100%">
+                                        <div class="card-header">
+                                            <i class="fas fa-chart-bar mr-1"></i>
+                                            <strong>静态共享IP代理</strong> N天用量汇总
+                                        </div>
+                                        <div class="card-body">
+                                            <div class="row mb-3 ml-2">
+                                                <div class="col-md-8">
+                                                    <label for="selectDaysOfStaticIP">汇总</label>
+                                                    <input id="selectDaysOfStaticIP" type="number" value="7" style="width: 50px;">
+                                                    <label for="selectDaysOfStaticIP">天的数据</label>
+                                                    <button class="btn btn-primary btn-sm ml-2"
+                                                            onclick="loadStaticIPDaysSummary()">提交
+                                                    </button>
+                                                </div>
+                                            </div>
+                                            <div id="echartStaticIP" class="chart-div"></div>
+                                        </div>
+                                    </div>
+                                </div>
 
         <div class="col-xl-6 mb-4" style="height: 600px;">
             <div class="card" style="height: 100%">
@@ -429,7 +429,7 @@
                 }
             },
             legend: {
-                data: ['个数', '天数','动态ip数']
+                data: ['个数', '天数']
             },
             xAxis: [{
                 type: 'category',
@@ -447,16 +447,11 @@
                 show: true
             }],
             series: [{
-                name: '动态ip数',
-                type: 'bar',
-                // color: '#fac858',
-                data: values.map(i => i['dynamic_922']),
-            }, {
                 name: '个数',
                 type: 'bar',
                 // color: '#fac858',
                 data: values.map(i => i['num']),
-            },{
+            }, {
                 name: '天数',
                 type: 'line',
                 // color: '#f2cb6b',
