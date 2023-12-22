@@ -364,7 +364,7 @@ def get_days_retention_rate_by_charge(days: int = 5, time_zone_offset: int = 0) 
     } for i in range(days)}
     data = db.mysql.query("""
         SELECT tio.uid, FROM_UNIXTIME(tu.created_on - %s,'%%Y-%%m-%%d') AS register_date, 
-        COUNT(IF(tio.deleted_on = 0 AND tio.status = 1 AND tio.valid = 1 AND tio.pay_order != '', 1, NULL)) AS num 
+        COUNT(IF(tio.deleted_on = 0 AND tio.status = 1 AND tio.valid = 1 AND tio.pay_order, 1, NULL)) AS num 
         FROM t_users tu
         LEFT JOIN t_ip_orders tio ON tio.uid = tu.uid
         WHERE tu.deleted_on = 0 
@@ -391,7 +391,7 @@ def get_months_retention_rate_by_charge(months: int = 6, time_zone_offset: int =
     } for i in range(months)}
     data = db.mysql.query("""
         SELECT tio.uid, FROM_UNIXTIME(tu.created_on - %s,'%%Y-%%m') AS register_date, 
-        COUNT(IF(tio.deleted_on = 0 AND tio.status = 1 AND tio.valid = 1 AND tio.pay_order != '', 1, NULL)) AS num 
+        COUNT(IF(tio.deleted_on = 0 AND tio.status = 1 AND tio.valid = 1 AND tio.pay_order , 1, NULL)) AS num 
         FROM t_users tu
         LEFT JOIN t_ip_orders tio ON tio.uid = tu.uid
         WHERE tu.deleted_on = 0 
