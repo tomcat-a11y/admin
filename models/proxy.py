@@ -1191,13 +1191,41 @@ def search_proxy(
     before_ts = int(time.time()) if before_ts is None else int(before_ts)  # 默认 当前时间
     after_ts = int(time.time() - 60 * 60 * 24 * 30) if after_ts is None else int(after_ts)  # 默认 30天前
     status = status.lower() if status.lower() in ("unsupported", "expired", "normal", "unhealthy") else "all"
-    try:
-        ip_address = f"{int(ipaddress.ip_address(ip_address)):X}"
-    except:
-        ip_address = None
+    # try:
+    #     ip_address = f"{int(ipaddress.ip_address(ip_address)):X}"
+    # except:
+    #     ip_address = None
+    sql_add = ""
+    if email:
+        sql_add += f"and email like '{email}%' "
+    if ip_address:
+        sql_add += f"and tpi.ip like '{ip_address}%' "
+    if token_username:
+        sql_add += f"and tut.username like '{token_username}%' "
+    if token_password:
+        sql_add += f"and tut.passwd like '{token_password}%'"
+
+    if status == "expired":
+        sql_add += "and  expired = 1 "
+    elif status == "normal":
+        sql_add += "and  status = 1 and expired = 0 and health = 1 "
+    elif status == "unhealthy":
+        sql_add += "and  health = 0 "
+
+    if is_static and  is_traffic:
+        if is_static:
+            sql_add += "and tut.is_static = 1 "
+        else:
+            sql_add += "and tut.is_static = 0 "
+
+        if is_traffic:
+            sql_add += "and tut.la_id >0 "
+        else:
+            sql_add += "and tut.la_id =0 "
+
     print(token_password)
     return db.mysql.query(
-        """
+        f"""
         SELECT tut.id AS token_id, tpi.id AS proxy_id, email, tut.created_on, tut.deleted_on, tut.is_static, la_id, is_api,
         tut.username, tut.passwd, url, network, INET_NTOA(ip_addr) AS ip_addr, life_time, source,
         cost, traffic_usage, req_usage_amount, resp_usage_amount, expired, online, status, health, refund,
@@ -1212,42 +1240,12 @@ def search_proxy(
         LEFT JOIN t_geo_city tcity on tpi.state_id = tcity.id
         WHERE network != 'rdp' -- AND tut.deleted_on = 0
         AND tut.created_on BETWEEN %s AND %s
-        AND (%s OR email = %s)
-        AND (%s OR ip_address = %s)
-        AND (%s OR tut.is_static = %s)
-        AND (%s OR (%s AND la_id > 0) OR (%s AND la_id = 0))
-        AND ((%s AND (status = 1))  -- all
-        OR (%s AND (status = 0))     -- unsupported
-        OR (%s AND (status = 1 AND expired = 1))    -- expired
-        OR (%s AND (status = 1 AND expired = 0 AND health = 1))     -- normal
-        OR (%s AND (status = 1 AND expired = 0 AND (online = 0 OR health = 0))))    -- unhealthy
-        AND (%s OR (%s AND network IN ('http')))
-        AND (%s OR tut.username LIKE %s)
-        AND (%s OR tut.passwd LIKE %s)
-        ORDER BY tut.created_on DESC
+        {sql_add}
+        ORDER BY tut.created_on DESC {"" if sql_add else "limit 100" }
     """,
         after_ts,
-        before_ts,
-        not bool(email),
-        email,
-        not bool(ip_address),
-        ip_address,
-        is_static is None,
-        is_static,
-        is_traffic is None,
-        is_traffic,
-        not is_traffic,
-        status == "all",
-        status == "unsupported",
-        status == "expired",
-        status == "normal",
-        status == "unhealthy",
-        token_is_http is None,
-        token_is_http,
-        not bool(token_username),
-        f"%%{token_username}%%",
-        not bool(token_password),
-        f"%%{token_password}%%",
+        before_ts
+
     )
 
 
