@@ -1197,13 +1197,13 @@ def search_proxy(
     #     ip_address = None
     sql_add = ""
     if email:
-        sql_add += f"and email like '{email}%' "
+        sql_add += f"and email like '{email}%%' "
     if ip_address:
-        sql_add += f"and tpi.ip like '{ip_address}%' "
+        sql_add += f"and tpi.ip like '{ip_address}%%' "
     if token_username:
-        sql_add += f"and tut.username like '{token_username}%' "
+        sql_add += f"and tut.username like '{token_username}%%' "
     if token_password:
-        sql_add += f"and tut.passwd like '{token_password}%'"
+        sql_add += f"and tut.passwd like '{token_password}%%'"
 
     if status == "expired":
         sql_add += "and  expired = 1 "
