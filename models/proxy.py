@@ -1199,7 +1199,7 @@ def search_proxy(
     if email:
         sql_add += f"and email like '{email}%%' "
     if ip_address:
-        sql_add += f"and tpi.ip like '{ip_address}%%' "
+        sql_add += f"and ti.ip like '{ip_address}%%' "
     if token_username:
         sql_add += f"and tut.username like '{token_username}%%' "
     if token_password:
