@@ -1212,7 +1212,7 @@ def search_proxy(
     elif status == "unhealthy":
         sql_add += "and  health = 0 "
 
-    if is_static and  is_traffic:
+    if is_static is not None and  is_traffic is not None:
         if is_static:
             sql_add += "and tut.is_static = 1 "
         else:
