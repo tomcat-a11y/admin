@@ -1116,7 +1116,7 @@ class RewardUserOrdersApiHandler(WebBaseHandler):
 class Tourist(WebBaseHandler):
     def get(self):
         records = db.mysql.query("""
-        select *, round(注册人数*100/游客人数,2) from (select date(FROM_UNIXTIME(created_on)) d,count(1)注册人数 from t_users where register_ip in (
+        select *, round(注册人数*100/游客人数,2) from (select DATE_FORMAT(date(FROM_UNIXTIME(created_on)),'%Y-%m-%d') d d,count(1)注册人数 from t_users where register_ip in (
 select distinct client_ip from t_user_logs where uid=26797) and created_on >1701341566 group by d ) a 
 left join (select  date(FROM_UNIXTIME(created_on)) d,count(distinct client_ip ) 游客人数 from t_user_logs where uid=26797 group by d ) b using(d)
 where 游客人数>注册人数 and d>'2023-12-14'
