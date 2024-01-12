@@ -107,6 +107,31 @@
             </div>
         </div>
 
+
+         <div class="row">
+            <div class="col-12">
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <i class="fa fa-users"></i>
+                        游客转换
+                    </div>
+                    <div class="card-body">
+                        <table class="table table-bordered" id="dataTableToNews" width="100%" cellspacing="0">
+                        <thead>
+                            <tr>
+                                <th>日期</th>
+                                <th>游客数量</th>
+                                <th>注册量</th>
+                                <th>转换率</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
     </div>
 </main>
 
@@ -177,7 +202,7 @@
         }
     });
 
-    let data_table_month_rate =  $('#dataTableMonthRate').DataTable({
+    let toNewTable =  $('#dataTableToNews').DataTable({
         "ordering": false, // 禁止排序
         // "order": [[ 4, 'desc' ]],
         "bFilter": false,    //去掉搜索框方法三：这种方法可以
@@ -200,10 +225,32 @@
     });
 
 
+        let data_table_month_rate =  $('#dataTableMonthRate').DataTable({
+        "ordering": false, // 禁止排序
+        // "order": [[ 4, 'desc' ]],
+        "bFilter": false,    //去掉搜索框方法三：这种方法可以
+        "bLengthChange": false,   //去掉每页显示多少条数据方法
+        "paging": false, // 禁止分页
+        "language":{
+            "sProcessing": "处理中...",
+            "sLengthMenu": "显示 _MENU_ 项结果",
+            "sSearch": "搜索:",
+            "sInfo": "显示  第 _START_ 至 _END_ 项结果，共 _TOTAL_ 项",
+            "sInfoEmpty": "显示  第 0 至 0 项结果，共 0 项",
+            "sZeroRecords": "没有匹配结果",
+            "oPaginate": {
+                "sFirst": "首页",
+                "sPrevious": "上一页",
+                "sNext": "下一页",
+                "sLast": "末页"
+            },
+        }
+    });
     loadSubidCollect();
     loadRefCollect();
     loadDayLoginRetentionRate();
     loadMonthLoginRetentionRate();
+    loadTourist();
 
     
     function formatRate(total, num) {
@@ -318,6 +365,31 @@
             console.log(err)
         })
     }
+
+
+        function loadTourist() {
+        axios.get("/api/tourist/summary",
+            {headers: {token: login_token}}).then(res => {
+            console.log(res)
+            if (res.data.code === 0) {
+                toNewTable.clear();
+                data = res.data.data;
+                let rows_data = Object.keys(data).map(key => {
+
+                        return "<div class='num sum'>" + parseInt(data[key]) + "</div>"
+
+                })
+                toNewTable.rows.add(rows_data).draw();
+            } else {
+                console.log(err.data.msg)
+                // alertMsg(document.getElementById('errorAlert'), 3000, res.data.msg)
+            }
+        }).catch(err => {
+            // alertMsg(document.getElementById('errorAlert'), 3000, err)
+            console.log(err)
+        })
+    }
+
 
     function loadMonthLoginRetentionRate() {
         let time_zone_offset = new Date().getTimezoneOffset().toString();
