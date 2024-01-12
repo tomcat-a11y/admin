@@ -373,7 +373,7 @@
             console.log(res)
             if (res.data.code === 0) {
                 toNewTable.clear();
-                data = res.data.data;
+                data = res.data.data.data;
                 let rows_data = Object.keys(data).map(key => {
 
                         return "<div class='num sum'>" + parseInt(data[key]) + "</div>"
