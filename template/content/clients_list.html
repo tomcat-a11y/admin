@@ -83,6 +83,10 @@
                                 <label for="inputUid">用户ID:</label>
                                 <input id="inputUid" class="form-control form-control-sm">
                             </div>
+                           <div class="form-group col-md-2">
+                                <label for="inputEmail">IP:</label>
+                                <input id="inputIp" class="form-control form-control-sm">
+                            </div>
                             <div class="form-group col-md-2">
                                 <label for="inputEmail">用户邮箱:</label>
                                 <input id="inputEmail" class="form-control form-control-sm">
@@ -518,7 +522,8 @@
         let params = {
             'uid': document.getElementById('inputUid').value,
             'email': document.getElementById('inputEmail').value,
-            'sort': document.getElementById('sortSelect').value
+            'sort': document.getElementById('sortSelect').value,
+            'ip':document.getElementById('inputIp').value
         }
         let after_date = document.getElementById('datepicker_after').value
         let before_date = document.getElementById('datepicker_before').value

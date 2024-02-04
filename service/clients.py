@@ -15,6 +15,7 @@ class ClientsApiHandler(WebBaseHandler):
         if aid:
             if _url.lower() == "list":
                 uid = self.get_argument("uid", "")
+                ip = self.get_argument("ip", "")
                 uid = int(uid) if uid.isdigit() else uid
                 email = self.get_argument('email', None)
                 sort = self.get_argument("sort", "").lower()
@@ -34,7 +35,7 @@ class ClientsApiHandler(WebBaseHandler):
                     limit = int(self.get_argument('limit', 20))
                 except:
                     limit = 20
-                res = get_users_list(uid, email, sort, after_ts, before_ts, offset, limit)
+                res = get_users_list(uid, email, sort, after_ts, before_ts, offset, limit,ip=ip)
                 res_uids = [u['uid'] for u in res['result']]
                 user_currency_sum = {
                     currency['uid']: {

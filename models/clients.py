@@ -28,7 +28,9 @@ def get_users_list(
     before_ts: int = None,
     offset: int = 0,
     limit: int = 20,
+    ip=""
 ):
+
     if sort not in ("applying_api", "applied_api", "applying_vm", "applied_vm", "applying_paypal", "applied_paypal"):
         sort = "all"
     sql = """-- sql
@@ -88,6 +90,10 @@ def get_users_list(
         total_sql += " AND (t_users.email LIKE %s OR t_inv.email LIKE %s) "
         param.extend((f"%%{email_like}%%", f"%%{email_like}%%"))
         total_param.extend((f"%%{email_like}%%", f"%%{email_like}%%"))
+    if ip:
+        sql +=" and t_users.register_ip = '%s'"%ip
+        total_sql +=" and t_users.register_ip = '%s'"%ip
+
     if after_ts is not None:
         sql += " AND t_users.created_on >= %s "
         total_sql += " AND t_users.created_on >= %s "
