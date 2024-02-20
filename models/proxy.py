@@ -147,13 +147,19 @@ def get_tokens_from_uid(uid:int):
      SELECT t_proxy_ips.id, email, t_user_tokens.created_on, t_user_tokens.deleted_on, t_user_tokens.modified_on, is_api,
         t_user_tokens.username, t_user_tokens.passwd, url, t_proxy_ips.forward_port, t_user_tokens.is_static, life_time,
         network, INET_NTOA(ip_addr) AS ip_addr, pm_id, expired, online, status, health, refund, pm_id,
-        req_usage_amount, resp_usage_amount, traffic_usage, case when not is_static and la_id=0 then 150 else cost end as cost, source, data_center, is_deleted,
+        req_usage_amount, resp_usage_amount, traffic_usage,
+-- 				la_id, 
+-- 				case when not is_static and la_id=0 then 150 else cost end as cost,
+				if(not is_static and la_id=0,150,if(is_static and la_id =0,cc,cost)) as cost,
+				 source, data_center, is_deleted,
         t_proxy_suppliers.name AS supplier,
         t_proxy_ips.created_on as proxy_created_on, t_proxy_ips.modified_on as proxy_modified_on,
         t_proxy_ips.country_id, t_geo_country.name as country_name, t_geo_country.code as country_code,
         t_proxy_ips.state_id, t_geo_state.name as state_name, t_geo_state.code as state_code,
         t_proxy_ips.city_id, t_geo_city.name as city_name  FROM t_user_tokens
         LEFT JOIN t_proxy_ips ON t_proxy_ips.id = t_user_tokens.pi_id
+				left join (select ut_id,sum(value) cc from t_ip_orders where uid = %s and status >0 and ut_id >0 group by ut_id) tt
+				 on ut_id=t_user_tokens.id
         LEFT JOIN t_ips ON t_ips.id = t_proxy_ips.ip_id
         LEFT JOIN t_geo_country ON t_proxy_ips.country_id = t_geo_country.id
         LEFT JOIN t_geo_state ON t_proxy_ips.state_id = t_geo_state.id
@@ -162,7 +168,7 @@ def get_tokens_from_uid(uid:int):
         LEFT JOIN t_proxy_suppliers ON t_user_tokens.ps_id = t_proxy_suppliers.id
         WHERE t_user_tokens.uid = %s
     """
-    return db.mysql.query(query, uid)
+    return db.mysql.query(query, uid,uid)
 
 def get_all_user_tokens(
     after_ts: int = None,
