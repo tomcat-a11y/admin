@@ -87,7 +87,7 @@ def get_all_ip_order(after_ts: int = None, before_ts: int = None) -> list:
         pay_order, value, t_ip_orders.extra_value, amount, balance, is_inner, note, en_note, text, pay_method FROM t_ip_orders 
         LEFT JOIN t_users ON t_users.uid = t_ip_orders.uid 
         LEFT JOIN t_payways ON t_payways.payway = t_ip_orders.payway 
-        WHERE t_ip_orders.deleted_on = 0 AND status > 0 AND valid = 1 AND t_ip_orders.currency_type != ''  and type='+'
+        WHERE t_ip_orders.deleted_on = 0 AND status > 0 AND valid = 1 AND t_ip_orders.currency_type != ''  and t_ip_orders.type='+'
         AND t_ip_orders.created_on BETWEEN %s AND %s AND t_ip_orders.payway != 'new user'  ORDER BY orderid DESC
     """, after_ts, before_ts)
 
