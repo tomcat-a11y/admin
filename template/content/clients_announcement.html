@@ -292,6 +292,8 @@
     
 
     function showAnnouncementModal(form) {
+        var radioElements = document.getElementById("option1");
+        radioElements.checked=true;
         document.getElementById('announcementModalLabel').innerText = form.label;
         document.getElementById('announcementTitle').value = form.title;
         document.getElementById('announcementEnTitle').value = form.en_title;
