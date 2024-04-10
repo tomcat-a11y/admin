@@ -761,13 +761,13 @@ def get_announcement(_id):
     )
 
 
-def add_announcement(aid, title, en_title, content, en_content, expired_on=0, modified_on=0):
+def add_announcement(aid, title, en_title, content, en_content, expired_on=0, modified_on=0,chose_platform='proxy302'):
     t = int(time.time())
     try:
         return db.mysql.execute(
             """
             INSERT INTO t_announcements (created_on, modified_on, deleted_on, creator_id, title, en_title, 
-            content, en_content, expired_on) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s) 
+            content, en_content, expired_on,platform) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s,%s) 
         """,
             t,
             modified_on or t,
@@ -778,6 +778,7 @@ def add_announcement(aid, title, en_title, content, en_content, expired_on=0, mo
             content,
             en_content,
             expired_on,
+            chose_platform
         )
     except:
         traceback.print_exc()

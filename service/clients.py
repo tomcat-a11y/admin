@@ -434,6 +434,7 @@ class AnnouncementApiHandler(WebBaseHandler):
             return
         title, en_title = self.get_argument('title', ""), self.get_argument('en_title', "")
         content, en_content = self.get_argument('content', ""), self.get_argument('en_content', "")
+        chose_platform = self.get_argument("selected_value")
         try:
             expired_ts = int(self.get_argument('expired_ts', ""))
         except:
@@ -443,7 +444,7 @@ class AnnouncementApiHandler(WebBaseHandler):
         except:
             modified_ts = 0
         if not announcement_id:
-            if add_announcement(aid, title, en_title, content, en_content, expired_ts, modified_ts):
+            if add_announcement(aid, title, en_title, content, en_content, expired_ts, modified_ts,chose_platform):
                 db.redis.delete('func_GET_ANNOUNCEMENT')
                 self.return_success()
             else:
