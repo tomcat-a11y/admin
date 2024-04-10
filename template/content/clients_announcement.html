@@ -104,7 +104,18 @@
                                 <input type="text" class="form-control" id="announcementExpiredTime" placeholder="不填代表不会过期">
                             </div>
                         </div>
+
+                         <div class="form-group row col-md-6">
+                            <label for="announcementExpiredTime" class="col-md-3 col-form-label">发布平台:</label>
+                            <input type="radio" id="option1" name="myRadio" value="proxy302">
+                            <label for="option1">proxy302</label><br>
+                            <input type="radio" id="option2" name="myRadio" value="302AI">
+                            <label for="option2">302AI</label><br>
+                        </div>
                     </div>
+
+
+
                     <div class="text-center"><sup style="color: red;">* 发布时间和过期时间是通过浏览器时区的时间转换成时间戳提交，时区不同时间也会不同。</sup></div>
                     <div class="form-group">
                         <label for="announcementContent">中文内容:</label>
@@ -296,10 +307,21 @@
         let announcement_id = document.getElementById("announcementSubmit").value
         announcement_id = announcement_id ? announcement_id : ''
         let post_data = new URLSearchParams();
+        var radioElements = document.getElementsByName("myRadio");
+        var selectedValue = "";
+
+        for (var i = 0; i < radioElements.length; i++) {
+        if (radioElements[i].checked) {
+          selectedValue = radioElements[i].value;
+          break;
+        }
+        }
+
         post_data.append('title', document.getElementById('announcementTitle').value)
         post_data.append('en_title', document.getElementById('announcementEnTitle').value)
         post_data.append('content', document.getElementById('announcementContent').value)
         post_data.append('en_content', document.getElementById('announcementEnContent').value)
+        post_data.append('selected_value', selectedValue)
         if (document.getElementById('announcementExpiredTime').value){
             post_data.append('expired_ts', Math.round(announcement_expired_time.datetimepicker('getDate') / 1000))
         }
