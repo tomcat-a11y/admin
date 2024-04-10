@@ -745,7 +745,7 @@ def get_days_client_forward_usage_value(time_zone_offset: int = 0, days: int = 3
 def list_announcements():
     return db.mysql.query(
         """
-        SELECT id, created_on, modified_on, title, en_title, content, en_content, expired_on, status
+        SELECT id, created_on, modified_on, title, en_title, content, en_content, expired_on, status,platform
         FROM t_announcements WHERE deleted_on = 0 
     """
     )
@@ -754,7 +754,7 @@ def list_announcements():
 def get_announcement(_id):
     return db.mysql.get(
         """
-        SELECT id, created_on, modified_on, title, en_title, content, en_content, expired_on, status
+        SELECT id, created_on, modified_on, title, en_title, content, en_content, expired_on, status,platform
         FROM t_announcements WHERE id = %s AND deleted_on = 0
     """,
         _id,

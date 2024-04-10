@@ -50,6 +50,7 @@
                                         <th style="width: 70px;">失效时间</th>
                                         <th>标题</th>
                                         <th>内容</th>
+                                        <th>平台</th>
                                         <th style="width: 40px;">状态</th>
                                         <th style="width: 280px;">操作</th>
                                     </tr>
@@ -198,6 +199,7 @@
                     let title = formatAnnouncementText("中文:", item.title) + formatAnnouncementText("英文:", item.en_title)
                     let content = formatAnnouncementText("中文:", item.content) + formatAnnouncementText("英文:", item.en_content)
                     let status = item.expired_on && item.expired_on < now ? "<div style='color: grey; font-size: small; text-align: center;'>(已失效)</div>" : ""
+                    let platform = item.platform
                     let control = "<div class='row'>"
                     let subtitle = formatDate(item.modified_on * 1000)
                     control += "<div class='dropdown'>" +
@@ -222,6 +224,7 @@
                         "<span class='table-time'>" + (item.expired_on ? formatDate(item.expired_on * 1000) : "") + "</span>",
                         title,
                         content,
+                        platform,
                         status,
                         control
                     ];
@@ -274,6 +277,7 @@
                     label: "修改公告",
                     title: res.data.data.title,
                     en_title: res.data.data.en_title,
+                    platform:res.data.data.platform,
                     content: res.data.data.content,
                     en_content: res.data.data.en_content,
                     expired_date: res.data.data.expired_on ? new Date(res.data.data.expired_on * 1000) : undefined,
@@ -292,8 +296,20 @@
     
 
     function showAnnouncementModal(form) {
-        var radioElements = document.getElementById("option1");
+        let radioElements;
+        if (form.platform){
+        if (form.platform === "proxy302"){
+             radioElements = document.getElementById("option1");
+
+        }   else {
+             radioElements = document.getElementById("option2");
+
+        }
+        } else {
+         radioElements = document.getElementById("option1");
+        }
         radioElements.checked=true;
+
         document.getElementById('announcementModalLabel').innerText = form.label;
         document.getElementById('announcementTitle').value = form.title;
         document.getElementById('announcementEnTitle').value = form.en_title;
