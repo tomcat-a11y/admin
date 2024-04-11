@@ -259,7 +259,7 @@ class ChargeRecordApiHandler(WebBaseHandler):
                 summary_ = query_summary(after_date, before_date)
                 summary = {}
                 for item in summary_:
-                    summary[item["date"]] = {"alipay_sum": item['alipay_exchange'], "credit_card_sum": item['stripe_exchange'], "sum": item['exchange']}
+                    summary[item["date"]] = {"alipay_sum": item['alipay_exchange'], "credit_card_sum": item['stripe_exchange'],'epay_sum':item['epay_exchange'], "sum": item['exchange']}
                 self.return_success({"summary": summary})
             elif _url.lower() == "months_currency_summary":
                 try:
@@ -277,7 +277,7 @@ class ChargeRecordApiHandler(WebBaseHandler):
                 summary_ = query_month_summary(after_month, before_month)
                 summary = {}
                 for item in summary_:
-                    summary[item['date_']] = {"alipay_sum": item['alipay_exchange'], "credit_card_sum": item['stripe_exchange'], "sum": item['exchange']}
+                    summary[item['date_']] = {"alipay_sum": item['alipay_exchange'], "credit_card_sum": item['stripe_exchange'],'epay_sum':item['epay_exchange'], "sum": item['exchange']}
                 self.return_success({"summary": summary})
             elif _url.lower() == "amount":
                 amount = get_amount_record()
