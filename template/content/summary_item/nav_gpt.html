@@ -1,240 +1,144 @@
-<div class="nav-body">
-    <div class="row">
-        <div class="col-xl-6 mb-4" style="height: 600px;">
-            <div class="card" style="height: 100%">
-                <div class="card-header">
-                    <i class="fas fa-chart-bar mr-1"></i>
-                    <strong>真实流量</strong> N天汇总
-                </div>
-                <div class="card-body">
-                    <div class="row mb-3 ml-2">
-                        <div class="col-md-8">
-                            <label for="selectDaysOfUsage">汇总</label>
-                            <input id="selectDaysOfUsage" type="number" value="7" style="width: 50px;">
-                            <label for="selectDaysOfUsage">天的数据</label>
-                            <button class="btn btn-primary btn-sm ml-2" onclick="loadUsageDaysSummary()">提交</button>
-                        </div>
-                    </div>
-                    <div id="echartUsageDays" class="chart-div"></div>
+<div class="card mb-4">
+            <div class="card-header">
+                <i class="fa fa-users"></i>
+                模型健康度
+                <button style="float:right; border-radius: 5px;" onclick="refreshClients()">刷新 <i class="fa">&#xf021</i></button>
+            </div>
+            <div class="card-body">
+                <!-- 表格 -->
+                <div class="table-responsive">
+                    <table class="table table-bordered" id="_dataTable" width="100%" cellspacing="0">
+                        <thead>
+                            <tr>
+
+                                <th>模型</th>
+                                <th width="120">今日调用总次数</th>
+                                <th width="120">今日成功调用次数</th>
+                                <th width="120">今日成功率</th>
+                                <th width="120">近2小时调用总次数</th>
+                                <th width="120">近2小时成功调用次数</th>
+                                <th width="120">近2小时成功率</th>
+
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
                 </div>
             </div>
         </div>
-        
-        <div class="col-xl-6 mb-4" style="height: 600px;">
-            <div class="card" style="height: 100%">
-                <div class="card-header">
-                    <i class="fas fa-chart-bar mr-1"></i>
-                    <strong>真实流量</strong> N周汇总
-                </div>
-                <div class="card-body">
-                    <div class="row mb-3 ml-2">
-                        <div class="col-md-8">
-                            <label for="selectWeeksOfUsage">汇总</label>
-                            <input id="selectWeeksOfUsage" type="number" value="7" style="width: 50px;">
-                            <label for="selectWeeksOfUsage">周的数据</label>
-                            <button class="btn btn-primary btn-sm ml-2" onclick="loadUsageDaysSummary(false)">提交</button>
-                        </div>
-                    </div>
-                    <div id="echartUsageMonths" class="chart-div"></div>
-                </div>
-            </div>
-        </div>
-    </div>
-</div>
+
 
 <script>
+    let data_table =  $('#_dataTable').DataTable({
+        "columns": [
+        {"orderable":false}, {"orderable":false}, {"orderable":false}, {"orderable":false}, {"orderable":false}, {"orderable":false},
+            {"orderable":false}
+        ],
+        "language":{
+            "sProcessing": "处理中...",
+            "sLengthMenu": "显示 _MENU_ 项结果",
+            "sSearch": "搜索:",
+            "sInfo": "显示  第 _START_ 至 _END_ 项结果，共 _TOTAL_ 项",
+            "sInfoEmpty": "显示  第 0 至 0 项结果，共 0 项",
+            "sZeroRecords": "没有匹配结果",
+            "oPaginate": {
+                "sFirst": "首页",
+                "sPrevious": "上一页",
+                "sNext": "下一页",
+                "sLast": "末页"
+            },
+        },
+        "bProcessing" : true, //是否显示加载
+        "sAjaxSource" : '/api/gpt/use', //请求资源路径
+        "serverSide": false, //开启服务器处理模式
+        "searching" : false, //结果搜索
+        "displayLength" : 20,//每页显示条数
+		"lengthMenu" : [2, 20, 50, 100],
+        "fnServerData": (sSource, aoData, fnCallback) => {
+            $.ajax( {
+                'type' : 'get',
+                "url": sSource,
+                "headers": { "token": login_token },
+                "dataType": "json",
+                "data": aoData,
+                "success": res => {
+                    console.log(res);
+                    if (res.code == 0) {
+                        fnCallback({
+                            iTotalDisplayRecords: res.data.values.length,
+                            aaData: loadResult(res.data.values)
+                        });
+                    } else {
+                        showErrorTip(res.msg);
+                    }
+                }
+            });
+        },
+    });
 
-    var echartUsageDays = echarts.init(document.getElementById("echartUsageDays"));
-    var echartUsageWeeks = echarts.init(document.getElementById("echartUsageMonths"));
-
-    function loadUsageDaysSummary(is_days=true) {
-        let url = ""
-        let echar = null
-        if (is_days) {
-            let days = document.getElementById("selectDaysOfUsage").value
-            url = `/api/statistics_usage/days?days=${days}`
-            echar = echartUsageDays
-        }else {
-            let weeks = document.getElementById("selectWeeksOfUsage").value
-            url = `/api/statistics_usage/weeks?weeks=${weeks}`
-            echar = echartUsageWeeks
-        }
-        axios.get(url  , {
+    function loadGpts(){
+        axios.get("/api/gpt/use", {
             headers: {token: login_token}
         }).then(res => {
-            console.log(res);
-            if (res.data.code === 0) {
-                labels = res.data.statistical_time;
-
-               drawUsageDaysEChart(res.data.data,echar);
-            } else {
-                console.log(res.data.msg);
-            }
-        }).catch(err => {
-            console.log(err);
-        })
-    }
-
-
-    function loadUsageMonthsSummary() {
-        let months = document.getElementById("selectWeeksOfUsage").value
-        axios.get("/api/statistics_usage/months?days=" + months  , {
-            headers: {token: login_token}
-        }).then(res => {
-            console.log(res);
-            if (res.data.code === 0) {
-                let labels = [], download_num = [], click_num = [], download_reqs = [], click_reqs = [];
-                Object.keys(res.data.data).reverse().forEach(key => {
-                    labels.push(key);
-                    download_num.push(res.data.data[key].download_num);
-                    click_num.push(res.data.data[key].click_num);
-                    download_reqs.push(res.data.data[key].download_reqs);
-                    click_reqs.push(res.data.data[key].click_reqs);
+            console.log(res)
+            if (res.data.code == 0) {
+                let rows_data = res.data.data.values.map(item => {
+                    return [
+                item.key,
+                item.times,
+                item.suc,
+                item.times>0?(item.suc*100/item.times).toString().substring(0,5)+"%":"0%",
+                item.times_h,
+                item.suc_h,
+                item.times_h>0?(item.suc_h*100/item.times_h).toString().substring(0,5)+"%":"0%",
+            ]
                 })
-               drawUsageMonthsEChart(labels, download_num, click_num, download_reqs, click_reqs);
-            } else {
-                console.log(res.data.msg);
+                data_table.clear();
+                data_table.rows.add(rows_data).draw();
             }
-        }).catch(err => {
-            console.log(err);
         })
     }
-
-    function drawUsageDaysEChart(data,echart) {
-        const labels = data.statistical_time;
-        const legend = data.title
-        const keys = data.keys
-        let series = [];
-        for (let i = 0; i < legend.length; i++) {
-            series.push({
-                name: legend[i],
-                type: 'bar',
-                // smooth: true,
-                data: data[keys[i]]
-            })
-        }
-        let option = {
-            tooltip: {
-                trigger: 'axis',
-                axisPointer: {
-                    type: 'cross',
-                    crossStyle: {
-                        color: '#BBB'
-                    }
-                }
-            },
-            legend: {
-                data: legend
-            },
-            xAxis: [{
-                type: 'category',
-                data: labels,
-            }],
-            yAxis: [{
-                type: "value",
-                name: "",
-                min: 0,
-                axisLabel: {
-                    show: true,
-                    interval: 'auto',
-                    formatter: '{value}'
-                },
-                show: true
-            }, {
-                type: "value",
-                name: "频率(次)",
-                min: 0,
-                splitLine: {
-                    show: false,
-                },
-                axisLabel: {
-                    show: true,
-                    interval: 'auto',
-                    formatter: '{value}'
-                },
-                show: false
-            }],
-            series: series
-        }
-        echart.setOption(option)
-        window.addEventListener("resize", () => {
-            echart.resize()
+    loadGpts()
+    function loadResult(res) {
+        console.log(res)
+        let rows_data = res.clients.map(item => {
+            return [
+                item.key,
+                item.times,
+                item.suc,
+                item.times>0?(item.suc*100/item.times).toString().substring(0,5)+"%":"0%",
+                item.times_h,
+                item.suc_h,
+                item.times_h>0?(item.suc_h*100/item.times_h).toString().substring(0,5)+"%":"0%",
+            ];
         })
-        echart.resize();
+        return rows_data
     }
 
 
-    function drawUsageMonthsEChart(labels, download_num_values,  click_num_values, download_reqs_values,  click_reqs_values) {
-        let option = {
-            tooltip: {
-                trigger: 'axis',
-                axisPointer: {
-                    type: 'cross',
-                    crossStyle: {
-                        color: '#BBB'
-                    }
-                }
-            },
-            legend: {
-                data: ['下载频率', '下载人数', '使用频率', '使用人数']
-            },
-            xAxis: [{
-                type: 'category',
-                data: labels,
-            }],
-            yAxis: [{
-                type: "value",
-                name: "人数",
-                min: 0,
-                axisLabel: {
-                    show: true,
-                    interval: 'auto',
-                    formatter: '{value}'
-                },
-                show: true
-            }, {
-                type: "value",
-                name: "频率(次)",
-                min: 0,
-                splitLine: {
-                    show: false,
-                },
-                axisLabel: {
-                    show: true,
-                    interval: 'auto',
-                    formatter: '{value}'
-                },
-                show: true
-            }],
-            series: [{
-                name: '下载人数',
-                type: 'bar',
-                // smooth: true,
-                data: download_num_values
-            }, {
-                name: '下载频率',
-                type: 'line',
-                smooth: true,
-                yAxisIndex: 1,
-                data: download_reqs_values
-            },{
-                name: '使用人数',
-                type: 'bar',
-                // smooth: true,
-                data: click_num_values
-            }, {
-                name: '使用频率',
-                type: 'line',
-                smooth: true,
-                yAxisIndex: 1,
-                data: click_reqs_values
-            }]
-        }
-        echartUsageMonths.setOption(option)
-        window.addEventListener("resize", () => {
-            echartUsageMonths.resize()
-        })
-        echartUsageMonths.resize();
-    }
 
 </script>
+
+<style>
+
+    .client-status {
+        font-size: 14px;
+    }
+
+    .control-btn{
+        width: 120px;
+        margin: 3px 5px;
+        /*background-color: white;*/
+        /*border: 2px solid skyblue;*/
+        border-radius: 5px;
+    }
+
+    .bottom-control-btn {
+        margin: 0 3px;
+        width: 140px;
+        /*background-color: white;*/
+        /*border: 2px solid skyblue;*/
+        border-radius: 5px;
+    }
+
+</style>

@@ -201,16 +201,12 @@
         }
     })
 
-     $('#nav-gpt-tab').on('shown.bs.tab', function (e) {
-        if (!chartLoaded.statistics) {
-            loadUsageDaysSummary();
-            loadUsageDaysSummary(false);
-            chartLoaded.statistics = true;
-        } else {
-            echartUsageDays.resize();
-            echartUsageWeeks.resize();
-        }
-    })
+    //  $('#nav-gpt-tab').on('shown.bs.tab', function (e) {
+    //     if (!chartLoaded.statistics) {
+    //         chartLoaded.statistics = true;
+    //     } else {
+    //     }
+    // })
 
 
     function changeTrafficUnit(_this, session_key, callback) {
