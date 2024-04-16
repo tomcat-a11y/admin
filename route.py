@@ -56,7 +56,7 @@ route_pattern = [
     ("/reward/users", RewardUsersPageHandler),
     #content api
     ("/api/clients/(.*)", ClientsApiHandler),
-    ("/api/gpt/use", ClientsApiHandler),
+    ("/api/gpt/use", GptUseHandler),
     ("/api/blacklist/(.*)", BlacklistApiHandler),
     ("/api/clients_login_retention_rate/(.*)", ClientsLoginRetentionRateApiHandler),
     ("/api/clients_proxies_usage", ClientProxiesUsageDataApiHandler),

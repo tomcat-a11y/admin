@@ -1,3 +1,7 @@
+from datetime import timedelta
+
+import pandas as pd
+
 import constants
 import db
 import utils
@@ -9,11 +13,13 @@ from models.clients import *
 log = loggers.use("mysql", os.path.join(BASE_DIR, "log/ip_order.log"))
 
 class GptUseHandler(WebBaseHandler):
-    def get(self, _url:str):
+    def get(self):
         tz = pytz
         tz = tz.timezone('Asia/Shanghai')
         now_time =datetime.now(tz)
-        _h = now_time.strftime("%Y%m%d%H")
+        last_now_time = now_time - timedelta(hours=1)
+        _now_h = now_time.strftime("%Y%m%d%H")
+        _last_h = last_now_time.strftime("%Y%m%d%H")
         _d = now_time.strftime("%Y%m%d")
 
         name_list = db.mysql.query("select name from gpt.t_models")
@@ -29,6 +35,38 @@ class GptUseHandler(WebBaseHandler):
             d += "_SUC"
             p.get(d)
         values = p.execute()
+        values = [int(i.decode()) if i else 0 for i in values]
+        all = values[::2]
+        all_suc = values[1::2]
+
+        df = pd.DataFrame([{'key':key,'times':times,"suc":suc} for key,times,suc in zip(keys,all, all_suc)]).set_index(['key'])
+        print(df)
+
+        for _ in name_list:
+            name = _.get("name")
+            h = hour_key.format(hour=_now_h, name=name)
+            lh = hour_key.format(hour=_last_h, name=name)
+            print(h)
+            p.get(h)
+            p.get(lh)
+            h += "_SUC"
+            lh += "_SUC"
+            p.get(h)
+            p.get(lh)
+        values = p.execute()
+        print(values)
+        values = [int(i.decode()) if i else 0 for i in values]
+        h = values[::4]
+        lh = values[1::4]
+        h_suc = values[2::4]
+        lh_suc = values[3::4]
+        h = [i+i1 for i,i1 in zip(h,lh)]
+        h_suc = [i+i1 for i,i1 in zip(h_suc,lh_suc)]
+        df2 = pd.DataFrame([{'key':key,'times_h':times,"suc_h":suc} for key,times,suc in zip(keys,h, h_suc)]).set_index(['key'])
+        df3 = df.join(df2)
+        values = df3.sort_values("times", ascending=False).reset_index().to_dict("records")
+
+
         self.return_success({"values":values})
 
 

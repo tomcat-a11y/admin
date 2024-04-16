@@ -37,6 +37,9 @@
                         <a class="nav-item nav-link" id="nav-statistics-tab" data-toggle="tab"
                            href="#nav-statistics" role="tab"
                            aria-controls="nav-statistics" aria-selected="false">流量统计对比</a>
+                        <a class="nav-item nav-link" id="nav-gpt-tab" data-toggle="tab"
+                           href="#nav-gpt" role="tab"
+                           aria-controls="nav-statistics" aria-selected="false">模型健康度</a>
                     </div>
                 </nav>
                 <div class="tab-content" id="nav-tabContent">
@@ -64,6 +67,9 @@
                     <div class="tab-pane fade" id="nav-statistics" role="tabpanel" aria-labelledby="nav-statistics-tab">
                         {% module Template("content/summary_item/nav_statistics.html") %}
                     </div>
+                    <div class="tab-pane fade" id="nav-gpt" role="tabpanel" aria-labelledby="nav-statistics-tab">
+                        {% module Template("content/summary_item/nav_gpt.html") %}
+                    </div>
                 </div>
             </div>
         </div>
@@ -81,6 +87,7 @@
         extension: false,
         visits: false,
         statistics: false,
+        gpt: false
     }
 
     loadDaysUseValueSummary();
@@ -184,6 +191,17 @@
     })
 
     $('#nav-statistics-tab').on('shown.bs.tab', function (e) {
+        if (!chartLoaded.statistics) {
+            loadUsageDaysSummary();
+            loadUsageDaysSummary(false);
+            chartLoaded.statistics = true;
+        } else {
+            echartUsageDays.resize();
+            echartUsageWeeks.resize();
+        }
+    })
+
+     $('#nav-gpt-tab').on('shown.bs.tab', function (e) {
         if (!chartLoaded.statistics) {
             loadUsageDaysSummary();
             loadUsageDaysSummary(false);
