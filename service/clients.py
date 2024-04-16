@@ -35,7 +35,8 @@ class ClientsApiHandler(WebBaseHandler):
                     limit = int(self.get_argument('limit', 20))
                 except:
                     limit = 20
-                res = get_users_list(uid, email, sort, after_ts, before_ts, offset, limit,ip=ip)
+                is_gpt = self.get_argument('is_gpt', '')
+                res = get_users_list(uid, email, sort, after_ts, before_ts, offset, limit,ip=ip,is_gpt=is_gpt)
                 res_uids = [u['uid'] for u in res['result']]
                 user_currency_sum = {
                     currency['uid']: {

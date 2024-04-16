@@ -28,7 +28,8 @@ def get_users_list(
     before_ts: int = None,
     offset: int = 0,
     limit: int = 20,
-    ip=""
+    ip="",
+    is_gpt=''
 ):
 
     if sort not in ("applying_api", "applied_api", "applying_vm", "applied_vm", "applying_paypal", "applied_paypal"):
@@ -36,7 +37,7 @@ def get_users_list(
     sql = """-- sql
         SELECT t_users.uid, t_users.name, t_users.email, t_users.created_on, t_users_info.balance, 
         t_users.super_sell, t_users.apply_use_api, t_users.use_api, t_users.free_911, t_users.subid, ref,
-        t_users.register_ip as ip_address, t_inv.email as inv_e, apply_win_vm, apply_paypal,t_users.could_get_special_areas FROM t_users 
+        t_users.register_ip as ip_address, t_inv.email as inv_e, apply_win_vm, apply_paypal,t_users.could_get_special_areas,t_users.is_gpt  FROM t_users 
         LEFT JOIN t_users_info ON t_users.uid = t_users_info.uid 
         LEFT JOIN t_users t_inv ON t_inv.uid = invite_for 
         WHERE t_users.deleted_on = 0 
@@ -104,6 +105,11 @@ def get_users_list(
         total_sql += " AND t_users.created_on <= %s "
         param.append(before_ts)
         total_param.append(before_ts)
+    if is_gpt:
+        is_gpt = is_gpt == 'gpt'
+        sql += " and t_users.is_gpt=%s "
+        total_sql += " and t_users.is_gpt=%s "
+        param.append(is_gpt)
     sql += " ORDER BY uid DESC LIMIT %s OFFSET %s "
     param.extend((limit, offset))
     print(sql, param)

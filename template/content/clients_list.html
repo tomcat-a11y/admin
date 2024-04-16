@@ -113,6 +113,17 @@
                                     <!-- <option value="applied_paypal">允许使用PayPal</option> -->
                                 </select>
                             </div>
+
+                            <div class="form-group col-md-2">
+                                <label for="userFrom">平台:</label>
+                                <select id="userFrom" class="form-control form-control-sm">
+                                    <option value="">全部</option>
+                                    <option value="proxy302">proxy302</option>
+                                    <option value="302.ai">302.ai</option>
+                                </select>
+                            </div>
+
+
                             <div class="form-group col-md-1">
                                 <label>&nbsp;</label>
                                 <div class=" d-flex justify-content-start">
@@ -268,7 +279,7 @@
     let data_table =  $('#_dataTable').DataTable({
         "columns": [
         {"orderable":false}, {"orderable":false}, {"orderable":false}, {"orderable":false}, {"orderable":false}, {"orderable":false},
-            {"orderable":false}, {"orderable":false}, {"orderable":false}, {"orderable":false}, {"orderable":false}
+            {"orderable":false}, {"orderable":false}, {"orderable":false},{"orderable":false}, {"orderable":false}, {"orderable":false}
         ],
         "language":{
             "sProcessing": "处理中...",
@@ -397,7 +408,8 @@
             'ip': document.getElementById('inputIp').value,
             'email': document.getElementById('inputEmail').value,
             'sort': document.getElementById('sortSelect').value,
-            'offset': offset, 
+            'is_gpt': document.getElementById('userFrom').value,
+            'offset': offset,
             'limit': limit
         };
         let after = document.getElementById("datepicker_after").value, 
@@ -593,6 +605,7 @@
                         // "<span style='font-size: small;'>" + (item.last_login_time ? formatDate(item.last_login_time * 1000) : "") + "</span>",
                         "<span style='font-size: small;'>" + formatDate(item.created_on * 1000) + "</span>",
                         "<span style='font-size: small;'>" + item.ip_address + "</span>",
+                        item.is_gpt?'proxy302':'302.ai',
                         "<span style='font-size: small;'>" + item.subid + "</span>",
                         "<span style='font-size: small;'>" + item.ref + "</span>",
                         user_currency ? user_currency.currency_sum : 0,
