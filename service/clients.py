@@ -25,7 +25,7 @@ class GptUseHandler(WebBaseHandler):
         name_list = db.mysql.query("select name from gpt.t_models")
         day_key = "MODEL_CALL_COUNT_{date}_{name}"
         hour_key = "MODEL_CALL_COUNT_{hour}_{name}"
-        p = db.redis.pipeline()
+        p = db.redis_4.pipeline()
         keys = []
         for _ in name_list:
             name = _.get("name")

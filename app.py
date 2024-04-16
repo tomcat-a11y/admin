@@ -31,6 +31,8 @@ class Application(server.Application):
         # 基础支持redis
         pool = redis.ConnectionPool(**self.config['db']['redis'])
         self.redis = db.redis = redis.Redis(connection_pool=pool)
+        pool_4 = redis.ConnectionPool(**self.config['db']['redis_4'])
+        self.redis_4 = db.redis_4 = redis.Redis(connection_pool=pool_4)
 
 
         # self.redis_cluster = {}
