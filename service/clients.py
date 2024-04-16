@@ -13,7 +13,7 @@ from models.clients import *
 log = loggers.use("mysql", os.path.join(BASE_DIR, "log/ip_order.log"))
 
 class GptUseHandler(WebBaseHandler):
-    def get(self):
+    def get(self,_url:str=''):
         tz = pytz
         tz = tz.timezone('Asia/Shanghai')
         now_time =datetime.now(tz)

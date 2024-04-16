@@ -31,8 +31,8 @@
 <script>
     let data_table =  $('#_dataTable').DataTable({
         "columns": [
-        {"orderable":false}, {"orderable":false}, {"orderable":false}, {"orderable":false}, {"orderable":false}, {"orderable":false},
-            {"orderable":false}
+        {"orderable":false}, {"orderable":true}, {"orderable":true}, {"orderable":true}, {"orderable":true}, {"orderable":true},
+            {"orderable":true}
         ],
         "language":{
             "sProcessing": "处理中...",
@@ -48,7 +48,7 @@
                 "sLast": "末页"
             },
         },
-        "bProcessing" : true, //是否显示加载
+        "bProcessing" : false, //是否显示加载
         "sAjaxSource" : '/api/gpt/use', //请求资源路径
         "serverSide": false, //开启服务器处理模式
         "searching" : false, //结果搜索
