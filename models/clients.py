@@ -35,7 +35,7 @@ def get_users_list(
     if sort not in ("applying_api", "applied_api", "applying_vm", "applied_vm", "applying_paypal", "applied_paypal"):
         sort = "all"
     sql = """-- sql
-        SELECT t_users.uid, t_users.name, t_users.email, t_users.created_on, t_users_info.balance, 
+        SELECT t_users.uid, t_users.name, CONCAT_WS('/',t_users.email,t_users.phone) as email, t_users.created_on, t_users_info.balance, 
         t_users.super_sell, t_users.apply_use_api, t_users.use_api, t_users.free_911, t_users.subid, ref,
         t_users.register_ip as ip_address, t_inv.email as inv_e, apply_win_vm, apply_paypal,t_users.could_get_special_areas,t_users.is_gpt  FROM t_users 
         LEFT JOIN t_users_info ON t_users.uid = t_users_info.uid 
@@ -87,10 +87,10 @@ def get_users_list(
         param.extend((uid, uid))
         total_param.extend((uid, uid))
     if email_like:
-        sql += " AND (t_users.email LIKE %s OR t_inv.email LIKE %s) "
-        total_sql += " AND (t_users.email LIKE %s OR t_inv.email LIKE %s) "
-        param.extend((f"%%{email_like}%%", f"%%{email_like}%%"))
-        total_param.extend((f"%%{email_like}%%", f"%%{email_like}%%"))
+        sql += " AND (t_users.email LIKE %s OR t_inv.email LIKE %s or phone like %s) "
+        total_sql += " AND (t_users.email LIKE %s OR t_inv.email LIKE %s  or phone like %s ) "
+        param.extend((f"%%{email_like}%%", f"%%{email_like}%%", f"%%{email_like}%%"))
+        total_param.extend((f"%%{email_like}%%", f"%%{email_like}%%", f"%%{email_like}%%"))
     if ip:
         sql +=" and t_users.register_ip = '%s'"%ip
         total_sql +=" and t_users.register_ip = '%s'"%ip
