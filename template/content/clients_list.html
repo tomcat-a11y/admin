@@ -145,6 +145,7 @@
                                 <!-- <th>最后登录时间</th> -->
                                 <th>注册时间</th>
                                 <th width="120">注册IP</th>
+                                <th width="120">注册平台</th>
                                 <th width="50">渠道</th>
                                 <th width="50">来源</th>
                                 <th>充值金额($)</th>
@@ -483,6 +484,7 @@
                 // "<span style='font-size: small;'>" + (item.last_login_time ? formatDate(item.last_login_time * 1000) : "") + "</span>",
                 "<span style='font-size: small;'>" + formatDate(item.created_on * 1000) + "</span>",
                 "<span style='font-size: small;'>" + item.ip_address + "</span>",
+                item.is_gpt===0?'proxy302':'302.ai',
                 "<span style='font-size: small;'>" + item.subid + "</span>",
                 "<span style='font-size: small;'>" + item.ref + "</span>",
                 user_currency ? user_currency.currency_sum : 0,

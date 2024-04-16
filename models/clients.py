@@ -106,10 +106,11 @@ def get_users_list(
         param.append(before_ts)
         total_param.append(before_ts)
     if is_gpt:
-        is_gpt = is_gpt == 'gpt'
+        is_gpt = is_gpt == '302.ai'
         sql += " and t_users.is_gpt=%s "
         total_sql += " and t_users.is_gpt=%s "
         param.append(is_gpt)
+        total_param.append(is_gpt)
     sql += " ORDER BY uid DESC LIMIT %s OFFSET %s "
     param.extend((limit, offset))
     print(sql, param)
