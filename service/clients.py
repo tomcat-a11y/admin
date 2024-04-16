@@ -8,6 +8,31 @@ from models.clients import *
 
 log = loggers.use("mysql", os.path.join(BASE_DIR, "log/ip_order.log"))
 
+class GptUseHandler(WebBaseHandler):
+    def get(self, _url:str):
+        tz = pytz
+        tz = tz.timezone('Asia/Shanghai')
+        now_time =datetime.now(tz)
+        _h = now_time.strftime("%Y%m%d%H")
+        _d = now_time.strftime("%Y%m%d")
+
+        name_list = db.mysql.query("select name from gpt.t_models")
+        day_key = "MODEL_CALL_COUNT_{date}_{name}"
+        hour_key = "MODEL_CALL_COUNT_{hour}_{name}"
+        p = db.redis.pipeline()
+        keys = []
+        for _ in name_list:
+            name = _.get("name")
+            keys.append(name)
+            d = day_key.format(date=_d, name=name)
+            p.get(d)
+            d += "_SUC"
+            p.get(d)
+        values = p.execute()
+        self.return_success({"values":values})
+
+
+
 
 class ClientsApiHandler(WebBaseHandler):
     def get(self, _url:str):
