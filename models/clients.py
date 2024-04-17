@@ -87,8 +87,8 @@ def get_users_list(
         param.extend((uid, uid))
         total_param.extend((uid, uid))
     if email_like:
-        sql += " AND (t_users.email LIKE %s OR t_inv.email LIKE %s or phone like %s) "
-        total_sql += " AND (t_users.email LIKE %s OR t_inv.email LIKE %s  or phone like %s ) "
+        sql += " AND (t_users.email LIKE %s OR t_inv.email LIKE %s or t_users.phone like %s) "
+        total_sql += " AND (t_users.email LIKE %s OR t_inv.email LIKE %s  or t_users.phone like %s ) "
         param.extend((f"%%{email_like}%%", f"%%{email_like}%%", f"%%{email_like}%%"))
         total_param.extend((f"%%{email_like}%%", f"%%{email_like}%%", f"%%{email_like}%%"))
     if ip:
