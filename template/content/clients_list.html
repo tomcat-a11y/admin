@@ -185,14 +185,14 @@
                 </div>
                 <div class="row">
                     <div class="col-3"><label for="changeValue">输入金额：</label></div>
-                    <div class="col-3"><input type="number" id="changeValue" min=0.001 onchange="balanceOnChange()" ></div>
+                    <div class="col-3"><input type="number" id="changeValue" min=0 onchange="balanceOnChange()" ></div>
                 </div>
                 <div class="row">
                     <div class="col-3">改变后余额：</div>
                     <div class="col-3" id="resultBalance"></div>
                 </div>
                 <div class="row">
-                    <div class="col-3"><label for="changeValue">绑定订单：</label></div>
+                    <div class="col-3"><label for="payOrderValue">绑定订单：</label></div>
                     <div class="col-3"><input type="text" id="payOrderValue" ></div>
                 </div>
             </div>
@@ -671,10 +671,7 @@
         let uid = document.getElementById("chargeUid").value;
         let charge_value = document.getElementById("changeValue").value * 1000;
         let payOrder = document.getElementById("payOrderValue").value;
-        if (charge_value < 1){
-            alert("输入金额有误")
-            return
-        }
+
         if (document.getElementById("chooseValueSub").checked){
             charge_value *= -1;
         }
