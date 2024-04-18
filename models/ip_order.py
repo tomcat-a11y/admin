@@ -82,7 +82,7 @@ def set_ip_order(uid: int, type: str, currency_type: str, currency: int, payway:
         db.mysql.execute("""
             UPDATE t_users_info SET balance = %s, total_balance = %s, ex_balance = %s, modified_on = %s WHERE uid = %s
         """, balance, total_money, total_money - balance, t, uid)
-        db.mysql.execute("select t_users set is_indebted=0 where uid=%s", uid)
+        db.mysql.execute("update t_users set is_indebted=0 where uid=%s", uid)
         return order_id
     except:
         log.error(traceback.format_exc())
