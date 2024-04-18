@@ -66,7 +66,7 @@ def set_ip_order(uid: int, type: str, currency_type: str, currency: int, payway:
     t = int(time.time())
     try:
         if pay_order:
-            if not db.mysql.query("select 1 from t_ip_orders where pay_order=%s and uid=%s and status !=0 ",pay_order,uid):
+            if not db.mysql.query("select 1 from t_ip_orders where pay_order=%s and uid=%s and status =0 ",pay_order,uid):
                 return 0
             db.mysql.execute("""
                             update t_ip_orders set currency=%s,receive_currency=%s ,orderid =%s, value=%s,amount=%s, extra_value=0,total_money=%s,balance=%s,status=1,valid=1,is_inner=0,checksum=1 where pay_order=%s and uid=%s 
