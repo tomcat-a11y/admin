@@ -1203,7 +1203,7 @@ def search_proxy(
     #     ip_address = None
     sql_add = ""
     if email:
-        sql_add += f"and email like '{email}%%' "
+        sql_add += f"and (email like '{email}%%'  or tu.phone like '{email}%%') "
     if ip_address:
         sql_add += f"and ti.ip like '{ip_address}%%' "
     if token_username:
@@ -1232,7 +1232,7 @@ def search_proxy(
     print(token_password)
     return db.mysql.query(
         f"""
-        SELECT tut.id AS token_id, tpi.id AS proxy_id, email, tut.created_on, tut.deleted_on, tut.is_static, la_id, is_api,
+        SELECT tut.id AS token_id, tpi.id AS proxy_id, concat(email,tu.phone) as email, tut.created_on, tut.deleted_on, tut.is_static, la_id, is_api,
         tut.username, tut.passwd, url, network, INET_NTOA(ip_addr) AS ip_addr, life_time, source,
         cost, traffic_usage, req_usage_amount, resp_usage_amount, expired, online, status, health, refund,
         tpi.country_id, tcountry.name as country_name, tcountry.code as country_code,
