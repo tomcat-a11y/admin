@@ -177,11 +177,19 @@ class ClientsApiHandler(WebBaseHandler):
                     err = constants.ERR_ARGUMENT_MISSING
                     self.return_error(err, ":value")
                     return
-                print(value)
-                order_id = set_ip_order(
-                    uid=uid, type="+" if value >= 0 else "-", currency_type="IP", currency=0, receive_currency=0, payway="charge_by_ip",
-                    pay_order="", value=0, extra_value=abs(value), status=1, checksum=True, valid=True, is_inner=True
-                )
+                pay_order = self.get_argument("pay_order",'')
+                if pay_order:
+                    order_id = set_ip_order(
+                        uid=uid, type="+" if value >= 0 else "-", currency_type="IP", currency=0, receive_currency=0,
+                        payway="",
+                        pay_order=pay_order, value=abs(value), extra_value=0, status=1, checksum=True, valid=True,
+                        is_inner=True
+                    )
+                else:
+                    order_id = set_ip_order(
+                        uid=uid, type="+" if value >= 0 else "-", currency_type="IP", currency=0, receive_currency=0, payway="charge_by_ip",
+                        pay_order="", value=0, extra_value=abs(value), status=1, checksum=True, valid=True, is_inner=True
+                    )
                 if value >= 0:
                     set_user_traffic_proxy_expired(uid, expired=False)
                 if order_id == 0:

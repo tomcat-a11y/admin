@@ -191,6 +191,10 @@
                     <div class="col-3">改变后余额：</div>
                     <div class="col-3" id="resultBalance"></div>
                 </div>
+                <div class="row">
+                    <div class="col-3"><label for="changeValue">绑定订单：</label></div>
+                    <div class="col-3"><input type="text" id="payOrderValue" ></div>
+                </div>
             </div>
             <div class="modal-footer">
                 <button type="button" class="btn btn-secondary" data-dismiss="modal">关闭</button>
@@ -666,6 +670,7 @@
     function chargeSubmit() {
         let uid = document.getElementById("chargeUid").value;
         let charge_value = document.getElementById("changeValue").value * 1000;
+        let payOrder = document.getElementById("payOrderValue").value;
         if (charge_value < 1){
             alert("输入金额有误")
             return
@@ -676,6 +681,7 @@
         let post_data = new URLSearchParams();
         post_data.append("uid", uid);
         post_data.append("value", charge_value);
+        post_data.append("pay_order", payOrder);
         axios.post("/api/clients/charge", post_data, {
             headers: {token: login_token},      // 把token 放在请求头中，验证账号登录（下同）
         }).then(res => {

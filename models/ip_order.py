@@ -62,17 +62,27 @@ def set_ip_order(uid: int, type: str, currency_type: str, currency: int, payway:
             total_money, balance = 0, -amount
     if balance < 0:
         return 0
+
     t = int(time.time())
     try:
-        db.mysql.execute("""
-            INSERT INTO t_ip_orders(orderid, created_on, modified_on, deleted_on, uid, `type`, currency_type, currency, 
-            receive_currency, payway, pay_order, value, extra_value, amount, balance, total_money, status, checksum, valid, is_inner ) 
-            VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
-        """, order_id, t, t, 0, uid, type, currency_type, currency, receive_currency, payway, pay_order,
-        value, extra_value, amount, balance, total_money, status, checksum, valid, is_inner)
+        if pay_order:
+            if not db.mysql.query("select 1 from t_ip_orders where pay_order=%s",pay_order):
+                return 0
+            db.mysql.execute("""
+                            update t_ip_orders set orderid =%s, value=%s, extra_value=0 where pay_order=%s) 
+                            VALUES (%s, %s,%s)
+                        """, order_id, value,pay_order)
+        else:
+            db.mysql.execute("""
+                INSERT INTO t_ip_orders(orderid, created_on, modified_on, deleted_on, uid, `type`, currency_type, currency, 
+                receive_currency, payway, pay_order, value, extra_value, amount, balance, total_money, status, checksum, valid, is_inner ) 
+                VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
+            """, order_id, t, t, 0, uid, type, currency_type, currency, receive_currency, payway, pay_order,
+            value, extra_value, amount, balance, total_money, status, checksum, valid, is_inner)
         db.mysql.execute("""
             UPDATE t_users_info SET balance = %s, total_balance = %s, ex_balance = %s, modified_on = %s WHERE uid = %s
         """, balance, total_money, total_money - balance, t, uid)
+        db.mysql.execute("select t_users set is_indebted=0 where uid=%s", uid)
         return order_id
     except:
         log.error(traceback.format_exc())
