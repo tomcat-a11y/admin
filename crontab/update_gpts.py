@@ -56,7 +56,7 @@ def get_or_create_tool(tool):
         tool_type = tool['type']
         # settings = json.dumps(tool['settings']) if tool['settings'] else ''
         # metadata = json.dumps(tool['metadata']) if tool['metadata'] else ''
-        return db.mysql.execute("INSERT INTO t_openai_tool (tool_id, type, metadata, created_on, modified_on) VALUES(%s, %s, %s, %s, %s, %s)", tool_id, tool_type, '', int(time.time()), int(time.time()))
+        return db.mysql.execute("INSERT INTO t_openai_tool (tool_id, type, metadata, created_on, modified_on) VALUES(%s, %s, %s, %s, %s)", tool_id, tool_type, '', int(time.time()), int(time.time()))
 
 
 def get_or_create_file(file):
