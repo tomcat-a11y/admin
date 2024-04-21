@@ -31,7 +31,7 @@ except yaml.YAMLError as e:
     print ("Error in configuration file: %s" % e)
     exit()
 
-db.mysql = torndb.Connection(**config['mysql'])
+db.mysql = torndb.Connection(**config['db']['gptmysql'])
 
 def get_or_create_author(author):
     exists = db.mysql.get("SELECT * FROM t_openai_author where user_id = %s", author['user_id'])
@@ -54,9 +54,9 @@ def get_or_create_tool(tool):
     else:
         tool_id = tool['id']
         tool_type = tool['type']
-        settings = json.dumps(tool['settings']) if tool['settings'] else ''
+        # settings = json.dumps(tool['settings']) if tool['settings'] else ''
         # metadata = json.dumps(tool['metadata']) if tool['metadata'] else ''
-        return db.mysql.execute("INSERT INTO t_openai_tool (tool_id, type, settings, metadata, created_on, modified_on) VALUES(%s, %s, %s, %s, %s, %s)", tool_id, tool_type, settings, '', int(time.time()), int(time.time()))
+        return db.mysql.execute("INSERT INTO t_openai_tool (tool_id, type, metadata, created_on, modified_on) VALUES(%s, %s, %s, %s, %s, %s)", tool_id, tool_type, '', int(time.time()), int(time.time()))
 
 
 def get_or_create_file(file):
@@ -101,7 +101,7 @@ def update_gpts(id, params):
 
 
 def create_gpts(params):
-    db.mysql.execute("INSERT INTO t_openai_gpts (created_on, modified_on, created_at, updated_at, expanded_url, exact_url, last_fetched_info_at, openai_tool_ids, product_feature_attachment_type, accepted_mime_type_openai_filetype_ids, image_mime_type_openai_filetype_ids, can_accept_all_mime_type, openai_file_ids, gizmo_id, gizmo_organization_id, gizmo_short_url, openai_author_id, voice, workspace_id, model, instructions, settings, display_name, display_description, prompt_starters, profile_pic_id, profile_picture_url, openai_category_ids, share_recipient, display_created_at, display_updated_at, last_interacted_at, num_interactions, openai_tag_ids, version, live_version, training_disabled, sharing_targets, appeal_info, vanity_metrics_num_conversations, vanity_metrics_num_conversations_str, vanity_metrics_num_pins, vanity_metrics_created_ago_str, vanity_metrics_review_stats_total, vanity_metrics_review_stats_count, workspace_approval_date, workspace_approved, sharing) VALUE(%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)", int(time.time()), int(time.time()), params['created_at'], params['updated_at'], params['expanded_url'], params['exact_url'], params['last_fetched_info_at'], params['openai_tool_ids'], params['product_feature_attachment_type'], params['accepted_mime_type_openai_filetype_ids'], params['image_mime_type_openai_filetype_ids'], params['can_accept_all_mime_type'], params['openai_file_ids'], params['gizmo_id'], params['gizmo_organization_id'], params['gizmo_short_url'], params['openai_author_id'], params['voice'], params['workspace_id'], params['model'], params['instructions'], params['settings'], params['display_name'], params['display_description'], params['prompt_starters'], params['profile_pic_id'], params['profile_picture_url'], params['openai_category_ids'], params['share_recipient'], params['display_created_at'], params['display_updated_at'], params['last_interacted_at'], params['num_interactions'], params['openai_tag_ids'], params['version'], params['live_version'], params['training_disabled'], params['sharing_targets'], params['appeal_info'], params['vanity_metrics_num_conversations'], params['vanity_metrics_num_conversations_str'], params['vanity_metrics_num_pins'], params['vanity_metrics_created_ago_str'], params['vanity_metrics_review_stats_total'], params['vanity_metrics_review_stats_count'], params['workspace_approval_date'], params['workspace_approved'], params['sharing'])
+    db.mysql.execute("INSERT INTO t_openai_gpts (created_on, modified_on, created_at, updated_at, expanded_url, exact_url, last_fetched_info_at, openai_tool_ids, product_feature_attachment_type, accepted_mime_type_openai_filetype_ids, image_mime_type_openai_filetype_ids, can_accept_all_mime_type, openai_file_ids, gizmo_id, gizmo_organization_id, gizmo_short_url, openai_author_id, voice, workspace_id, model, instructions, settings, display_name, display_description, prompt_starters, profile_pic_id, profile_picture_url, openai_category_ids, share_recipient, display_created_at, display_updated_at, last_interacted_at, num_interactions, openai_tag_ids, version, live_version, training_disabled, sharing_targets, appeal_info, vanity_metrics_num_conversations, vanity_metrics_num_conversations_str, vanity_metrics_num_pins, vanity_metrics_created_ago_str, vanity_metrics_review_stats_total, vanity_metrics_review_stats_count, workspace_approval_date, workspace_approved, sharing, blob_img_url) VALUE(%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)", int(time.time()), int(time.time()), params['created_at'], params['updated_at'], params['expanded_url'], params['exact_url'], params['last_fetched_info_at'], params['openai_tool_ids'], params['product_feature_attachment_type'], params['accepted_mime_type_openai_filetype_ids'], params['image_mime_type_openai_filetype_ids'], params['can_accept_all_mime_type'], params['openai_file_ids'], params['gizmo_id'], params['gizmo_organization_id'], params['gizmo_short_url'], params['openai_author_id'], params['voice'], params['workspace_id'], params['model'], params['instructions'], params['settings'], params['display_name'], params['display_description'], params['prompt_starters'], params['profile_pic_id'], params['profile_picture_url'], params['openai_category_ids'], params['share_recipient'], params['display_created_at'], params['display_updated_at'], params['last_interacted_at'], params['num_interactions'], params['openai_tag_ids'], params['version'], params['live_version'], params['training_disabled'], params['sharing_targets'], params['appeal_info'], params['vanity_metrics_num_conversations'], params['vanity_metrics_num_conversations_str'], params['vanity_metrics_num_pins'], params['vanity_metrics_created_ago_str'], params['vanity_metrics_review_stats_total'], params['vanity_metrics_review_stats_count'], params['workspace_approval_date'], params['workspace_approved'], params['sharing'], '')
 
 def main():
     with open('data.json', 'r', encoding='utf-8') as file:
@@ -243,3 +243,7 @@ def main():
             update_gpts(exists_gpts['id'], params)
         else:
             create_gpts(params)
+
+
+if __name__ == '__main__':
+    main()
