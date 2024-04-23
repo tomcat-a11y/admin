@@ -9,7 +9,7 @@ def query_summary(start_date, end_date):
     return db.mysql.query("SELECT * FROM t_summary where date >= %s and date <= %s order by date ASC", start_date, end_date)
 
 def query_month_summary(start_date, end_date):
-    return db.mysql.query("SELECT date_, SUM(dynamic_ip) as dynamic_ip, SUM(dynamic_traffic) as dynamic_traffic,"
+    return db.mysql.query("SELECT date_, SUM(dynamic_ip) as dynamic_ip, SUM(dynamic_traffic) as dynamic_traffic,sum(wechat_exchange) as wechat_exchange,"
                           " SUM(static_data_center_traffic) as static_data_center_traffic, SUM(static_private_data_center_ip)"
                           " as static_private_data_center_ip, SUM(static_private_residential_ip) as static_private_residential_ip, SUM(static_traffic)"
                           " as static_traffic, SUM(alipay_exchange) as alipay_exchange, SUM(stripe_exchange) as stripe_exchange,sum(epay_exchange) as epay_exchange , SUM(exchange)"

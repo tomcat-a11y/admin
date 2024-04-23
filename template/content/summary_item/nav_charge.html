@@ -145,22 +145,25 @@
             console.log(res);
             if (res.data.code === 0) {
                 let summary = res.data.data.summary;
-                let label_list = [], sum_list = [], credit_card_list = [], alipay_list = [],epay_list=[];
-                let sum_value = 0, credit_card_value = 0, alipay_value = 0 ,epay_value=0;
+                let label_list = [], sum_list = [], credit_card_list = [], alipay_list = [],epay_list=[],wechat_list=[];
+                let sum_value = 0, credit_card_value = 0, alipay_value = 0 ,epay_value=0,wechat_value=0;
                  Object.keys(summary).forEach(k => {
                     label_list.push(k);
                     sum_list.push(summary[k].sum);
                     credit_card_list.push(summary[k].credit_card_sum);
                     alipay_list.push(summary[k].alipay_sum);
                     epay_list.push(summary[k].epay_sum);
+                    wechat_list.push(summary[k].wechat_sum);
                     sum_value += summary[k].sum;
                     credit_card_value += summary[k].credit_card_sum;
                     epay_value += summary[k].epay_sum;
+                    wechat_value += summary[k].wechat_sum;
                     alipay_value += summary[k].alipay_sum;
                 })
-                drawDaysChargeEChart(label_list, sum_list, credit_card_list, alipay_list,epay_list);
+                drawDaysChargeEChart(label_list, sum_list, credit_card_list, alipay_list,epay_list,wechat_list);
                 document.getElementById('daysChargeText').innerHTML = "<strong>" + _after_date + "</strong> 至 <strong>" + _before_date +
                     "</strong> 充值总额：<strong>$" +  sum_value + "</strong> 其中 信用卡充值: <strong>$" + credit_card_value + "</strong> Epay充值: <strong>$" + epay_value + "</strong> 支付宝充值： <strong>$" + alipay_value + "</strong>"
+                    + "</strong> 微信充值： <strong>$" + wechat_value + "</strong>"
            } else {
                 console.log(res.data.msg);
             }
@@ -184,22 +187,26 @@
             console.log(res);
             if (res.data.code === 0) {
                 let summary = res.data.data.summary;
-                let label_list = [], sum_list = [], credit_card_list = [], alipay_list = [],epay_list=[];
-                let sum_value = 0, credit_card_value = 0, alipay_value = 0 ,epay_value=0;
+                let label_list = [], sum_list = [], credit_card_list = [], alipay_list = [],epay_list=[],wechat_list=[];
+                let sum_value = 0, credit_card_value = 0, alipay_value = 0 ,epay_value=0,wechat_value=0;
                  Object.keys(summary).forEach(k => {
                     label_list.push(k);
                     sum_list.push(summary[k].sum);
                     credit_card_list.push(summary[k].credit_card_sum);
                     alipay_list.push(summary[k].alipay_sum);
                     epay_list.push(summary[k].epay_sum);
+                    wechat_list.push(summary[k].wechat_sum);
                     sum_value += summary[k].sum;
                     credit_card_value += summary[k].credit_card_sum;
                     epay_value += summary[k].epay_sum;
                     alipay_value += summary[k].alipay_sum;
+                    wechat_value += summary[k].wechat_sum;
+
                 })
-                drawMonthsChargeEChart(label_list, sum_list, credit_card_list, alipay_list,epay_list);
+                drawMonthsChargeEChart(label_list, sum_list, credit_card_list, alipay_list,epay_list,wechat_list);
                 document.getElementById('monthsChargeText').innerHTML = "<strong>" + _after_month + "</strong> 至 <strong>" + _before_month +
                     "</strong> 充值总额：<strong>$" +  sum_value + "</strong> 其中 信用卡充值: <strong>$" + credit_card_value + "</strong> Epay充值: <strong>$" + epay_value + "</strong> 支付宝充值： <strong>$" + alipay_value + "</strong>"
+                + "</strong> 微信充值： <strong>$" + wechat_value + "</strong>"
   } else {
                 console.log(res.data.msg);
             }
@@ -230,7 +237,7 @@
 
 
 
-    function drawDaysChargeEChart(labels, sum, credit_card_sum, alipay_sum,epay_list) {
+    function drawDaysChargeEChart(labels, sum, credit_card_sum, alipay_sum,epay_list,wechat_list) {
         let option = {
             tooltip: {
                 trigger: 'axis',
@@ -242,7 +249,7 @@
                 },
             },
             legend: {
-                data: ['充值总额', '信用卡充值额', '支付宝充值额','Epay充值额']
+                data: ['充值总额', '信用卡充值额', '支付宝充值额','Epay充值额','微信充值额']
             },
             xAxis: [{
                 type: 'category',
@@ -300,7 +307,20 @@
                     focus: 'series'
                 },
                 data: epay_list,
-            }]
+            }, {
+                name: '微信充值额',
+                type: 'bar',
+                stack: '充值总额',
+                itemStyle: {
+                    normal: {color: '#f0a3a3'}
+                },
+                emphasis: {
+                    focus: 'series'
+                },
+                data: wechat_list,
+            }
+
+            ]
         }
         echartDaysCharge.setOption(option)
         window.addEventListener("resize", () => {
@@ -310,7 +330,7 @@
     }
 
 
-    function drawMonthsChargeEChart(labels, sum, credit_card_sum, alipay_sum,epay_list) {
+    function drawMonthsChargeEChart(labels, sum, credit_card_sum, alipay_sum,epay_list,wechat_list) {
        let option = {
             tooltip: {
                 trigger: 'axis',
@@ -322,7 +342,7 @@
                 },
             },
             legend: {
-                data: ['充值总额', '信用卡充值额', '支付宝充值额','Epay充值额']
+                data: ['充值总额', '信用卡充值额', '支付宝充值额','Epay充值额','微信充值额']
             },
             xAxis: [{
                 type: 'category',
@@ -380,7 +400,20 @@
                     focus: 'series'
                 },
                 data: epay_list,
-            }]
+            }, {
+                name: '微信充值额',
+                type: 'bar',
+                stack: '充值总额',
+                itemStyle: {
+                    normal: {color: '#f0a3a3'}
+                },
+                emphasis: {
+                    focus: 'series'
+                },
+                data: wechat_list,
+            }
+
+            ]
         }
         echartMonthsCharge.setOption(option)
         window.addEventListener("resize", () => {
