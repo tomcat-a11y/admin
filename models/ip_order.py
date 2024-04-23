@@ -69,11 +69,15 @@ def set_ip_order(uid: int, type: str, currency_type: str, currency: int, payway:
             order =  db.mysql.query("select * from t_ip_orders where pay_order=%s and uid=%s and status =0 ",pay_order,uid)
             if not order:
                 return 0
-            order[0]['receive_currency']
+            epay_order = db.redis.get("epay_order_"+pay_order)
+            if epay_order:
+                epay_order = epay_order.decode()
+            else:
+                epay_order = ""
             db.mysql.execute("""
                             update t_ip_orders set currency=%s,receive_currency=%s ,orderid =%s, value=%s,amount=%s, extra_value=0,total_money=%s,balance=%s,status=1,valid=1,is_inner=0,checksum=1 where pay_order=%s and uid=%s 
                         """, value/1000,value/1000,order_id, value,value,total_money,balance,pay_order,uid)
-            msg = f"epay订单异常已修正  \nmerchantOrderNo: {pay_order}  \n应收{order[0]['receive_currency']} ,实收{value/1000} \n 已给用户充值{value/1000} PTC "
+            msg = f"epay订单异常已修正  \nepayOrderNo：{epay_order} merchantOrderNo: {pay_order}  \n应收{order[0]['receive_currency']} ,实收{value/1000} \n已给用户:{uid}充值{value/1000} PTC "
             feishu2.sendText(msg)
         else:
             db.mysql.execute("""
