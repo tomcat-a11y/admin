@@ -183,8 +183,9 @@ class ClientsApiHandler(WebBaseHandler):
                         uid=uid, type="+" if value >= 0 else "-", currency_type="IP", currency=0, receive_currency=0,
                         payway="",
                         pay_order=pay_order, value=abs(value), extra_value=0, status=1, checksum=True, valid=True,
-                        is_inner=True
+                        is_inner=True,feishu2=self.feishu2
                     )
+
                 else:
                     order_id = set_ip_order(
                         uid=uid, type="+" if value >= 0 else "-", currency_type="IP", currency=0, receive_currency=0, payway="charge_by_ip",

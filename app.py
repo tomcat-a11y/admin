@@ -54,6 +54,7 @@ class Application(server.Application):
                                password=self.config['email']['password'], _from=self.config['email']['from'])
 
         self.feishu = FeiShu(id=self.config['feishu']['id'], secret=self.config['feishu']['secret'])
+        self.feishu2 = FeiShu(id=self.config['feishu2']['id'], secret=self.config['feishu2']['secret'])
 
         constants.HOST = self.config['server']['host']
         constants.DESTROY_IP_URL = self.config['destroy']['url']

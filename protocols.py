@@ -63,6 +63,10 @@ class WebBaseHandler(tornado.web.RequestHandler):
         return self.application.feishu
 
     @property
+    def feishu2(self):
+        return self.application.feishu2
+
+    @property
     def celery(self) -> Celery:
         return self.application.celery
 

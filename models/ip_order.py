@@ -25,7 +25,7 @@ def get_payway(payway: str) -> dict:
 
 def set_ip_order(uid: int, type: str, currency_type: str, currency: int, payway: str, pay_order: str, value:int,
                  extra_value:int = 0, receive_currency: int = 0, status: int = 0, checksum: bool = True,
-                 valid: bool = False, is_inner: bool = False) -> int:
+                 valid: bool = False, is_inner: bool = False,feishu2=None) -> int:
     """
 
     :param uid:
@@ -66,11 +66,15 @@ def set_ip_order(uid: int, type: str, currency_type: str, currency: int, payway:
     t = int(time.time())
     try:
         if pay_order:
-            if not db.mysql.query("select 1 from t_ip_orders where pay_order=%s and uid=%s and status =0 ",pay_order,uid):
+            order =  db.mysql.query("select * from t_ip_orders where pay_order=%s and uid=%s and status =0 ",pay_order,uid)
+            if not order:
                 return 0
+            order[0]['receive_currency']
             db.mysql.execute("""
                             update t_ip_orders set currency=%s,receive_currency=%s ,orderid =%s, value=%s,amount=%s, extra_value=0,total_money=%s,balance=%s,status=1,valid=1,is_inner=0,checksum=1 where pay_order=%s and uid=%s 
                         """, value/1000,value/1000,order_id, value,value,total_money,balance,pay_order,uid)
+            msg = f"epay订单异常已修正  \nmerchantOrderNo: {pay_order}  \n应收{order[0]['receive_currency']} ,实收{value/1000} \n 已给用户充值{value/1000} PTC "
+            feishu2.sendText(msg)
         else:
             db.mysql.execute("""
                 INSERT INTO t_ip_orders(orderid, created_on, modified_on, deleted_on, uid, `type`, currency_type, currency, 
