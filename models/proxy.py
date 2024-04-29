@@ -137,7 +137,7 @@ def get_machines_by_ps_id(ps_id: int) -> list:
 def get_login_records(uid):
     query = """
                          select t_user_logs.id,email  ,t_user_logs.created_on,client_ip from t_user_logs left join t_users using(uid) where
-                 uid = %s and (log_type_id=2 or log_type_id = 12 and msg like '%%POST' )  order by id desc 
+                 uid = %s and (log_type_id=2 or log_type_id = 12 and msg like '%%POST%%' )  order by id desc 
 
     """
     return db.mysql.query(query, uid)
