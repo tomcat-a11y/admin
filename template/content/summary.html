@@ -18,6 +18,8 @@
                     <div class="nav nav-tabs" id="nav-tab" role="tablist">
                         <a class="nav-item nav-link active" id="nav-ptc-cost-tab" data-toggle="tab" href="#nav-ptc-cost"
                            role="tab" aria-controls="nav-ptc-cost" aria-selected="true">PTC消耗汇总</a>
+                        <a class="nav-item nav-link active" id="ai302-tab" data-toggle="tab" href="#ai302-tab"
+                           role="tab" aria-controls="nav-ptc-cost" aria-selected="true">302AI消耗汇总</a>
                         <a class="nav-item nav-link" id="nav-charge-tab" data-toggle="tab" href="#nav-charge" role="tab"
                            aria-controls="nav-charge" aria-selected="false">收入汇总</a>
                         <a class="nav-item nav-link" id="nav-traffic-proxy-tab" data-toggle="tab"
@@ -46,6 +48,10 @@
                     <div class="tab-pane fade show active" id="nav-ptc-cost" role="tabpanel" aria-labelledby="nav-ptc-cost-tab">
                         {% module Template("content/summary_item/nav_ptc_cost.html") %}
                     </div>
+                     <div class="tab-pane fade show active" id="ai302-cost" role="tabpanel" aria-labelledby="ai302-tab">
+                        {% module Template("content/summary_item/nav_ai302_cost.html") %}
+                    </div>
+
                     <div class="tab-pane fade" id="nav-charge" role="tabpanel" aria-labelledby="nav-charge-tab">
                         {% module Template("content/summary_item/nav_charge.html") %}
                     </div>
