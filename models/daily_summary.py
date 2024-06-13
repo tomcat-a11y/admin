@@ -23,9 +23,9 @@ def query_month_summary(start_date, end_date):
 
 def query_summary_gpt(start_date, end_date,date_format_type = "d"):
     if date_format_type == 'd':
-        date_format = "%Y-%m-%d"
+        date_format = "%%Y-%%m-%%d"
     elif date_format_type == 'm':
-        date_format = "%Y-%m"
+        date_format = "%%Y-%%m"
 
     record = db.mysql.query(f"""
     select date_format(FROM_UNIXTIME(created_on+8*3600),'{date_format}') d,model 
