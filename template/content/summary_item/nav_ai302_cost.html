@@ -66,25 +66,25 @@
                 </div>
             </div>
         </div>
-        <div class="col-12 mb-4" style="height: 700px;">
-            <div class="card" style="height: 100%">
-                <div class="card-header">
-                    <i class="fas fa-chart-bar mr-1"></i>
-                    PTC月消耗对比
-                </div>
-                <div class="card-body">
-                    <div class="row mb-3 ml-2">
-                        <div class="col-md-8">
-                            <label for="selectMonthsOfUsedContrastGpt">对比</label>
-                            <input id="selectMonthsOfUsedContrastGpt" type="number" value="2" min="2" style="width: 50px;">
-                            <label for="selectMonthsOfUsedContrastGpt">月的数据</label>
-                            <button class="btn btn-primary btn-sm ml-2" onclick="loadMonthsUsedContrastSummaryGpt()" type="button">提交</button>
-                        </div>
-                    </div>
-                    <div id="echartMonthsUsedContrastValueGpt" style="height: 85%" class="chart-div"></div>
-                </div>
-            </div>
-        </div>
+<!--        <div class="col-12 mb-4" style="height: 700px;">-->
+<!--            <div class="card" style="height: 100%">-->
+<!--                <div class="card-header">-->
+<!--                    <i class="fas fa-chart-bar mr-1"></i>-->
+<!--                    PTC月消耗对比-->
+<!--                </div>-->
+<!--                <div class="card-body">-->
+<!--                    <div class="row mb-3 ml-2">-->
+<!--                        <div class="col-md-8">-->
+<!--                            <label for="selectMonthsOfUsedContrastGpt">对比</label>-->
+<!--                            <input id="selectMonthsOfUsedContrastGpt" type="number" value="2" min="2" style="width: 50px;">-->
+<!--                            <label for="selectMonthsOfUsedContrastGpt">月的数据</label>-->
+<!--                            <button class="btn btn-primary btn-sm ml-2" onclick="loadMonthsUsedContrastSummaryGpt()" type="button">提交</button>-->
+<!--                        </div>-->
+<!--                    </div>-->
+<!--                    <div id="echartMonthsUsedContrastValueGpt" style="height: 85%" class="chart-div"></div>-->
+<!--                </div>-->
+<!--            </div>-->
+<!--        </div>-->
     </div>
 </div>
 
@@ -92,7 +92,7 @@
 
     var echartDaysUseValueGpt = echarts.init(document.getElementById("echartDaysUseValueGpt"));
     var echartMonthsUseValueGpt = echarts.init(document.getElementById("echartMonthsUseValueGpt"));
-    var echartMonthsUsedContrastValueGpt = echarts.init(document.getElementById("echartMonthsUsedContrastValueGpt"));
+    // var echartMonthsUsedContrastValueGpt = echarts.init(document.getElementById("echartMonthsUsedContrastValueGpt"));
 
 
     const datepicker_days_use_after_gpt = $("#datepicker_days_use_after_gpt").datepicker({
@@ -145,85 +145,10 @@
         }).then(res => {
             console.log(res);
             if (res.data.code === 0) {
-                let labels = [], sum_data = [], dynamic_ip_data = [], // static_ip_data = [],
-                    dynamic_traffic_data = [], static_traffic_data = [], static_data_center_traffic_data = [],
-                    static_private_data_center_ip_data = [], static_private_residential_ip_data = [],
-                    oracle_data_center_traffic_list = [],oracle_data_center_count_list=[],luna_dynamic = [],
-                    iproyal_amount_list = []
-                let total_sum = 0, dynamic_ip_sum = 0, // static_ip_sum = 0,
-                    dynamic_traffic_sum = 0, static_traffic_sum = 0, static_data_center_traffic_sum = 0,
-                    static_private_data_center_ip_sum = 0, static_private_residential_ip_sum = 0,
-                    oracle_data_center_traffic = 0,oracle_data_center_count = 0,luna_dynamic_sum = 0,iproyal_amount=0
 
-                let summary = res.data.data.summary;
-                Object.keys(summary).forEach(key => {
-                    labels.push(key);
-
-                    let dynamic_ip_value = summary[key].dynamic_ip ? (summary[key].dynamic_ip).toFixed(3) / 1000 : 0;
-                    dynamic_ip_data.push(dynamic_ip_value);
-                    dynamic_ip_sum += dynamic_ip_value
-
-
-                    // let static_ip_value = summary[key].static_ip ? (summary[key].static_ip).toFixed(3) / 1000 : 0;
-                    // static_ip_data.push(static_ip_value);
-                    // static_ip_sum += static_ip_value
-
-                    let static_private_data_center_ip_value = summary[key].static_private_data_center_ip ? (summary[key].static_private_data_center_ip).toFixed(3) / 1000 : 0;
-                    static_private_data_center_ip_data.push(static_private_data_center_ip_value);
-                    static_private_data_center_ip_sum += static_private_data_center_ip_value
-                    let static_private_residential_ip_value = summary[key].static_private_residential_ip ? (summary[key].static_private_residential_ip).toFixed(3) / 1000 : 0;
-                    static_private_residential_ip_data.push(static_private_residential_ip_value);
-                    static_private_residential_ip_sum += static_private_residential_ip_value
-
-                    let dynamic_traffic_value = summary[key].dynamic_traffic ? (summary[key].dynamic_traffic).toFixed(3) / 1000 : 0;
-                    dynamic_traffic_data.push(dynamic_traffic_value);
-                    dynamic_traffic_sum += dynamic_traffic_value
-
-                    let luna_dynamic_value = summary[key].luna_dynamic_traffic_amount ? (summary[key].luna_dynamic_traffic_amount).toFixed(3) / 1000 : 0;
-                    luna_dynamic.push(luna_dynamic_value);
-                    luna_dynamic_sum += luna_dynamic_value
-
-                    let iproyal_amount_value = summary[key].iproyal_amount ? (summary[key].iproyal_amount).toFixed(3) / 1000 : 0;
-                    iproyal_amount_list.push(iproyal_amount_value);
-                    iproyal_amount += iproyal_amount_value
-
-
-                    let static_traffic_value = summary[key].static_traffic ? (summary[key].static_traffic).toFixed(3) / 1000 : 0
-                    static_traffic_data.push(static_traffic_value);
-                    static_traffic_sum += static_traffic_value
-                    let static_data_center_traffic_value = summary[key].static_data_center_traffic ? (summary[key].static_data_center_traffic).toFixed(3) / 1000 : 0
-                    static_data_center_traffic_data.push(static_data_center_traffic_value);
-                    static_data_center_traffic_sum += static_data_center_traffic_value
-
-
-                    let oracle_count = summary[key].oracle_data_center_count ? (summary[key].oracle_data_center_count).toFixed(3) / 1000 : 0;
-                    oracle_data_center_count_list.push(oracle_count);
-                    oracle_data_center_count += oracle_count
-                    let oracle_traffic_value = summary[key].oracle_data_center_traffic ? (summary[key].oracle_data_center_traffic).toFixed(3) / 1000 : 0
-                    oracle_data_center_traffic_list.push(oracle_traffic_value);
-                    oracle_data_center_traffic += oracle_traffic_value
-
-                    let total = dynamic_ip_value + // static_ip_value +
-                        static_private_data_center_ip_value + static_private_residential_ip_value +
-                        dynamic_traffic_value + static_traffic_value + static_data_center_traffic_value+
-                        oracle_traffic_value+ oracle_count + luna_dynamic_value + iproyal_amount_value
-                    sum_data.push((total).toFixed(3));
-                    total_sum += total;
-                })
-                drawDaysUseValueEChartGpt(true,labels, sum_data, dynamic_ip_data, // static_ip_data,
-                    dynamic_traffic_data, static_traffic_data, static_data_center_traffic_data,
-                    static_private_data_center_ip_data, static_private_residential_ip_data,oracle_data_center_traffic_list,oracle_data_center_count_list,luna_dynamic,iproyal_amount_list);
-                document.getElementById("daysUseTextGpt").innerHTML = "<strong>" + _after_date + "</strong> 至 <strong>" + _before_date +
-                    "</strong> 总消耗：<strong>" +  (total_sum).toFixed(3) + "PTC</strong>  动态流量: <strong>" + (dynamic_traffic_sum).toFixed(3) +
-                    "PTC</strong> 静态流量(住宅)： <strong>" + (static_traffic_sum).toFixed(3) + "</strong>" +
-                    "PTC</strong> 静态流量(住宅-iproyal)： <strong>" + (iproyal_amount).toFixed(3) + "</strong>" +
-                    "PTC</strong> 静态流量(数据中心)： <strong>" + (static_data_center_traffic_sum).toFixed(3) +
-                    "PTC</strong> 静态IP(数据中心)： <strong>" + (static_private_data_center_ip_sum).toFixed(3) +
-                    "PTC</strong> 静态IP(住宅)： <strong>" + (static_private_residential_ip_sum).toFixed(3) + "PTC</strong>" +
-                    "PTC</strong> 动态IP： <strong>" + (dynamic_ip_sum).toFixed(3) + "PTC</strong>"+
-                    "PTC</strong> oracle流量： <strong>" + (oracle_data_center_traffic).toFixed(3) + "PTC</strong>"+
-                    "PTC</strong> oracleIP： <strong>" + (oracle_data_center_count).toFixed(3) + "PTC</strong>" +
-                    "PTC</strong> luna动态流量： <strong>" + (luna_dynamic_sum).toFixed(3) + "PTC</strong>"
+                const labels = res.data.data.labels
+                const data = res.data.data.data
+                document.getElementById("daysUseTextGpt").innerHTML = drawDaysUseValueEChartGpt(true, labels, data)
             } else {
                 console.log(res.data.msg);
             }
@@ -246,85 +171,12 @@
         }).then(res => {
             console.log(res);
             if (res.data.code === 0) {
-                               let labels = [], sum_data = [], dynamic_ip_data = [], // static_ip_data = [],
-                    dynamic_traffic_data = [], static_traffic_data = [], static_data_center_traffic_data = [],
-                    static_private_data_center_ip_data = [], static_private_residential_ip_data = [],
-                    oracle_data_center_traffic_list = [],oracle_data_center_count_list=[],luna_dynamic = [],
-                    iproyal_amount_list = []
-                let total_sum = 0, dynamic_ip_sum = 0, // static_ip_sum = 0,
-                    dynamic_traffic_sum = 0, static_traffic_sum = 0, static_data_center_traffic_sum = 0,
-                    static_private_data_center_ip_sum = 0, static_private_residential_ip_sum = 0,
-                    oracle_data_center_traffic = 0,oracle_data_center_count = 0,luna_dynamic_sum = 0,iproyal_amount=0
-                let summary = res.data.data.summary;
-                Object.keys(summary).forEach(key => {
-                    labels.push(key);
+                 const labels = res.data.data.labels
+                const data = res.data.data.data
 
-                    let dynamic_ip_value = summary[key].dynamic_ip ? (summary[key].dynamic_ip).toFixed(3) / 1000 : 0;
-                    dynamic_ip_data.push(dynamic_ip_value);
-                    dynamic_ip_sum += dynamic_ip_value
-                    // let static_ip_value = summary[key].static_ip ? (summary[key].static_ip).toFixed(3) / 1000 : 0;
-                    // static_ip_data.push(static_ip_value);
-                    // static_ip_sum += static_ip_value
+                document.getElementById("monthsUseTextGpt").innerHTML = drawDaysUseValueEChartGpt(false,labels,data);
 
-                    let static_private_data_center_ip_value = summary[key].static_private_data_center_ip ? (summary[key].static_private_data_center_ip).toFixed(3) / 1000 : 0;
-                    static_private_data_center_ip_data.push(static_private_data_center_ip_value);
-                    static_private_data_center_ip_sum += static_private_data_center_ip_value
-                    let static_private_residential_ip_value = summary[key].static_private_residential_ip ? (summary[key].static_private_residential_ip).toFixed(3) / 1000 : 0;
-                    static_private_residential_ip_data.push(static_private_residential_ip_value);
-                    static_private_residential_ip_sum += static_private_residential_ip_value
 
-                    let dynamic_traffic_value = summary[key].dynamic_traffic ? (summary[key].dynamic_traffic).toFixed(3) / 1000 : 0;
-                    dynamic_traffic_data.push(dynamic_traffic_value);
-                    dynamic_traffic_sum += dynamic_traffic_value
-
-                    let luna_dynamic_value = summary[key].luna_dynamic_traffic_amount ? (summary[key].luna_dynamic_traffic_amount).toFixed(3) / 1000 : 0;
-                    luna_dynamic.push(luna_dynamic_value);
-                    luna_dynamic_sum += luna_dynamic_value
-
-                    let static_traffic_value = summary[key].static_traffic ? (summary[key].static_traffic).toFixed(3) / 1000 : 0
-                    static_traffic_data.push(static_traffic_value);
-                    static_traffic_sum += static_traffic_value
-                    let static_data_center_traffic_value = summary[key].static_data_center_traffic ? (summary[key].static_data_center_traffic).toFixed(3) / 1000 : 0
-                    static_data_center_traffic_data.push(static_data_center_traffic_value);
-                    static_data_center_traffic_sum += static_data_center_traffic_value
-
-                    let iproyal_amount_value = summary[key].iproyal_amount ? (summary[key].iproyal_amount).toFixed(3) / 1000 : 0;
-                    iproyal_amount_list.push(iproyal_amount_value);
-                    iproyal_amount += iproyal_amount_value
-
-                    let oracle_count = summary[key].oracle_data_center_count ? (summary[key].oracle_data_center_count).toFixed(3) / 1000 : 0;
-                    oracle_data_center_count_list.push(oracle_count);
-                    oracle_data_center_count += oracle_count
-                    let oracle_traffic_value = summary[key].oracle_data_center_traffic ? (summary[key].oracle_data_center_traffic).toFixed(3) / 1000 : 0
-                    oracle_data_center_traffic_list.push(oracle_traffic_value);
-                    oracle_data_center_traffic += oracle_traffic_value
-
-                    let total = dynamic_ip_value + // static_ip_value +
-                        static_private_data_center_ip_value + static_private_residential_ip_value +
-                        dynamic_traffic_value + static_traffic_value + static_data_center_traffic_value +
-                        oracle_traffic_value+ oracle_count +luna_dynamic_value + iproyal_amount_value
-
-                    sum_data.push((total).toFixed(3));
-                    total_sum += total;
-                })
-
-                drawDaysUseValueEChartGpt(false,labels, sum_data, dynamic_ip_data, // static_ip_data,
-                    dynamic_traffic_data, static_traffic_data, static_data_center_traffic_data,
-                    static_private_data_center_ip_data, static_private_residential_ip_data,oracle_data_center_traffic_list,oracle_data_center_count_list,luna_dynamic,iproyal_amount_list);
-                // drawMonthsUseValueEChart(labels, sum_data, dynamic_ip_data, //static_ip_data,
-                //     dynamic_traffic_data, static_traffic_data, static_data_center_traffic_data,
-                //     static_private_data_center_ip_data, static_private_residential_ip_data);
-                document.getElementById("monthsUseTextGpt").innerHTML = "<strong>" + _after_month + "</strong> 至 <strong>" + _before_month +
-                    "</strong> 总消耗：<strong>" +  (total_sum).toFixed(3) + "PTC</strong>  动态流量: <strong>" + (dynamic_traffic_sum).toFixed(3) +
-                    "PTC</strong> 静态流量(住宅)： <strong>" + (static_traffic_sum).toFixed(3) + "</strong>" +
-                    "PTC</strong> 静态流量(数据中心)： <strong>" + (static_data_center_traffic_sum).toFixed(3) +
-                    "PTC</strong> 静态流量(住宅-iproyal)： <strong>" + (iproyal_amount).toFixed(3) +
-                    "PTC</strong> 静态IP(数据中心)： <strong>" + (static_private_data_center_ip_sum).toFixed(3) +
-                    "PTC</strong> 静态IP(住宅)： <strong>" + (static_private_residential_ip_sum).toFixed(3) + "PTC</strong>" +
-                    "PTC</strong> 动态： <strong>" + (dynamic_ip_sum).toFixed(3) + "PTC</strong>"+
-                    "PTC</strong> oracle流量： <strong>" + (oracle_data_center_traffic).toFixed(3) + "PTC</strong>"+
-                    "PTC</strong> oracleIP： <strong>" + (oracle_data_center_count).toFixed(3) + "PTC</strong>"+
-                    "PTC</strong> luna动态流量： <strong>" + (luna_dynamic_sum).toFixed(3) + "PTC</strong>"
             } else {
                 console.log(res.data.msg);
             }
@@ -422,11 +274,58 @@
 
 
 
+function stringToColor(str) {
+    let hash = 0;
+    for (let i = 0; i < str.length; i++) {
+        hash = str.charCodeAt(i) + ((hash << 5) - hash);
+    }
+    let color = '#';
+    for (let i = 0; i < 3; i++) {
+        const value = (hash >> (i * 8)) & 0xFF;
+        color += ('00' + value.toString(16)).slice(-2);
+    }
+    return color;
+}
 
+    function drawDaysUseValueEChartGpt(is_day=true,labels,data ){ {
+        let summary_str = ""
+        const datas = []
+        const tmp = []
+        let sum_datas
+        for (let i in data){
+            datas.push({
+                name: i,
+                type: 'bar',
+                stack: "总量",
+                itemStyle: {
+                    normal: {color: stringToColor(i)}
+                },
+                emphasis: {
+                    focus: 'series'
+                },
+                data: data[i]
+            })
+            sum_datas = sum_datas?sum_datas.map((num, index) => num + data[i][index]):data[i];
+            const total_cost = data[i].reduce((accumulator, currentValue) => accumulator + currentValue, 0).toFixed(3)
+            tmp.push([`${i}:<strong>  ${total_cost}PTC  </strong> `,total_cost])
 
-    function drawDaysUseValueEChartGpt(is_day=true,labels, sum_values, dynamic_ip_values, // static_ip_values,
-                                    dynamic_traffic_values, static_traffic_values, static_data_center_traffic_values,
-                                    static_private_data_center_ip_values, static_private_residential_ip_values,oracle_data_center_traffic_list,oracle_data_center_count_list,luna_dynamic,iproyal_amount_list){ {
+        }
+        datas.unshift({
+                name: '总量',
+                type: 'bar',
+                barWidth: 3,
+                itemStyle: {
+                    normal: {color: '#73c0de'}
+                },
+                data: sum_datas})
+        tmp.sort((a, b) => b[1] - a[1])
+        for (let i in tmp){
+            summary_str += `${tmp[i][0]}`
+        }
+        summary_str =`总量:<strong>  ${sum_datas.reduce((accumulator, currentValue) => accumulator + currentValue, 0).toFixed(3)}PTC  </strong> `+ summary_str
+
+        keys = Object.keys(data)
+        keys.unshift("总量")
         let option = {
             tooltip: {
                 trigger: 'axis',
@@ -438,11 +337,9 @@
                 }
             },
             legend: {
-                data: [
-                    '总量', '动态IP', // '静态IP',
-                    '动态流量', '静态流量(住宅)', '静态流量(数据中心)',
-                    '静态IP(数据中心)', '静态IP(住宅)','oracle流量','oracle(ip)','luna动态流量','静态流量(住宅-iproyal)'
-                ]
+                data:
+                    keys
+
             },
             xAxis: [{
                 type: 'category',
@@ -459,155 +356,7 @@
                 },
                 show: true
             }],
-            series: [{
-                name: '总量',
-                type: 'bar',
-                barWidth: 3,
-                itemStyle: {
-                    normal: {color: '#73c0de'}
-                },
-                data: sum_values
-            }, {
-                name: "动态IP",
-                type: "bar",
-                stack: "总量",
-                // barWidth: 10,
-                itemStyle: {
-                    normal: {color: '#e98b33'}
-                },
-                emphasis: {
-                    focus: 'series'
-                },
-                data: dynamic_ip_values
-            // }, {
-            //     name: "静态IP",
-            //     type: "bar",
-            //     stack: "总量",
-            //     // barWidth: 10,
-            //     itemStyle: {
-            //         normal: {color: '#91cc75'}
-            //     },
-            //     emphasis: {
-            //         focus: 'series'
-            //     },
-            //     data: static_ip_values
-            }, {
-                name: "动态流量",
-                type: "bar",
-                stack: "总量",
-                // barWidth: 10,
-                itemStyle: {
-                    normal: {color: '#de6e6a'}
-                },
-                emphasis: {
-                    focus: 'series'
-                },
-                data: dynamic_traffic_values
-
-            },  {
-                name: "luna动态流量",
-                type: "bar",
-                stack: "总量",
-                // barWidth: 10,
-                itemStyle: {
-                    normal: {color: '#91cc75'}
-                },
-                emphasis: {
-                    focus: 'series'
-                },
-                data: luna_dynamic
-            },
-                {
-                name: "静态流量(住宅)",
-                type: "bar",
-                stack: "总量",
-                // barWidth: 10,
-                itemStyle: {
-                    normal: {color: '#5a6fc0'}
-                },
-                emphasis: {
-                    focus: 'series'
-                },
-                data: static_traffic_values
-            },
-                {
-                name: "静态流量(住宅-iproyal)",
-                type: "bar",
-                stack: "总量",
-                // barWidth: 10,
-                itemStyle: {
-                    normal: {color: '#5a6fc0'}
-                },
-                emphasis: {
-                    focus: 'series'
-                },
-                data: iproyal_amount_list
-            },
-                {
-                name: "静态流量(数据中心)",
-                type: "bar",
-                stack: "总量",
-                // barWidth: 10,
-                itemStyle: {
-                    normal: {color: '#5a99c0'}
-                },
-                emphasis: {
-                    focus: 'series'
-                },
-                data: static_data_center_traffic_values
-            },{
-                name: "静态IP(住宅)",
-                type: "bar",
-                stack: "总量",
-                // barWidth: 10,
-                itemStyle: {
-                    normal: {color: '#12bb39'}
-                },
-                emphasis: {
-                    focus: 'series'
-                },
-                data: static_private_residential_ip_values
-            },{
-                name: "静态IP(数据中心)",
-                type: "bar",
-                stack: "总量",
-                // barWidth: 10,
-                itemStyle: {
-                    normal: {color: '#fcd48c'}
-                },
-                emphasis: {
-                    focus: 'series'
-                },
-                data: static_private_data_center_ip_values
-            },
-                {
-                name: "oracle流量",
-                type: "bar",
-                stack: "总量",
-                // barWidth: 10,
-                itemStyle: {
-                    normal: {color: '#a29efa'}
-                },
-                emphasis: {
-                    focus: 'series'
-                },
-                data: oracle_data_center_traffic_list
-            },
-                {
-                name: "oracle(ip)",
-                type: "bar",
-                stack: "总量",
-                // barWidth: 10,
-                itemStyle: {
-                    normal: {color: '#87fab5'}
-                },
-                emphasis: {
-                    focus: 'series'
-                },
-                data: oracle_data_center_count_list
-            },
-
-            ]
+            series: datas
         }
 
         if (is_day){
@@ -629,9 +378,9 @@
         })
         }
 
+    return summary_str
 
     }
-
 
 
 

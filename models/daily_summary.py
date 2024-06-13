@@ -26,6 +26,15 @@ def query_summary_gpt(start_date, end_date,date_format_type = "d"):
         date_format = "%%Y-%%m-%%d"
     elif date_format_type == 'm':
         date_format = "%%Y-%%m"
+        start_date = start_date+'-01'
+        end_date = end_date+'-01'
+        date = pd.to_datetime(end_date)
+        last_day_of_month = date + pd.offsets.MonthEnd(1)
+
+        # 将时间设置为 23:59:59
+        last_day_of_month = last_day_of_month.replace(hour=23, minute=59, second=59)
+        end_date = last_day_of_month
+
 
     record = db.mysql.query(f"""
     select date_format(FROM_UNIXTIME(created_on+8*3600),'{date_format}') d,model 
@@ -34,7 +43,13 @@ def query_summary_gpt(start_date, end_date,date_format_type = "d"):
     and total_cost>0 and token_mapping_id not in (select id from gpt.t_token_mapping where uid in (select uid from proxy.t_users where email like '%%@adswave%%' ))   group by  d,model 
     """)
     df = pd.DataFrame(record)
+
+    top_10_model_list = df.groupby("model").sum("cost").sort_values("cost", ascending=False).head(10).index.to_list()
+    df['model'] = df['model'].apply(lambda x: x if x in top_10_model_list else 'other')
+
+
     df_pi = df.pivot_table(index='d', columns=['model']).fillna(0)
+    df_pi = df_pi.applymap(lambda x: round(x, 6))
     df_pi.columns = [i[1] for i in df_pi.columns]
     record = df_pi.to_dict("list")
     labels = df_pi.index.tolist()
