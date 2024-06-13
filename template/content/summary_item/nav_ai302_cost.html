@@ -139,7 +139,7 @@
             after_date: _after_date,
             before_date: _before_date,
         }
-        axios.get("/api/use_value/days", {
+        axios.get("/api/use_gpt/days", {
             params: params,
             headers: {token: login_token}
         }).then(res => {
@@ -240,7 +240,7 @@
             after_month: _after_month,
             before_month: _before_month,
         }
-        axios.get("/api/use_value/months", {
+        axios.get("/api/use_gpt/months", {
             params: params,
             headers: {token: login_token}
         }).then(res => {
