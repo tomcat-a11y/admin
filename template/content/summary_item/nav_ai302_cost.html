@@ -11,25 +11,25 @@
                         <div class="col-md-1 col-4 text-md-right" style="min-width: 10px;"></div>
                         <div class="d-flex mt-1">
                             <div class="input-group input-group-sm date">
-                                <input id="datepicker_days_use_after" type="text" class="form-control-sm" style="width: 80%; max-width: 200px;">
-                                <div class="input-group-append" onclick="document.getElementById('datepicker_days_use_after').focus()">
+                                <input id="datepicker_days_use_after_gpt" type="text" class="form-control-sm" style="width: 80%; max-width: 200px;">
+                                <div class="input-group-append" onclick="document.getElementById('datepicker_days_use_after_gpt').focus()">
                                     <span class="input-group-text"><i class="fa fa-calendar"></i></span>
                                 </div>
                             </div>
-                            <label for="datepicker_days_use_after" class="text-center" style="min-width: 50px; margin: 0 5px; ">至</label>
+                            <label for="datepicker_days_use_after_gpt" class="text-center" style="min-width: 50px; margin: 0 5px; ">至</label>
                         </div>
                         <div class="d-flex mt-1">
                             <div class="input-group input-group-sm date">
-                                <input id="datepicker_days_use_before" type="text" class="form-control-sm" style="width: 80%; max-width: 200px;">
-                                <div class="input-group-append" onclick="document.getElementById('datepicker_days_use_before').focus()">
+                                <input id="datepicker_days_use_before_gpt" type="text" class="form-control-sm" style="width: 80%; max-width: 200px;">
+                                <div class="input-group-append" onclick="document.getElementById('datepicker_days_use_before_gpt').focus()">
                                     <span class="input-group-text"><i class="fa fa-calendar"></i></span>
                                 </div>
                             </div>
-                            <button class="btn btn-sm btn-outline-secondary" style="min-width: 50px; margin: 0 5px;" onclick="loadDaysUseValueSummary()">提交</button>
+                            <button class="btn btn-sm btn-outline-secondary" style="min-width: 50px; margin: 0 5px;" onclick="loadDaysUseValueSummaryGpt()">提交</button>
                         </div>
                     </div>
-                    <div id="echartDaysUseValue" style="height: 85%"  class="chart-div"></div>
-                    <div id="daysUseText" style="text-align: center; margin-bottom: 20px;"></div>
+                        <div id="echartDaysUseValueGpt" style="height: 85%"  class="chart-div"></div>
+                    <div id="daysUseTextGpt" style="text-align: center; margin-bottom: 20px;"></div>
                 </div>
             </div>
         </div>
@@ -44,25 +44,25 @@
                         <div class="col-md-1 col-4 text-md-right" style="min-width: 10px;"></div>
                         <div class="d-flex mt-1">
                             <div class="input-group input-group-sm date">
-                                <input id="datepicker_months_use_after" type="text" class="form-control-sm" style="width: 80%; max-width: 200px;">
-                                <div class="input-group-append" onclick="document.getElementById('datepicker_months_use_after').focus()">
+                                <input id="datepicker_months_use_after_gpt" type="text" class="form-control-sm" style="width: 80%; max-width: 200px;">
+                                <div class="input-group-append" onclick="document.getElementById('datepicker_months_use_after_gpt').focus()">
                                     <span class="input-group-text"><i class="fa fa-calendar"></i></span>
                                 </div>
                             </div>
-                            <label for="datepicker_months_use_after" class="text-center" style="min-width: 50px; margin: 0 5px; ">至</label>
+                            <label for="datepicker_months_use_after_gpt" class="text-center" style="min-width: 50px; margin: 0 5px; ">至</label>
                         </div>
                         <div class="d-flex mt-1">
                             <div class="input-group input-group-sm date">
-                                <input id="datepicker_months_use_before" type="text" class="form-control-sm" style="width: 80%; max-width: 200px;">
-                                <div class="input-group-append" onclick="document.getElementById('datepicker_months_use_before').focus()">
+                                <input id="datepicker_months_use_before_gpt" type="text" class="form-control-sm" style="width: 80%; max-width: 200px;">
+                                <div class="input-group-append" onclick="document.getElementById('datepicker_months_use_before_gpt').focus()">
                                     <span class="input-group-text"><i class="fa fa-calendar"></i></span>
                                 </div>
                             </div>
-                            <button class="btn btn-sm btn-outline-secondary" style="min-width: 50px; margin: 0 5px;" onclick="loadMonthsUseValueSummary()">提交</button>
+                            <button class="btn btn-sm btn-outline-secondary" style="min-width: 50px; margin: 0 5px;" onclick="loadMonthsUseValueSummaryGpt()">提交</button>
                         </div>
                     </div>
-                    <div id="echartMonthsUseValue" style="height: 85%" class="chart-div"></div>
-                    <div id="monthsUseText" style="text-align: center; margin-bottom: 20px;"></div>
+                    <div id="echartMonthsUseValueGpt" style="height: 85%" class="chart-div"></div>
+                    <div id="monthsUseTextGpt" style="text-align: center; margin-bottom: 20px;"></div>
                 </div>
             </div>
         </div>
@@ -75,13 +75,13 @@
                 <div class="card-body">
                     <div class="row mb-3 ml-2">
                         <div class="col-md-8">
-                            <label for="selectMonthsOfUsedContrast">对比</label>
-                            <input id="selectMonthsOfUsedContrast" type="number" value="2" min="2" style="width: 50px;">
-                            <label for="selectMonthsOfUsedContrast">月的数据</label>
-                            <button class="btn btn-primary btn-sm ml-2" onclick="loadMonthsUsedContrastSummary()" type="button">提交</button>
+                            <label for="selectMonthsOfUsedContrastGpt">对比</label>
+                            <input id="selectMonthsOfUsedContrastGpt" type="number" value="2" min="2" style="width: 50px;">
+                            <label for="selectMonthsOfUsedContrastGpt">月的数据</label>
+                            <button class="btn btn-primary btn-sm ml-2" onclick="loadMonthsUsedContrastSummaryGpt()" type="button">提交</button>
                         </div>
                     </div>
-                    <div id="echartMonthsUsedContrastValue" style="height: 85%" class="chart-div"></div>
+                    <div id="echartMonthsUsedContrastValueGpt" style="height: 85%" class="chart-div"></div>
                 </div>
             </div>
         </div>
@@ -90,49 +90,49 @@
 
 <script>
 
-    var echartDaysUseValue = echarts.init(document.getElementById("echartDaysUseValue"));
-    var echartMonthsUseValue = echarts.init(document.getElementById("echartMonthsUseValue"));
-    var echartMonthsUsedContrastValue = echarts.init(document.getElementById("echartMonthsUsedContrastValue"));
+    var echartDaysUseValueGpt = echarts.init(document.getElementById("echartDaysUseValueGpt"));
+    var echartMonthsUseValueGpt = echarts.init(document.getElementById("echartMonthsUseValueGpt"));
+    var echartMonthsUsedContrastValueGpt = echarts.init(document.getElementById("echartMonthsUsedContrastValueGpt"));
 
 
-    const datepicker_days_use_after = $("#datepicker_days_use_after").datepicker({
+    const datepicker_days_use_after_gpt = $("#datepicker_days_use_after_gpt").datepicker({
         todayHighlight: true,
         language: 'zh-CN',
         format: 'yyyy-mm-dd',
         autoclose: true,
     });
-    datepicker_days_use_after.datepicker('setDate', new Date(today - 7 * 24 * 3600 * 1000));
+    datepicker_days_use_after_gpt.datepicker('setDate', new Date(today - 7 * 24 * 3600 * 1000));
 
-    const datepicker_days_use_before = $("#datepicker_days_use_before").datepicker({
+    const datepicker_days_use_before_gpt = $("#datepicker_days_use_before_gpt").datepicker({
         todayHighlight: true,
         language: 'zh-CN',
         format: 'yyyy-mm-dd',
         autoclose: true,
     });
-    datepicker_days_use_before.datepicker('setDate', today);
+    datepicker_days_use_before_gpt.datepicker('setDate', today);
 
-    const datepicker_months_use_after = $("#datepicker_months_use_after").datepicker({
+    const datepicker_months_use_after_gpt = $("#datepicker_months_use_after_gpt").datepicker({
         format: 'yyyy-mm',
         language: 'zh-CN',
         startView: 'month',
         minViewMode:1,
         autoclose: true
     });
-    datepicker_months_use_after.datepicker('setDate',new Date(today.getFullYear(), today.getMonth() - 6));
+    datepicker_months_use_after_gpt.datepicker('setDate',new Date(today.getFullYear(), today.getMonth() - 6));
 
-    const datepicker_months_use_before = $("#datepicker_months_use_before").datepicker({
+    const datepicker_months_use_before_gpt = $("#datepicker_months_use_before_gpt").datepicker({
         format: 'yyyy-mm',
         language: 'zh-CN',
         startView: 'month',
         minViewMode:1,
         autoclose: true
     });
-    datepicker_months_use_before.datepicker('setDate', today);
+    datepicker_months_use_before_gpt.datepicker('setDate', today);
 
 
-    function loadDaysUseValueSummary() {
-        let _after_date = document.getElementById('datepicker_days_use_after').value
-        let _before_date = document.getElementById('datepicker_days_use_before').value
+    function loadDaysUseValueSummaryGpt() {
+        let _after_date = document.getElementById('datepicker_days_use_after_gpt').value
+        let _before_date = document.getElementById('datepicker_days_use_before_gpt').value
         let tzOffsetInMinutes = new Date().getTimezoneOffset();
         let params = {
             time_zone_offset: '480',
@@ -210,10 +210,10 @@
                     sum_data.push((total).toFixed(3));
                     total_sum += total;
                 })
-                drawDaysUseValueEChart(true,labels, sum_data, dynamic_ip_data, // static_ip_data,
+                drawDaysUseValueEChartGpt(true,labels, sum_data, dynamic_ip_data, // static_ip_data,
                     dynamic_traffic_data, static_traffic_data, static_data_center_traffic_data,
                     static_private_data_center_ip_data, static_private_residential_ip_data,oracle_data_center_traffic_list,oracle_data_center_count_list,luna_dynamic,iproyal_amount_list);
-                document.getElementById("daysUseText").innerHTML = "<strong>" + _after_date + "</strong> 至 <strong>" + _before_date +
+                document.getElementById("daysUseTextGpt").innerHTML = "<strong>" + _after_date + "</strong> 至 <strong>" + _before_date +
                     "</strong> 总消耗：<strong>" +  (total_sum).toFixed(3) + "PTC</strong>  动态流量: <strong>" + (dynamic_traffic_sum).toFixed(3) +
                     "PTC</strong> 静态流量(住宅)： <strong>" + (static_traffic_sum).toFixed(3) + "</strong>" +
                     "PTC</strong> 静态流量(住宅-iproyal)： <strong>" + (iproyal_amount).toFixed(3) + "</strong>" +
@@ -232,9 +232,9 @@
         })
     }
 
-    function loadMonthsUseValueSummary() {
-        let _after_month = document.getElementById('datepicker_months_use_after').value
-        let _before_month = document.getElementById('datepicker_months_use_before').value
+    function loadMonthsUseValueSummaryGpt() {
+        let _after_month = document.getElementById('datepicker_months_use_after_gpt').value
+        let _before_month = document.getElementById('datepicker_months_use_before_gpt').value
         let params = {
             time_zone_offset: new Date().getTimezoneOffset().toString(),
             after_month: _after_month,
@@ -308,13 +308,13 @@
                     total_sum += total;
                 })
 
-                drawDaysUseValueEChart(false,labels, sum_data, dynamic_ip_data, // static_ip_data,
+                drawDaysUseValueEChartGpt(false,labels, sum_data, dynamic_ip_data, // static_ip_data,
                     dynamic_traffic_data, static_traffic_data, static_data_center_traffic_data,
                     static_private_data_center_ip_data, static_private_residential_ip_data,oracle_data_center_traffic_list,oracle_data_center_count_list,luna_dynamic,iproyal_amount_list);
                 // drawMonthsUseValueEChart(labels, sum_data, dynamic_ip_data, //static_ip_data,
                 //     dynamic_traffic_data, static_traffic_data, static_data_center_traffic_data,
                 //     static_private_data_center_ip_data, static_private_residential_ip_data);
-                document.getElementById("monthsUseText").innerHTML = "<strong>" + _after_month + "</strong> 至 <strong>" + _before_month +
+                document.getElementById("monthsUseTextGpt").innerHTML = "<strong>" + _after_month + "</strong> 至 <strong>" + _before_month +
                     "</strong> 总消耗：<strong>" +  (total_sum).toFixed(3) + "PTC</strong>  动态流量: <strong>" + (dynamic_traffic_sum).toFixed(3) +
                     "PTC</strong> 静态流量(住宅)： <strong>" + (static_traffic_sum).toFixed(3) + "</strong>" +
                     "PTC</strong> 静态流量(数据中心)： <strong>" + (static_data_center_traffic_sum).toFixed(3) +
@@ -334,10 +334,10 @@
     }
 
 
-    function loadMonthsUsedContrastSummary() {
+    function loadMonthsUsedContrastSummaryGpt() {
         let params = {
             time_zone_offset: new Date().getTimezoneOffset().toString(),
-            months: document.getElementById('selectMonthsOfUsedContrast').value,
+            months: document.getElementById('selectMonthsOfUsedContrastGpt').value,
         }
         axios.get("/api/months_contrast/used", {
             params: params,
@@ -345,7 +345,7 @@
         }).then(res => {
             console.log(res);
             if (res.data.code === 0) {
-                drawMonthsUseContrastEChart(res.data.data);
+                drawMonthsUseContrastEChartGpt(res.data.data);
             } else {
                 console.log(res.data.msg);
             }
@@ -355,7 +355,7 @@
     }
 
 
-    function drawMonthsUseContrastEChart(data) {
+    function drawMonthsUseContrastEChartGpt(data) {
         let months_keys = Object.keys(data);
         let series_data = months_keys.map(k => {
             let value_list = Object.values(data[k]);
@@ -412,19 +412,19 @@
             }],
             series: series_data
         }
-        echartMonthsUsedContrastValue.clear()
-        echartMonthsUsedContrastValue.setOption(option)
+        echartMonthsUsedContrastValueGpt.clear()
+        echartMonthsUsedContrastValueGpt.setOption(option)
         window.addEventListener("resize", () => {
-            echartMonthsUsedContrastValue.resize()
+            echartMonthsUsedContrastValueGpt.resize()
         })
-        echartMonthsUsedContrastValue.resize();
+        echartMonthsUsedContrastValueGpt.resize();
     }
 
 
 
 
 
-    function drawDaysUseValueEChart(is_day=true,labels, sum_values, dynamic_ip_values, // static_ip_values,
+    function drawDaysUseValueEChartGpt(is_day=true,labels, sum_values, dynamic_ip_values, // static_ip_values,
                                     dynamic_traffic_values, static_traffic_values, static_data_center_traffic_values,
                                     static_private_data_center_ip_values, static_private_residential_ip_values,oracle_data_center_traffic_list,oracle_data_center_count_list,luna_dynamic,iproyal_amount_list){ {
         let option = {
@@ -611,16 +611,20 @@
         }
 
         if (is_day){
-            echartDaysUseValue.setOption(option)
+            echartDaysUseValueGpt.clear()
+            echartDaysUseValueGpt.setOption(option)
+            echartDaysUseValueGpt.resize()
             window.addEventListener("resize", () => {
-            echartDaysUseValue.resize()
+            echartDaysUseValueGpt.resize()
         })
 
         }else{
 
-        echartMonthsUseValue.setOption(option)
+        echartMonthsUseValueGpt.setOption(option)
+        echartMonthsUseValueGpt.resize()
+
         window.addEventListener("resize", () => {
-        echartMonthsUseValue.resize()
+        echartMonthsUseValueGpt.resize()
 
         })
         }

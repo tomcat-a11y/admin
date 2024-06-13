@@ -1,4 +1,6 @@
 # -*- coding:utf-8 -*-
+import pandas as pd
+
 import db
 import time
 import datetime
@@ -16,6 +18,29 @@ def query_month_summary(start_date, end_date):
                           "as exchange ,sum(oracle_data_center_count) as oracle_data_center_count,sum(oracle_data_center_traffic) as oracle_data_center_traffic,"
                           "sum(static_data_center_count) as static_data_center_count,sum(luna_dynamic_traffic_amount) as luna_dynamic_traffic_amount,sum(iproyal_amount) as iproyal_amount FROM t_summary"
                           " WHERE date_ >= %s and date_ <= %s GROUP BY date_ ORDER BY date_ ASC", start_date, end_date)
+
+
+
+def query_summary_gpt(start_date, end_date,date_format_type = "d"):
+    if date_format_type == 'd':
+        date_format = "%Y-%m-%d"
+    elif date_format_type == 'm':
+        date_format = "%Y-%m"
+
+    record = db.mysql.query(f"""
+    select date_format(FROM_UNIXTIME(created_on+8*3600),'{date_format}') d,model 
+    ,round(sum(total_cost),6) as cost from gpt.t_log  where created_on between  
+    UNIX_TIMESTAMP('{start_date}')-8*60*60  and UNIX_TIMESTAMP('{end_date}')-8*60*60 and model >'' 
+    and total_cost>0 and token_mapping_id not in (select id from gpt.t_token_mapping where uid in (select uid from proxy.t_users where email like '%@adswave%' ))   group by  d,model 
+    """)
+    df = pd.DataFrame(record)
+    df_pi = df.pivot_table(index='d', columns=['model']).fillna(0)
+    df_pi.columns = [i[1] for i in df_pi.columns]
+    record = df_pi.to_dict("list")
+    labels = df_pi.index.tolist()
+    return {"labels": labels, "data": record}
+
+
 
 
 def query_month_contrast(months):

@@ -32,9 +32,9 @@ from models.clients import (
     get_months_extension_usage_value,
 )
 from models.daily_summary import (
-        query_summary,
-        query_month_summary,
-        )
+    query_summary,
+    query_month_summary, query_summary_gpt,
+)
 
 
 class IndexPageHandler(WebBaseHandler):
@@ -851,6 +851,24 @@ class ClientProxiesUsageDataApiHandler(WebBaseHandler):
         res_data = get_client_proxies_usage(after_ts, before_ts)
         # print(res_data)
         self.return_success({"data": res_data})
+
+
+class UseGptApiHandler(WebBaseHandler):
+    def get(self, _url):
+        aid = self.check_header()
+        if not aid:
+            self.return_error(constants.ERR_TOKEN_ERROR)
+            return
+
+        if _url == "days":
+            after_date, before_date = self.get_argument("after_date", None), self.get_argument("before_date", None)
+            data = query_summary_gpt(after_date, before_date)
+            self.return_success(data)
+        elif _url == "months":
+            after_date = self.get_argument("after_month", None)
+            before_date = self.get_argument("before_month", None)
+            data = query_summary_gpt(after_date, before_date,date_format_type='m')
+            return self.return_success(data)
 
 
 class UseValueDataApiHandler(WebBaseHandler):

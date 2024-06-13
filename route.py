@@ -76,6 +76,7 @@ route_pattern = [
     ("/api/transform_ip", IPAddressTransformToolApiHandler),
     ("/api/vm", VirtualMachineAPIHandler),
     ("/api/use_value/(.*)", UseValueDataApiHandler),
+    ("/api/use_gpt/(.*)", UseGptApiHandler),
     ("/api/client_forward_usage/(.*)", ClientForwardUsageDataApiHandler),
     ("/api/extension_usage/(.*)", ExtensionUsageDateApiHandler),
     ("/api/statistics_usage/(.*)", StatisticsUsageDateApiHandler),

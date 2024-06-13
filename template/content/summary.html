@@ -93,7 +93,8 @@
         extension: false,
         visits: false,
         statistics: false,
-        gpt: false
+        gpt: false,
+        ai302Cost: false
     }
 
     loadDaysUseValueSummary();
@@ -111,6 +112,18 @@
             echartDaysUseValue.resize();
             echartMonthsUseValue.resize();
             echartMonthsUsedContrastValue.resize();
+        }
+    })
+    $('#ai302-tab').on('shown.bs.tab', function (e) {
+        if (!chartLoaded.ai302Cost) {
+            loadDaysUseValueSummaryGpt();
+            loadMonthsUseValueSummaryGpt();
+            loadMonthsUseValueSummaryGpt();
+            chartLoaded.ai302Cost = true;
+        } else {
+            echartDaysUseValueGpt.resize();
+            echartMonthsUseValueGpt.resize();
+            echartMonthsUsedContrastValueGpt.resize();
         }
     })
 
