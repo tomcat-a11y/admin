@@ -57,12 +57,20 @@ def luma_task(data):
             'https': 'http://%s:%s@%s:%s' % (proxy_info[2], proxy_info[3], proxy_info[0], proxy_info[1]),
             }
     headers = {
-            'User-Agent': luma_account['user_agent'],
-            'Cookie': luma_account['cookie'],
-            'Origin': 'https://lumalabs.ai',
-            'Accept': "application/json, text/plain, */*",
-            'Accept-Language': "en-US,en;q=0.9",
-            'Referer': "https://lumalabs.ai/"
+            'accept': 'application/json, text/plain, */*',
+            'accept-language': 'en-US,en;q=0.9,zh-CN;q=0.8,zh;q=0.7',
+            'content-type': 'application/json',
+            'cookie': luma_account['cookie'],
+            'origin': 'https://lumalabs.ai',
+            'referer': 'https://lumalabs.ai/',
+            'sec-ch-ua': '"Google Chrome";v="123", "Not:A-Brand";v="8", "Chromium";v="123"',
+            'sec-ch-ua-mobile': '?0',
+            'sec-ch-ua-platform': '"macOS"',
+            'sec-fetch-dest': 'empty',
+            'sec-fetch-mode': 'cors',
+            'sec-fetch-site': 'same-site',
+            'user-agent': luma_account['user_agent']
+
             }
     resp = requests.post('https://internal-api.virginia.labs.lumalabs.ai/api/photon/v1/generations/', json=data, proxies=proxies, headers=headers)
     resp_json = resp.json()
