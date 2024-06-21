@@ -59,6 +59,10 @@ def luma_task(data):
     headers = {
             'User-Agent': luma_account['user_agent'],
             'Cookie': luma_account['cookie'],
+            'Origin': 'https://lumalabs.ai',
+            'Accept': "application/json, text/plain, */*",
+            'Accept-Language': "en-US,en;q=0.9",
+            'Referer': "https://lumalabs.ai/"
             }
     resp = requests.post('https://internal-api.virginia.labs.lumalabs.ai/api/photon/v1/generations/', json=data, proxies=proxies, headers=headers)
     resp_json = resp.json()
