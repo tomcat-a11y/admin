@@ -77,7 +77,7 @@ def main():
             if item2['id'] == item['luma_task_id']:
                 if item2['state'] != "pending":
                     video_url = ''
-                    if item2['vode'] != None:
+                    if item2['video'] != None:
                         video_url = item2['video']['url']
                     db.mysql.execute("UPDATE t_luma_log SET state = %s, video=%s, modified_on=%s  WHERE id = %s", item2['state'], video_url, int(time.time()), item['id'])
 
