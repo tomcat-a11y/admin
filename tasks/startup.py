@@ -72,7 +72,7 @@ def luma_task(data):
             'user-agent': luma_account['user_agent']
 
             }
-    resp = requests.post('https://internal-api.virginia.labs.lumalabs.ai/api/photon/v1/generations/', json=data, proxies=proxies, headers=headers)
+    resp = requests.post('https://internal-api.virginia.labs.lumalabs.ai/api/photon/v1/generations/', json=req_body, proxies=proxies, headers=headers)
     resp_json = resp.json()
     print (resp_json)
     if 'detail' in resp_json:
