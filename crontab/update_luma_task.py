@@ -79,6 +79,14 @@ def main():
                     video_url = ''
                     if item2['video'] != None:
                         video_url = item2['video']['url']
+                    try:
+                        video_url = 'https://lumalabs.ai/api/photon/v1/generations/%s/download_video_url' % (item['luma_task_id'])
+                        resp_video = requests.get(video_url, headers=headers, proxies=proxies)
+                        resp_video_json = resp_video.json()
+                        if 'url' in resp_video_json:
+                            video_url = resp_video_json['url']
+                    except:
+                        pass
                     db.mysql.execute("UPDATE t_luma_log SET state = %s, video=%s, modified_on=%s  WHERE id = %s", item2['state'], video_url, int(time.time()), item['id'])
 
 
