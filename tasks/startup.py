@@ -84,4 +84,4 @@ def luma_task(data):
     if 'state' in result:
         task_id = 'luma_' + secrets.token_hex(6)
         db.mysql.execute("INSERT INTO t_luma_log (token_mapping_id, task_id, luma_task_id, luma_account_id, aspect_ratio, expand_prompt, user_prompt, image_url, state, created_at, video, created_on, modified_on) VALUES(%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)", data['token_mapping_id'], task_id, result['id'], luma_account['id'], '16:9', '1', data['user_prompt'], data['image_url'] if 'image_url' in data else '', result['state'], result['created_at'], '', int(time.time()), int(time.time()))
-        return {'task_id': task_id, 'state': result['state'], 'luma_task_id': result['id']}
+        return {'task_id': task_id, 'state': result['state'], 'luma_task_id': result['id'], 'created_at': result['created_at'], 'liked': result['liked'], 'estimate_wait_seconds': result['estimate_wait_seconds']}
