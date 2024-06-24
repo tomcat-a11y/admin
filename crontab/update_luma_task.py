@@ -35,15 +35,15 @@ except yaml.YAMLError as e:
 db.mysql = torndb.Connection(**config['db']['gptmysql'])
 
 
-def get_luma_log(state):
-    return db.mysql.query("SELECT * FROM t_luma_log where state = %s", state)
+def get_luma_log():
+    return db.mysql.query("SELECT * FROM t_luma_log where state not in ('failed', 'completed')")
 
 
 def get_luma_account_by_id(id):
     return db.mysql.get("SELECT * FROM t_luma_account where id = %s", id)
 
 def main():
-    logs = get_luma_log("pending")
+    logs = get_luma_log()
     for item in logs:
         luma_account = get_luma_account_by_id(item['luma_account_id'])
         proxy_info = luma_account['proxy'].split(":")
