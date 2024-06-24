@@ -80,7 +80,7 @@ def main():
                     if item2['video'] != None:
                         video_url = item2['video']['url']
                     try:
-                        req_video_url = 'https://lumalabs.ai/api/photon/v1/generations/%s/download_video_url' % (item['luma_task_id'])
+                        req_video_url = 'https://internal-api.virginia.labs.lumalabs.ai/api/photon/v1/generations/%s/download_video_url' % (item['luma_task_id'])
                         resp_video = requests.get(req_video_url, headers=headers, proxies=proxies)
                         resp_video_json = resp_video.json()
                         if 'url' in resp_video_json:
