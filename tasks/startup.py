@@ -65,6 +65,16 @@ def luma_task(data):
         req_body['user_prompt'] = data['user_prompt']
     if 'image_url' in data and data['image_url'] != '':
         req_body['image_url'] = data['image_url']
+        for i in range(0, 5):
+            try:
+                img_resp = requests.get(data['image_ur'], timeout=2)
+                if img_resp.status_code == 200:
+                    break
+                time.sleep(1)
+            except:
+                pass
+
+
     # extend 不需要此字段
     if 'task_id' not in data:
         req_body['aspect_ratio'] = '16:9'
