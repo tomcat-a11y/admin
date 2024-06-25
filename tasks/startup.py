@@ -76,7 +76,7 @@ def luma_task(data):
     resp_json = resp.json()
     print (resp_json)
     if 'detail' in resp_json:
-        return {'error': resp_json['detail']}
+        return {'error': resp_json}
     # Success
     if type(resp_json) != list:
         return {'error': 'error'}
