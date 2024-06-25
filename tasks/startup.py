@@ -39,7 +39,22 @@ app = Celery('tasks', broker=config['celery_gpt']['broker'], backend=config['cel
 def luma_task(data):
     print(data)
     # 寻找一个可用账户 暂时status=1 以后估计得补充调用次数的计算
-    luma_account = db.mysql.get("SELECT * FROM t_luma_account WHERE status = 1 and deleted_on = 0 LIMIT 1")
+    luma_account = None
+    post_url = ''
+    extend_id = 0
+    if 'task_id' in data:
+        luma_log = db.mysql.get("SELECT * FROM `t_luma_log` WHERE task_id = %s LIMIT 1", data['task_id'])
+        if not luma_log:
+            return {'error': 'task not found'}
+        luma_account = db.mysql.get("SELECT * FROM t_luma_account where id = %s LIMIT 1", luma_log['luma_account_id'])
+
+        post_url = 'https://internal-api.virginia.labs.lumalabs.ai/api/photon/v1/generations/%s/extend' % (luma_log['luma_task_id'])
+        extend_id = luma_log['id']
+    else:
+        luma_account = db.mysql.get("SELECT * FROM t_luma_account WHERE status = 1 and deleted_on = 0 LIMIT 1")
+
+        post_url = 'https://internal-api.virginia.labs.lumalabs.ai/api/photon/v1/generations/'
+
     if not luma_account:
         # @TODO
         # 没有可用账户
@@ -50,7 +65,9 @@ def luma_task(data):
         req_body['user_prompt'] = data['user_prompt']
     if 'image_url' in data and data['image_url'] != '':
         req_body['image_url'] = data['image_url']
-    req_body['aspect_ratio'] = '16:9'
+    # extend 不需要此字段
+    if 'task_id' not in data:
+        req_body['aspect_ratio'] = '16:9'
     req_body['expand_prompt'] = True
     proxies = {
             'http': 'http://%s:%s@%s:%s' % (proxy_info[2], proxy_info[3], proxy_info[0], proxy_info[1]),
@@ -72,7 +89,7 @@ def luma_task(data):
             'user-agent': luma_account['user_agent']
 
             }
-    resp = requests.post('https://internal-api.virginia.labs.lumalabs.ai/api/photon/v1/generations/', json=req_body, proxies=proxies, headers=headers)
+    resp = requests.post(post_url, json=req_body, proxies=proxies, headers=headers)
     resp_json = resp.json()
     print (resp_json)
     if 'detail' in resp_json:
@@ -83,5 +100,5 @@ def luma_task(data):
     result = resp_json[0]
     if 'state' in result:
         task_id = 'luma_' + secrets.token_hex(6)
-        db.mysql.execute("INSERT INTO t_luma_log (token_mapping_id, task_id, luma_task_id, luma_account_id, aspect_ratio, expand_prompt, user_prompt, image_url, state, created_at, video, created_on, modified_on) VALUES(%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)", data['token_mapping_id'], task_id, result['id'], luma_account['id'], '16:9', '1', data['user_prompt'], data['image_url'] if 'image_url' in data else '', result['state'], result['created_at'], '', int(time.time()), int(time.time()))
+        db.mysql.execute("INSERT INTO t_luma_log (token_mapping_id, task_id, luma_task_id, luma_account_id, extend_id, aspect_ratio, expand_prompt, user_prompt, image_url, state, created_at, video, created_on, modified_on) VALUES(%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)", data['token_mapping_id'], task_id, result['id'], luma_account['id'], extend_id, '16:9', '1', data['user_prompt'], data['image_url'] if 'image_url' in data else '', result['state'], result['created_at'], '', int(time.time()), int(time.time()))
         return {'task_id': task_id, 'state': result['state'], 'luma_task_id': result['id'], 'created_at': result['created_at'], 'liked': result['liked'], 'estimate_wait_seconds': result['estimate_wait_seconds']}
