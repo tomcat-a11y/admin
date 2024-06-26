@@ -81,10 +81,10 @@ def query_month_exchange(months):
         key = (today + relativedelta(months=-i)).strftime('%Y-%m')
         months_dict[key] = {}
     for key, val in months_dict.items():
-        summary = db.mysql.query("SELECT date, exchange FROM t_summary WHERE  date_ = %s ORDER BY date ASC", key)
+        summary = db.mysql.query("SELECT date, exchange,user_balance FROM t_summary WHERE  date_ = %s ORDER BY date ASC", key)
         for item in summary:
             day_ = int(item['date'].split('-')[-1])
-            months_dict[key][day_] = item['exchange']
+            months_dict[key][day_] = {"exchange":item['exchange'],"user_balance":item['user_balance']}
 
     return months_dict
 

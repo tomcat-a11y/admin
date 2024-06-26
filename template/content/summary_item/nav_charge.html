@@ -425,7 +425,16 @@
 
     function drawMonthsChargeContrastEChart(data) {
         let months_keys = Object.keys(data);
+        const last_key = months_keys[months_keys.length - 1];
+        months_keys.push("user_balance")
         let series_data = months_keys.map(k => {
+            if(k===last_key){
+                return {
+                    name: k,
+                    type: 'line',
+                    data: Object.values(data[k].user_balance)
+                }
+            }
             let value_list = Object.values(data[k]);
             let end_idx = 31;
             for(let i = 31; i >= 0; i--) {
@@ -439,7 +448,7 @@
                 if (idx > end_idx) {
                     res_data.push(null);
                 } else {
-                    s += v;
+                    s += v.exchange;
                     res_data.push(s);
                 }
             }
