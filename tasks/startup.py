@@ -99,7 +99,12 @@ def luma_task(data):
             'user-agent': luma_account['user_agent']
 
             }
-    resp = requests.post(post_url, json=req_body, proxies=proxies, headers=headers)
+    resp = None
+    for i in range(0, 3):
+        resp = requests.post(post_url, json=req_body, proxies=proxies, headers=headers)
+        if resp.status_code != 500:
+            break
+    print (resp.text)
     resp_json = resp.json()
     print (resp_json)
     if 'detail' in resp_json:
