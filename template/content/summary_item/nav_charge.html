@@ -425,14 +425,21 @@
 
     function drawMonthsChargeContrastEChart(data) {
         let months_keys = Object.keys(data);
-        const last_key = months_keys[months_keys.length - 1];
-        months_keys.push("user_balance")
+        const last_key = months_keys[0];
+        let tmp = {}
         let series_data = months_keys.map(k => {
             if(k===last_key){
-                return {
-                    name: k,
+                let res_data = [];
+                for (i of  Object.values(data[k])){
+                    res_data.push(i.user_balance);
+                }
+                console.log("res_data")
+                console.log(data)
+                console.log(k)
+                tmp = {
+                    name: 'user_balance',
                     type: 'line',
-                    data: Object.values(data[k].user_balance)
+                    data: res_data
                 }
             }
             let value_list = Object.values(data[k]);
@@ -459,6 +466,8 @@
                 data: res_data
             }
         })
+        months_keys.push("user_balance")
+        series_data.push(tmp)
         let option = {
             tooltip: {
                 trigger: 'axis',
