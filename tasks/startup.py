@@ -66,6 +66,9 @@ def luma_task(data):
     if 'image_url' in data and data['image_url'] != '':
         req_body['image_url'] = data['image_url']
         time.sleep(2)
+    if 'image_end_url' in data and ['image_end_url'] != '':
+        req_body['image_end_url'] = data['image_end_url']
+        time.sleep(2)
 
 
     # extend 不需要此字段
