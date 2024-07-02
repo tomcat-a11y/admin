@@ -67,6 +67,7 @@ def main():
         process_ratio = 0
         if resp_json['task']['progressRatio'] != None:
             process_ratio = resp_json['task']['progressRatio']
+        resp_json['task']['id'] = item['task_id']
         db.mysql.execute("update t_runway_log SET status = %s, process_ratio=%s, resp_body=%s, video = %s, modified_on = %s where id = %s", resp_json['task']['status'], process_ratio, json.dumps(resp_json), video, int(time.time()), item['id'])
 
 
