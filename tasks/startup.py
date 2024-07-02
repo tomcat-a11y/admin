@@ -152,11 +152,10 @@ def runway_task(data):
         seed = random.randint(0, 10000000000)
     req_body['options']['seed'] = seed
     req_body['options']['name'] = req_body['options']['name'] + str(seed)
-    seconds = 10
     if 'seconds' in data and data['seconds'] != '':
-        seconds = data['seconds']
-        if int(seconds) > 10:
-            seconds = 10
+        data_seconds = data['seconds']
+        if int(data_seconds) == 5 or int(data_seconds) == 10:
+            req_body['options']['seconds'] = int(data_seconds)
 
     proxies = {
             'http': 'http://%s:%s@%s:%s' % (proxy_info[2], proxy_info[3], proxy_info[0], proxy_info[1]),
