@@ -143,8 +143,8 @@ def runway_task(data):
                 "assetGroupName": "Generative Video"
                 },
             }
-    if 'user_prompt' in data and data['user_prompt'] != '':
-        req_body['options']['text_prompt'] = data['user_prompt']
+    if 'text_prompt' in data and data['text_prompt'] != '':
+        req_body['options']['text_prompt'] = data['text_prompt']
     seed = 0
     if 'seed' in data and data['seed'] != '':
         seed = data['seed']
