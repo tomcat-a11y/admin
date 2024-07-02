@@ -20,6 +20,7 @@ from datetime import date, datetime, timedelta
 import requests
 import time
 import secrets
+import random
 
 SETTINGS_FILE = BASE_DIR + "/settings.yaml"
 
@@ -113,3 +114,70 @@ def luma_task(data):
         task_id = 'luma_' + secrets.token_hex(6)
         db.mysql.execute("INSERT INTO t_luma_log (token_mapping_id, task_id, luma_task_id, luma_account_id, extend_id, aspect_ratio, expand_prompt, user_prompt, image_url, state, created_at, video, created_on, modified_on) VALUES(%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)", data['token_mapping_id'], task_id, result['id'], luma_account['id'], extend_id, '16:9', '1', data['user_prompt'], data['image_url'] if 'image_url' in data else '', result['state'], result['created_at'], '', int(time.time()), int(time.time()))
         return {'task_id': task_id, 'state': result['state'], 'luma_task_id': result['id'], 'created_at': result['created_at'], 'liked': result['liked'], 'estimate_wait_seconds': result['estimate_wait_seconds']}
+
+
+@app.task
+def runway_task(data):
+    print (data)
+    runway_account = None
+
+    post_url = 'https://api.runwayml.com/v1/tasks'
+    runway_account = db.mysql.get("SELECT * FROM t_runway_account WHERE status = 1 and deleted_on = 0 LIMIT 1")
+    if not runway_account:
+        return {'error': 'no available account'}
+    proxy_info = runway_account['proxy'].split(":")
+    req_body = {
+            'taskkType': 'europa',
+            'internal': False,
+            'asTeamId': runway_account['as_team_id'],
+            'options': {
+                "name": "Gen-3 Alpha ",
+                "seconds": 10,
+                "text_prompt": "",
+                "seed": 0,
+                "exploreMode": True,
+                "watermark": False,
+                "enhance_prompt": True,
+                "width": 1270,
+                "height": 768,
+                "assetGroupName": "Generative Video"
+                },
+            }
+    if 'user_prompt' in data and data['user_prompt'] != '':
+        req_body['options']['text_prompt'] = data['user_prompt']
+    seed = 0
+    if 'seed' in data and data['seed'] != '':
+        seed = data['seed']
+    else:
+        seed = random.randint(0, 10000000000)
+    req_body['options']['seed'] = seed
+    req_body['options']['name'] = req_body['options']['name'] + str(seed)
+    seconds = 10
+    if 'seconds' in data and data['seconds'] != '':
+        seconds = data['seconds']
+        if int(seconds) > 10:
+            seconds = 10
+
+    proxies = {
+            'http': 'http://%s:%s@%s:%s' % (proxy_info[2], proxy_info[3], proxy_info[0], proxy_info[1]),
+            'https': 'http://%s:%s@%s:%s' % (proxy_info[2], proxy_info[3], proxy_info[0], proxy_info[1]),
+            }
+    headers = {
+            'user-agent': runway_account['user_agent'],
+            'Authorization': 'Bearer ' + runway_account['access_token'],
+            'accept': 'application/json, text/plain, */*',
+            }
+    resp = None
+    for i in range(0, 3):
+        resp = requests.post(post_url, json=req_body, proxies=proxies, headers=headers)
+        if resp.status_code != 500:
+            break
+    print (resp.text)
+    resp_json = resp.json()
+    print (resp_json)
+    if 'task' not in resp_json:
+        return {'error': resp_json}
+    # Success
+    task_id = 'runway_' + secrets.token_hex(6)
+    # db.mysql.execute("INSERT INTO t_runway_log (token_mapping_id, task_id, runway_task_id)")
+    return {'task_id': task_id, 'resp': resp_json}
