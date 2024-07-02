@@ -180,6 +180,6 @@ def runway_task(data):
         return {'error': resp_json}
     # Success
     task_id = 'runway_' + secrets.token_hex(6)
-    db.mysql.execute("INSERT INTO t_runway_log (token_mapping_id, task_id, runway_task_id, runway_account_id, text_prompt, seed, seconds, req_body, resp_body, status, progress_ratio, created_on, modified_on) VALUES(%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)", data['token_mapping_id'], task_id, resp_json['task']['id'], runway_account['id'], req_body['options']['text_prompt'], req_body['options']['seed'], req_body['options']['seconds'], json.dumps(req_body), json.dumps(resp_json), resp_json['task']['status'], 0, int(time.time()), int(time.time()))
+    db.mysql.execute("INSERT INTO t_runway_log (token_mapping_id, task_id, runway_task_id, runway_account_id, text_prompt, seed, seconds, req_body, resp_body, status, process_ratio, created_on, modified_on) VALUES(%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)", data['token_mapping_id'], task_id, resp_json['task']['id'], runway_account['id'], req_body['options']['text_prompt'], req_body['options']['seed'], req_body['options']['seconds'], json.dumps(req_body), json.dumps(resp_json), resp_json['task']['status'], 0, int(time.time()), int(time.time()))
     resp_json['task']['id'] = task_id
     return resp_json
