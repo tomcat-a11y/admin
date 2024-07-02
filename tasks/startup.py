@@ -127,7 +127,7 @@ def runway_task(data):
         return {'error': 'no available account'}
     proxy_info = runway_account['proxy'].split(":")
     req_body = {
-            'taskkType': 'europa',
+            'taskType': 'europa',
             'internal': False,
             'asTeamId': runway_account['as_team_id'],
             'options': {
@@ -175,6 +175,8 @@ def runway_task(data):
     print (resp.text)
     resp_json = resp.json()
     print (resp_json)
+    if 'error' in resp_json:
+        return resp_json
     if 'task' not in resp_json:
         return {'error': resp_json}
     # Success
