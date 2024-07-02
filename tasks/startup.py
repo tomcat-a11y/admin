@@ -149,7 +149,7 @@ def runway_task(data):
     if 'seed' in data and data['seed'] != '':
         seed = data['seed']
     else:
-        seed = random.randint(0, 10000000000)
+        seed = random.randint(0, 4000000000)
     req_body['options']['seed'] = seed
     req_body['options']['name'] = req_body['options']['name'] + str(seed)
     if 'seconds' in data and data['seconds'] != '':
