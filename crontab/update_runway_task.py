@@ -36,7 +36,7 @@ db.mysql = torndb.Connection(**config['db']['gptmysql'])
 
 
 def get_runway_log():
-    return db.mysql.query("SELECT * FROM t_runway_log where status != 'SUCCEEDED' ")
+    return db.mysql.query("SELECT * FROM t_runway_log where status not in('SUCCEEDED', 'FAILED') ")
 
 
 def get_runway_account_by_id(id):
@@ -67,7 +67,7 @@ def main():
         process_ratio = 0
         if resp_json['task']['progressRatio'] != None:
             process_ratio = resp_json['task']['progressRatio']
-        db.mysql.execute("update t_runway_log SET status = %s, process_ration=%s, resp_body=%s, video = %s, modified_on = %s where id = %s", resp_json['task']['status'], process_ratio, json.dumps(resp_json), video, int(time.time()), item['id'])
+        db.mysql.execute("update t_runway_log SET status = %s, process_ratio=%s, resp_body=%s, video = %s, modified_on = %s where id = %s", resp_json['task']['status'], process_ratio, json.dumps(resp_json), video, int(time.time()), item['id'])
 
 
 if __name__ == '__main__':
