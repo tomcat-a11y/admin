@@ -62,12 +62,12 @@ def main():
         resp = requests.get(url, headers=headers, proxies=proxies)
         resp_json = resp.json()
         video = ''
-        if resp_json['status'] == "SUCCEEDED":
-            video = resp_json['artifacts'][0]['url']
+        if resp_json['task']['status'] == "SUCCEEDED":
+            video = resp_json['task']['artifacts'][0]['url']
         process_ratio = 0
-        if resp_json['progressRatio'] != None:
-            process_ratio = resp_json['progressRatio']
-        db.mysql.execute("update t_runway_log SET status = %s, process_ration=%s, resp_body=%s, video = %s, modified_on = %s where id = %s", resp_json['status'], process_ratio, json.dumps(resp_json), video, int(time.time()), item['id'])
+        if resp_json['task']['progressRatio'] != None:
+            process_ratio = resp_json['task']['progressRatio']
+        db.mysql.execute("update t_runway_log SET status = %s, process_ration=%s, resp_body=%s, video = %s, modified_on = %s where id = %s", resp_json['task']['status'], process_ratio, json.dumps(resp_json), video, int(time.time()), item['id'])
 
 
 if __name__ == '__main__':
