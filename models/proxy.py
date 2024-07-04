@@ -306,38 +306,9 @@ def get_machine_using_forward_port(machine_id: int) -> list:
     :param machine_id:  机器的ID
     :return: 返回端口整形列表  eg: [4001, 4003, ...]
     """
-    def test_url(pm_id):
-        unhealth_ids = []
-        using_port_dicts = db.mysql.query(
-            """
-            SELECT forward_port,id FROM t_proxy_ips WHERE deleted_on = 0 AND online = 1 AND status = 1 AND pm_id = %s
-        """,
-            machine_id,
-        )
-        test_url(pm_id, )
-        ports = [(using_port_dict["forward_port"],using_port_dict["id"]) for using_port_dict in using_port_dicts]
-        for port,pi_id in ports:
-            ips = db.mysql.query("select ip from t_ips where id in (select ip_id from t_proxy_machines where id = %s) limit 1", pm_id)
-            proxy = f"http://{ips[0]['ip']}:{port}"
-            proxies = {
-                "http": proxy,
-                "https": proxy,
-            }
-            try:
-                resp = requests.get("https://google.com", proxies=proxies,timeout=5)
-                if resp.status_code == 200:
-                    return True
-                else:
-                    unhealth_ids.append(pi_id)
-            except:
-                unhealth_ids.append(pi_id)
-        if unhealth_ids:
-            db.mysql.execute("update t_proxy_ips set status = 0,online=0  where id in (%s)", ",".join([str(i) for i in unhealth_ids]))
-            db.mysql.execute("update t_user_tokens set expired=1 where pi_id in (%s)", ",".join([str(i) for i in unhealth_ids]))
 
 
     # 满足正在使用的端口的条件： 1 未过期（online = 1）；  2 当初请求开端口时返回成功（status = 1）
-    test_url(machine_id)
     using_port_dicts = db.mysql.query(
         """
         SELECT forward_port,id FROM t_proxy_ips WHERE deleted_on = 0 AND online = 1 AND status = 1 AND pm_id = %s
@@ -1849,3 +1820,15 @@ def _get_proxy_forward_data_from_db(
         ]
     )
     return list(result)
+
+
+if __name__ == '__main__':
+    ip = ''
+    port=0
+    proxy = f"http://{ip}:{port}"
+    proxies = {
+        "http": proxy,
+        "https": proxy,
+    }
+    resp = requests.get("https://google.com", proxies=proxies, timeout=5)
+    print(f"check {port} data:{resp.text}")
