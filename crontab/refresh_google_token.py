@@ -54,7 +54,7 @@ def main():
     j_data = response.json()
     print (j_data)
     cache_key = "GOOGLE_ACCESS_TOKEN_%s" % (google_token['primary_key'])
-    db.redis.set(cache_key, j_data, ex=1800)
+    db.redis.set(cache_key, json.dumps(j_data), ex=1800)
 
 
 if __name__ == '__main__':
