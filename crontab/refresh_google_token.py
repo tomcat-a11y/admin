@@ -55,7 +55,24 @@ def main():
     print (j_data)
     cache_key = "GOOGLE_ACCESS_TOKEN_%s" % (google_token['primary_key'])
     db.redis.set(cache_key, json.dumps(j_data), ex=1800)
+    if 'access_token' not in j_data:
+        warning_key = 'GOOGLE_TOKEN_REFRESH_FAILED_%s' % (google_token['primary_key'])
+        if db.redis.exists(warning_key):
+            return
+        db.redis.incr(warning_key)
+        send_notify("Google token refresh failed")
 
+
+def send_notify(msg):
+    url = 'https://open.feishu.cn/open-apis/bot/v2/hook/e68e56e9-3d0c-41f1-8c74-617dc8fd2768'
+    params = {
+        'msg_type': 'text',
+        'content': {
+            'text': msg,
+        }
+    }
+    r = requests.post(url, json=params, verify=False, timeout=5)
+    return r
 
 if __name__ == '__main__':
     main()
