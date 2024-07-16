@@ -77,10 +77,10 @@ def update_luma_cookie():
         resp_json = resp.json()
         print(resp_json, resp.headers)
         if 'set-cookie' in resp.headers:
-            db.mysql.execute("UPDATE t_luma_account set cookie = %s where id = %s", resp.headers['set-cookie'], item['id'])
+            db.mysql.execute("UPDATE t_luma_account set cookie = %s, modified_on=%s where id = %s", resp.headers['set-cookie'], int(time.time()), item['id'])
 
         if 'detail' in resp_json and resp_json['detail'] == 'Not authenticated':
-            warning_key = 'LUMA_ACCOUNT_WARNING_LOCK1'
+            warning_key = 'LUMA_ACCOUNT_WARNING_LOCK3'
             if db.redis.exists(warning_key):
                 return
             db.redis.incr(warning_key)
