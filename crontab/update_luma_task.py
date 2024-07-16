@@ -14,6 +14,7 @@ import db
 import json
 from datetime import date, datetime, timedelta
 import requests
+import redis
 
 # print __file__
 st = os.popen('ps -ef | grep "'+__file__+'" | grep -v "grep" | wc -l' ).read().strip('\n').strip()
