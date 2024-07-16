@@ -34,6 +34,8 @@ except yaml.YAMLError as e:
 
 db.mysql = torndb.Connection(**config['db']['gptmysql'])
 
+pool = redis.ConnectionPool(**config['db']['redis'])
+db.redis = redis.Redis(connection_pool=pool)
 
 def get_luma_log():
     return db.mysql.query("SELECT * FROM t_luma_log where state not in ('failed', 'completed')")
@@ -72,7 +74,13 @@ def update_luma_cookie():
                 }
         resp = requests.get("https://internal-api.virginia.labs.lumalabs.ai/api/photon/v1/user/generations/", params=params, headers=headers, proxies=proxies)
         resp_json = resp.json()
-        print(resp_json)
+        print(resp_json, resp.headers)
+        if 'detail' in resp_json and resp_json['detail'] == 'Not authenticated':
+            warning_key = 'LUMA_ACCOUNT_WARNING_LOCK'
+            if db.redis.exists(warning_key):
+                return
+            db.redis.incr(warning_key)
+            send_notify("Luma cookie expired")
 
 
 def main():
@@ -122,6 +130,16 @@ def main():
                         pass
                     db.mysql.execute("UPDATE t_luma_log SET state = %s, video=%s, modified_on=%s  WHERE id = %s", item2['state'], video_url, int(time.time()), item['id'])
 
+def send_notify(msg):
+    url = 'https://open.feishu.cn/open-apis/bot/v2/hook/e68e56e9-3d0c-41f1-8c74-617dc8fd2768'
+    params = {
+        'msg_type': 'text',
+        'content': {
+            'text': msg,
+        }
+    }
+    r = requests.post(url, json=params, verify=False, timeout=5)
+    return r
 
 if __name__ == '__main__':
     update_luma_cookie()
