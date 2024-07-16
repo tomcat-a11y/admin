@@ -42,6 +42,39 @@ def get_luma_log():
 def get_luma_account_by_id(id):
     return db.mysql.get("SELECT * FROM t_luma_account where id = %s", id)
 
+def update_luma_cookie():
+    luma_account = db.mysql.query("SELECT * FROM t_luma_account WHERE status = 1")
+    for item in luma_account:
+        proxy_info = item['proxy'].split(":")
+        proxies = {
+                'http': 'http://%s:%s@%s:%s' % (proxy_info[2], proxy_info[3], proxy_info[0], proxy_info[1]),
+                'https': 'http://%s:%s@%s:%s' % (proxy_info[2], proxy_info[3], proxy_info[0], proxy_info[1]),
+                }
+        params = {
+            'offset': '0',
+            'limit': '10',
+        }
+        headers = {
+            'accept': 'application/json, text/plain, */*',
+            'accept-language': 'en-US,en;q=0.9,zh-CN;q=0.8,zh;q=0.7',
+            'content-type': 'application/json',
+            'cookie': item['cookie'],
+            'origin': 'https://lumalabs.ai',
+            'referer': 'https://lumalabs.ai/',
+            'sec-ch-ua': '"Google Chrome";v="123", "Not:A-Brand";v="8", "Chromium";v="123"',
+            'sec-ch-ua-mobile': '?0',
+            'sec-ch-ua-platform': '"macOS"',
+            'sec-fetch-dest': 'empty',
+            'sec-fetch-mode': 'cors',
+            'sec-fetch-site': 'same-site',
+            'user-agent': item['user_agent']
+
+                }
+        resp = requests.get("https://internal-api.virginia.labs.lumalabs.ai/api/photon/v1/user/generations/", params=params, headers=headers, proxies=proxies)
+        resp_json = resp.json()
+        print(resp_json)
+
+
 def main():
     logs = get_luma_log()
     for item in logs:
@@ -91,4 +124,5 @@ def main():
 
 
 if __name__ == '__main__':
+    update_luma_cookie()
     main()
