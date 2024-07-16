@@ -102,6 +102,8 @@ def luma_task(data):
         if resp.status_code != 500:
             break
     print (resp.text)
+    if 'set-cookie' in resp.headers:
+        db.mysql.execute("UPDATE t_luma_account set cookie = %s, modified_on=%s where id = %s", resp.headers['set-cookie'], int(time.time()), luma_account['id'])
     resp_json = resp.json()
     print (resp_json)
     if 'detail' in resp_json:
