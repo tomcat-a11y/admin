@@ -80,7 +80,7 @@ def update_luma_cookie():
             db.mysql.execute("UPDATE t_luma_account set cookie = %s, modified_on=%s where id = %s", resp.headers['set-cookie'], int(time.time()), item['id'])
 
         if 'detail' in resp_json and resp_json['detail'] == 'Not authenticated':
-            warning_key = 'LUMA_ACCOUNT_WARNING_LOCK3'
+            warning_key = 'LUMA_ACCOUNT_WARNING_LOCK4'
             if db.redis.exists(warning_key):
                 return
             db.redis.incr(warning_key)
@@ -117,7 +117,10 @@ def main():
 
                 }
         resp = requests.get("https://internal-api.virginia.labs.lumalabs.ai/api/photon/v1/user/generations/", params=params, headers=headers, proxies=proxies)
+        if 'set-cookie' in resp.headers:
+            db.mysql.execute("UPDATE t_luma_account set cookie = %s, modified_on=%s where id = %s", resp.headers['set-cookie'], int(time.time()), luma_account['id'])
         resp_json = resp.json()
+
         for item2 in resp_json:
             if item2['id'] == item['luma_task_id']:
                 if item2['state'] != "pending":
@@ -127,6 +130,8 @@ def main():
                     try:
                         req_video_url = 'https://internal-api.virginia.labs.lumalabs.ai/api/photon/v1/generations/%s/download_video_url' % (item['luma_task_id'])
                         resp_video = requests.get(req_video_url, headers=headers, proxies=proxies)
+                        if 'set-cookie' in resp_video.headers:
+                            db.mysql.execute("UPDATE t_luma_account set cookie = %s, modified_on=%s where id = %s", resp_video.headers['set-cookie'], int(time.time()), luma_account['id'])
                         resp_video_json = resp_video.json()
                         if 'url' in resp_video_json:
                             video_url = resp_video_json['url']
