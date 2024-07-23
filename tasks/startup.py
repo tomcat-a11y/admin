@@ -70,6 +70,11 @@ def luma_task(data):
     if 'image_end_url' in data and ['image_end_url'] != '':
         req_body['image_end_url'] = data['image_end_url']
         time.sleep(2)
+    if 'loop' in data and data['loop'] != '':
+        req_body['loop'] = data['loop']
+    else:
+        req_body['loop'] = False
+    print (req_body)
 
 
     # extend 不需要此字段
