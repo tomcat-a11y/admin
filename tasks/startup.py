@@ -266,13 +266,13 @@ def kling_task(data):
             break
     print (resp.text)
     resp_json = resp.json()
-    if 'status' in resp_json and resp_json['status'] != 200:
+    if 'status' in resp_json and int(resp_json['status']) != 200:
         return resp_json
     status_code = 0
     # Success
     task_id = 'kling_' + secrets.token_hex(6)
     kling_task_id = ''
-    if 'data' in resp_json['data']:
+    if 'data' in resp_json:
         if 'task' in resp_json['data']:
             kling_task_id = resp_json['data']['task']['id']
             resp_json['data']['task']['id'] = task_id
