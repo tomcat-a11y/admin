@@ -63,7 +63,7 @@ def main():
             if 'userPoints' in resp_json['data']:
                 del resp_json['data']['userPoints']
 
-        db.mysql.execute("UPDATE t_kling_log SET status = %s, resp_body = %s, modified_on = %s WHERE id = %s", status_code, json.dumps(resp_json), int(time.time()) item['id'])
+        db.mysql.execute("UPDATE t_kling_log SET status = %s, resp_body = %s, modified_on = %s WHERE id = %s", status_code, json.dumps(resp_json), int(time.time()), item['id'])
 
 if __name__ == '__main__':
     main()
