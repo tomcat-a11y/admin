@@ -266,5 +266,20 @@ def kling_task(data):
             break
     print (resp.text)
     resp_json = resp.json()
-    print (resp_json)
+    if 'status' in resp_json and resp_json['status'] != 200:
+        return resp_json
+    status_code = 0
+    # Success
+    task_id = 'kling_' + secrets.token_hex(6)
+    kling_task_id = ''
+    if 'data' in resp_json['data']:
+        if 'task' in resp_json['data']:
+            kling_task_id = resp_json['data']['task']['id']
+            resp_json['data']['task']['id'] = task_id
+            status_code = resp_json['data']['task']['status']
+            del resp_json['data']['task']['userId']
+        if 'userPoints' in resp_json['data']:
+            del resp_json['data']['userPoints']
+
+    db.mysql.execute("INSERT INTO t_kling_log (type, req_body, resp_body, status, task_id, kling_task_id, created_on, modified_on) VALUES(%s, %s, %s, %s, %s, %s, %s, %s)", data['type'], json.dumps(req_data), json.dumps(resp_json), status_code, task_id, kling_task_id, int(time.time()), int(time.time()))
     return resp_json
