@@ -35,14 +35,35 @@ except yaml.YAMLError as e:
 db.mysql = torndb.Connection(**config['db']['gptmysql'])
 
 
-def get_runway_log():
-    return db.mysql.query("SELECT * FROM t_runway_log where status not in('SUCCEEDED', 'FAILED') ")
+def get_kling_log():
+    return db.mysql.query("SELECT * FROM t_kling_log where status != 99 ")
 
-
-def get_runway_account_by_id(id):
-    return db.mysql.get("SELECT * FROM t_runway_account where id = %s", id)
-
+def get_kling_account_by_id(id):
+    return db.mysql.get("SELECT * FROM t_kling_account where id = %s", id)
 
 
 def main():
-    logs = get_runway_log()
+    logs = get_kling_log()
+    for item in logs:
+        account = get_kling_account_by_id(item['kling_account_id'])
+        headers = {
+                'user-agent': account['user_agent'],
+                'cookie': account['cookie'],
+                'accept': 'application/json, text/plain, */*',
+                }
+        fetch_url = 'https://klingai.kuaishou.com/api/task/status?taskId=' +  str(item['kling_task_id'])
+        resp = requests.get(fetch_url, headers=headers, timeout=60)
+        resp_json = resp.json()
+        status_code = item['status']
+        if 'data' in resp_json:
+            if 'task' in resp_json['data']:
+                resp_json['data']['task']['id'] = item['task_id']
+                status_code = resp_json['data']['task']['status']
+                del resp_json['data']['task']['userId']
+            if 'userPoints' in resp_json['data']:
+                del resp_json['data']['userPoints']
+
+        db.mysql.execute("UPDATE t_kling_log SET status = %s, resp_body = %s, modified_on = %s WHERE id = %s", status_code, json.dumps(resp_json), int(time.time()) item['id'])
+
+if __name__ == '__main__':
+    main()
