@@ -204,7 +204,7 @@ def kling_task(data):
     kling_account = db.mysql.get("SELECT * FROM t_kling_account WHERE status = 1 and deleted_on = 0 LIMIT 1")
     if not kling_account:
         return {'error': 'no available account'}
-    proxy_info = kling_account['proxy'].split(":")
+    # proxy_info = kling_account['proxy'].split(":")
     arguments = []
     # 第一层 prompt
     prompt = {'name': 'prompt', 'value': ''}
@@ -250,10 +250,10 @@ def kling_task(data):
             'type': data['type'],
             }
 
-    proxies = {
-            'http': 'http://%s:%s@%s:%s' % (proxy_info[2], proxy_info[3], proxy_info[0], proxy_info[1]),
-            'https': 'http://%s:%s@%s:%s' % (proxy_info[2], proxy_info[3], proxy_info[0], proxy_info[1]),
-            }
+    # proxies = {
+    #         'http': 'http://%s:%s@%s:%s' % (proxy_info[2], proxy_info[3], proxy_info[0], proxy_info[1]),
+    #         'https': 'http://%s:%s@%s:%s' % (proxy_info[2], proxy_info[3], proxy_info[0], proxy_info[1]),
+    #         }
     headers = {
             'user-agent': kling_account['user_agent'],
             'cookie': kling_account['cookie'],
@@ -261,7 +261,7 @@ def kling_task(data):
             }
     resp = None
     for i in range(0, 3):
-        resp = requests.post(post_url, json=req_data, proxies=proxies, headers=headers)
+        resp = requests.post(post_url, json=req_data, headers=headers)
         if resp.status_code != 500:
             break
     print (resp.text)
