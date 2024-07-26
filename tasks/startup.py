@@ -281,5 +281,5 @@ def kling_task(data):
         if 'userPoints' in resp_json['data']:
             del resp_json['data']['userPoints']
 
-    db.mysql.execute("INSERT INTO t_kling_log (type, req_body, resp_body, status, task_id, kling_task_id, created_on, modified_on) VALUES(%s, %s, %s, %s, %s, %s, %s, %s)", data['type'], json.dumps(req_data), json.dumps(resp_json), status_code, task_id, kling_task_id, int(time.time()), int(time.time()))
+    db.mysql.execute("INSERT INTO t_kling_log (token_mapping_id, kling_account_id, type, req_body, resp_body, status, task_id, kling_task_id, created_on, modified_on) VALUES(%s, %s, %s, %s, %s, %s, %s, %s, %s, %s)",data['token_mapping_id'], kling_account['id'],  data['type'], json.dumps(req_data), json.dumps(resp_json), status_code, task_id, kling_task_id, int(time.time()), int(time.time()))
     return resp_json
