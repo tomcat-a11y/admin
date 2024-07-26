@@ -191,3 +191,80 @@ def runway_task(data):
     resp_json['task']['id'] = task_id
     db.mysql.execute("INSERT INTO t_runway_log (token_mapping_id, task_id, runway_task_id, runway_account_id, text_prompt, seed, seconds, req_body, resp_body, status, process_ratio, created_on, modified_on) VALUES(%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)", data['token_mapping_id'], task_id, runway_task_id, runway_account['id'], req_body['options']['text_prompt'], req_body['options']['seed'], req_body['options']['seconds'], json.dumps(req_body), json.dumps(resp_json), resp_json['task']['status'], 0, int(time.time()), int(time.time()))
     return resp_json
+
+
+
+@app.task
+def kling_task(data):
+    print (data)
+    kling_account = None
+
+    post_url = 'https://klingai.kuaishou.com/api/task/submit'
+
+    kling_account = db.mysql.get("SELECT * FROM t_kling_account WHERE status = 1 and deleted_on = 0 LIMIT 1")
+    if not kling_account:
+        return {'error': 'no available account'}
+    proxy_info = kling_account['proxy'].split(":")
+    arguments = []
+    # 第一层 prompt
+    prompt = {'name': 'prompt', 'value': ''}
+    if 'prompt' in data:
+        prompt['value'] = data['prompt']
+    arguments.append(prompt)
+    # 第二层 negative_prompt
+    negative_prompt = {'name': 'negative_prompt', 'value': ''}
+    if 'negative_prompt' in data:
+        negative_prompt['value'] = data['negative_prompt']
+    arguments.append(negative_prompt)
+    # 第三层 cfg
+    cfg = {'name': 'cfg', 'value': 0}
+    if 'cfg' in data:
+        cfg['value'] = data['cfg']
+    arguments.append(cfg)
+    # 第四层 duration
+    duration = {'name': 'duration', 'value': 5}
+    if 'duration' in data:
+        duration['value'] = data['duration']
+    arguments.append(duration)
+    # 第五层 aspect_ratio
+    ascii_ratio = {'name': 'aspect_ratio', 'value': '16:9'}
+    if 'aspect_ratio' in data:
+        ascii_ratio['value'] = data['aspect_ratio']
+    arguments.append(ascii_ratio)
+    # 第六层 camera_json
+    camera_json_value = {"type": "empty", "horizontal":0,"vertical":0,"zoom":0,"tilt":0,"pan":0,"roll":0}
+    if 'camera_type' in data:
+        camera_json_value['type'] = data['camera_type']
+        if 'camera_value' in data:
+            if data["camera_type"] in camera_json_value:
+                camera_json_value[data["camera_type"]] = data["camera_value"]
+    camera_json = {'name': 'camera_json', 'value': json.dumps(camera_json_value)}
+    arguments.append(camera_json)
+    # 第七层 biz
+    biz = {'name': 'biz', 'value': 'klingai'}
+    arguments.append(biz)
+
+    req_data = {
+            'arguments': arguments,
+            'inputs': [],
+            'type': data['type'],
+            }
+
+    proxies = {
+            'http': 'http://%s:%s@%s:%s' % (proxy_info[2], proxy_info[3], proxy_info[0], proxy_info[1]),
+            'https': 'http://%s:%s@%s:%s' % (proxy_info[2], proxy_info[3], proxy_info[0], proxy_info[1]),
+            }
+    headers = {
+            'user-agent': kling_account['user_agent'],
+            'cookie': kling_account['cookie'],
+            'accept': 'application/json, text/plain, */*',
+            }
+    resp = None
+    for i in range(0, 3):
+        resp = requests.post(post_url, json=req_data, proxies=proxies, headers=headers)
+        if resp.status_code != 500:
+            break
+    print (resp.text)
+    resp_json = resp.json()
+    print (resp_json)
+    return resp_json
