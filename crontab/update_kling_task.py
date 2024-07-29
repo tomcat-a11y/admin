@@ -64,13 +64,13 @@ def main():
                 del resp_json['data']['userPoints']
             if 'works' in resp_json['data']:
                 if 'workId' in resp_json['data']['works'][0]:
-                    del resp_json['data']['works']['workId'][0]
+                    del resp_json['data']['works'][0]['workId']
                 if 'workItemId' in resp_json['data']['works'][0]:
-                    del resp_json['data']['works']['workItemId'][0]
+                    del resp_json['data']['works'][0]['workItemId']
                 if 'taskId' in resp_json['data']['works'][0]:
-                    del resp_json['data']['works']['taskId'][0]
+                    del resp_json['data']['works'][0]['taskId']
                 if 'userId' in resp_json['data']['works'][0]:
-                    del resp_json['data']['works']['userId'][0]
+                    del resp_json['data']['works'][0]['userId']
 
         db.mysql.execute("UPDATE t_kling_log SET status = %s, resp_body = %s, modified_on = %s WHERE id = %s", status_code, json.dumps(resp_json), int(time.time()), item['id'])
 
