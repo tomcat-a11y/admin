@@ -238,6 +238,18 @@ def kling_task(data):
         if 'camera_value' in data:
             if data["camera_type"] in camera_json_value:
                 camera_json_value[data["camera_type"]] = data["camera_value"]
+        if camera_json_value['type'] == "down_back":
+            camera_json_value["vertical"] = -10
+            camera_json_value['zoom'] = -10
+        if camera_json_value['type'] == "forward_up":
+            camera_json_value['vertical'] = 10
+            camera_json_value['zoom'] = 10
+        if camera_json_value['type'] == 'right_turn_forward':
+            camera_json_value['zoom'] = 10
+            camera_json_value['pan'] = -10
+        if camera_json_value['type'] == 'left_turn_forward':
+            camera_json_value['zoom'] = 10
+            camera_json_value['pan'] = 10
     camera_json = {'name': 'camera_json', 'value': json.dumps(camera_json_value)}
     arguments.append(camera_json)
     # 第七层 biz
