@@ -21,6 +21,8 @@ import requests
 import time
 import secrets
 import random
+from urllib.parse import urlparse, unquote
+
 
 SETTINGS_FILE = BASE_DIR + "/settings.yaml"
 
@@ -226,11 +228,18 @@ def kling_task(data):
     if 'duration' in data:
         duration['value'] = data['duration']
     arguments.append(duration)
+    # 第4.5层 针对图片转视频 tail_image_enabled
+    if data['type'] in ('m2v_img2video', 'm2v_img2video_hq'):
+        tail_image_enabled = {'name': 'tail_image_enabled', 'value': False}
+        if 'tail_image_enabled' in data:
+            tail_image_enabled['value'] = data['tail_image_enabled']
+        arguments.append(tail_image_enabled)
     # 第五层 aspect_ratio
-    ascii_ratio = {'name': 'aspect_ratio', 'value': '16:9'}
-    if 'aspect_ratio' in data:
-        ascii_ratio['value'] = data['aspect_ratio']
-    arguments.append(ascii_ratio)
+    if data['type'] not in ('m2v_img2video', 'm2v_img2video_hq'):
+        ascii_ratio = {'name': 'aspect_ratio', 'value': '16:9'}
+        if 'aspect_ratio' in data:
+            ascii_ratio['value'] = data['aspect_ratio']
+        arguments.append(ascii_ratio)
     # 第六层 camera_json
     camera_json_value = {"type": "empty", "horizontal":0,"vertical":0,"zoom":0,"tilt":0,"pan":0,"roll":0}
     if 'camera_type' in data:
@@ -256,9 +265,21 @@ def kling_task(data):
     biz = {'name': 'biz', 'value': 'klingai'}
     arguments.append(biz)
 
+
+    inputs = []
+    if 'input_image' in data:
+        input_image_url = upload_kling_image(data['input_image'], kling_account)
+        input_image = {'inputType': "URL", "name": "input", "url": input_image_url}
+        inputs.append(input_image)
+    if 'tail_image' in data:
+        tail_image_url = upload_kling_image(data['tail_image'], kling_account)
+        tail_image = {'inputType': "URL", "name": "tail_image", "url": tail_image_url}
+        inputs.append(tail_image)
+
+
     req_data = {
             'arguments': arguments,
-            'inputs': [],
+            'inputs': inputs,
             'type': data['type'],
             }
 
@@ -295,3 +316,43 @@ def kling_task(data):
 
     db.mysql.execute("INSERT INTO t_kling_log (token_mapping_id, kling_account_id, type, req_body, resp_body, status, task_id, kling_task_id, created_on, modified_on) VALUES(%s, %s, %s, %s, %s, %s, %s, %s, %s, %s)",data['token_mapping_id'], kling_account['id'],  data['type'], json.dumps(req_data), json.dumps(resp_json), status_code, task_id, kling_task_id, int(time.time()), int(time.time()))
     return resp_json
+
+def upload_kling_image(url, kling_account):
+    file_name = get_filename_from_url(url)
+    headers = {
+            'user-agent': kling_account['user_agent'],
+            'cookie': kling_account['cookie'],
+            'accept': 'application/json, text/plain, */*',
+            }
+    token_req_url = 'https://klingai.kuaishou.com/api/upload/issue/token?' + file_name
+    token_resp = requests.get(token_req_url, headers=headers)
+    token_resp_json = token_resp.json()
+    resume_req_url = 'https://upload.kuaishouzt.com/api/upload/resume'
+    resume_req_params = {'upload_token': token_resp_json['data']['token']}
+    resume_resp = requests.get(resume_req_url, headers=headers, params=resume_req_params)
+    fragment_req_url = 'https://upload.kuaishouzt.com/api/upload/fragment'
+    fragment_req_params = {'upload_token': token_resp_json['data']['token'], 'fragment_id': '0'}
+    # img data
+    image_response = requests.get(url)
+    image_data = image_response.content
+    fragment_resp = requests.post(fragment_req_url, headers=headers, params=fragment_req_params, data=image_data)
+    # complete
+    complete_req_url = 'https://upload.kuaishouzt.com/api/upload/complete'
+    complete_req_params = {'fragment_count': '1', 'upload_token': token_resp_json['data']['token']}
+    complete_resp = requests.post(complete_req_url, headers=headers, params=complete_req_params)
+    # verify_token
+    verify_token_req_url = 'https://klingai.kuaishou.com/api/upload/verify/token'
+    verify_token_req_params = {'token': token_resp_json['data']['token']}
+    verify_token_resp = requests.get(verify_token_req_url, headers=headers, params=verify_token_req_params)
+    verify_token_resp_json = verify_token_resp.json()
+    return verify_token_resp_json['data']['url']
+
+
+def get_filename_from_url(url):
+    # 解析 URL
+    parsed_url = urlparse(url)
+    # 获取路径部分
+    path = parsed_url.path
+    # 提取路径中的文件名并进行解码（处理百分号编码）
+    filename = unquote(path.split('/')[-1])
+    return filename
