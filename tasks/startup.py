@@ -324,7 +324,7 @@ def upload_kling_image(url, kling_account):
             'cookie': kling_account['cookie'],
             'accept': 'application/json, text/plain, */*',
             }
-    token_req_url = 'https://klingai.kuaishou.com/api/upload/issue/token?' + file_name
+    token_req_url = 'https://klingai.kuaishou.com/api/upload/issue/token?filename=' + file_name
     token_resp = requests.get(token_req_url, headers=headers)
     token_resp_json = token_resp.json()
     resume_req_url = 'https://upload.kuaishouzt.com/api/upload/resume'
