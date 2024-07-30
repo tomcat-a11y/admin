@@ -175,7 +175,7 @@ def runway_task(data):
         if check_image == False:
             return {'error': 'init image resolution must be 1280 * 768'}
         else:
-            req_body['options']['init_image'] = data['init_image']
+            req_body['options']['init_image'] = upload_runway_iamge(data['init_image'], runway_account)
             req_body['options']['resolution'] = "720p"
     else:
         req_body['options']['width'] = 1280
@@ -345,6 +345,52 @@ def kling_task(data):
 
     db.mysql.execute("INSERT INTO t_kling_log (token_mapping_id, kling_account_id, type, req_body, resp_body, status, task_id, kling_task_id, created_on, modified_on) VALUES(%s, %s, %s, %s, %s, %s, %s, %s, %s, %s)",data['token_mapping_id'], kling_account['id'],  data['type'], json.dumps(req_data), json.dumps(resp_json), status_code, task_id, kling_task_id, int(time.time()), int(time.time()))
     return resp_json
+
+
+def upload_runway_iamge(url, runway_account):
+    file_name = get_filename_from_url(url)
+    headers = {
+            'user-agent': runway_account['user_agent'],
+            'Authorization': 'Bearer ' + runway_account['access_token'],
+            'accept': 'application/json, text/plain, */*',
+            }
+    uploads_req_url = 'https://api.runwayml.com/v1/uploads'
+    json_data = {
+        'filename': file_name,
+        'numberOfParts': 1,
+        'type': 'DATASET_PREVIEW',
+    }
+    uploads_resp = requests.post(uploads_req_url, headers=headers, json=json_data)
+    uploads_resp_json = uploads_resp.json()
+    put_resource_url = uploads_resp_json['uploadUrls'][0]
+    image_response = requests.get(url)
+    image_data = image_response.content
+    put_headers = {
+            'Accept': '*/*',
+            'Accept-Language': 'en-US,en;q=0.9',
+            'Connection': 'keep-alive',
+            'Content-Type': 'image/jpeg',
+            'Origin': 'https://app.runwayml.com',
+            'Referer': 'https://app.runwayml.com/',
+            'Sec-Fetch-Dest': 'empty',
+            'Sec-Fetch-Mode': 'cors',
+            'Sec-Fetch-Site': 'cross-site',
+            'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36',
+            'sec-ch-ua': '"Chromium";v="124", "Google Chrome";v="124", "Not-A.Brand";v="99"',
+            'sec-ch-ua-mobile': '?0',
+            'sec-ch-ua-platform': '"Windows"',
+            }
+    put_resp = requests.put(put_resource_url, headers=put_headers, data=image_data)
+    complete_req_url = 'https://api.runwayml.com/v1/uploads/' + uploads_resp_json['id'] + '/complete'
+    complete_req_params = {'parts': [{'PartNumber': 1}]}
+    complete_resp = requests.post(complete_req_url, headers=headers, json=complete_req_params)
+    complete_resp_json = complete_resp.json()
+    return complete_resp_json['url']
+
+
+
+
+
 
 def upload_kling_image(url, kling_account):
     file_name = get_filename_from_url(url)
