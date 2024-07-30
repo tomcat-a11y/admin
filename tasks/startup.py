@@ -22,6 +22,8 @@ import time
 import secrets
 import random
 from urllib.parse import urlparse, unquote
+from PIL import Image
+from io import BytesIO
 
 
 SETTINGS_FILE = BASE_DIR + "/settings.yaml"
@@ -135,23 +137,50 @@ def runway_task(data):
     if not runway_account:
         return {'error': 'no available account'}
     proxy_info = runway_account['proxy'].split(":")
+
+    # req_body = {
+    #         'taskType': 'europa',
+    #         'internal': False,
+    #         'asTeamId': runway_account['as_team_id'],
+    #         'options': {
+    #             "name": "Gen-3 Alpha ",
+    #             "seconds": 10,
+    #             "text_prompt": "",
+    #             "seed": 0,
+    #             "exploreMode": True,
+    #             "watermark": False,
+    #             "enhance_prompt": True,
+    #             "width": 1270,
+    #             "height": 768,
+    #             "assetGroupName": "Generative Video"
+    #             },
+    #         }
     req_body = {
-            'taskType': 'europa',
+            'taskType': 'gen3a',
             'internal': False,
-            'asTeamId': runway_account['as_team_id'],
             'options': {
-                "name": "Gen-3 Alpha ",
-                "seconds": 10,
-                "text_prompt": "",
-                "seed": 0,
-                "exploreMode": True,
-                "watermark": False,
-                "enhance_prompt": True,
-                "width": 1270,
-                "height": 768,
-                "assetGroupName": "Generative Video"
+                'name': 'Gen-3 Alpha',
+                'seconds': 10,
+                'text_prompt': '',
+                'seed': 0,
+                'exploreMode': True,
+                'watermark': False,
+                'enhance_prompt': True,
+                'assetGroupName': 'Generative Video'
                 },
+            'asTeamId': runway_account['as_team_id'],
             }
+    if 'init_image' in data and data["init_image"] != '':
+        check_image = check_image_resolution_from_url(data['init_image'])
+        if check_image == False:
+            return {'error': 'init image resolution must be 1280 * 768'}
+        else:
+            req_body['options']['init_image'] = data['init_image']
+            req_body['options']['resolution'] = "720p"
+    else:
+        req_body['options']['width'] = 1280
+        req_body['options']['height'] = 768
+
     if 'text_prompt' in data and data['text_prompt'] != '':
         req_body['options']['text_prompt'] = data['text_prompt']
     seed = 0
@@ -356,3 +385,13 @@ def get_filename_from_url(url):
     # 提取路径中的文件名并进行解码（处理百分号编码）
     filename = unquote(path.split('/')[-1])
     return filename
+
+
+def check_image_resolution_from_url(url):
+    response = requests.get(url)
+    if response.status_code == 200:
+        img = Image.open(BytesIO(response.content))
+        width, height = img.size
+        return (width, height) == (1280, 768)
+    else:
+        return False
