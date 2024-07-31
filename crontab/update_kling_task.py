@@ -55,6 +55,8 @@ def main():
         resp = requests.get(fetch_url, headers=headers, timeout=60)
         resp_json = resp.json()
         status_code = item['status']
+        work_id = ''
+        work_item_id = ''
         if 'data' in resp_json:
             if 'task' in resp_json['data']:
                 resp_json['data']['task']['id'] = item['task_id']
@@ -64,8 +66,10 @@ def main():
                 del resp_json['data']['userPoints']
             if 'works' in resp_json['data']:
                 if 'workId' in resp_json['data']['works'][0]:
+                    work_id = resp_json['data']['works'][0]['workId']
                     del resp_json['data']['works'][0]['workId']
                 if 'workItemId' in resp_json['data']['works'][0]:
+                    work_item_id = resp_json['data']['works'][0]['workItemId']
                     del resp_json['data']['works'][0]['workItemId']
                 if 'taskId' in resp_json['data']['works'][0]:
                     del resp_json['data']['works'][0]['taskId']
@@ -73,6 +77,8 @@ def main():
                     del resp_json['data']['works'][0]['userId']
 
         db.mysql.execute("UPDATE t_kling_log SET status = %s, resp_body = %s, modified_on = %s WHERE id = %s", status_code, json.dumps(resp_json), int(time.time()), item['id'])
+        if work_id != '' or work_item_id != '':
+            db.mysql.execute("UPDATE t_kling_log SET work_id = %s, work_item_id = %s, modified_on = %s WHERE id = %s", work_id, work_item_id, int(time.time()), item['id'])
 
 if __name__ == '__main__':
     main()
