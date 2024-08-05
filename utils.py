@@ -19,6 +19,7 @@ import db
 from logging.handlers import RotatingFileHandler
 from functools import wraps
 from log import get_logger
+import requests
 
 
 class YamlLoader(yaml.Loader):
@@ -176,3 +177,14 @@ def timing_decorator(func=None, logger_name=None):
         return functools.partial(TimingDecorator, logger_name=logger_name)
     else:
         return TimingDecorator(func, logger_name)
+
+
+# pushfeishu server相关
+def pushfeishaws(title, message):
+    url = 'https://open.feishu.cn/open-apis/bot/hook/35d3307db9b543058c3e483992a2921c'
+    params = {
+        # 'title': title,
+        'text': message
+    }
+    r = requests.post(url, json=params, verify=False, timeout=5)
+    return r
