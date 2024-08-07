@@ -166,7 +166,8 @@ def runway_task(data):
                 'exploreMode': True,
                 'watermark': False,
                 'enhance_prompt': True,
-                'assetGroupName': 'Generative Video'
+                'assetGroupName': 'Generative Video',
+                'image_as_end_frame': False,
                 },
             'asTeamId': runway_account['as_team_id'],
             }
@@ -194,6 +195,8 @@ def runway_task(data):
         data_seconds = data['seconds']
         if int(data_seconds) == 5 or int(data_seconds) == 10:
             req_body['options']['seconds'] = int(data_seconds)
+    if 'image_as_end_frame' in data:
+        req_body['options']['image_as_end_frame'] = data['image_as_end_frame']
 
     proxies = {
             'http': 'http://%s:%s@%s:%s' % (proxy_info[2], proxy_info[3], proxy_info[0], proxy_info[1]),
