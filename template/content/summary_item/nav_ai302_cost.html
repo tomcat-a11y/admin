@@ -372,7 +372,7 @@ function drawDaysUseValueEChartGpt(echartDaysUseValueGpt,labels,data ){ {
             },
             data: data[i]
         })
-        sum_datas = sum_datas?sum_datas.map((num, index) => (num + data[i][index]).toFixed(3) ):data[i];
+        sum_datas = sum_datas?sum_datas.map((num, index) => (num + data[i][index]) ):data[i];
         const total_cost = data[i].reduce((accumulator, currentValue) => accumulator + currentValue, 0).toFixed(3)
         tmp.push([`${i}:<strong>  ${total_cost}PTC  </strong> `,total_cost])
 
