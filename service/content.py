@@ -861,13 +861,12 @@ class UseGptApiHandler(WebBaseHandler):
             return
 
         if _url == "days":
-            after_date, before_date = self.get_argument("after_date", None), self.get_argument("before_date", None)
-            data = query_summary_gpt(after_date, before_date)
+            after_date, before_date, is_inner = self.get_argument("after_date", None), self.get_argument("before_date", None),self.get_argument("is_inner", False)
+            data = query_summary_gpt(after_date, before_date,is_inner=is_inner)
             self.return_success(data)
         elif _url == "months":
-            after_date = self.get_argument("after_month", None)
-            before_date = self.get_argument("before_month", None)
-            data = query_summary_gpt(after_date, before_date,date_format_type='m')
+            before_date,after_date, is_inner = self.get_argument("before_month", None), self.get_argument("after_month", None),self.get_argument("is_inner", False)
+            data = query_summary_gpt(after_date, before_date,date_format_type='m',is_inner=is_inner)
             return self.return_success(data)
 
 

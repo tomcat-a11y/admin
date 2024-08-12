@@ -66,26 +66,79 @@
                 </div>
             </div>
         </div>
-<!--        <div class="col-12 mb-4" style="height: 700px;">-->
-<!--            <div class="card" style="height: 100%">-->
-<!--                <div class="card-header">-->
-<!--                    <i class="fas fa-chart-bar mr-1"></i>-->
-<!--                    PTC月消耗对比-->
-<!--                </div>-->
-<!--                <div class="card-body">-->
-<!--                    <div class="row mb-3 ml-2">-->
-<!--                        <div class="col-md-8">-->
-<!--                            <label for="selectMonthsOfUsedContrastGpt">对比</label>-->
-<!--                            <input id="selectMonthsOfUsedContrastGpt" type="number" value="2" min="2" style="width: 50px;">-->
-<!--                            <label for="selectMonthsOfUsedContrastGpt">月的数据</label>-->
-<!--                            <button class="btn btn-primary btn-sm ml-2" onclick="loadMonthsUsedContrastSummaryGpt()" type="button">提交</button>-->
-<!--                        </div>-->
-<!--                    </div>-->
-<!--                    <div id="echartMonthsUsedContrastValueGpt" style="height: 85%" class="chart-div"></div>-->
-<!--                </div>-->
-<!--            </div>-->
-<!--        </div>-->
     </div>
+
+
+        <div class="row">
+        <div class="col-xl-6 mb-4" style="height: 700px;">
+            <div class="card" style="height: 100%">
+                <div class="card-header">
+                    <i class="fas fa-chart-bar mr-1"></i>
+                    model内部日消耗汇总
+                </div>
+                <div class="card-body">
+                    <div class="col-md-11 col-8 d-md-flex justify-content-md-center mb-1">
+                        <div class="col-md-1 col-4 text-md-right" style="min-width: 10px;"></div>
+                        <div class="d-flex mt-1">
+                            <div class="input-group input-group-sm date">
+                                <input id="datepicker_days_use_after_gpt2" type="text" class="form-control-sm" style="width: 80%; max-width: 200px;">
+                                <div class="input-group-append" onclick="document.getElementById('datepicker_days_use_after_gpt').focus()">
+                                    <span class="input-group-text"><i class="fa fa-calendar"></i></span>
+                                </div>
+                            </div>
+                            <label for="datepicker_days_use_after_gpt" class="text-center" style="min-width: 50px; margin: 0 5px; ">至</label>
+                        </div>
+                        <div class="d-flex mt-1">
+                            <div class="input-group input-group-sm date">
+                                <input id="datepicker_days_use_before_gpt2" type="text" class="form-control-sm" style="width: 80%; max-width: 200px;">
+                                <div class="input-group-append" onclick="document.getElementById('datepicker_days_use_before_gpt').focus()">
+                                    <span class="input-group-text"><i class="fa fa-calendar"></i></span>
+                                </div>
+                            </div>
+                            <button class="btn btn-sm btn-outline-secondary" style="min-width: 50px; margin: 0 5px;" onclick="loadDaysUseValueSummaryGpt2()">提交</button>
+                        </div>
+                    </div>
+                        <div id="echartDaysUseValueGpt2" style="height: 85%"  class="chart-div"></div>
+                    <div id="daysUseTextGpt2" style="text-align: center; margin-bottom: 20px;"></div>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-6 mb-4" style="height: 700px;">
+            <div class="card" style="height: 100%">
+                <div class="card-header">
+                    <i class="fas fa-chart-bar mr-1"></i>
+                    model内部月消耗汇总
+                </div>
+                <div class="card-body">
+                    <div class="col-md-11 col-8 d-md-flex justify-content-md-center mb-1">
+                        <div class="col-md-1 col-4 text-md-right" style="min-width: 10px;"></div>
+                        <div class="d-flex mt-1">
+                            <div class="input-group input-group-sm date">
+                                <input id="datepicker_months_use_after_gpt2" type="text" class="form-control-sm" style="width: 80%; max-width: 200px;">
+                                <div class="input-group-append" onclick="document.getElementById('datepicker_months_use_after_gpt').focus()">
+                                    <span class="input-group-text"><i class="fa fa-calendar"></i></span>
+                                </div>
+                            </div>
+                            <label for="datepicker_months_use_after_gpt" class="text-center" style="min-width: 50px; margin: 0 5px; ">至</label>
+                        </div>
+                        <div class="d-flex mt-1">
+                            <div class="input-group input-group-sm date">
+                                <input id="datepicker_months_use_before_gpt2" type="text" class="form-control-sm" style="width: 80%; max-width: 200px;">
+                                <div class="input-group-append" onclick="document.getElementById('datepicker_months_use_before_gpt').focus()">
+                                    <span class="input-group-text"><i class="fa fa-calendar"></i></span>
+                                </div>
+                            </div>
+                            <button class="btn btn-sm btn-outline-secondary" style="min-width: 50px; margin: 0 5px;" onclick="loadMonthsUseValueSummaryGpt2()">提交</button>
+                        </div>
+                    </div>
+                    <div id="echartMonthsUseValueGpt2" style="height: 85%" class="chart-div"></div>
+                    <div id="monthsUseTextGpt2" style="text-align: center; margin-bottom: 20px;"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
 </div>
 
 <script>
@@ -94,6 +147,9 @@
     var echartMonthsUseValueGpt = echarts.init(document.getElementById("echartMonthsUseValueGpt"));
     // var echartMonthsUsedContrastValueGpt = echarts.init(document.getElementById("echartMonthsUsedContrastValueGpt"));
 
+
+    var echartDaysUseValueGpt2 = echarts.init(document.getElementById("echartDaysUseValueGpt2"));
+    var echartMonthsUseValueGpt2 = echarts.init(document.getElementById("echartMonthsUseValueGpt2"));
 
     const datepicker_days_use_after_gpt = $("#datepicker_days_use_after_gpt").datepicker({
         todayHighlight: true,
@@ -130,6 +186,41 @@
     datepicker_months_use_before_gpt.datepicker('setDate', today);
 
 
+
+      const datepicker_days_use_after_gpt2 = $("#datepicker_days_use_after_gpt2").datepicker({
+        todayHighlight: true,
+        language: 'zh-CN',
+        format: 'yyyy-mm-dd',
+        autoclose: true,
+    });
+    datepicker_days_use_after_gpt2.datepicker('setDate', new Date(today - 7 * 24 * 3600 * 1000));
+
+    const datepicker_days_use_before_gpt2 = $("#datepicker_days_use_before_gpt2").datepicker({
+        todayHighlight: true,
+        language: 'zh-CN',
+        format: 'yyyy-mm-dd',
+        autoclose: true,
+    });
+    datepicker_days_use_before_gpt2.datepicker('setDate', today);
+
+    const datepicker_months_use_after_gpt2 = $("#datepicker_months_use_after_gpt2").datepicker({
+        format: 'yyyy-mm',
+        language: 'zh-CN',
+        startView: 'month',
+        minViewMode:1,
+        autoclose: true
+    });
+    datepicker_months_use_after_gpt2.datepicker('setDate',new Date(today.getFullYear(), today.getMonth() - 6));
+
+    const datepicker_months_use_before_gpt2 = $("#datepicker_months_use_before_gpt2").datepicker({
+        format: 'yyyy-mm',
+        language: 'zh-CN',
+        startView: 'month',
+        minViewMode:1,
+        autoclose: true
+    });
+    datepicker_months_use_before_gpt2.datepicker('setDate', today);
+
     function loadDaysUseValueSummaryGpt() {
         let _after_date = document.getElementById('datepicker_days_use_after_gpt').value
         let _before_date = document.getElementById('datepicker_days_use_before_gpt').value
@@ -148,7 +239,7 @@
 
                 const labels = res.data.data.labels
                 const data = res.data.data.data
-                document.getElementById("daysUseTextGpt").innerHTML = drawDaysUseValueEChartGpt(true, labels, data)
+                document.getElementById("daysUseTextGpt").innerHTML = drawDaysUseValueEChartGpt(echartDaysUseValueGpt, labels, data)
             } else {
                 console.log(res.data.msg);
             }
@@ -156,6 +247,36 @@
             console.log(err);
         })
     }
+
+
+     function loadDaysUseValueSummaryGpt2() {
+        let _after_date = document.getElementById('datepicker_days_use_after_gpt2').value
+        let _before_date = document.getElementById('datepicker_days_use_before_gpt2').value
+        let tzOffsetInMinutes = new Date().getTimezoneOffset();
+        let params = {
+            time_zone_offset: '480',
+            after_date: _after_date,
+            before_date: _before_date,
+            is_inner:true
+        }
+        axios.get("/api/use_gpt/days", {
+            params: params,
+            headers: {token: login_token}
+        }).then(res => {
+            console.log(res);
+            if (res.data.code === 0) {
+
+                const labels = res.data.data.labels
+                const data = res.data.data.data
+                document.getElementById("daysUseTextGpt2").innerHTML = drawDaysUseValueEChartGpt(echartDaysUseValueGpt2, labels, data)
+            } else {
+                console.log(res.data.msg);
+            }
+        }).catch(err => {
+            console.log(err);
+        })
+    }
+
 
     function loadMonthsUseValueSummaryGpt() {
         let _after_month = document.getElementById('datepicker_months_use_after_gpt').value
@@ -174,7 +295,7 @@
                  const labels = res.data.data.labels
                 const data = res.data.data.data
 
-                document.getElementById("monthsUseTextGpt").innerHTML = drawDaysUseValueEChartGpt(false,labels,data);
+                document.getElementById("monthsUseTextGpt").innerHTML = drawDaysUseValueEChartGpt(echartMonthsUseValueGpt,labels,data);
 
 
             } else {
@@ -186,18 +307,29 @@
     }
 
 
-    function loadMonthsUsedContrastSummaryGpt() {
+
+
+function loadMonthsUseValueSummaryGpt2() {
+        let _after_month = document.getElementById('datepicker_months_use_after_gpt2').value
+        let _before_month = document.getElementById('datepicker_months_use_before_gpt2').value
         let params = {
             time_zone_offset: new Date().getTimezoneOffset().toString(),
-            months: document.getElementById('selectMonthsOfUsedContrastGpt').value,
+            after_month: _after_month,
+            before_month: _before_month,
+            is_inner: true
         }
-        axios.get("/api/months_contrast/used", {
+        axios.get("/api/use_gpt/months", {
             params: params,
             headers: {token: login_token}
         }).then(res => {
             console.log(res);
             if (res.data.code === 0) {
-                drawMonthsUseContrastEChartGpt(res.data.data);
+                 const labels = res.data.data.labels
+                const data = res.data.data.data
+
+                document.getElementById("monthsUseTextGpt2").innerHTML = drawDaysUseValueEChartGpt(echartMonthsUseValueGpt2,labels,data);
+
+
             } else {
                 console.log(res.data.msg);
             }
@@ -206,71 +338,6 @@
         })
     }
 
-
-    function drawMonthsUseContrastEChartGpt(data) {
-        let months_keys = Object.keys(data);
-        let series_data = months_keys.map(k => {
-            let value_list = Object.values(data[k]);
-            let end_idx = 31;
-            for(let i = 31; i >= 0; i--) {
-                if (value_list[i]) {
-                    end_idx = i;
-                    break;
-                }
-            }
-            let res_data = [], s = 0;
-            for (let [idx, v] of value_list.entries()) {
-                if (idx > end_idx) {
-                    res_data.push(null);
-                } else {
-                    s += v;
-                    res_data.push(s.toFixed(3));
-                }
-            }
-
-            return {
-                name: k,
-                type: 'line',
-                data: res_data
-            }
-        })
-        let option = {
-            tooltip: {
-                trigger: 'axis',
-                axisPointer: {
-                    type: 'cross',
-                    crossStyle: {
-                        color: '#BBB'
-                    }
-                }
-            },
-            legend: {
-                data: months_keys
-            },
-            xAxis: [{
-                type: 'category',
-                data: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31]
-            }],
-            yAxis: [{
-                type: "value",
-                name: "PTC",
-                min: 0,
-                axisLabel: {
-                    show: true,
-                    interval: 'auto',
-                    formatter: '{value}'
-                },
-                show: true
-            }],
-            series: series_data
-        }
-        echartMonthsUsedContrastValueGpt.clear()
-        echartMonthsUsedContrastValueGpt.setOption(option)
-        window.addEventListener("resize", () => {
-            echartMonthsUsedContrastValueGpt.resize()
-        })
-        echartMonthsUsedContrastValueGpt.resize();
-    }
 
 
 
@@ -287,104 +354,92 @@ function stringToColor(str) {
     return color;
 }
 
-    function drawDaysUseValueEChartGpt(is_day=true,labels,data ){ {
-        let summary_str = ""
-        const datas = []
-        const tmp = []
-        let sum_datas
-        for (let i in data){
-            datas.push({
-                name: i,
-                type: 'bar',
-                stack: "总量",
-                itemStyle: {
-                    normal: {color: stringToColor(i)}
-                },
-                emphasis: {
-                    focus: 'series'
-                },
-                data: data[i]
-            })
-            sum_datas = sum_datas?sum_datas.map((num, index) => num + data[i][index]):data[i];
-            const total_cost = data[i].reduce((accumulator, currentValue) => accumulator + currentValue, 0).toFixed(3)
-            tmp.push([`${i}:<strong>  ${total_cost}PTC  </strong> `,total_cost])
+function drawDaysUseValueEChartGpt(echartDaysUseValueGpt,labels,data ){ {
+    let summary_str = ""
+    const datas = []
+    const tmp = []
+    let sum_datas
+    for (let i in data){
+        datas.push({
+            name: i,
+            type: 'bar',
+            stack: "总量",
+            itemStyle: {
+                normal: {color: stringToColor(i)}
+            },
+            emphasis: {
+                focus: 'series'
+            },
+            data: data[i]
+        })
+        sum_datas = sum_datas?sum_datas.map((num, index) => (num + data[i][index]).toFixed(3) ):data[i];
+        const total_cost = data[i].reduce((accumulator, currentValue) => accumulator + currentValue, 0).toFixed(3)
+        tmp.push([`${i}:<strong>  ${total_cost}PTC  </strong> `,total_cost])
 
-        }
-        datas.unshift({
-                name: '总量',
-                type: 'bar',
-                barWidth: 3,
-                itemStyle: {
-                    normal: {color: '#73c0de'}
-                },
-                data: sum_datas})
-        tmp.sort((a, b) => b[1] - a[1])
-        for (let i in tmp){
-            summary_str += `${tmp[i][0]}`
-        }
-        summary_str =`总量:<strong>  ${sum_datas.reduce((accumulator, currentValue) => accumulator + currentValue, 0).toFixed(3)}PTC  </strong> `+ summary_str
+    }
+    datas.unshift({
+            name: '总量',
+            type: 'bar',
+            barWidth: 3,
+            itemStyle: {
+                normal: {color: '#73c0de'}
+            },
+            data: sum_datas})
+    tmp.sort((a, b) => b[1] - a[1])
+    for (let i in tmp){
+        summary_str += `${tmp[i][0]}`
+    }
+    summary_str =`总量:<strong>  ${sum_datas.reduce((accumulator, currentValue) => accumulator + currentValue, 0).toFixed(3)}PTC  </strong> `+ summary_str
 
-        keys = Object.keys(data)
-        keys.unshift("总量")
-        let option = {
-            tooltip: {
-                trigger: 'axis',
-                axisPointer: {
-                    type: 'cross',
-                    crossStyle: {
-                        color: '#BBB'
-                    }
+    keys = Object.keys(data)
+    keys.unshift("总量")
+    let option = {
+        tooltip: {
+            trigger: 'axis',
+            axisPointer: {
+                type: 'cross',
+                crossStyle: {
+                    color: '#BBB'
                 }
+            }
+        },
+        legend: {
+            data:
+                keys
+
+        },
+        xAxis: [{
+            type: 'category',
+            data: labels
+        }],
+        yAxis: [{
+            type: "value",
+            name: "PTC",
+            min: 0,
+            axisLabel: {
+                show: true,
+                interval: 'auto',
+                formatter: '{value}'
             },
-            legend: {
-                data:
-                    keys
+            show: true
+        }],
+        series: datas
+    }
 
-            },
-            xAxis: [{
-                type: 'category',
-                data: labels
-            }],
-            yAxis: [{
-                type: "value",
-                name: "PTC",
-                min: 0,
-                axisLabel: {
-                    show: true,
-                    interval: 'auto',
-                    formatter: '{value}'
-                },
-                show: true
-            }],
-            series: datas
-        }
-
-        if (is_day){
-            echartDaysUseValueGpt.clear()
-            echartDaysUseValueGpt.setOption(option)
-            echartDaysUseValueGpt.resize()
-            window.addEventListener("resize", () => {
-            echartDaysUseValueGpt.resize()
-        })
-
-        }else{
-
-        echartMonthsUseValueGpt.setOption(option)
-        echartMonthsUseValueGpt.resize()
-
+        echartDaysUseValueGpt.clear()
+        echartDaysUseValueGpt.setOption(option)
+        echartDaysUseValueGpt.resize()
         window.addEventListener("resize", () => {
-        echartMonthsUseValueGpt.resize()
+        echartDaysUseValueGpt.resize()
+    })
 
-        })
-        }
+return summary_str
 
-    return summary_str
-
-    }
+}
 
 
 
-    }
+}
 
 
 

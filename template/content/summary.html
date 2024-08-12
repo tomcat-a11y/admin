@@ -117,13 +117,16 @@
     $('#ai302-tab').on('shown.bs.tab', function (e) {
         if (!chartLoaded.ai302Cost) {
             loadDaysUseValueSummaryGpt();
+            loadDaysUseValueSummaryGpt2();
             loadMonthsUseValueSummaryGpt();
-            loadMonthsUseValueSummaryGpt();
+            loadMonthsUseValueSummaryGpt2();
             chartLoaded.ai302Cost = true;
         } else {
             echartDaysUseValueGpt.resize();
+            echartDaysUseValueGpt2.resize();
             echartMonthsUseValueGpt.resize();
-            echartMonthsUsedContrastValueGpt.resize();
+            echartMonthsUseValueGpt2.resize();
+            // echartMonthsUsedContrastValueGpt.resize();
         }
     })
 

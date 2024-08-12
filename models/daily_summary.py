@@ -21,7 +21,7 @@ def query_month_summary(start_date, end_date):
 
 
 
-def query_summary_gpt(start_date, end_date,date_format_type = "d"):
+def query_summary_gpt(start_date, end_date,date_format_type = "d",is_inner=False):
     if date_format_type == 'd':
         date_format = "%%Y-%%m-%%d"
     elif date_format_type == 'm':
@@ -40,7 +40,7 @@ def query_summary_gpt(start_date, end_date,date_format_type = "d"):
     select date_format(FROM_UNIXTIME(created_on+8*3600),'{date_format}') d,model 
     ,round(sum(total_cost),6) as cost from gpt.t_log  where created_on between  
     UNIX_TIMESTAMP('{start_date}')-8*60*60  and UNIX_TIMESTAMP('{end_date}')-8*60*60 and model >'' 
-    and total_cost>0 and token_mapping_id not in (select id from gpt.t_token_mapping where uid in (select uid from proxy.t_users where email like '%%@adswave%%' ))   group by  d,model 
+    and total_cost>0 and token_mapping_id {"not" if not is_inner else ""} in (select id from gpt.t_token_mapping where uid in (select uid from proxy.t_users where email like '%%@adswave%%' ))   group by  d,model 
     """)
     df = pd.DataFrame(record)
 
