@@ -35,14 +35,19 @@ def query_summary_gpt(start_date, end_date,date_format_type = "d",is_inner=False
         last_day_of_month = last_day_of_month.replace(hour=23, minute=59, second=59)
         end_date = last_day_of_month
 
-
-    record = db.mysql.query(f"""
+    sql = f"""
     select date_format(FROM_UNIXTIME(created_on+8*3600),'{date_format}') d,model 
     ,round(sum(total_cost),6) as cost from gpt.t_log  where created_on between  
     UNIX_TIMESTAMP('{start_date}')-8*60*60  and UNIX_TIMESTAMP('{end_date}')-8*60*60 and model >'' 
     and total_cost>0 and token_mapping_id {"not" if not is_inner else ""} in (select id from gpt.t_token_mapping where uid in (select uid from proxy.t_users where email like '%%@adswave%%' ))   group by  d,model 
-    """)
+    """
+    record = db.mysql.query(sql)
+
+    record2 = db.mysql_test.query(sql)
     df = pd.DataFrame(record)
+    df2 = pd.DataFrame(record2)
+    df = df.append(df2, ignore_index=True).groupby(['d','model']).sum().reset_index()
+
 
     top_10_model_list = df.groupby("model").sum("cost").sort_values("cost", ascending=False).head(10).index.to_list()
     df['model'] = df['model'].apply(lambda x: x if x in top_10_model_list else 'other')
