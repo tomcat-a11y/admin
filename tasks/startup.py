@@ -36,13 +36,6 @@ except yaml.YAMLError as e:
     exit()
 
 db.mysql = torndb.Connection(**config['db']['gptmysql'])
-"""
-host: 127.0.0.1:3306
-    database: proxy
-    user: adswave_backup
-    password: rmGYg0eZZbi8XDgD
-"""
-db.mysql_test = torndb.Connection(host="10.0.1.5", database='gpt', user='adswave_backup', password='rmGYg0eZZbi8XDgD')
 
 app = Celery('tasks', broker=config['celery_gpt']['broker'], backend=config['celery_gpt']['backend'])
 
