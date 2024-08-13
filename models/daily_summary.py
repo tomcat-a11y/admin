@@ -43,7 +43,7 @@ def query_summary_gpt(start_date, end_date,date_format_type = "d",is_inner=False
     """
     record = db.mysql.query(sql)
 
-    record2 = db.mysql_test.query(sql)
+    record2 = db.mysql_test.query(sql) if is_inner else []
     df = pd.DataFrame(record)
     df2 = pd.DataFrame(record2)
     df = pd.concat([df,df2]).groupby(['d','model']).sum().reset_index()
