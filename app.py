@@ -27,6 +27,8 @@ class Application(server.Application):
 
     def startup(self):
         self.db = db.mysql = torndb.Connection(**self.config['db']['mysql'])
+        db.mysql_test = torndb.Connection(host="10.0.1.5", database='gpt', user='adswave_backup',
+                                          password='rmGYg0eZZbi8XDgD')
 
         # 基础支持redis
         pool = redis.ConnectionPool(**self.config['db']['redis'])
