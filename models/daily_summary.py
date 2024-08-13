@@ -46,7 +46,7 @@ def query_summary_gpt(start_date, end_date,date_format_type = "d",is_inner=False
     record2 = db.mysql_test.query(sql)
     df = pd.DataFrame(record)
     df2 = pd.DataFrame(record2)
-    df = df.append(df2, ignore_index=True).groupby(['d','model']).sum().reset_index()
+    df = pd.concat([df,df2]).groupby(['d','model']).sum().reset_index()
 
 
     top_10_model_list = df.groupby("model").sum("cost").sort_values("cost", ascending=False).head(10).index.to_list()
